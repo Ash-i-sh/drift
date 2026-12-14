@@ -191,7 +191,15 @@ if WIN:
         import winreg
         spot=r'Software\Microsoft\Windows\CurrentVersion\Run';here=Path(__file__).resolve().parent;exe=here.parent/'Drift.exe'
         line=f'"{exe}"' if exe.exists() else f'"{Path(sys.executable).with_name("pythonw.exe")}" -B "{here/"drift.py"}"'
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,spot,0,winreg.KEY_READ|(winreg.KEY_WRITE if on is not None else 0)) as key:
+        access=winreg.KEY_READ|(winreg.KEY_WRITE if on is not None else 0)
+        try:
+            opener=winreg.CreateKeyEx if on else winreg.OpenKey
+            key=opener(winreg.HKEY_CURRENT_USER,spot,0,access)
+        except FileNotFoundError:
+            return False
+        except PermissionError:
+            return None
+        with key:
             if on:winreg.SetValueEx(key,'Drift',0,winreg.REG_SZ,line)
             elif on is False:
                 try:winreg.DeleteValue(key,'Drift')

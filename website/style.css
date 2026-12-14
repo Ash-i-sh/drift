@@ -111,3 +111,9 @@ footer{max-width:1440px;margin:auto;padding:30px var(--side) 44px;display:flex;j
  .pin{grid-template-columns:minmax(0,1fr);align-content:center;gap:30px;padding-top:64px}.screen{aspect-ratio:1/.82}.screen canvas{width:672px;max-width:none;left:-268px}
  .grid{gap:14px}.grid figure,.grid .wide{grid-column:1/-1}.more,.more ul,.files{grid-template-columns:minmax(0,1fr)}.looks{grid-template:"words" "wear" "year"/minmax(0,1fr);gap:20px}.weeks{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.wear figcaption{min-height:0;padding-bottom:6px}.files .best{grid-row:auto;order:-1;padding-block:28px}footer p:last-child a:first-child{margin-left:0}
  .stage video{aspect-ratio:1/1;object-position:62% 0}.sheet img{width:620px;max-width:none}.feel .inner{padding-top:210px}}
+
+.collections{margin:clamp(50px,8vw,100px) auto 0;max-width:900px}
+.collections h3{margin:0 0 .45em;font-weight:650;font-size:clamp(26px,4vw,42px);letter-spacing:-.04em}
+.collections p{max-width:62ch;margin:0 auto 20px;text-wrap:balance}
+ .collections video{display:block;width:100%;height:auto;aspect-ratio:900/560;border-radius:18px;background:#141923}
+.collections .visit-themes{margin:16px auto 0}

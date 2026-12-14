@@ -129,10 +129,10 @@ class Preferences(QWidget):
         def paint(k,c):self.o['accentc']=c;self.set('accent',k)
         sw.picked.connect(paint);self.group.add('Accent',sw,'Used with the Dark theme.',True)
         self.slide('Opacity','opacity',50,100,5,'%');self.switch('Shadow','shadow');self.switch('Glow from album art','glow')
-        self.card('Weekly themes');packs=self.h.packs;now=dt.datetime.now();key=lambda a:a.name
+        self.card('Themes');packs=self.h.packs;now=dt.datetime.now();key=lambda a:a.name
         self.theme=self.pick('Show','season',[('Automatic','A new one every week'),('Off','None')]+[(a.id,a.name) for a in sorted((a for a in packs.all.values() if a.colors),key=key)],' ',self.season)
         self.seasonnote=self.group.box.itemAt(self.group.box.count()-1).widget().note
-        rows=[a for a in packs.all.values() if a.colors];order=lambda a:packs.days(a,now.date())[0] or now.date().replace(month=12,day=31);rows.sort(key=order)
+        rows=[a for a in packs.all.values() if a.colors and (a.week or a.start)];order=lambda a:packs.days(a,now.date())[0] or now.date().replace(month=12,day=31);rows.sort(key=order)
         at=packs.week(now.date())[2];self.year=Year(rows,rows.index(at) if at in rows else -1);self.group.add(f'All of {now:%Y}',self.year,'Pick a tile, try it on, and keep it if you like it. The dot marks this week.',True)
         box=QWidget();line=QHBoxLayout(box);line.setContentsMargins(0,0,0,0);line.setSpacing(8);self.tryon=Press('Try it on',True);self.keep=Press('Keep it');line.addWidget(self.tryon);line.addWidget(self.keep);self.chosen=self.group.add(' ',box,' ')
         def show(j):
@@ -149,6 +149,15 @@ class Preferences(QWidget):
         self.switch('Rain when it rains','rainlook','Follows the weather of the city you set. Only with a new theme every week.',relook('rainlook'));self.switch('Stars after sunset','nightlook','',relook('nightlook'))
         self.switch('Get new themes from GitHub','themeSync','Pictures and colours only. A theme can never run code.')
         party=self.button('Celebrate','Confetti',packs.celebrate,'Try the effect of the current theme.');self.party=party;self.seasontext()
+        self.card('Scene themes')
+        for key in ('desert-night','coffeehouse','rainy-rooftops'):
+            if key in packs.all:
+                theme=packs.all[key]
+                def apply_theme(key=key):
+                    index=next(j for j,a in enumerate(self.theme.choices) if a[0]==key)
+                    self.theme.setCurrentIndex(index)
+                self.button(theme.name,'Apply',apply_theme,theme.about)
+        self.switch('Theme particles','themeEffects','Keep the palette and outfits while hiding falling particles and confetti.')
         self.card('Motion')
         self.switch('Animate','motion','Turn off for instant changes and still artwork.')
         self.segments('Speed','speed',['Relaxed','Normal','Fast']);self.segments('Bounce','bounce',['None','Subtle','Playful'])
@@ -206,20 +215,128 @@ class Preferences(QWidget):
         index=lambda k,names:[(j,a) for j,a in enumerate(names)]
         self.card();self.switch('Show companion','pet');self.segments('Pet','animal',animals,stack=True)
         self.pick('Colour','fur',index('fur',furs[:n]));self.pick('Hat','hat',hats[:n],'Worn when the outfit has none.');self.pick('Scene','scene',['Plain','Christmas','Autumn','Gaming'])
+        self.scene_controls()
         self.card('Hanging character');packs=self.h.packs
-        def choose(v):self.set('character',v);self.h.cast.sync()
-        cast=sorted(packs.cast.values(),key=lambda a:(a.guest,a.name))
-        self.pick('Character','character',[('None','None')]+[(a.id,a.name) for a in cast],'Hangs from the notch on the main display. Drag it, throw it, or tap it for a wave.',choose)
+        from plays import SMALL
+        from cast_routines import CAST_BITS
+        def current():return packs.cast.get(o['character'])
+        def members(group):
+            return [('', 'Choose a character…'),('None','None')]+[(a.id,a.name) for a in sorted(packs.cast.values(),key=lambda look:look.name)
+                                       if (group=='Seasonal visitors' and a.guest) or (not a.guest and a.collection==group)]
+        def explain(text=''):
+            look=current()
+            role=look.role if look and look.role else 'Hanging companion'
+            if not look:role='Choose a character'
+            status.title.setText(role)
+            status.note.setText(text or (look.routine if look and look.routine else
+                                       'Drag the idle character, drop it, or tap it for a wave.'))
+            routine.setEnabled(look is not None)
+            visit.setEnabled(bool(look and look.partner in packs.cast))
+            can_gather=bool(look and look.partner and sum(a.collection==look.collection for a in packs.cast.values())>2)
+            ensemble.setEnabled(can_gather)
+            bit=CAST_BITS.get(look.id) if look and 'character_bit' in look.tricks else None
+            extra.setEnabled(bool(bit))
+            extra.row.title.setText(bit[2] if bit else 'Character moment')
+        def choose(value):
+            if not value:return
+            self.set('character',value)
+            explain()
+        def swap(group):
+            look=current()
+            # Browsing a collection leaves the active character in place.
+            characters.replace_choices(members(group),look.id if look else 'None')
+        def perform(scene=None):
+            look=current()
+            stage=self.h.cast.stage
+            if not stage or not look:
+                explain('Use a visible top notch with Animate enabled.')
+                return
+            if self.h.cast.scenes.window and not stage.isVisible():
+                explain('Let the conversation finish first.')
+                return
+            trick=scene or next((t for t in look.tricks if t not in SMALL),'wave')
+            if not stage.perform(trick):
+                explain('Let the current adventure finish.')
+            else:
+                guest=packs.cast.get(look.partner) if scene=='cast_visit' else None
+                describe={'cast_visit':'Visiting with '+guest.name if guest else 'A visitor is on the way',
+                          'cast_ensemble':look.collection+' are on their way',
+                          'character_bit':CAST_BITS.get(look.id,('','','Character moment'))[2]}
+                explain(describe.get(scene,look.routine or 'Playing an adventure'))
+        look=current()
+        group='Seasonal visitors' if look and look.guest else look.collection if look else 'Drift originals'
+        other=sorted({a.collection for a in packs.cast.values() if not a.guest}-{ 'Drift originals' })
+        groups=['Drift originals',*other,'Seasonal visitors']
+        collections=Choice([(a,a) for a in groups],group)
+        collections.picked.connect(swap)
+        self.group.add('Collection',collections,'Browse character packs and pick who hangs from the notch.')
+        characters=Choice(members(group),o['character'],width=190)
+        characters.picked.connect(choose)
+        self.group.add('Character',characters)
+        status=self.group.add('Hanging companion',None,'Pick a character to see their role and routine.')
+        routine=self.button('Signature routine','Play routine',lambda:perform(),prime=True)
+        extra=self.button('Character moment','Play moment',lambda:perform('character_bit'),'A second short routine with its own prop and line.')
+        visit=self.button('Collection partner','Invite',lambda:perform('cast_visit'),'Play a short scene with another character from this pack.')
+        ensemble=self.button('Group scene','Gather the cast',lambda:perform('cast_ensemble'),'Available in collections with at least three characters.')
+        self.switch('Collection visits','castVisits','Sometimes a partner drops by between adventures.')
+        def random_adventure():
+            stage=self.h.cast.stage
+            if not stage:
+                explain('Use a visible top notch with Animate enabled.')
+                return
+            choices=[trick for trick in stage.c.tricks if trick not in SMALL]
+            if stage.toy:choices.extend(['theme','theme'])
+            if not stage.perform(random.choice(choices or ['swing'])):
+                explain('Let the current adventure finish.')
+        self.button('More adventures','Surprise me',random_adventure,'Try another trick or the current theme’s toy.')
+        explain()
         self.pick('Outfit','outfit',['With the theme','None']+[(k,n) for k,(n,_) in packs.wardrobe.items()]+[(a.id,a.name) for a in sorted(packs.all.values(),key=lambda a:a.name) if a.outfit],'For the character and the pet.',lambda v:(self.set('outfit',v),packs.refresh(True)))
         self.segments('Adventures','adventure',['Calm','Normal','Lively'],'How often something happens.',True)
-        self.segments('Chill Mode','chill',['Automatic','Always','Never'],'Nobody lets go of the rope. Automatic means during a focus timer and in fullscreen apps.',True)
+        self.segments('Chill Mode','chill',['Automatic','Always','Never'],'Conversations pause. Automatic applies during a focus timer or in fullscreen apps.',True)
         self.switch('Guests','guests','Some themes bring a visitor, such as a lion dancer for Lunar New Year.')
-        def play():
-            s=self.h.cast.stage
-            if s:s.perform(random.choice((['theme']*2 if packs.now and packs.now.toy else [])+[t for t in s.c.tricks if t not in ('climb','wave','swing')] or ['swing']))
-        self.button('Show me','Play',play,'Plays one adventure now.')
         self.card('Behaviour');self.switch('Reactions','react');self.switch('Calm personality','calm');self.switch('Notice the current app','notice','Uses only the name of the program in front.')
         self.switch('Take walks on the desktop','roam');self.number('Time between walks','interval',2,180,1,' min')
+    def scene_controls(self):
+        from cast_scenes import (SCENES,FREQUENCIES,TARGET_ANY,TARGET_PRIMARY,TARGET_POINTER,
+                                 SCENE_POOL_ALL,SCENE_POOL_PACKS,SCENE_POOL_CROSSOVERS,SCENE_POOL_CLASSIC)
+        director=self.h.cast.scenes
+        self.card('Visits and conversations')
+        options=[
+            (SCENE_POOL_PACKS,'Pack visits only'),(SCENE_POOL_CROSSOVERS,'Crossovers only'),
+            (SCENE_POOL_ALL,'All visits'),('Match the theme','Match the theme'),
+            (SCENE_POOL_CLASSIC,'Breaking Bad + Friends'),
+        ]
+        options.extend((key,scene.title) for key,scene in SCENES.items())
+        self.pick('Automatic scenes','scenePack',options,
+                  'Rotate within a group or show one scene at the chosen interval.')
+        self.pick('Visit frequency','sceneFrequency',list(FREQUENCIES),
+                  'Automatic visits wait if you are away, watching a preview, using the notch, or in Chill Mode.')
+        displays=[(TARGET_ANY,'Any visible top notch'),(TARGET_PRIMARY,'Primary display'),(TARGET_POINTER,'Display under pointer')]
+        displays.extend(('screen:'+name,name) for name in self.h.windows)
+        saved=self.o['sceneDisplay']
+        if saved.startswith('screen:') and not any(k==saved for k,_ in displays):
+            displays.append((saved,'Disconnected display'))
+        self.pick('Visit display','sceneDisplay',displays,'A specific display needs a visible top notch. Changes apply to the next visit.')
+        self.switch('Dialogue bubbles','sceneDialogue','Speech is shown on screen. It does not use audio or a microphone.')
+        first=next(iter(SCENES))
+        manual=Choice([(key,scene.title) for key,scene in SCENES.items()],first,width=226)
+        manual.setAccessibleName('Choose a scene to play')
+        info=self.group.add('Scene to play',manual,SCENES[first].collection)
+        def describe(key):
+            scene=SCENES[key]
+            names=[self.h.packs.cast[slug].name for slug in scene.actors if slug in self.h.packs.cast]
+            info.note.setText(scene.collection+' · '+', '.join(names))
+        def preview():
+            key=manual.choices[manual.currentIndex()][0]
+            error=director.start(key)
+            info.note.setText(error or ('Playing '+SCENES[key].title+'.'))
+        manual.picked.connect(describe)
+        describe(first)
+        self.button('Play the selected visit','Play scene',preview,prime=True)
+        def stop():
+            director.stop()
+            info.note.setText('Scene ended.')
+        self.button('End the current scene','Stop',stop)
     def page_wellbeing(self,title):
         self.page(title)
         self.card('Water');self.number('Remind me every','drink',0,240,5,' min','Off');self.number('Daily glasses','goal',1,24)

@@ -55,6 +55,36 @@ Eleven characters hang from the notch and six more visit on their festivals. You
 
 <img src="media/moko.webp" width="720" alt="Moko the gecko catches an intruder with its line, drops down, and climbs back up">
 
+#### Character collections in Drift 1.1
+
+<img src="media/collections.webp" width="820" alt="Spider-Man swings between ropes, Iron Man flies on jets, Marty rides a hoverboard, and all six Friends gather under the notch">
+
+- **Superheroes** include Spider-Man on two web anchors, Iron Man testing his flight controls and Batman gliding on a cape that bends with his speed.
+- **Back to the Future** pairs Doc Brown’s time circuit with Marty McFly’s hoverboard.
+- **Friends** gives Rachel a lookbook, Monica a pancake pan, Phoebe a guitar, Joey a slice of pizza, Chandler a cue card and Ross a fossil. Invite a partner or gather all six.
+
+Open **Settings → Companion** and pick a collection and character. **Play routine** starts their signature scene. **Invite** brings down a partner. **Gather the cast** starts the Friends scene. The characters are unofficial fan interpretations drawn for Drift.
+
+#### Visits and conversations in Drift 1.2
+
+<img src="media/visits.webp" width="820" alt="Original pixel characters Jesse, Walter and Saul hang below the notch as a speech bubble appears">
+
+**Breaking Bad** stages a blue rock candy test with Walter, Jesse and Saul. **Friends** gives Monica, Joey and Phoebe a pancake mishap with a midair catch. The cast speaks in optional on-screen bubbles, and each character in the four collections has a second short routine.
+
+Under **Settings → Companion → Visits and conversations**, choose either scene, alternate them, or match the current theme. Visits can be manual or repeat every 5, 15, 30 or 60 minutes. Pick the primary screen, the display under the pointer, or a specific display with a visible top notch. Automatic visits wait while Drift is busy or Chill Mode is active.
+
+Under **Settings → Appearance → Scene themes**, apply **Desert Night**, **Coffeehouse** or **Rainy Rooftops**. Use **Theme particles** to keep the palette and outfit while muting falling effects and confetti.
+
+#### The Office, Star Wars and crossovers in Drift 1.3
+
+<img src="media/office-star-wars.png" width="820" alt="The Office and Star Wars companions performing their new routines">
+
+- **The Office** brings Michael Scott, Dwight Schrute, Jim Halpert and Pam Beesly. Michael unfolds a meeting agenda, Dwight winches down for an inspection, Jim folds and releases a paper glider, and Pam reveals a painted landscape.
+- **Star Wars** brings R2-D2, C-3PO, Leia Organa, Yoda and Darth Vader. R2 rolls on three wheels and projects a map. Threepio tests each servo, Leia sends a holographic dispatch, Yoda floats with a stone, and Vader guides two cargo crates with springs.
+- **Crossovers** bring the collections together. Dwight issues Vader a parking ticket while Saul reviews it. R2 brings Doc Brown a spare fuse during a check with Iron Man. Monica, Pam and Yoda work out breakfast seating.
+
+Choose these from **Settings → Companion → Visits and conversations**. Use **Crossovers only** for automatic crossover visits, or **All visits** to rotate through every scene. Your display, interval and speech-bubble settings apply to both pack and crossover scenes.
+
 ## Settings
 
 Right-click the notch and choose Settings. You can change the time format, date style, size, corners, colours, speed, bounce, what the closed notch shows, which tabs you see and how often Drift looks for updates.

@@ -13,7 +13,7 @@ defaults=dict(mode="All displays",selected=[],positions={},theme="Dark",scale=10
               left='Time',center='Companion',right='Date',idlew=196,idleh=36,corner=30,shoulders=True,shadow=True,glow=True,
               speed='Normal',bounce='Subtle',grow=True,accentc='#85e6ca',tabs=['Timer','Tasks','Notes','Shelf','Clipboard','Tools'],
               covers=False,musicPill=True,timerPill=True,claude=True,codex=False,signalSecs=10,signalPlace='Beside',signalFold='Show, then fold',
-              version='',updates='Ask me',checkEvery='Every day',checkedAt=0,themeSync=True,character='moko',adventure='Normal',season='Automatic',guests=True,outfit='With the theme',region='Automatic',chill='Automatic',rainlook=True,nightlook=True,seasonSkip='',seasonSeen='',moment='')
+              version='',updates='Ask me',checkEvery='Every day',checkedAt=0,themeSync=True,character='moko',castVisits=False,sceneDialogue=True,scenePack='Pack visits only',sceneDisplay='any-visible',sceneFrequency='Manual only',themeEffects=True,adventure='Normal',season='Automatic',guests=True,outfit='With the theme',region='Automatic',chill='Automatic',rainlook=True,nightlook=True,seasonSkip='',seasonSeen='',moment='')
 dates={'Mon 14':'%a %d','14 Dec':'%d %b','Dec 14':'%b %d','14/12':'%d/%m','12/14':'%m/%d','2026-12-14':'%Y-%m-%d','Monday':'%A'}
 def clocktext(o,now=None,seconds=None):
     """The time the way the user set it."""

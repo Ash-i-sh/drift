@@ -1,0 +1,81 @@
+{
+  "id": "iron-man",
+  "name": "Iron Man",
+  "version": 2,
+  "collection": "Superheroes",
+  "role": "Flight systems engineer",
+  "routine": "Repulsor test",
+  "body": "climber",
+  "upright": true,
+  "scale": 3.05,
+  "colors": {
+    "K": "#242131",
+    "H": "#b52732",
+    "L": "#f36560",
+    "S": "#eab18e",
+    "P": "#cf7f71",
+    "T": "#b72837",
+    "D": "#e6ab4d",
+    "N": "#a92536",
+    "W": "#f5f5ed",
+    "R": "#b92b36",
+    "G": "#e8b345",
+    "Y": "#ffe18e",
+    "C": "#a0f4ff"
+  },
+  "blink": {
+    "C": "#79b6c1"
+  },
+  "tempo": 0.86,
+  "limbs": {
+    "arm": "#b72837",
+    "hand": "#ecc161",
+    "leg": "#a92536",
+    "foot": "#e6ab4d"
+  },
+  "rope": {
+    "style": "tether",
+    "color": "#77dafe",
+    "length": 101
+  },
+  "physics": {
+    "gravity": 1.35,
+    "tension": 0.88,
+    "damping": 1.6,
+    "swing": 0.8
+  },
+  "tricks": [
+    "wave",
+    "climb",
+    "repulsor",
+    "character_bit"
+  ],
+  "head": {
+    "rows": [
+      "...RRRRRRR...",
+      "..RRRLLLRRR..",
+      ".RRGGGGGGGRR.",
+      "RRGGYYGGYYGRR",
+      "RRGGCCGGCCGRR",
+      "RRGGGGGGGGGRR",
+      ".RRGGKKKGGRR.",
+      ".RRRGGGGGRRR.",
+      "..RRKKKKKRR..",
+      "...RRRRRRR..."
+    ]
+  },
+  "torso": {
+    "x": -4,
+    "y": -7,
+    "rows": [
+      ".TTTTTT.",
+      "TGGTTGGT",
+      "TTTCTTTT",
+      "TTCCCTTT",
+      "TTTCTTTT",
+      ".TGGGGT.",
+      "..NNNN.."
+    ]
+  },
+  "pack": "#672331"
+}

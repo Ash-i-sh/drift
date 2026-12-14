@@ -232,7 +232,19 @@ class Choice(QComboBox):
         self.setCurrentIndex(max(0,next((j for j,a in enumerate(self.choices) if a[0]==value),0)))
         m=QFontMetricsF(font(12,True));w=width or max(132,math.ceil(max(m.horizontalAdvance(str(a[1])) for a in self.choices))+52)
         self.setFixedSize(w,32);view.setMinimumWidth(w);self.setCursor(Qt.PointingHandCursor);self.setFocusPolicy(Qt.StrongFocus)
-        self.currentIndexChanged.connect(lambda j:self.picked.emit(self.choices[j][0]))
+        self.currentIndexChanged.connect(self.emit_choice)
+    def emit_choice(self,index):
+        if 0<=index<len(self.choices):self.picked.emit(self.choices[index][0])
+    def replace_choices(self,choices,value):
+        # Updating the list must not overwrite the selected character.
+        blocked=self.blockSignals(True)
+        try:
+            self.choices=list(choices)
+            self.clear()
+            for _,title in self.choices:self.addItem(str(title))
+            self.setCurrentIndex(next((i for i,a in enumerate(self.choices) if a[0]==value),0))
+        finally:
+            self.blockSignals(blocked)
     def wheelEvent(self,e):e.ignore()
     def enterEvent(self,e):super().enterEvent(e);self.update()
     def leaveEvent(self,e):super().leaveEvent(e);self.update()

@@ -1,0 +1,76 @@
+{
+  "id": "michael-scott",
+  "name": "Michael Scott",
+  "version": 1,
+  "collection": "The Office",
+  "role": "Branch manager",
+  "routine": "Call a staff meeting",
+  "body": "climber",
+  "upright": true,
+  "scale": 2.85,
+  "colors": {
+    "H": "#3f3536",
+    "L": "#6b574d",
+    "S": "#ebbc99",
+    "T": "#464e75",
+    "D": "#87b2df",
+    "N": "#323948",
+    "W": "#f1f5ef",
+    "K": "#262737"
+  },
+  "blink": {
+    "K": "#6b5661"
+  },
+  "head": {
+    "rows": [
+      "...HHHHHHH...",
+      "..HLLLLLHHH..",
+      ".HLHHHHHHHHH.",
+      ".HHSSSSSSHHH.",
+      ".HSSKSSKSSHH.",
+      ".HSSSSSSSSSH.",
+      "..SSSKSSSSH..",
+      "...SSSSSSS...",
+      "....SSSSS...."
+    ]
+  },
+  "torso": {
+    "x": -4,
+    "y": -7,
+    "rows": [
+      ".TTTTTT.",
+      "TTWWWWTT",
+      "TTTDWTTT",
+      "TTTDTTTT",
+      "TTDDTTTT",
+      ".TTTTTT.",
+      "..NNNN.."
+    ]
+  },
+  "limbs": {
+    "arm": "#464e75",
+    "hand": "#ebbc99",
+    "leg": "#323948",
+    "foot": "#87b2df"
+  },
+  "physics": {
+    "gravity": 1.07,
+    "tension": 0.97,
+    "damping": 0.83,
+    "swing": 1.23,
+    "bounce": 0.11
+  },
+  "tempo": 1.12,
+  "rope": {
+    "style": "cord",
+    "color": "#9bb7e4",
+    "length": 104
+  },
+  "tricks": [
+    "wave",
+    "climb",
+    "staff_meeting",
+    "character_bit"
+  ],
+  "partner": "pam-beesly"
+}

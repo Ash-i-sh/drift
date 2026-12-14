@@ -3,6 +3,8 @@ import sys;sys.path.insert(0,'app')
 from drift import *
 import relay,subprocess,tempfile,threading
 relay.channel=lambda:'drift-relay-selftest'
+# Simulate an available desktop so desktop focus and DND do not silence the test.
+native.foreground=lambda notice:((0,0,0,0),'',False,0,False)
 hook=tempfile.mkdtemp();script=Path(hook)/'drift_hook.py'
 script.write_text(Path('app/hook.py').read_text('utf8').replace("name='drift-relay-'+re.sub(r'\\W','_',getpass.getuser())","name='drift-relay-selftest'"),'utf8')
 assert 'selftest' in script.read_text('utf8')

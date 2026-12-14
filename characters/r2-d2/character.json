@@ -1,0 +1,77 @@
+{
+  "id": "r2-d2",
+  "name": "R2-D2",
+  "version": 1,
+  "collection": "Star Wars",
+  "role": "Astromech droid",
+  "routine": "Run a rolling scan",
+  "body": "astromech",
+  "upright": true,
+  "scale": 3.18,
+  "colors": {
+    "H": "#9cabbc",
+    "L": "#d5e5ed",
+    "S": "#e1ebf2",
+    "T": "#dbe7f2",
+    "D": "#274a74",
+    "N": "#6d9cdb",
+    "W": "#f1f5ef",
+    "K": "#262737",
+    "Y": "#74a7e9",
+    "B": "#4f5981",
+    "C": "#e85664"
+  },
+  "blink": {
+    "C": "#9bf3ff"
+  },
+  "head": {
+    "rows": [
+      "...WWWWW...",
+      ".WWYYYYYWW.",
+      "WWYYWYYWYYW",
+      "WYYWDKDWYYW",
+      ".WYWWDCDWWW",
+      "WWYYWYYWYYW",
+      ".BBBBBBBBB."
+    ]
+  },
+  "torso": {
+    "x": -5.5,
+    "y": -4,
+    "rows": [
+      ".WWWWWWWWW.",
+      "WYYWWYWWYYW",
+      "WYYYWWWYYYW",
+      ".WYYWDDDWYW",
+      "WYYYYWYYYYW",
+      ".WBBWBBBWBW",
+      ".BBBBBBBBB."
+    ]
+  },
+  "limbs": {
+    "arm": "#dbe7f2",
+    "hand": "#e1ebf2",
+    "leg": "#6d9cdb",
+    "foot": "#0f345f"
+  },
+  "physics": {
+    "gravity": 1.28,
+    "tension": 0.84,
+    "damping": 0.99,
+    "swing": 0.73,
+    "bounce": 0.2
+  },
+  "tempo": 1.27,
+  "rope": {
+    "style": "tether",
+    "color": "#92caff",
+    "length": 104
+  },
+  "tricks": [
+    "wave",
+    "climb",
+    "droid_scan",
+    "character_bit"
+  ],
+  "partner": "c-3po"
+}

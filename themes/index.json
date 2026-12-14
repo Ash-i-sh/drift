@@ -81,6 +81,14 @@
    "size": 780
   },
   {
+   "id": "coffeehouse",
+   "name": "Coffeehouse",
+   "version": 1,
+   "file": "packs/coffeehouse-1.zip",
+   "sha256": "359dc7546334e0d6113c2bec4d99dfa8240771cc067cb02f0438736fc3487a0d",
+   "size": 688
+  },
+  {
    "id": "countdown",
    "name": "Year-End Countdown",
    "version": 1,
@@ -111,6 +119,14 @@
    "file": "packs/deep-sea-1.zip",
    "sha256": "6c5ccbe273f0025b90a43c8e200b412d98dacbceb893d10b19bdf96ef7b5ad26",
    "size": 692
+  },
+  {
+   "id": "desert-night",
+   "name": "Desert Night",
+   "version": 1,
+   "file": "packs/desert-night-1.zip",
+   "sha256": "1fbf3f5a0c80bcb601a4f1da19140dc6f759ddb56f420f0772f49366488c9518",
+   "size": 627
   },
   {
    "id": "desert-starlight",
@@ -335,6 +351,14 @@
    "file": "packs/rain-1.zip",
    "sha256": "7d68991a6240b35885da2f9bf93d816155c0b12e63c70d9be356be12861de96b",
    "size": 430
+  },
+  {
+   "id": "rainy-rooftops",
+   "name": "Rainy Rooftops",
+   "version": 1,
+   "file": "packs/rainy-rooftops-1.zip",
+   "sha256": "b16a92b07fc1008c4f8c104dd671853ac61c7f64ab42dd2dca6ce1572d770d6a",
+   "size": 631
   },
   {
    "id": "ramadan",

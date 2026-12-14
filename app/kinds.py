@@ -6,8 +6,8 @@ from art import *
 from motion import *
 import time
 # Distance from the middle of a body to the ground, and the point that holds the line.
-FOOT=dict(climber=9.4,snowman=7.,spider=5.8,bat=6.,ghost=8.5,slime=5.2,cone=9.,scoop=5.2,bud=6.6,crab=5.2)
-GRIP=dict(snowman=(0,-22.5),spider=(0,-4.6),ghost=(0,-8.4),slime=(0,-5.4),cone=(0,-13.5),scoop=(0,-5),bud=(0,-4.8),crab=(0,-4))
+FOOT=dict(astromech=7.8,climber=9.4,snowman=7.,spider=5.8,bat=6.,ghost=8.5,slime=5.2,cone=9.,scoop=5.2,bud=6.6,crab=5.2)
+GRIP=dict(astromech=(0,-15),snowman=(0,-22.5),spider=(0,-4.6),ghost=(0,-8.4),slime=(0,-5.4),cone=(0,-13.5),scoop=(0,-5),bud=(0,-4.8),crab=(0,-4))
 HOPS=('snowman','slime','scoop','cone','bud')
 def limb(p,x,y,a,b,l1,l2,c1,c2,wide):
     a,b=math.radians(a),math.radians(b);ex,ey=x+l1*math.sin(a),y+l1*math.cos(a);hx,hy=ex+l2*math.sin(b),ey+l2*math.cos(b)
@@ -25,6 +25,19 @@ def tail(b,p):
     p.setPen(Qt.NoPen)
 def climber(b,p):
     j=[s.v for s in b.joints];l=b.limbs;dark=lambda k:QColor(l[k]).darker(120);r=b.reach
+    if b.c.cape and not b.foe:
+        # The heavy hem trails the body and drifts closed as it comes to rest.
+        bend=clamp(b.lag.v*.37,-4.8,4.8)
+        spread=1.8*math.sin(b.phase*.44)+abs(b.lag.v)*.12
+        cape=QPainterPath(QPointF(-4.5,-6.4))
+        cape.cubicTo(-6.2,-2,-7.0+bend,6,-8.8+bend-spread,11.3)
+        cape.quadTo(bend*.75,14,7.4+bend+spread*.3,10.2)
+        cape.cubicTo(5.1+bend,5,4.7,-1.2,4,-6.4)
+        cape.closeSubpath()
+        p.setBrush(QColor(b.c.cape))
+        p.setPen(QPen(QColor(b.c.cape).lighter(134),.48))
+        p.drawPath(cape)
+        p.setPen(Qt.NoPen)
     if b.jet>.02:
         for x in (-4.2,-2.2):
             z=b.jet*(5+1.8*math.sin(time.perf_counter()*60+x));f=QPainterPath(QPointF(x-1,-1));f.quadTo(QPointF(x-1.2,z*.6),QPointF(x,z));f.quadTo(QPointF(x+1.2,z*.6),QPointF(x+1,-1));p.setBrush(QColor('#ff9a3d'));p.drawPath(f);p.setBrush(QColor('#fff1b8'));p.drawEllipse(QPointF(x,0),.8,1.6*b.jet)
@@ -137,7 +150,28 @@ def bud(b,p):
     for n,side in ((2,-1),(0,1)):
         p.save();p.translate(side*3.6,1.4);a=b.joints[n].v;p.rotate(-side*a if n==0 else a);f=QPainterPath(QPointF(0,0));f.cubicTo(-2.6,2.4,-1.8,6,0,7.6);f.cubicTo(1.8,6,2.6,2.4,0,0);c=QColor(b.limbs['leg' if n else 'arm']);p.setBrush(c);p.drawPath(f);p.setPen(QPen(c.darker(125),.5));p.drawLine(QPointF(0,.6),QPointF(0,6.4));p.setPen(Qt.NoPen);p.restore()
     b.skull(p)
-DRAW=dict(climber=climber,snowman=snowman,spider=spider,crab=crab,bat=bat,ghost=ghost,slime=slime,scoop=scoop,cone=cone,bud=bud)
+def astromech(b,p):
+    """A barrel-shaped droid on three rollers, with a swivelling camera dome."""
+    p.setPen(Qt.NoPen)
+    for x,y in ((-5.7,4.3),(0,5.25),(5.7,4.3)):
+        p.setBrush(QColor('#25324a'))
+        p.drawEllipse(QPointF(x,y),2.3,2.35)
+        p.setPen(QPen(QColor('#93abc5'),.48))
+        for i in range(3):
+            theta=b.phase+i*math.tau/3
+            p.drawLine(QPointF(x,y),QPointF(x+1.75*math.cos(theta),y+1.75*math.sin(theta)))
+        p.setPen(Qt.NoPen)
+    for x in (-7.0,4.8):
+        p.setBrush(QColor(b.limbs['leg']))
+        p.drawRoundedRect(QRectF(x,-2.8,2.3,7.2),.65,.65)
+    if b.torso:
+        b.torso.draw(p)
+    p.save()
+    p.translate(b.look.v*.78,-9.3)
+    b.skull(p)
+    p.restore()
+
+DRAW=dict(astromech=astromech,climber=climber,snowman=snowman,spider=spider,crab=crab,bat=bat,ghost=ghost,slime=slime,scoop=scoop,cone=cone,bud=bud)
 # Lines
 def strand(p,path,style,color,alpha=1.,seed=0.):
     """A length of cord, ice, silk, vine, jelly and so on, readable on light and dark backgrounds."""

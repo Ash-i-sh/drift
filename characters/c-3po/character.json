@@ -1,0 +1,75 @@
+{
+  "id": "c-3po",
+  "name": "C-3PO",
+  "version": 1,
+  "collection": "Star Wars",
+  "role": "Protocol droid",
+  "routine": "Calibrate an arm servo",
+  "body": "climber",
+  "upright": true,
+  "scale": 3.12,
+  "colors": {
+    "H": "#d3a854",
+    "L": "#f2d689",
+    "S": "#ddbd64",
+    "T": "#caa056",
+    "D": "#71574e",
+    "N": "#a88143",
+    "W": "#f1f5ef",
+    "K": "#262737"
+  },
+  "blink": {
+    "K": "#6b5661"
+  },
+  "head": {
+    "rows": [
+      "...HHHHHHH...",
+      "..HLLLLLHHH..",
+      ".HLLWHHHHHHH.",
+      ".HLWWKWWKHHH.",
+      ".HLHHHHHHHHH.",
+      ".HLLHHHDHHHH.",
+      "..HLDDDDHHH..",
+      "...HHHHHHH...",
+      "....DDDDD...."
+    ]
+  },
+  "torso": {
+    "x": -4,
+    "y": -7,
+    "rows": [
+      ".TTTTTT.",
+      "TTDDDDTT",
+      "TTDWWDTT",
+      "TTDWKDTT",
+      "TTNDDNTT",
+      ".NDDDDN.",
+      "..NNNN.."
+    ]
+  },
+  "limbs": {
+    "arm": "#caa056",
+    "hand": "#ddbd64",
+    "leg": "#a88143",
+    "foot": "#71574e"
+  },
+  "physics": {
+    "gravity": 1.25,
+    "tension": 1.48,
+    "damping": 1.75,
+    "swing": 0.65
+  },
+  "tempo": 0.67,
+  "rope": {
+    "style": "tether",
+    "color": "#f6d17a",
+    "length": 104
+  },
+  "tricks": [
+    "wave",
+    "climb",
+    "servo_check",
+    "character_bit"
+  ],
+  "partner": "r2-d2"
+}

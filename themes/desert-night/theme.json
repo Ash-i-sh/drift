@@ -1,0 +1,82 @@
+{
+  "id": "desert-night",
+  "name": "Desert Night",
+  "version": 1,
+  "about": "Amber instrument lights, copper dust and a turquoise accent.",
+  "colors": {
+    "back": "#101b19",
+    "text": "#f4f7e9",
+    "muted": "#c1cbb7",
+    "accent": "#83eee2",
+    "glow": "#486b59"
+  },
+  "hang": {
+    "shape": "picture",
+    "images": [
+      "gauge",
+      "lamp"
+    ],
+    "gap": 37,
+    "size": 5.5,
+    "length": 3,
+    "cable": "#7e543b"
+  },
+  "fall": {
+    "colors": [
+      "#fbd098",
+      "#b78b66"
+    ],
+    "count": 10,
+    "size": [
+      1.5,
+      3.5
+    ],
+    "speed": [
+      5,
+      10
+    ],
+    "sway": 28,
+    "alpha": 0.32
+  },
+  "stars": 8,
+  "art": {
+    "gauge": {
+      "rows": [
+        "...UU...",
+        "..UGGU..",
+        ".UCGGGU.",
+        ".UGGCGU.",
+        "..UGGU..",
+        "...UU..."
+      ],
+      "colors": {
+        "U": "#474052",
+        "C": "#dcfcf5",
+        "G": "#66e4ce"
+      }
+    },
+    "lamp": {
+      "rows": [
+        "..BBBB..",
+        ".BDDDDB.",
+        "BDYYYDDB",
+        "BDYYDDDB",
+        ".BDDDDB.",
+        "..BBBB.."
+      ],
+      "colors": {
+        "B": "#6c473c",
+        "D": "#e5a254",
+        "Y": "#fff1ae"
+      }
+    }
+  },
+  "burst": {
+    "colors": [
+      "#e5a254",
+      "#ffe5af",
+      "#83eee2"
+    ],
+    "count": 24
+  }
+}

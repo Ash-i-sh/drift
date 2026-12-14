@@ -1,0 +1,76 @@
+{
+  "id": "batman",
+  "name": "Batman",
+  "version": 2,
+  "collection": "Superheroes",
+  "role": "Night watch detective",
+  "routine": "Cape glide",
+  "body": "climber",
+  "upright": true,
+  "scale": 3.1,
+  "colors": {
+    "K": "#242131",
+    "H": "#30354d",
+    "L": "#4b5679",
+    "S": "#eab18e",
+    "P": "#cf7f71",
+    "T": "#626e86",
+    "D": "#e9c25c",
+    "N": "#272d49",
+    "W": "#f5f5ed"
+  },
+  "blink": {
+    "W": "#b7c6ef"
+  },
+  "tempo": 0.92,
+  "limbs": {
+    "arm": "#626e86",
+    "hand": "#30354d",
+    "leg": "#272d49",
+    "foot": "#e9c25c"
+  },
+  "rope": {
+    "style": "tether",
+    "color": "#7187bc",
+    "length": 131
+  },
+  "physics": {
+    "gravity": 1.1,
+    "tension": 1.0,
+    "damping": 1.12,
+    "swing": 0.88
+  },
+  "tricks": [
+    "wave",
+    "climb",
+    "cape_glide",
+    "character_bit"
+  ],
+  "head": {
+    "rows": [
+      ".K.........K.",
+      ".KK.......KK.",
+      ".KKKKKKKKKKK.",
+      ".KKLLLLLKKKK.",
+      "KKKKKKKKKKKKK",
+      "KKWWWKKKWWWKK",
+      "KKKKKKKKKKKKK",
+      ".KKSSSSSSSKK.",
+      "..KSSKSSSKK..",
+      "...KKKKKKK..."
+    ]
+  },
+  "torso": {
+    "x": -4,
+    "y": -7,
+    "rows": [
+      ".TTTTTT.",
+      "TTTKKTTT",
+      "TKKKKKKT",
+      "TTTKKTTT",
+      "DDDDDDDD",
+      ".NNNNNN.",
+      "..NNNN.."
+    ]
+  }
+}

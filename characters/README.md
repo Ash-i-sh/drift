@@ -21,15 +21,27 @@ Raise `"version"` whenever you change it.
 | `blink` | Colours that change when the eyes close |
 | `head`, `torso` | `rows` of letters. A dot is empty |
 | `limbs` | Colours of `arm`, `hand`, `leg`, `foot` and `tail` |
+| `cape` | Optional fabric colour for a climber. Its hem follows the body's motion |
 | `rope` | `style` (cord, ice, silk, tail, goo, mist, tether or vine), `color` and `length` |
 | `scale` | Size of one pixel, 1.5 to 5 |
 | `face` | Rows where the `eye` and the `mouth` are, so glasses and headphones fit |
 | `tricks` | What it does on its own |
 | `treat` | What it likes to catch |
 | `guest` | `true` for a visitor that only comes with a theme |
+| `collection` | The group name shown in the character picker. Defaults to Drift originals |
+| `role`, `routine` | The character’s role and the name of its signature scene |
+| `partner` | ID of another character in this collection |
+| `physics` | Optional `gravity`, `tension`, `damping`, `swing` and `bounce`. Omitted values retain the original behavior |
+| `prop`, `style` | The prop and choreography for `desktop_job`. See `PROPS` and `JOB_STYLES` in `app/cast_routines.py` |
+
+Drift 1.1 adds `web_patrol`, `repulsor`, `cape_glide`, `hoverboard` and `desktop_job`. The first trick listed after climb, wave and swing is the signature routine shown in settings. A collection can share those built-in routines and supply different art, props, physics and partner IDs.
 
 `tricks` can be climb, wave, swing, grab, pointer, villain, nose, snowball, laser, bungee, leaf, moth, haunt, split, space, berry, scoop, rattle, dance, scuttle and catch. Some belong to one body, such as scoop for cone and split for slime.
 
-A new kind of trick or body needs code in `app/plays.py` or `app/kinds.py`, and so a new version of the app.
+Drift 1.2 adds `character_bit` for the second short action in the Superheroes, Back to the Future, Friends and Breaking Bad collections. The bubbles, roles and props for these actions are built into Drift. Conversation scenes live in `app/cast_scenes.py` and use original lines.
+
+Drift 1.3 adds `astromech` as an upright rolling body and nine signature routines from `app/cast_specials.py`. Conversation scenes can cast actors from the same collection or from several. The `crossover` flag on a scene makes it available in the crossover rotation.
+
+A new trick or body requires an app update. New choreography can go in `app/cast_routines.py` and the trick list in `app/plays.py`. Body shapes are drawn in `app/kinds.py`.
 
 Please draw your own characters. Film, comic and game characters belong to their owners.

@@ -15,7 +15,7 @@ Copies of Drift look at this folder on GitHub and download what is new. You neve
 
 When you change a theme later, raise its `"version"`, or nobody gets the change. The pack script reminds you.
 
-The themes that come with Drift are written by `build/weeks.py`. Edit that file instead of their `theme.json`, or your change is lost the next time it runs.
+The weekly themes that come with Drift are written by `build/weeks.py`. Edit that file for scheduled themes. Desert Night, Coffeehouse and Rainy Rooftops are manual themes. Their JSON files have no week or dates, and can be edited directly.
 
 ## When it shows
 

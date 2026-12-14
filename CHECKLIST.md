@@ -17,7 +17,7 @@ Version 1.0.1, 14 December 2026.
 
 - [ ] Anything on a real Mac. The Mac packages were put together on Windows and never started
 - [ ] Signing for Windows and Mac. Until then both systems warn at the first start
-- [ ] The first real update from GitHub. It needs a second release
+- [x] The first real update from GitHub, from 1.0.0 to 1.0.1
 - [ ] Approval requests from the Claude desktop app. Tested with the same messages Claude Code sends, not inside the desktop app
 - [ ] Screens with different scaling side by side, and plugging a screen in while Drift runs
 - [ ] Notifications of other apps need a packaged (MSIX) version of Drift on Windows

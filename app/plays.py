@@ -8,11 +8,13 @@ the rest. None of them ever moves the real pointer or touches another window."""
 from art import *
 from motion import *
 from kinds import strand,FOOT
+from cast_routines import CharacterRoutines
+from cast_specials import TRICKS as SPECIAL_TRICKS
 import acts,random,time
 from PySide6.QtCore import QPoint
 from PySide6.QtGui import QCursor,QPainter
 wish=lambda a,b:random.uniform(a,b)
-TRICKS=('climb','wave','swing','grab','pointer','villain','nose','snowball','laser','bungee','leaf','moth','haunt','split','space','berry','scoop','rattle','dance','scuttle','catch')
+TRICKS=('climb','wave','swing','grab','pointer','villain','nose','snowball','laser','bungee','leaf','moth','haunt','split','space','berry','scoop','rattle','dance','scuttle','catch','web_patrol','repulsor','cape_glide','hoverboard','desktop_job','character_bit',*SPECIAL_TRICKS)
 SMALL=('climb','wave','swing')
 TOYS=('catch','rise','rocket','toss','shoot','stack','bounce','grow','ride','ribbon','flip','glide','pile','build','sparkler','icicles','mirror','unroll','lights','steps','fish','feast','mug','juggle','swarm','dance')
 P=dict(a='#ff6b6b',b='#ffc94d',c='#4fd69c',d='#6fb6ff',K='#2a2233',W='#ffffff')
@@ -37,7 +39,7 @@ class Scenery:
         if not self.k.to and self.k.v<.02:self.s.strings.remove(self)
     def rect(self):return self.box() if callable(self.box) else self.box
     def draw(self,p):p.save();p.setRenderHint(QPainter.Antialiasing);self.paint(p,self);p.restore()
-class Plays:
+class Plays(CharacterRoutines):
     # Helpers
     @property
     def toy(self):a=self.h.packs.now;return a.toy if a and a.toy and not self.guest else None
@@ -219,7 +221,8 @@ class Plays:
     def do_space(self):
         """The tether comes off. Tumble, bump into the edges, steer home on the jetpack."""
         h=self.hero;self.spark(self.gx,self.gy,8,['#ffffff','#ff8a4c'],140);self.release();h.mode='drift';a=wish(.4,1.1);h.vx=random.choice((-1,1))*210*math.cos(a);h.vy=190*math.sin(a);h.spin=random.choice((-1,1))*wish(70,120);t0=self.clock;n=0
-        while self.clock-t0<wish(6.4,6.8):
+        duration=wish(6.4,6.8)
+        while self.clock-t0<duration:
             n+=1
             if n%40==0:h.stand(random.choice(('flail','drift','air','reach')))
             yield 0

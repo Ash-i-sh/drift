@@ -1,0 +1,76 @@
+{
+  "id": "chandler-bing",
+  "name": "Chandler Bing",
+  "version": 2,
+  "collection": "Friends",
+  "role": "Office wit",
+  "routine": "Try a one-liner",
+  "body": "climber",
+  "upright": true,
+  "scale": 2.85,
+  "colors": {
+    "K": "#242131",
+    "H": "#523728",
+    "L": "#795242",
+    "S": "#eab18e",
+    "P": "#cf7f71",
+    "T": "#566586",
+    "D": "#aeb7c8",
+    "N": "#313d55",
+    "W": "#f5f5ed"
+  },
+  "blink": {
+    "K": "#3a2a37"
+  },
+  "tempo": 1.18,
+  "limbs": {
+    "arm": "#566586",
+    "hand": "#eab18e",
+    "leg": "#313d55",
+    "foot": "#aeb7c8"
+  },
+  "rope": {
+    "style": "cord",
+    "color": "#a7b7e6",
+    "length": 103
+  },
+  "physics": {
+    "gravity": 0.97,
+    "damping": 1.43,
+    "swing": 0.83
+  },
+  "tricks": [
+    "wave",
+    "climb",
+    "desktop_job",
+    "character_bit"
+  ],
+  "head": {
+    "rows": [
+      "....HHHHH....",
+      "..HHLLLHHHH..",
+      ".HLHHHHHHHHH.",
+      ".HHSSSSSSHHH.",
+      ".HSSSKSKSSHH.",
+      ".HSSSSSSSSSH.",
+      "...SSSPSSSSH.",
+      "...SSSSSSS..."
+    ]
+  },
+  "torso": {
+    "x": -4,
+    "y": -7,
+    "rows": [
+      ".TTTTTT.",
+      "TDDDDDDT",
+      "TTDDDDTT",
+      "TTTDDTTT",
+      "TTTDDTTT",
+      ".TTTTTT.",
+      "..NNNN.."
+    ]
+  },
+  "prop": "note-card",
+  "style": "quip",
+  "partner": "joey-tribbiani"
+}

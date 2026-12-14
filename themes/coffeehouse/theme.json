@@ -1,0 +1,106 @@
+{
+  "id": "coffeehouse",
+  "name": "Coffeehouse",
+  "version": 1,
+  "about": "Caramel light, porcelain mugs and a little steam.",
+  "colors": {
+    "back": "#1a100c",
+    "text": "#fff6e9",
+    "muted": "#d9c5b8",
+    "accent": "#ffcb8b",
+    "glow": "#9e5530"
+  },
+  "hang": {
+    "shape": "picture",
+    "images": [
+      "mug",
+      "lamp",
+      "mug"
+    ],
+    "gap": 43,
+    "size": 5.5,
+    "length": 4,
+    "cable": "#805b49",
+    "twinkle": false
+  },
+  "fall": {
+    "images": [
+      "bean"
+    ],
+    "colors": [
+      "#dfbc9a"
+    ],
+    "count": 8,
+    "size": [
+      4,
+      6
+    ],
+    "speed": [
+      10,
+      18
+    ],
+    "sway": 8,
+    "spin": 25,
+    "alpha": 0.36
+  },
+  "toy": {
+    "do": "mug",
+    "item": "mug"
+  },
+  "art": {
+    "mug": {
+      "rows": [
+        "...W....",
+        "..W.....",
+        ".CCCC...",
+        ".CMMCBB.",
+        ".CMMC.B.",
+        ".CCCCBB.",
+        "..CC....",
+        ".BBBBBB."
+      ],
+      "colors": {
+        "B": "#ac7060",
+        "C": "#f9ddbd",
+        "M": "#a36754",
+        "W": "#fff4df"
+      }
+    },
+    "lamp": {
+      "rows": [
+        "...BB...",
+        "..BBBB..",
+        ".YYYYYY.",
+        "..CYYC..",
+        "..CCCC.."
+      ],
+      "colors": {
+        "B": "#876054",
+        "Y": "#ffce87",
+        "C": "#f8e0b9"
+      }
+    },
+    "bean": {
+      "rows": [
+        "..BB..",
+        ".BLLB.",
+        "BLLBBB",
+        "BLBBBB",
+        ".BBBB.",
+        "..BB.."
+      ],
+      "colors": {
+        "B": "#8f5f48",
+        "L": "#ddae83"
+      }
+    }
+  },
+  "burst": {
+    "colors": [
+      "#ffcb8b",
+      "#e2a28d",
+      "#f7e1c0"
+    ],
+    "count": 20
+  }
+}

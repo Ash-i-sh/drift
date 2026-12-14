@@ -1,0 +1,85 @@
+{
+  "id": "rainy-rooftops",
+  "name": "Rainy Rooftops",
+  "version": 1,
+  "about": "Ink-blue chrome, rooftop lights and quick rain across the open notch.",
+  "colors": {
+    "back": "#090e1a",
+    "text": "#edf6ff",
+    "muted": "#afc2dc",
+    "accent": "#9cbeff",
+    "glow": "#3a5487"
+  },
+  "hang": {
+    "shape": "picture",
+    "images": [
+      "roof",
+      "window",
+      "roof"
+    ],
+    "gap": 40,
+    "size": 5,
+    "length": 3,
+    "cable": "#435778",
+    "twinkle": true
+  },
+  "fall": {
+    "colors": [
+      "#8db8ff",
+      "#d1e5ff"
+    ],
+    "count": 23,
+    "size": [
+      5,
+      14
+    ],
+    "speed": [
+      120,
+      200
+    ],
+    "sway": 10,
+    "alpha": 0.45,
+    "streak": true
+  },
+  "stars": 6,
+  "art": {
+    "roof": {
+      "rows": [
+        "....R....",
+        "....B....",
+        "..BBBB...",
+        "..BWBB...",
+        ".BBBBBB..",
+        ".BWWBWB..",
+        "BBBBBBBBB"
+      ],
+      "colors": {
+        "B": "#4d6691",
+        "R": "#ffa5ae",
+        "W": "#b9dcff"
+      }
+    },
+    "window": {
+      "rows": [
+        "..BBBB..",
+        ".BBWWBB.",
+        ".BWWWWB.",
+        ".BBWBBB.",
+        ".BWWWWB.",
+        "..BBBB.."
+      ],
+      "colors": {
+        "B": "#455d86",
+        "W": "#a8caff"
+      }
+    }
+  },
+  "burst": {
+    "colors": [
+      "#a5d8ff",
+      "#e3f4ff",
+      "#8c9ee6"
+    ],
+    "count": 25
+  }
+}

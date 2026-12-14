@@ -28,6 +28,14 @@ You then see when a session finishes, waits for you, or asks to use a tool. Requ
 - **Off:** choose None. Rain and night looks have their own switches.
 - **Characters:** Settings, Companion. Choose who hangs there, the outfit, and how often they act. Chill Mode keeps everyone calm, always or only in fullscreen apps.
 
+## Character visits
+
+Open **Settings → Companion → Visits and conversations**. Pick a scene and press **Play scene**. The picker includes Breaking Bad, Friends, The Office, Star Wars and three crossover visits. To schedule repeat visits, choose **Pack visits only**, **Crossovers only**, **All visits** or an individual scene, then set **Visit frequency**. **Visit display** controls where the next scene begins. The selected screen needs a visible top notch. **Stop** ends an active scene. **Dialogue bubbles** toggles captions for scenes and short character routines.
+
+In **Hanging character**, choose a collection and then a character. **Play routine** runs the main action and **Play moment** runs the shorter second action. You can invite a partner or gather a group where the collection supports it. The original companions retain their previous routines.
+
+In **Appearance → Scene themes**, try Desert Night, Coffeehouse or Rainy Rooftops. **Match the theme** plays Breaking Bad with Desert Night and Friends with Coffeehouse. Other themes alternate between both scenes.
+
 ## Live video
 
 **Any window:** right-click the notch, Live video, Choose a window. Drag over the picture to crop it. Keep the window open and not minimised. Protected films stay black.

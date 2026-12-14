@@ -1,0 +1,77 @@
+{
+  "id": "rachel-green",
+  "name": "Rachel Green",
+  "version": 2,
+  "collection": "Friends",
+  "role": "Fashion buyer",
+  "routine": "Style a lookbook",
+  "body": "climber",
+  "upright": true,
+  "scale": 2.85,
+  "colors": {
+    "K": "#242131",
+    "H": "#92603d",
+    "L": "#d89862",
+    "S": "#eab18e",
+    "P": "#cf7f71",
+    "T": "#598e83",
+    "D": "#f8deaf",
+    "N": "#454258",
+    "W": "#f5f5ed"
+  },
+  "blink": {
+    "K": "#3a2a37"
+  },
+  "tempo": 1,
+  "limbs": {
+    "arm": "#598e83",
+    "hand": "#eab18e",
+    "leg": "#454258",
+    "foot": "#f8deaf"
+  },
+  "rope": {
+    "style": "cord",
+    "color": "#f3d1c3",
+    "length": 103
+  },
+  "physics": {
+    "gravity": 0.95,
+    "damping": 1.2,
+    "swing": 0.9
+  },
+  "tricks": [
+    "wave",
+    "climb",
+    "desktop_job",
+    "character_bit"
+  ],
+  "head": {
+    "rows": [
+      "...HHHHHHH...",
+      "..HLLLLLHHH..",
+      ".HLLHHHHHHHH.",
+      "HLHSSSSSHHHHH",
+      "HLSSKSSKSHLHH",
+      "HHHSSSSSSHLHH",
+      "HHSSSPSSSHHHH",
+      "HH.SSSSSS.HHH",
+      "H....SS.....H"
+    ]
+  },
+  "torso": {
+    "x": -4,
+    "y": -7,
+    "rows": [
+      ".TTTTTT.",
+      "TTDDDDTT",
+      "TTTDDTTT",
+      "TTTDTTTT",
+      "TTTTTTTT",
+      ".TTTTTT.",
+      "..NNNN.."
+    ]
+  },
+  "prop": "lookbook",
+  "style": "style",
+  "partner": "monica-geller"
+}

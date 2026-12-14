@@ -1,0 +1,78 @@
+{
+  "id": "phoebe-buffay",
+  "name": "Phoebe Buffay",
+  "version": 2,
+  "collection": "Friends",
+  "role": "Singer-songwriter",
+  "routine": "Play an acoustic set",
+  "body": "climber",
+  "upright": true,
+  "scale": 2.85,
+  "colors": {
+    "K": "#242131",
+    "H": "#d4a24c",
+    "L": "#ffe0a2",
+    "S": "#eab18e",
+    "P": "#cf7f71",
+    "T": "#84579a",
+    "D": "#f0b180",
+    "N": "#48616e",
+    "W": "#f5f5ed"
+  },
+  "blink": {
+    "K": "#3a2a37"
+  },
+  "tempo": 0.89,
+  "limbs": {
+    "arm": "#84579a",
+    "hand": "#eab18e",
+    "leg": "#48616e",
+    "foot": "#f0b180"
+  },
+  "rope": {
+    "style": "cord",
+    "color": "#e4bbf6",
+    "length": 103
+  },
+  "physics": {
+    "gravity": 0.84,
+    "tension": 0.85,
+    "damping": 0.8,
+    "swing": 1.08
+  },
+  "tricks": [
+    "wave",
+    "climb",
+    "desktop_job",
+    "character_bit"
+  ],
+  "head": {
+    "rows": [
+      "...HHHHHHH...",
+      "..HLLLHLHHH..",
+      ".HLLLHHLLHHH.",
+      "HLLLSSSSHLHHH",
+      "HLHSSKSKSHLLH",
+      "HLHSSSSSSHLLH",
+      "LLHSSSPSSHHHL",
+      "LLH.SSSS.HHLL",
+      ".H..H.....HL."
+    ]
+  },
+  "torso": {
+    "x": -4,
+    "y": -7,
+    "rows": [
+      ".TTTTTT.",
+      "TTDDDDTT",
+      "TTTDDTTT",
+      "TTTDTTTT",
+      "TTTTTTTT",
+      ".TTTTTT.",
+      "..NNNN.."
+    ]
+  },
+  "prop": "guitar",
+  "style": "music",
+  "partner": "joey-tribbiani"
+}

@@ -280,7 +280,9 @@ class Decor:
     @property
     def on(self):return bool(self.pack)
     @property
-    def fall(self):return self.layer and self.layer.fall or self.pack and self.pack.fall
+    def fall(self):
+        if not self.i.o['themeEffects']:return None
+        return self.layer and self.layer.fall or self.pack and self.pack.fall
     @property
     def moving(self):return bool(self.bits) or self.snowing or self.fade>.01 or any(abs(a)>.006 or abs(v)>.03 for a,v in self.lights)
     @property
@@ -289,7 +291,7 @@ class Decor:
         for n,l in enumerate(self.lights):l[1]+=push*(1 if n%2 else -1)*random.uniform(.6,1.2)
     def celebrate(self):
         b=self.pack and self.pack.burst
-        if not b or not self.i.o['motion']:return
+        if not b or not self.i.o['motion'] or not self.i.o['themeEffects']:return
         i=self.i
         for _ in range(b['count']):
             a=random.uniform(.12,math.pi-.12);v=random.uniform(150,430)
@@ -313,6 +315,10 @@ class Decor:
             for k,a in enumerate(self.flakes):
                 a[1]+=a[2]*dt;a[3]+=dt;a[5]+=a[6]*dt
                 if a[1]>h+14:self.flakes[k]=self.flake(w,h)
+        if not self.i.o['themeEffects']:
+            self.fade=0.
+            self.flakes.clear()
+            self.bits.clear()
         for b in self.bits:
             drag=math.exp(-dt*2.1);b[2]*=drag;b[3]=b[3]*drag+330*dt;b[0]+=b[2]*dt;b[1]+=b[3]*dt;b[4]+=b[5]*dt;b[9]+=dt
         self.bits=[b for b in self.bits if b[9]<2.1]
@@ -364,7 +370,7 @@ class Decor:
         if not a:return
         if a.glow and self.i.look.startswith('season'):
             g=QRadialGradient(w/2,h*1.05,max(90,w*.62));g.setColorAt(0,col(a.glow,.30*smooth((h-30)/150)+.10));g.setColorAt(1,col(a.glow,0));p.fillRect(QRectF(-12,0,w+24,h),g)
-        if self.sky:
+        if self.sky and self.i.o['themeEffects']:
             t=time.time() if self.i.o['motion'] else 0;p.save();p.setPen(Qt.NoPen)
             for x,y,r,s in self.sky:p.setBrush(col('#ffffff',(.2+.5*abs(math.sin(t*.7+s)))*smooth((h-20)/60+.35)));p.drawEllipse(QPointF(x*w,y*h*.96),r,r)
             p.restore()
@@ -378,7 +384,7 @@ class Decor:
                 p.restore()
             p.restore()
     def front(self,p):
-        if not self.bits:return
+        if not self.bits or not self.i.o['themeEffects']:return
         p.save();p.setPen(Qt.NoPen)
         for x,y,_,_,turn,_,size,c,kind,t in self.bits:
             p.setOpacity(1-smooth((t-1.4)/.7));p.save();p.translate(x,y);p.rotate(math.degrees(turn));p.setBrush(col(c))

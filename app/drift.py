@@ -147,6 +147,7 @@ class Hub(QObject):
         pet(p,32,52,3,self.o,head=True);p.end()
         return QIcon(pm)
     def cleanup(self):
+        self.cast.stop()
         if self.hotkey:self.hotkey.set(False)
         self.relay.listen(False)
         self.studio.ambient.close()

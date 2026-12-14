@@ -1,0 +1,77 @@
+{
+  "id": "walter-white",
+  "name": "Walter White",
+  "version": 1,
+  "collection": "Breaking Bad",
+  "role": "Chemistry teacher",
+  "routine": "Make blue rock candy",
+  "upright": true,
+  "body": "climber",
+  "scale": 3,
+  "head": {
+    "rows": [
+      "...HHHHHHH...",
+      "..HHHHHHHHH..",
+      ".HHHHHHHHHHH.",
+      "HHHHHHHHHHHHH",
+      ".LSSSSSSSSSL.",
+      ".SKGGKKGGKS.",
+      ".SKGKSKGKS.",
+      "..SSHHHSS..",
+      "...HKSKH...",
+      "...HHHHH..."
+    ]
+  },
+  "torso": {
+    "x": -4,
+    "y": -7,
+    "rows": [
+      ".TTTTTT.",
+      "TTDDDDTT",
+      "TTTDDTTT",
+      "TTTDDTTT",
+      "TTTTTTTT",
+      ".TTTTTT.",
+      "..NNNN.."
+    ]
+  },
+  "colors": {
+    "H": "#57413a",
+    "L": "#8a6150",
+    "S": "#deb18d",
+    "T": "#74845c",
+    "D": "#c1a776",
+    "N": "#493e37",
+    "G": "#d8e5cf",
+    "K": "#2c282b",
+    "W": "#fff7e3"
+  },
+  "blink": {
+    "G": "#938682"
+  },
+  "limbs": {
+    "arm": "#74845c",
+    "hand": "#deb18d",
+    "leg": "#493e37",
+    "foot": "#c1a776"
+  },
+  "rope": {
+    "style": "cord",
+    "color": "#d1b975",
+    "length": 104
+  },
+  "physics": {
+    "gravity": 1.18,
+    "damping": 1.45,
+    "tension": 1.08
+  },
+  "tricks": [
+    "wave",
+    "climb",
+    "desktop_job",
+    "character_bit"
+  ],
+  "prop": "lab-glass",
+  "style": "circuit",
+  "partner": "jesse-pinkman"
+}
