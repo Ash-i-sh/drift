@@ -1,6 +1,6 @@
 # Where Drift stands
 
-Version 1.0.0, 14 December 2026.
+Version 1.0.1, 14 December 2026.
 
 ## Tested on Windows 11 with two 1920 x 1080 screens
 

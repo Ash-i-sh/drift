@@ -40,7 +40,7 @@ def check():
     for a in bad:print('PROBLEM',a)
     print('Version',VERSION,'is ready' if not bad else 'is not ready');return not bad
 def build():
-    for t in ('app/test_core.py','build/update_test.py','build/sync_test.py','build/alerts.py'):
+    for t in ('app/test_core.py','build/update_test.py','build/sync_test.py','build/dial_test.py','build/alerts.py'):
         print('Testing',t);subprocess.run([sys.executable,t],check=True)
     subprocess.run([sys.executable,'build/themes.py'],check=True,stdout=subprocess.DEVNULL);subprocess.run([sys.executable,'build/bundle.py'],check=True)
     if not check():raise SystemExit(1)

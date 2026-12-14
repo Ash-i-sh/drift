@@ -24,16 +24,40 @@ def newer(a,b):
 def allowed(url):
     from urllib.parse import urlsplit
     at=urlsplit(url);return at.scheme=='https' and at.hostname in HOSTS and not at.username
+def dial(at,timeout=20,source=None,gap=.3):
+    """Connect to the first address that answers. GitHub has several, and where one is dead the next gets its turn after a moment."""
+    import socket,select
+    rows=socket.getaddrinfo(*at,type=socket.SOCK_STREAM);tries=[];end=time.monotonic()+timeout;why=None
+    try:
+        while (rows or tries) and time.monotonic()<end:
+            if rows:
+                family,kind,proto,_,to=rows.pop(0);s=socket.socket(family,kind,proto);tries.append(s);s.setblocking(False)
+                try:s.connect(to)
+                except BlockingIOError:pass
+                except OSError as e:why=e;tries.remove(s);s.close();continue
+            _,good,failed=select.select([],tries,tries,min(gap,end-time.monotonic()) if rows else max(0,end-time.monotonic()))
+            for s in {*good,*failed}:
+                tries.remove(s);code=s.getsockopt(socket.SOL_SOCKET,socket.SO_ERROR)
+                if code or s in failed:why=OSError(code,'Could not connect');s.close();continue
+                s.settimeout(timeout);return s
+    finally:
+        for s in tries:s.close()
+    raise why or TimeoutError('No answer')
 def connect(url,timeout=20):
     """Open a GitHub address. Redirects may only lead to another GitHub address."""
-    from urllib.request import Request,build_opener,HTTPRedirectHandler
+    from urllib.request import Request,build_opener,HTTPRedirectHandler,HTTPSHandler
+    from http.client import HTTPSConnection
     from urllib.error import URLError
     class Guard(HTTPRedirectHandler):
         def redirect_request(self,req,fp,code,msg,headers,new):
             if not allowed(new):raise URLError('Redirected away from GitHub')
             return super().redirect_request(req,fp,code,msg,headers,new)
+    class Line(HTTPSConnection):
+        def __init__(self,*a,**k):super().__init__(*a,**k);self._create_connection=dial
+    class Secure(HTTPSHandler):
+        def https_open(self,req):return self.do_open(Line,req,context=self._context)
     if not allowed(url):raise URLError('Not a GitHub address')
-    return build_opener(Guard).open(Request(url,headers={'User-Agent':'DriftDesktop','Accept':'application/vnd.github+json, */*'}),timeout=timeout)
+    return build_opener(Guard,Secure).open(Request(url,headers={'User-Agent':'DriftDesktop','Accept':'application/vnd.github+json, */*'}),timeout=timeout)
 def fetch(url,limit):
     with connect(url) as r:data=r.read(limit+1)
     if len(data)>limit:raise ValueError('File is larger than expected')

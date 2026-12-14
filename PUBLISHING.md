@@ -44,6 +44,7 @@ No release needed. See [themes](themes/README.md) and [characters](characters/RE
 | `python build/alerts.py` | Claude alerts from start to finish, with temporary settings |
 | `python build/update_test.py` | Finding, checking and installing an update |
 | `python build/sync_test.py` | Downloading themes and characters |
+| `python build/dial_test.py` | Connecting when one of GitHub's addresses does not answer |
 | `python build/perf.py` | How evenly frames arrive on this screen |
 
 ## Signing
