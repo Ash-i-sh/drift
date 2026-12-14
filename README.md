@@ -48,8 +48,8 @@ When a Claude Code session finishes, or asks to run a command, a second notch sl
 - **Convert and shrink** photos and PDFs that sit on the Shelf
 - **Keep awake** for an hour, two, or until you stop it. A low battery ends it
 - **Battery of your headphones, mouse and keyboard**, shown when they connect or run low
-- **Hide the notch** from screen sharing and recordings, always or only in calls
-- **Teleprompter** right under the camera, which screen sharing never shows
+- **Screen sharing** controls request capture exclusion from your operating system. Check the preview in your sharing app.
+- **Teleprompter** right under the camera, with capture exclusion requested when it opens
 - **Claude and Codex limits** with the time they start again
 
 ### It looks different every week
@@ -88,7 +88,7 @@ Under **Settings → Companion → Visits and conversations**, choose either sce
 
 Under **Settings → Appearance → Scene themes**, apply **Desert Night**, **Coffeehouse** or **Rainy Rooftops**. Use **Theme particles** to keep the palette and outfit while muting falling effects and confetti.
 
-#### The Office, Star Wars and crossovers in Drift 1.3
+#### The Office, Star Wars and crossovers
 
 <img src="media/office-star-wars.png" width="820" alt="The Office and Star Wars companions performing their new routines">
 

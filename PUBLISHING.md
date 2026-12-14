@@ -49,4 +49,10 @@ No release needed. See [themes](themes/README.md) and [characters](characters/RE
 
 ## Signing
 
-Without a certificate Windows and macOS warn people the first time they open Drift. A code signing certificate for Windows and an Apple developer account for Mac remove the warning. Updates are not affected.
+Unsigned builds can trigger warnings. For Windows, sign the release executable with a trusted code signing identity and verify the signature before packaging it. Microsoft SmartScreen also uses reputation. For Mac, sign with Developer ID and submit the app for notarization. Publish the SHA-256 checksums alongside the downloads so users can verify they received the same files.
+
+### No-cost signing and distribution options
+
+- **Windows in the Store.** Individual developer registration is free through Microsoft's new onboarding flow. Microsoft signs MSIX packages distributed through the Store after certification. This does not sign the GitHub portable ZIP. [Registration](https://learn.microsoft.com/en-us/windows/apps/publish/whats-new-individual-developer) · [MSIX signing options](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)
+- **Windows on GitHub.** SignPath Foundation offers signing for approved open-source projects. Check its license and build requirements before applying. [SignPath Foundation terms](https://signpath.org/terms)
+- **macOS outside the Store.** Apple requires Developer ID for notarization. Fee waivers are available to eligible nonprofits, accredited educational institutions, and government entities. [Notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution/) · [Fee waivers](https://developer.apple.com/help/account/membership/fee-waivers)

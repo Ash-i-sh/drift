@@ -1,34 +1,105 @@
-"""Grab, throw and tap the hanging character with simulated mouse events. Uses a temporary profile and no real screen."""
-import os,sys;os.environ['QT_QPA_PLATFORM']='offscreen';sys.path.insert(0,'app')
-import tempfile,json,math
-from pathlib import Path
-from drift import *
-from PySide6.QtTest import QTest
+"""Deterministic mouse and simulation checks for the character rope."""
+import os
+import random
+import sys
+from contextlib import contextmanager
+
+os.environ['QT_QPA_PLATFORM']='offscreen'
+sys.path[:0]=['app','build']
+
+from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QMouseEvent
-from PySide6.QtCore import QEvent
-app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.mkdtemp();bad=[]
-(Path(d)/'c.json').write_text(json.dumps(dict(character='moko',fullscreen=False,chill='Never',guests=False)));h=Hub(app,Path(d)/'c.json');QTest.qWait(2500);h.cast.sync();QTest.qWait(3500);s=h.cast.stage
-if s:s.next=1e9   # no tricks of its own, nobody can grab a character in the middle of one
-def send(kind,x,y,held=True):
-    p=QPointF(x,y);QApplication.sendEvent(s,QMouseEvent(kind,p,p,Qt.LeftButton if kind!=QEvent.MouseMove else Qt.NoButton,Qt.LeftButton if held else Qt.NoButton,Qt.NoModifier))
-def check(ok,what):
-    print('ok  ' if ok else 'BAD ',what);bad.append(what) if not ok else None
-check(bool(s),'the character is out')
-if s:
-    a=s.hero;ax,ay=s.anchor();rest=(a.x,a.y);check(abs(a.x-ax)<60 and a.y>ay+30,'it hangs under the notch')
-    send(QEvent.MouseButtonPress,a.x,a.y)
-    x,y=a.x,a.y
-    for n in range(14):send(QEvent.MouseMove,x+n*11,y+n*3);QTest.qWait(16)
-    check(a.x>rest[0]+60,f'it follows the pointer ({a.x-rest[0]:.0f} px)');send(QEvent.MouseButtonRelease,x+143,y+39,False);far=0
-    for _ in range(60):QTest.qWait(16);far=max(far,abs(a.x-ax))
-    check(far>60,f'it keeps its swing when let go ({far:.0f} px)');QTest.qWait(9000);check(a.mode=='rope' and abs(a.x-ax)<90,f'it settles on the rope again ({a.mode}, {a.x-ax:.0f} px)')
-    send(QEvent.MouseButtonPress,a.x,a.y);QTest.qWait(40);send(QEvent.MouseButtonRelease,a.x,a.y,False);QTest.qWait(300);check(h.cast.stage is s,'a tap does no harm')
-    # Far enough to tear it off the rope
-    QTest.qWait(3000);send(QEvent.MouseButtonPress,a.x,a.y);x,y=a.x,a.y
-    for n in range(40):send(QEvent.MouseMove,x+n*14,y+n*10);QTest.qWait(16)
-    off=a.mode;send(QEvent.MouseButtonRelease,x+546,y+390,False);check(off=='air','a hard pull takes it off the rope')
-    for _ in range(50):
-        QTest.qWait(500)
-        if s.hero.mode=='rope':break
-    check(s.hero.mode=='rope','it climbs back home by itself')
-print('All good' if not bad else f'{len(bad)} problems');sys.stdout.flush();os._exit(bool(bad))
+from PySide6.QtWidgets import QApplication
+from cast import Stage
+from film import Clock, Film, finish
+
+
+def send(stage,event,x,y):
+    point=QPointF(x,y)
+    button=Qt.NoButton if event==QEvent.MouseMove else Qt.LeftButton
+    held=Qt.NoButton if event==QEvent.MouseButtonRelease else Qt.LeftButton
+    QApplication.sendEvent(stage,QMouseEvent(event,point,point,button,held,Qt.NoModifier))
+
+
+def step(stage,count=1,dt=1/60):
+    for _ in range(count):
+        Clock.at+=dt
+        stage.advance(dt)
+
+
+@contextmanager
+def actor(film,name,seed):
+    random.seed(seed)
+    stage=Stage(film.h,film.i,film.h.packs.cast[name])
+    stage.setGeometry(0,0,1000,720)
+    stage.left,stage.right,stage.floor=0,1000,718
+    stage.anchor=lambda:(465.,37.)
+    stage.gx,stage.gy=stage.anchor()
+    stage.join()
+    stage.next=float('inf')
+    stage.begin(iter([1000]))
+    step(stage,180)
+    yield stage
+    stage.deleteLater()
+
+
+def grab(stage):
+    body=stage.hero
+    send(stage,QEvent.MouseButtonPress,body.x,body.y)
+    assert stage.grab is body,'the character should be grabbable while on the rope'
+    return body.x,body.y
+
+
+def test(film,seed):
+    with actor(film,'moko',seed) as stage:
+        # Start an actual large trick, so it has props and sets the performing flag.
+        assert stage.perform('villain')
+        step(stage,3)
+        assert stage.performing and stage.foes
+        x,y=grab(stage)
+        assert not stage.foes and not stage.performing,'a grab should interrupt a hanging trick'
+
+        for j in range(12):
+            send(stage,QEvent.MouseMove,x+14*j,y+3*j)
+            step(stage)
+        assert stage.hero.x>x+65,('drag should follow the cursor',stage.hero.x,x)
+        assert stage.hero.mode=='rope'
+        send(stage,QEvent.MouseButtonRelease,x+164,y+34)
+        assert stage.gvx>80,'a quick release should keep horizontal momentum'
+        step(stage,600)
+        assert stage.hero.mode=='rope' and abs(stage.hero.x-stage.anchor()[0])<65
+        x,y=grab(stage)
+        step(stage,2)
+        send(stage,QEvent.MouseButtonRelease,x,y)
+        assert stage.performing,'a short tap should still wave'
+
+    with actor(film,'darth-vader',seed) as stage:
+        x,y=grab(stage)
+        # A far pull reaches near the floor. Holding still must not apply gravity.
+        send(stage,QEvent.MouseMove,x+250,y+460)
+        assert stage.hero.mode=='air'
+        held=(stage.hero.x,stage.hero.y)
+        step(stage,75)
+        assert (stage.hero.x,stage.hero.y)==held and stage.hero.mode=='air'
+        send(stage,QEvent.MouseButtonRelease,x+250,y+460)
+        assert abs(stage.hero.vx)<1 and abs(stage.hero.vy)<1,'an old pointer sample should not cause a throw'
+        step(stage,1000)
+        assert stage.hero.mode=='rope','the detached character should climb back to the notch'
+        assert not stage.foes and stage.grab is None
+
+    with actor(film,'r2-d2',seed) as stage:
+        x,y=grab(stage)
+        # On slow frames the release can arrive before Qt sends another move.
+        step(stage,1,1/24)
+        send(stage,QEvent.MouseButtonRelease,x+250,y+440)
+        assert stage.hero.mode=='air','a hard pull delivered on release should detach'
+        step(stage,1200)
+        assert stage.hero.mode=='rope'
+
+
+film=Film(size=(1000,720),season='Off',updates='Off',themeSync=False,claude=False)
+for seed in range(6):
+    test(film,seed)
+print('All six runs passed. Grab during a trick, swing, tap, hard pull, hold, release and recovery.')
+film.close()
+finish()

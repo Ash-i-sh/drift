@@ -266,7 +266,7 @@ class Stage(QWidget,Plays):
         self.h=hub;self.i=island;self.c=look;self.setScreen(island.scr);g=island.scr.availableGeometry();self.setGeometry(g);self.left,self.right,self.floor=0,g.width(),g.height()-2
         self.pivot=None;self.visitors=[];self.speech=None;self.performing=False
         self.guest=guest;self.marks=[];self.strings=[];self.mouse=(0.,0.);self.mousestill=0.;self.checked=0.
-        self.things=[];self.shots=[];self.loose=[];self.bits=[];self.foes=[];self.dirty=QRegion();self.grab=None;self.at=self.throw=(0.,0.);self.pressed=(0,0,0);self.moved=0;self.still=0.
+        self.things=[];self.shots=[];self.loose=[];self.bits=[];self.foes=[];self.dirty=QRegion();self.grab=None;self.at=self.throw=self.grab_offset=(0.,0.);self.pressed=(0,0,0);self.moved=0;self.still=0.
         self.top=not look.upright;self.hero=h=Body(self,look,look.limbs,look.unit,look.body,look.head,look.torso);self.want=look.length;self.len=Spring(12,.2);self.gx,self.gy=self.anchor();self.gx+=3;self.gvx=self.gvy=0.;self.rope=None
         self.script=self.life();self.until=self.clock=0.;self.next=wish(9,16);self.last=0.;h.turn.snap(180 if self.top else 0);h.stand(self.rest,True);self.join();self.hang();self.len.to=self.want
         self.timer=QTimer(self,timerType=Qt.PreciseTimer);self.timer.timeout.connect(self.frame);self.pace=max(8,int(1000/max(60,island.scr.refreshRate())))
@@ -284,7 +284,12 @@ class Stage(QWidget,Plays):
     def idle(self):self.hero.stand(self.rest)
     def join(self):a=self.anchor();self.rope=Chain(a,(self.gx,self.gy),max(12,self.len.v),self.c.style,self.c.line);self.hero.mode='rope'
     def showEvent(self,e):super().showEvent(e);self.dirty=QRegion(self.rect());self.last=time.perf_counter();self.timer.start(self.pace);self.i.raise_()
-    def hideEvent(self,e):super().hideEvent(e);self.timer.stop()
+    def hideEvent(self,e):
+        super().hideEvent(e)
+        self.timer.stop()
+        if self.grab and self.grab is not self.hero:
+            self.grab.held=False
+        self.grab=None
     def dust(self,x,y,n):
         for _ in range(n):self.bits.append([x+wish(-9,9),y-2,wish(-70,70),wish(-60,-8),wish(2,4.5),'#ffffff' if self.c.style in ('ice','mist') else '#c9ced8',0.,wish(.3,.55),120])
     def spark(self,x,y,n,colors,force=170):
@@ -300,7 +305,12 @@ class Stage(QWidget,Plays):
         if not self.grab or self.grab is not h:self.think()
         self.len.step(dt,'soft',.8*h.tempo)
         for _ in range(4):self.swing(dt/4)
-        if h.mode!='rope':h.step(dt)
+        if h.mode!='rope':
+            if self.grab is h:
+                # The hand owns the position until release, even below the floor.
+                for joint in h.joints:joint.step(dt,'settle')
+                h.common(dt)
+            else:h.step(dt)
         else:
             for s in (*h.joints,h.squash,h.lag):s.step(dt*h.tempo,'settle')
             h.turn.step(dt,'soft',.8);h.lag.to=clamp(-self.gvx*.02,-9,9);h.common(dt);self.hang()
@@ -320,7 +330,9 @@ class Stage(QWidget,Plays):
         if self.hero.mode!='rope':return
         ax,ay=self.rope_anchor()
         if self.grab is self.hero:
-            x,y=self.gx,self.gy;tx,ty=self.at;l=math.hypot(tx-ax,ty-ay) or 1;most=self.len.v+120*(1-math.exp(-max(0,l-self.len.v)/170));k=1-math.exp(-dt*22)
+            x,y=self.gx,self.gy
+            tx,ty=(point+offset for point,offset in zip(self.at,self.grab_offset))
+            l=math.hypot(tx-ax,ty-ay) or 1;most=self.len.v+120*(1-math.exp(-max(0,l-self.len.v)/170));k=1-math.exp(-dt*22)
             if l>most:tx,ty=ax+(tx-ax)/l*most,ay+(ty-ay)/l*most
             self.gx+=(tx-x)*k;self.gy+=(ty-y)*k
             if dt:self.gvx,self.gvy=(self.gx-x)/dt*.6,(self.gy-y)/dt*.6
@@ -389,7 +401,7 @@ class Stage(QWidget,Plays):
             elif small and random.random()<.34:yield from getattr(self,'do_'+random.choice(small))()
     def perform(self,trick):
         """Play one trick now."""
-        if self.hero.mode!='rope' or self.performing or self.foes or self.things:return False
+        if self.hero.mode!='rope' or self.grab is self.hero or self.performing or self.foes or self.things:return False
         if trick not in (*self.c.tricks,'wave','swing','theme','cast_visit','cast_ensemble'):return False
         def story():
             yield from getattr(self,'do_'+trick)()
@@ -526,29 +538,93 @@ class Stage(QWidget,Plays):
         if self.speech and self.h.o['sceneDialogue']:
             self.speech.paint(p)
     def mousePressEvent(self,e):
-        q=e.position();self.at=(q.x(),q.y());h=self.hero;self.throw=(0.,0.);self.pressed=(q.x(),q.y(),time.perf_counter())
-        if e.button()==Qt.RightButton:self.h.settings('Companion');return
-        t=next((a for a in self.things if a.grab and math.hypot(a.x-q.x(),a.y-q.y())<a.r+16),None)
-        if t:self.grab=t;t.held=True
-        elif math.hypot(h.x-q.x(),h.y-q.y())<24*h.u and not (self.foes or self.performing):self.grab=h;h.stand('flail');h.look.to=0
-    def mouseMoveEvent(self,e):
-        q=e.position();a=self.grab
-        if not a:self.setCursor(Qt.OpenHandCursor);return
-        now=time.perf_counter();dt=max(.004,now-self.moved);self.moved=now;self.throw=tuple(lerp(v,(n-o)/dt,.45) for v,n,o in zip(self.throw,(q.x(),q.y()),self.at));self.at=(q.x(),q.y());self.setCursor(Qt.ClosedHandCursor)
+        if e.button()==Qt.RightButton:
+            self.h.settings('Companion')
+            return
+        if e.button()!=Qt.LeftButton or self.grab:
+            return
+        q=e.position()
+        h=self.hero
+        self.moved=time.perf_counter()
+        self.at=(q.x(),q.y())
+        self.pressed=(*self.at,self.moved)
+        self.throw=(0.,0.)
+        prop=next((a for a in self.things if a.grab and math.hypot(a.x-q.x(),a.y-q.y())<a.r+16),None)
+        if prop:
+            self.grab=prop
+            prop.held=True
+            self.grab_offset=(prop.x-q.x(),prop.y-q.y())
+        elif not h.hidden and math.hypot(h.x-q.x(),h.y-q.y())<24*h.u:
+            if h.mode=='rope':
+                # Pause the story and discard its props. The pointer now controls the tether.
+                self.clear()
+                self.begin(self.life())
+                self.len.to=self.want
+                self.grab_offset=(self.gx-q.x(),self.gy-q.y())
+            elif self.performing or self.foes:
+                return
+            else:
+                self.grab_offset=(h.x-q.x(),h.y-q.y())
+            self.grab=h
+            h.stand('flail')
+            h.look.to=0.
+        if self.grab and self.timer.isActive():
+            self.timer.setInterval(self.pace)
+
+    def drag_to(self,q,now):
+        a=self.grab
+        pos=(q.x(),q.y())
+        if pos!=self.at:
+            dt=max(.004,now-self.moved)
+            self.throw=tuple(lerp(v,(n-o)/dt,.45) for v,n,o in zip(self.throw,pos,self.at))
+            self.moved=now
+            self.at=pos
         if a is self.hero and a.mode=='rope':
-            t=self.anchor()
-            if math.hypot(q.x()-t[0],q.y()-t[1])>self.len.v+330:self.clear();self.release();self.begin(self.life())
-            else:return
-        a.x,a.y=q.x(),q.y();a.vx=a.vy=0.
-        if a is self.hero:a.mode='air'
+            anchor=self.anchor()
+            grip=(pos[0]+self.grab_offset[0],pos[1]+self.grab_offset[1])
+            if math.dist(grip,anchor)<=self.want+330:
+                return
+            self.grab_offset=(self.grab_offset[0]+a.x-self.gx,self.grab_offset[1]+a.y-self.gy)
+            self.release()
+            self.begin(self.life())
+        a.x,a.y=(point+offset for point,offset in zip(pos,self.grab_offset))
+        a.vx=a.vy=0.
+        if a is self.hero:
+            a.mode='air'
+
+    def mouseMoveEvent(self,e):
+        if not self.grab:
+            self.setCursor(Qt.OpenHandCursor)
+            return
+        self.drag_to(e.position(),time.perf_counter())
+        self.setCursor(Qt.ClosedHandCursor)
+
     def mouseReleaseEvent(self,e):
-        a=self.grab;self.grab=None;self.setCursor(Qt.ArrowCursor)
-        if not a:return
-        a.vx,a.vy=(clamp(v,-1500,1500) for v in self.throw)
-        if a is not self.hero:a.held=False;return
-        if a.mode!='rope':return
-        tap=time.perf_counter()-self.pressed[2]<.25 and math.hypot(self.at[0]-self.pressed[0],self.at[1]-self.pressed[1])<5;self.idle()
-        if tap:self.perform('wave')
+        if e.button()!=Qt.LeftButton or not self.grab:
+            return
+        a=self.grab
+        now=time.perf_counter()
+        self.drag_to(e.position(),now)
+        self.grab=None
+        self.setCursor(Qt.ArrowCursor)
+        fresh=now-self.moved<.10
+        vx,vy=(clamp(v,-1500,1500) if fresh else 0. for v in self.throw)
+        if a is not self.hero:
+            a.vx,a.vy=vx,vy
+            a.held=False
+            return
+        if a.mode!='rope':
+            a.vx,a.vy=vx,vy
+            return
+        tap=now-self.pressed[2]<.25 and math.dist(self.at,self.pressed[:2])<5
+        self.idle()
+        if tap:
+            self.perform('wave')
+        elif fresh:
+            # The final move may arrive between ticks, so carry its velocity to the rope.
+            self.gvx=clamp(self.gvx*.75+vx*.35,-1500,1500)
+            self.gvy=clamp(self.gvy*.75+vy*.35,-1500,1500)
+
 class Cast:
     """Keeps the chosen character on the main display, and lets a guest of the season drop by next to it."""
     def __init__(self,hub):

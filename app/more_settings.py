@@ -22,11 +22,11 @@ class MorePages:
         self.card('Where to find the link')
         for a,c in (('Google Calendar','Settings, your calendar, Integrate calendar, Secret address in iCal format.'),('Outlook on the web','Settings, Calendar, Shared calendars, Publish a calendar, then copy the ICS link.'),('iCloud','Share the calendar, switch on Public calendar, then copy the link. Anyone with that link can read it.')):self.group.add(a,None,c)
         self.card('On a call')
-        self.segments('Hide the notch from screen sharing','hideShare',['Never','In calls','Always'],'You still see it. Shared screens, recordings and screenshots do not. In calls means while an app uses your microphone or records the screen.',True)
+        self.segments('Hide the notch from screen sharing','hideShare',['Never','In calls','Always'],'Requests capture exclusion. Check your sharing preview. In calls means while an app uses your microphone or records the screen.',True)
         def read():
             i=h.current()
             if i:h.handy.action(i,'Prompter')
-        self.button('Teleprompter','Open',read,'Your words scroll right under the camera. Screen sharing never shows it.')
+        self.button('Teleprompter','Open',read,'Scrolls under your camera and requests capture exclusion. Check your sharing preview.')
     def page_files(self,title):
         self.page(title,'Files that arrive, and quick things to do with them.');h=self.h;d=h.handy.downloads
         self.card('Downloads');self.switch('Show downloads','downloads','A second notch follows the download and then shows the finished file.'+('' if WIN else ' macOS asks once for access to the Downloads folder.'))

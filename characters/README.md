@@ -40,7 +40,7 @@ Drift 1.1 adds `web_patrol`, `repulsor`, `cape_glide`, `hoverboard` and `desktop
 
 Drift 1.2 adds `character_bit` for the second short action in the Superheroes, Back to the Future, Friends and Breaking Bad collections. The bubbles, roles and props for these actions are built into Drift. Conversation scenes live in `app/cast_scenes.py` and use original lines.
 
-Drift 1.3 adds `astromech` as an upright rolling body and nine signature routines from `app/cast_specials.py`. Conversation scenes can cast actors from the same collection or from several. The `crossover` flag on a scene makes it available in the crossover rotation.
+Drift 1.2 adds `astromech` as an upright rolling body and nine signature routines from `app/cast_specials.py`. Conversation scenes can cast actors from the same collection or from several. The `crossover` flag on a scene makes it available in the crossover rotation.
 
 A new trick or body requires an app update. New choreography can go in `app/cast_routines.py` and the trick list in `app/plays.py`. Body shapes are drawn in `app/kinds.py`.
 

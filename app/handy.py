@@ -231,7 +231,7 @@ class Handy(QObject):
         else:return False
         h.refresh();return True
     def write(self):
-        text=self.h.studio.editor('Teleprompter','Paste or type what you want to say. It scrolls right under your camera, and screen sharing does not show it.',self.o['script'],True)
+        text=self.h.studio.editor('Teleprompter','Paste or type what you want to say. It scrolls under your camera. Check your sharing preview before sharing private text.',self.o['script'],True)
         if text is not None:self.o['script']=text[:60000];self.prompter.at=0.;self.h.save();self.h.refresh()
     def context(self,i,k):
         """A right click. True when it opened its own menu."""

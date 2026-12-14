@@ -46,7 +46,7 @@ Drift stores the address encrypted for your user account and asks your calendar 
 - **Convert:** right-click a file on the Shelf, or press Convert. Photos become JPG, PNG or WebP, get smaller, or join into one PDF. PDFs become photos or get smaller. The original never changes. The new file lands next to it.
 - **Devices:** battery of Bluetooth headphones, mice and keyboards, as far as Windows or macOS knows it.
 - **Prompter:** write your text, press play, and it scrolls under the camera. Scroll over it to move by hand.
-- **Hide from screen sharing:** Settings, Meetings. You still see the notch, the people in the call do not.
+- **Hide from screen sharing:** Settings, Meetings. Drift requests capture exclusion. Check your sharing preview before showing private content. Coverage depends on your operating system and capture app. [Windows documentation](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowdisplayaffinity) · [macOS documentation](https://developer.apple.com/documentation/appkit/nswindow/sharingtype-swift.enum/none)
 
 ## Claude and Codex limits
 

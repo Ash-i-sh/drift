@@ -4,6 +4,9 @@
 import sys;sys.path.insert(0,'app')
 from drift import *
 import phone,tempfile,http.client,threading,random
+
+# Exercise delivery of the notification on a desktop that can show it.
+native.foreground=lambda notice:((0,0,0,0),'',False,0,False)
 from PySide6.QtTest import QTest
 bad=[]
 def check(text,ok):print('ok  ' if ok else 'FAIL',text);bad.append(text) if not ok else None
@@ -37,10 +40,16 @@ ask('up2','POST',f'/{key}/file?name=Beach%20day.jpg',b'second');check('the same 
 ask('up3','POST',f'/{key}/file?name=..%2F..%2Fescape.txt',b'x');check('a path in the name is dropped',(box/'escape.txt').exists() and not (Path(d.name)/'escape.txt').exists())
 check('no size is refused',ask('raw','POST',f'/{key}/file?name=a',None,{'Transfer-Encoding':'chunked'})[0]==411)
 import socket
-s=socket.create_connection(('127.0.0.1',port));s.sendall(f'POST /{key}/file?name=half.bin HTTP/1.1\r\nHost: a\r\nContent-Length: 100000\r\n\r\n'.encode()+b'z'*500);QTest.qWait(200);s.close();end=time.time()+5
-# A virus scanner can hold the file for a moment after it is deleted.
-while list(box.glob('half*')) and time.time()<end:QTest.qWait(50)
-check('a broken upload leaves nothing behind',not list(box.glob('half*')))
+with socket.create_connection(('127.0.0.1',port)) as s:
+    headers=f'POST /{key}/file?name=half.bin HTTP/1.1\r\nHost: a\r\nContent-Length: 100000\r\n\r\n'
+    s.sendall(headers.encode()+b'z'*500)
+    s.shutdown(socket.SHUT_WR)
+    # Wait for the handler to detect the truncated body and notify the UI.
+    deadline=time.monotonic()+8
+    while p.status!='The phone stopped sending' and time.monotonic()<deadline:
+        QTest.qWait(25)
+check('a broken upload leaves nothing behind',
+      p.status=='The phone stopped sending' and not list(box.glob('half*')))
 QTest.qWait(1400);check('files are on the shelf and one card tells about them',len(h.files)==3 and [a.source for a in h.relay.items]==['Phone'] and h.relay.items[0].title=='3 files received')
 p.stop();QTest.qWait(900)
 try:socket.create_connection(('127.0.0.1',port),1).close();shut=False

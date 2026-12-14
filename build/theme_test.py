@@ -35,7 +35,8 @@ o['season']='diwali';check(k.pick(dt.datetime(2026,5,5)).id=='diwali','pin');che
 o['season']='christmas';k.refresh(True)
 for v,want in (('With the theme',True),('None',False),('wizard',True),('diwali',True)):o['outfit']=v;check(bool(k.outfit)==want,'outfit',v)
 o['outfit']='With the theme'
-# Chill Mode
+# Chill Mode. System quiet mode is independent of the setting being tested.
+h.quiet=False
 for v,full,want in (('Always',False,True),('Automatic',False,False),('Automatic',True,True),('Never',True,False)):o['chill']=v;h.full=full;check(bool(h.calm())==want,'chill',v,full,h.calm())
 h.full=False;o['chill']='Automatic'
 print('Plan and switching',len(bad),'problems')
