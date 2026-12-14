@@ -7,6 +7,8 @@ from PySide6.QtGui import QImage
 bad=[]
 def check(text,ok,more=''):print('ok  ' if ok else 'FAIL',text,more if not ok else '');bad.append(text) if not ok else None
 relay.channel=lambda:'drift-relay-test'
+# Use a foreground state that permits notification cards throughout the test.
+native.foreground=lambda notice:((0,0,0,0),'',False,0,False)
 app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(season='Off',character='None',hover=False,downloads=False,fullscreen=False,gear=False)))
 h=Hub(app,Path(d.name)/'c.json');QTest.qWait(700);y=h.handy;o=h.o
 opened=[];copied=[];shown=[]
@@ -36,7 +38,26 @@ s=h.relay.items[0] if h.relay.items else None;check('a meeting gets its card',s 
 a['start']=time.time()+100;y.meet.told.add((a['start'],a['title']));wait(1300);check('the minutes count down',h.relay.items and h.relay.items[0].body.startswith('In 2 min'),h.relay.items and h.relay.items[0].body)
 h.relay.answer(h.relay.items[0],'join');check('join opens the link',opened==['https://meet.google.com/abc-defg-hij'],opened);wait(1300);check('it does not come back',not h.relay.items)
 y.meet.join(dict(link='https://evil.example/zoom.us/j/1'));check('other links stay closed',len(opened)==1);check('the idle slot counts down',y.slot('Next meeting')[0]=='2 min',y.slot('Next meeting'))
-secret='https://calendar.google.com/calendar/ical/secret-part/basic.ics';y.meet.change(secret);kept=y.meet.file.read_bytes();check('the calendar link is stored sealed',b'secret-part' not in kept and 'secret-part' not in h.path.read_text() and meet.Meetings(h).urls==[secret]);y.meet.change('');check('clearing removes it',not y.meet.file.exists())
+secret='https://calendar.google.com/calendar/ical/secret-part/basic.ics'
+existing=y.meet.urls.copy()
+result=y.meet.change(secret)
+if result.startswith('That'):
+    probe=Path(d.name)/'credential-probe.bin'
+    try:bridge.seal('probe',probe)
+    except OSError as ex:
+        if not WIN or getattr(ex,'winerror',None) not in (2,1312,2148073483):raise
+        print('SKIP Windows user encryption round-trip: credential store unavailable in this session')
+        check('no plaintext calendar link is saved if encryption is unavailable',
+              not probe.exists() and not y.meet.file.exists() and y.meet.urls==existing and secret not in h.path.read_text())
+    else:
+        check('operating-system storage works but the application could not save the link',False)
+else:
+    kept=y.meet.file.read_bytes()
+    protected=b'secret-part' not in kept if WIN else y.meet.file.stat().st_mode&0o077==0
+    check('the calendar link is protected for the current user',
+          protected and 'secret-part' not in h.path.read_text() and meet.Meetings(h).urls==[secret])
+y.meet.change('')
+check('clearing removes it',not y.meet.file.exists())
 # convert
 pic=Path(d.name)/'Photo one.png';im=QImage(2600,1800,QImage.Format_RGB32);im.fill(QColor('#4477aa'));im.save(str(pic));h.files=[str(pic)]
 y.convert('jpg',h.files);wait(1500);s=h.relay.items[0] if h.relay.items else None;check('a photo is converted onto the shelf',s and s.kind=='done' and h.files[0].endswith('Photo one.jpg') and len(h.files)==2,s and vars(s));h.relay.answer(s,'show');check('show in folder',shown and shown[0].endswith('Photo one.jpg'))

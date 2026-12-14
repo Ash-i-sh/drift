@@ -6,6 +6,8 @@ from PySide6.QtTest import QTest
 from PySide6.QtWebSockets import QWebSocket
 from PySide6.QtNetwork import QNetworkRequest
 from PySide6.QtCore import QUrl as Url
+# Use a foreground state that permits notification cards throughout the test.
+native.foreground=lambda notice:((0,0,0,0),'',False,0,False)
 bad=[]
 def check(text,ok,more=''):print('ok  ' if ok else 'FAIL',text,more if not ok else '');bad.append(text) if not ok else None
 app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(season='Off',character='None',hover=False,downloads=False)))

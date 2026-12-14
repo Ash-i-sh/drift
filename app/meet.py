@@ -187,7 +187,10 @@ class Meetings:
         """Save what the user pasted. Returns a sentence for the settings page."""
         urls=links(text)
         if text.strip() and not urls:return 'That is not a calendar link. It starts with https:// and ends in .ics.'
-        bridge.seal('\n'.join(urls),self.file);self.urls=urls;self.rows=[];self.kept={};self.error='';self.due=0;self.checked=0
+        try:bridge.seal('\n'.join(urls),self.file)
+        except OSError:
+            return 'That calendar link could not be saved securely. Your existing settings are unchanged.'
+        self.urls=urls;self.rows=[];self.kept={};self.error='';self.due=0;self.checked=0
         return 'Looking for meetings…' if urls else ''
     def tick(self,now):
         if not self.urls:return

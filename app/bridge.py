@@ -189,8 +189,12 @@ if WIN:
     def seal(text,path):
         raw=text.encode();buf=c.create_string_buffer(raw,len(raw));one=Blob(len(raw),c.cast(buf,P));two=Blob()
         if not raw:Path(path).unlink(missing_ok=True);return
-        if not c.windll.crypt32.CryptProtectData(c.byref(one),'Drift',None,None,None,1,c.byref(two)):raise OSError('Could not protect the link')
-        Path(path).write_bytes(c.string_at(two.data,two.size));c.windll.kernel32.LocalFree(P(two.data))
+        protection=c.WinDLL('crypt32',use_last_error=True).CryptProtectData
+        if not protection(c.byref(one),'Drift',None,None,None,1,c.byref(two)):
+            raise c.WinError(c.get_last_error())
+        try:protected=c.string_at(two.data,two.size)
+        finally:c.windll.kernel32.LocalFree(P(two.data))
+        write_private(path,protected)
     def unseal(path):
         try:raw=Path(path).read_bytes()
         except OSError:return ''
@@ -249,10 +253,24 @@ else:
         """A file that only this user can read."""
         path=Path(path)
         if not text:path.unlink(missing_ok=True);return
-        with open(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600),'w') as f:f.write(text)
+        write_private(path,text.encode('utf8'))
     def unseal(path):
         try:return Path(path).read_text()
         except OSError:return ''
+
+def write_private(path,data):
+    """Keep the previous file intact if the write fails."""
+    import tempfile
+    path=Path(path)
+    with tempfile.NamedTemporaryFile(dir=path.parent,prefix='.drift-secret-',delete=False) as tmp:
+        scratch=Path(tmp.name)
+        try:tmp.write(data)
+        except OSError:
+            tmp.close()
+            scratch.unlink(missing_ok=True)
+            raise
+    try:scratch.replace(path)
+    finally:scratch.unlink(missing_ok=True)
 
 def guess(name,kind='Devices'):
     """Which picture fits a device."""

@@ -14,7 +14,9 @@ class MorePages:
             n=sum(a['start']>time.time()-60 for a in m.rows);b.setText('Change' if m.urls else 'Add link');b.prime=not m.urls;b.update()
             row.note.setText(text[0] or (m.error or ('Looking for meetings…' if not m.checked else f'Connected. {n} meeting{"s"*(n!=1)} in the next seven days.') if m.urls else 'Paste the private address of your calendar, the one that ends in .ics.'))
         def ask():
-            value=h.studio.editor('Calendar link','Paste the private calendar address (ICS). One per line, up to five. It is stored encrypted for your account on this computer, and Drift asks your calendar directly. Clear the text to disconnect.','\n'.join(m.urls),True)
+            storage='Windows encrypts it for your account.' if WIN else 'Drift saves it in a file only your account can read.'
+            hint='Paste the private calendar address (ICS). One per line, up to five. '+storage+' Drift asks your calendar directly. Clear the text to disconnect.'
+            value=h.studio.editor('Calendar link',hint,'\n'.join(m.urls),True)
             if value is None:return
             said=m.change(value);text[0]=said if said.startswith('That') else '';h.next['handy']=0;state();h.refresh()
         b.clicked.connect(ask);self.live(state)
