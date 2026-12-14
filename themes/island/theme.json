@@ -1,0 +1,93 @@
+{
+ "id": "island",
+ "name": "Tropical Island",
+ "version": 1,
+ "about": "Surf along the dock, the crab has the ball.",
+ "week": 26,
+ "guest": "pinch",
+ "colors": {
+  "back": "#03121a",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#5fe0dc",
+  "glow": "#0c6a80"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#5fbf5a", "#ff9dbd"],
+  "gap": 40,
+  "length": 5,
+  "size": 9,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["palm", "shell"]
+ },
+ "fall": {
+  "images": [],
+  "count": 14,
+  "size": [2, 5],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5,
+  "colors": ["#8fe3f2", "#ffffff"]
+ },
+ "toy": {
+  "do": "ride",
+  "item": "board",
+  "way": "wave",
+  "colors": ["#1f9fc8", "#7fdcf0"],
+  "size": 1.6
+ },
+ "burst": {
+  "colors": ["#5fbf5a", "#ff9dbd"],
+  "count": 80
+ },
+ "outfit": {
+  "face": {
+   "x": 2,
+   "y": 6,
+   "rows": ["KKKKKKKKKKKKKKKK", ".KOOOOKKKKOOOOK.", ".KoOOOK..KoOOOK.", "..KKKK....KKKK.."],
+   "colors": {
+    "K": "#2a2233",
+    "O": "#ff9340",
+    "o": "#cf6a22"
+   }
+  },
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["MW.YW....MW.YW", "WYWMWYWMWYWMWY", "..YWMWYWMWYW.."],
+   "colors": {
+    "M": "#ee4fa5",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "board": {
+   "rows": ["..WWWWWWWWWWWW.", "WWRRWWRRWWRRWWW", ".WWWWWWWWWWWWW."],
+   "colors": {
+    "R": "#e5484d",
+    "W": "#ffffff"
+   }
+  },
+  "palm": {
+   "rows": [".GG.GG.", "GG.G.GG", ".GGGGG.", "G.GNG.G", "...N...", "..N....", "..N....", ".TTTTT."],
+   "colors": {
+    "G": "#5fbf5a",
+    "N": "#a8703f",
+    "T": "#f0cf9c"
+   }
+  },
+  "shell": {
+   "rows": ["..PPP..", ".PWPWP.", "PPWPWPP", "PPWPWPP", ".PPPPP.", "..p.p.."],
+   "colors": {
+    "P": "#ff9dbd",
+    "W": "#ffffff",
+    "p": "#e8588a"
+   }
+  }
+ }
+}

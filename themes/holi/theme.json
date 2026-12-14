@@ -1,0 +1,79 @@
+{
+ "id": "holi",
+ "name": "Holi",
+ "version": 1,
+ "about": "Colour everywhere, and it fades by itself.",
+ "week": 10,
+ "regions": ["IN", "NP", "MU", "FJ", "LK", "SG", "MY", "TT", "GY"],
+ "dates": ["2026-03-04", "2027-03-22", "2028-03-11", "2029-03-01", "2030-03-20", "2031-03-09", "2032-03-27", "2033-03-16", "2034-03-05", "2035-03-24", "2036-03-12", "2037-03-02", "2038-03-21", "2039-03-11", "2040-03-29", "2041-03-18", "2042-03-07", "2043-03-25", "2044-03-14", "2045-03-03"],
+ "colors": {
+  "back": "#0c070f",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ff7ac6",
+  "glow": "#7a1f70"
+ },
+ "hang": {
+  "shape": "ball",
+  "colors": ["#ee4fa5", "#ffd35c", "#63e0e8", "#5fbf5a"],
+  "gap": 24,
+  "length": 5,
+  "size": 6,
+  "cable": "#55503f",
+  "twinkle": true
+ },
+ "fall": {
+  "images": [],
+  "count": 30,
+  "size": [3, 8],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.6,
+  "colors": ["#ee4fa5", "#ffd35c", "#63e0e8", "#5fbf5a"]
+ },
+ "toy": {
+  "do": "toss",
+  "item": "balloon",
+  "mix": true,
+  "colors": ["#ee4fa5", "#ffd35c", "#33cfe0", "#6fd35a", "#ff8a3d"],
+  "count": 8
+ },
+ "burst": {
+  "colors": ["#ee4fa5", "#ffd35c", "#63e0e8", "#5fbf5a"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Happy Holi",
+   "body": "Play with colour today.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "face": {
+   "x": 2,
+   "y": 6,
+   "rows": [".MM..........CC.", "MMMM.........CCC", ".MM...........C.", "................", ".YY..........GG.", "YYY.........GGGG", ".Y...........GG."],
+   "colors": {
+    "C": "#63e0e8",
+    "G": "#5fbf5a",
+    "M": "#ee4fa5",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "balloon": {
+   "rows": ["..MMM..", ".MWMMM.", "MWMMMMM", "MMMMMMm", ".MMMmm.", "..Mmm..", "...m...", "...w..."],
+   "colors": {
+    "M": "#ee4fa5",
+    "W": "#ffffff",
+    "m": "#a82a74",
+    "w": "#cfd5e2"
+   }
+  }
+ }
+}

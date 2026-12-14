@@ -1,0 +1,66 @@
+{
+ "id": "glitch",
+ "name": "Glitch Week",
+ "version": 1,
+ "about": "Gravity gives up for a moment.",
+ "week": 14,
+ "colors": {
+  "back": "#08060e",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#39f3ff",
+  "glow": "#5a1f8a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ee4fa5", "#63e0e8"],
+  "gap": 22,
+  "length": 5,
+  "size": 5,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["pixel"]
+ },
+ "fall": {
+  "images": [],
+  "count": 18,
+  "size": [2, 5],
+  "speed": [30, 90],
+  "sway": 0,
+  "spin": 40,
+  "alpha": 0.5,
+  "colors": ["#ee4fa5", "#63e0e8"]
+ },
+ "toy": {
+  "do": "flip",
+  "item": "pixel",
+  "colors": ["#ff4fd8", "#39f3ff", "#ffffff"]
+ },
+ "burst": {
+  "colors": ["#ee4fa5", "#63e0e8"],
+  "count": 80
+ },
+ "outfit": {
+  "face": {
+   "x": 2,
+   "y": 6,
+   "rows": ["WWWWWWWWWWWWWWWW", "WRRRRRWWWWCCCCCW", ".RRRRRW..WCCCCC.", ".RRRRR....CCCCC."],
+   "colors": {
+    "C": "#63e0e8",
+    "R": "#e5484d",
+    "W": "#ffffff"
+   }
+  }
+ },
+ "art": {
+  "pixel": {
+   "rows": ["MMMC", "MWCC", "MCCV", "CCVV"],
+   "colors": {
+    "C": "#63e0e8",
+    "M": "#ee4fa5",
+    "V": "#a78bfa",
+    "W": "#ffffff"
+   }
+  }
+ }
+}

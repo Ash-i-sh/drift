@@ -1,0 +1,81 @@
+{
+ "id": "cabin",
+ "name": "Cozy Winter Cabin",
+ "version": 1,
+ "about": "Knitwear on, snowballs ready.",
+ "week": 2,
+ "colors": {
+  "back": "#0d0908",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ff8a70",
+  "glow": "#6b3320"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#e5484d", "#ffd35c"],
+  "gap": 38,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["mitten"]
+ },
+ "fall": {
+  "images": ["flake"],
+  "count": 24,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "toss",
+  "item": "flake",
+  "colors": ["#ffffff", "#e4f0ff", "#cfe3f8"],
+  "count": 6,
+  "size": 1.2
+ },
+ "burst": {
+  "colors": ["#e5484d", "#ffd35c"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -4,
+   "rows": ["......WW......", "......WW......", "....RRRRRR....", "..RRWRRWRRWR..", ".RWRRWRRWRRRR.", ".RRRRRRRRRRRR.", "WWwWWwWWwWWwWW"],
+   "colors": {
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "w": "#cfd5e2"
+   }
+  },
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["RRRWRRRWRRRWRR", "RRRWRRRWRRRWRR", ".........RRW..", ".........RRW.."],
+   "colors": {
+    "R": "#e5484d",
+    "W": "#ffffff"
+   }
+  }
+ },
+ "art": {
+  "flake": {
+   "rows": ["...W...", ".W.W.W.", "..WWW..", "WWWWWWW", "..WWW..", ".W.W.W.", "...W..."],
+   "colors": {
+    "W": "#ffffff"
+   }
+  },
+  "mitten": {
+   "rows": [".RRR...", "RRRRR.R", "RRRRRRR", "RRRRRR.", ".RRRR..", "WWWWWW.", ".wwww.."],
+   "colors": {
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "w": "#cfd5e2"
+   }
+  }
+ }
+}

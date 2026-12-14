@@ -1,0 +1,75 @@
+{
+ "id": "pumpkin-patch",
+ "name": "Pumpkin Patch",
+ "version": 1,
+ "about": "Small pumpkins to stack.",
+ "week": 43,
+ "colors": {
+  "back": "#120904",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ff9c45",
+  "glow": "#7a3a0c"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ff9340", "#37803f"],
+  "gap": 36,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["pumpkin"]
+ },
+ "fall": {
+  "images": ["maple"],
+  "count": 16,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "stack",
+  "item": "pumpkin",
+  "colors": ["#ff9340"],
+  "count": 4,
+  "size": 1.2
+ },
+ "burst": {
+  "colors": ["#ff9340", "#37803f"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -2,
+   "rows": ["......gg......", ".....gG.......", "...OOoOOoOO...", "..OOoOOOOoOO..", "..OoOOOOOOoO.."],
+   "colors": {
+    "G": "#5fbf5a",
+    "O": "#ff9340",
+    "g": "#37803f",
+    "o": "#cf6a22"
+   }
+  }
+ },
+ "art": {
+  "maple": {
+   "rows": ["...O...", ".O.O.O.", "OOOOOOO", ".OOyOO.", "OOOyOOO", "..OyO..", "...y...", "...y..."],
+   "colors": {
+    "O": "#ff9340",
+    "y": "#dd9f2c"
+   }
+  },
+  "pumpkin": {
+   "rows": [".....g.....", "....gG.....", "..OOOOOOO..", ".OOoOOOoOO.", "OOOoOOOoOOO", "OOoOOOOOoOO", "OOOoOOOoOOO", ".OOoOOOoOO.", "..ooooooo.."],
+   "colors": {
+    "G": "#5fbf5a",
+    "O": "#ff9340",
+    "g": "#37803f",
+    "o": "#cf6a22"
+   }
+  }
+ }
+}

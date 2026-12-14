@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drift, a notch for your desktop</title>
+<meta name="description" content="Drift puts a notch at the top of your screen for music, timers, files and Claude alerts. For Windows and macOS.">
+<meta property="og:title" content="Drift, a notch for your desktop"><meta property="og:description" content="Music, timers, files and Claude alerts at the top edge of your screen."><meta property="og:image" content="https://vijay-janarthanan.github.io/drift/assets/share.jpg"><meta property="og:type" content="website">
+<meta name="theme-color" content="#eceff2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17191c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/icon.png">
+<link rel="preload" href="assets/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="icons.js"></script><script defer src="looks.js"></script><script defer src="site.js"></script><script defer src="notch.js"></script><script defer src="pal.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar over" id="bar">
+ <a class="brand" href="#main"><img src="assets/icon.png" width="28" height="28" alt="">Drift</a>
+ <nav aria-label="Main"><a href="#alerts">Alerts</a><a href="#panels">Panels</a><a href="#characters">Characters</a><a href="#themes">Themes</a></nav>
+ <a class="button small" href="#download">Download</a>
+</header>
+<div class="island" id="island">
+ <img class="trim" alt="" hidden>
+ <canvas class="rope" width="10" height="10" aria-hidden="true"></canvas>
+ <button class="pal" type="button" hidden></button>
+ <div class="shell"></div>
+ <div class="second" role="status" inert></div>
+</div>
+
+<main id="main">
+<section class="hero" id="top">
+ <img class="wall" src="assets/dusk.jpg" alt="Pixel art of a train crossing a bridge at sunset" fetchpriority="high">
+ <div class="inner">
+  <h1>Give your desktop a notch.</h1>
+  <p>Music, timers, files and Claude alerts live at the top edge. Hover to open it, move away and it folds.</p>
+  <div class="acts"><a class="button light" href="#download">Download</a><button class="button glass" data-notch type="button">Open the notch</button></div>
+ </div>
+</section>
+
+<section class="alerts" id="alerts">
+ <div class="pin">
+  <div class="words">
+   <h2>A second notch when something needs you.</h2>
+   <ol id="story">
+    <li>Claude wants to run a command, so a notch slides out beside the first.</li>
+    <li>You read the exact command and click Allow or Deny.</li>
+    <li>It folds back in and Claude carries on.</li>
+   </ol>
+  </div>
+  <div class="screen"><img src="assets/alpine.jpg" alt="" loading="lazy"><canvas id="split" width="1680" height="500" role="img" aria-label="A second notch asks to run npm run deploy. The pointer clicks Allow and the notch closes."></canvas></div>
+ </div>
+</section>
+
+<section class="panels" id="panels">
+ <h2>Hover and it opens.</h2>
+ <p class="lead">Music, focus, tasks, notes, files and clipboard sit behind one small shape. These are recordings of the app.</p>
+ <div class="grid">
+  <figure class="wide"><video data-play muted loop playsinline preload="none" poster="assets/player.jpg" src="assets/player.mp4" aria-label="The notch opens to a music player. The pointer likes the song, skips ahead and pauses it."></video><figcaption><h3>Whatever is playing</h3><p>Control Spotify, a browser tab or any player that talks to your system. The glow comes from the cover.</p></figcaption></figure>
+  <figure><video data-play muted loop playsinline preload="none" poster="assets/focus.jpg" src="assets/focus.mp4" aria-label="A 50 minute focus timer starts and keeps counting in the closed notch."></video><figcaption><h3>Focus that stays in sight</h3><p>Start a timer and it keeps counting in the closed notch.</p></figcaption></figure>
+  <div class="more">
+   <h3>Also inside</h3>
+   <ul>
+    <li><i data-icon="tray"></i><span><b>File shelf</b> Drop files here, drag them out later.</span></li>
+    <li><i data-icon="monitor-play"></i><span><b>Live video</b> A small preview of a playing tab.</span></li>
+    <li><i data-icon="clipboard-text"></i><span><b>Clipboard</b> Off until you switch it on.</span></li>
+    <li><i data-icon="check-square"></i><span><b>Tasks and notes</b> Type them right in the notch.</span></li>
+    <li><i data-icon="cloud-sun"></i><span><b>Weather</b> Today and the next five days.</span></li>
+    <li><i data-icon="monitor"></i><span><b>Every display</b> One notch on each, or only where you want it.</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="feel" id="feel" aria-labelledby="feel-title">
+ <div class="desk">
+ <svg id="pull" aria-hidden="true"><path/><text text-anchor="middle">Pull</text></svg>
+ <div class="inner">
+  <h2 id="feel-title">Go on, pull it.</h2>
+  <p>Every move runs on springs, so it keeps its momentum when you interrupt it. These two choices are in the app's settings too.</p>
+  <div class="dials">
+   <fieldset><legend>Speed</legend><label><input type="radio" name="speed" value=".75">Relaxed</label><label><input type="radio" name="speed" value="1" checked>Normal</label><label><input type="radio" name="speed" value="1.35">Fast</label></fieldset>
+   <fieldset><legend>Bounce</legend><label><input type="radio" name="bounce" value="none">None</label><label><input type="radio" name="bounce" value="subtle" checked>Subtle</label><label><input type="radio" name="bounce" value="playful">Playful</label></fieldset>
+   <button class="button" id="tug" type="button">Tug it for me</button>
+  </div>
+ </div>
+ </div>
+</section>
+
+<section class="characters" id="characters">
+ <h2>Someone hangs around up there.</h2>
+ <p class="lead">Pick one. It moves onto this page's notch too, where you can grab it and throw it.</p>
+ <div class="pick" id="cast" role="group" aria-label="Choose a character"></div>
+ <div class="stage"><video id="actor" data-play muted loop playsinline preload="none" poster="assets/cast/moko.jpg" src="assets/cast/moko.mp4" aria-label="Moko the gecko ties up an intruder, drops down, knocks it out and climbs back."></video></div>
+ <p id="plot" aria-live="polite">Moko is a gecko with a climbing line. It grabs at things, sometimes misses, and deals with intruders.</p>
+</section>
+
+<section class="looks" id="themes">
+ <div class="words">
+  <h2>A new look every week.</h2>
+  <p class="lead">Drift follows the calendar, your region and the weather. Choose a theme and this page's notch wears it.</p>
+ </div>
+ <div class="year"><div class="weeks" id="wall" role="group" aria-label="Themes of the year"></div>
+ <p class="note">Keep one you like, or switch themes off. New ones arrive from GitHub and hold pictures and colours only, never code.</p></div>
+ <figure class="wear"><div><video id="year" data-play muted loop playsinline preload="none" poster="assets/year.jpg" src="assets/year.mp4" aria-label="The notch changes from Lunar New Year to Cherry Blossom, Holi, Halloween, Diwali and Christmas, and the gecko changes clothes with it."></video><img id="worn" alt="" hidden></div>
+ <figcaption aria-live="polite"><h3 id="worn-name">This week</h3><p id="worn-text"></p></figcaption></figure>
+</section>
+
+<section class="yours" id="settings">
+ <h2>Set it up your way.</h2>
+ <p class="lead">12 or 24 hours, seconds, date style, width, corners, colours, speed and which screens. No account, no telemetry.</p>
+ <div class="sheet"><img src="assets/settings.png" width="868" height="664" loading="lazy" alt="Drift settings showing time format, seconds, date style and weather units"></div>
+</section>
+
+<section class="get" id="download">
+ <h2>Download Drift</h2>
+ <p class="lead">Unzip it, open Drift, and the notch appears. Updates show up in the second notch and install with one click.</p>
+ <div class="files">
+  <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest/download/Drift-Windows-x64.zip" download data-os="win"><i data-icon="windows-logo"></i><span><b>Windows</b>10 and 11, 64-bit</span><i data-icon="download-simple"></i></a>
+  <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest/download/Drift-Apple-Silicon.zip" download data-os="mac"><i data-icon="apple-logo"></i><span><b>Mac with Apple silicon</b>Preview</span><i data-icon="download-simple"></i></a>
+  <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest/download/Drift-Intel.zip" download data-os="intel"><i data-icon="apple-logo"></i><span><b>Mac with Intel</b>Preview</span><i data-icon="download-simple"></i></a>
+ </div>
+ <p class="fine">The Mac versions have not been tested on a real Mac yet and are not signed by Apple.</p>
+</section>
+</main>
+<footer>
+ <p class="heart">Made with <i data-icon="heart-fill" aria-label="love" role="img"></i> by Vijay</p>
+ <p><a href="assets/Phosphor-license.txt">Icon licence</a><a href="assets/DM-Sans-license.txt">Font licence</a></p>
+</footer>
+</body>
+</html>

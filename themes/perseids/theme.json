@@ -1,0 +1,77 @@
+{
+ "id": "perseids",
+ "name": "Perseid Meteor Shower",
+ "version": 1,
+ "about": "Shooting stars, close enough to ride.",
+ "week": 32,
+ "on": "08-12",
+ "stars": 34,
+ "colors": {
+  "back": "#03050f",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#b7c8ff",
+  "glow": "#23307a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ffd35c", "#b7c8ff"],
+  "gap": 36,
+  "length": 5,
+  "size": 6,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["star3"]
+ },
+ "fall": {
+  "images": ["star3"],
+  "count": 14,
+  "size": [3, 7],
+  "speed": [50, 110],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "ride",
+  "item": "comet",
+  "way": "sky",
+  "colors": ["#ffd35c", "#ffffff"],
+  "trail": ["#ffd35c", "#ff9340", "#ffffff"],
+  "size": 1.4
+ },
+ "burst": {
+  "colors": ["#ffd35c", "#b7c8ff"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -1,
+   "rows": ["..Y........Y..", ".YWY......YWY.", "..Y........Y..", "...k......k...", "...bbbbbbbb..."],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c",
+    "b": "#2f5fb8",
+    "k": "#5b566b"
+   }
+  }
+ },
+ "art": {
+  "comet": {
+   "rows": ["..........YY..", "......YYYYYYY.", ".OOOYYYWWWWYYY", "OOOOYYYWWWWYYY", "...OOOYYYYYYY.", "......OOYYYY.."],
+   "colors": {
+    "O": "#ff9340",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  },
+  "star3": {
+   "rows": ["..Y..", "YYYYY", ".YWY.", "YY.YY"],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

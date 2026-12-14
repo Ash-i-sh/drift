@@ -1,0 +1,85 @@
+{
+ "id": "gingerbread",
+ "name": "Gingerbread Week",
+ "version": 1,
+ "about": "Gumdrops bounce like rubber balls.",
+ "week": 49,
+ "on": "12-06",
+ "colors": {
+  "back": "#120a06",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffb38a",
+  "glow": "#6b3a1c"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#a8703f", "#ee4fa5"],
+  "gap": 32,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["cookie", "gumdrop", "gumb"]
+ },
+ "fall": {
+  "images": [],
+  "count": 20,
+  "size": [3, 6],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5,
+  "colors": ["#ffffff", "#ffc9d8"]
+ },
+ "toy": {
+  "do": "bounce",
+  "item": "gumdrop",
+  "with": "gumb",
+  "colors": ["#ee4fa5", "#63c7ff"],
+  "count": 9,
+  "size": 1.1
+ },
+ "burst": {
+  "colors": ["#a8703f", "#ee4fa5"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -4,
+   "rows": ["......W.......", ".....RRW......", "....WRRWW.....", "....RWWRR.....", "...RRWWRRW....", "...WWRRWWR....", ".WWWWWWWWWWW.."],
+   "colors": {
+    "R": "#e5484d",
+    "W": "#ffffff"
+   }
+  }
+ },
+ "art": {
+  "cookie": {
+   "rows": ["..NNN..", ".NKNKN.", ".NNRNN.", "NNWWWNN", ".NNWNN.", ".NNNNN.", ".NN.NN."],
+   "colors": {
+    "K": "#2a2233",
+    "N": "#a8703f",
+    "R": "#e5484d",
+    "W": "#ffffff"
+   }
+  },
+  "gumb": {
+   "rows": ["..MMM..", ".MWMMM.", "MMMMMMM", "MMMMMMM", "MMMMMMm"],
+   "colors": {
+    "M": "#63c7ff",
+    "W": "#ffffff",
+    "m": "#63c7ff"
+   }
+  },
+  "gumdrop": {
+   "rows": ["..MMM..", ".MWMMM.", "MMMMMMM", "MMMMMMM", "MMMMMMm"],
+   "colors": {
+    "M": "#ee4fa5",
+    "W": "#ffffff",
+    "m": "#a82a74"
+   }
+  }
+ }
+}

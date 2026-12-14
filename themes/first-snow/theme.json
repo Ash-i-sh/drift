@@ -1,0 +1,78 @@
+{
+ "id": "first-snow",
+ "name": "First Snow",
+ "version": 1,
+ "about": "Icicles grow under the notch and ring.",
+ "week": 48,
+ "colors": {
+  "back": "#070b12",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#bfe3ff",
+  "glow": "#34567a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#cfeaff", "#ffffff"],
+  "gap": 20,
+  "length": 0,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": false,
+  "images": ["icicle"]
+ },
+ "fall": {
+  "images": ["flake"],
+  "count": 32,
+  "size": [4, 10],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "icicles",
+  "item": "icicle",
+  "colors": ["#e4f5ff", "#bfe3ff", "#ffffff"]
+ },
+ "burst": {
+  "colors": ["#cfeaff", "#ffffff"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 1,
+   "y": 3,
+   "rows": ["...BBBBBBBBBBBB...", "..B............B..", ".CC............CC.", "CCCC..........CCCC", "CCCC..........CCCC", ".CC............CC."],
+   "colors": {
+    "B": "#5b9dff",
+    "C": "#63e0e8"
+   }
+  },
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["RRRWRRRWRRRWRR", "RRRWRRRWRRRWRR", ".........RRW..", ".........RRW.."],
+   "colors": {
+    "R": "#e5484d",
+    "W": "#ffffff"
+   }
+  }
+ },
+ "art": {
+  "flake": {
+   "rows": ["...W...", ".W.W.W.", "..WWW..", "WWWWWWW", "..WWW..", ".W.W.W.", "...W..."],
+   "colors": {
+    "W": "#ffffff"
+   }
+  },
+  "icicle": {
+   "rows": ["AAAAA", "WCCCA", "WCCA.", ".WCA.", ".WCA.", ".WC..", "..C..", "..C.."],
+   "colors": {
+    "A": "#b9c2cf",
+    "C": "#63e0e8",
+    "W": "#ffffff"
+   }
+  }
+ }
+}

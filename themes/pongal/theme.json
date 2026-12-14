@@ -1,0 +1,125 @@
+{
+ "id": "pongal",
+ "name": "Pongal and Makar Sankranti",
+ "version": 1,
+ "about": "Harvest week, kites in the sky.",
+ "week": 3,
+ "on": "01-14",
+ "regions": ["IN", "NP", "MU", "FJ", "LK", "SG", "MY", "TT", "GY"],
+ "colors": {
+  "back": "#120a04",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffb545",
+  "glow": "#8a4510"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ffb545", "#5fbf5a"],
+  "gap": 30,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["cane", "pot", "leafg"]
+ },
+ "fall": {
+  "images": ["petalm"],
+  "count": 20,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "rise",
+  "item": "kite",
+  "colors": ["#ffd35c", "#a78bfa", "#ee4fa5"],
+  "count": 6,
+  "size": 0.9
+ },
+ "burst": {
+  "colors": ["#ffb545", "#5fbf5a"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Happy Pongal",
+   "body": "May the pot boil over with good things.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -3,
+   "rows": ["........Y.....", "...OOOOYWYO...", ".OOOoOOOYOOOO.", "OOoOOOoOOOoOOO", "OoOOOoOOOoOOOO", "YYYYYYYYYYYYYY"],
+   "colors": {
+    "O": "#ff9340",
+    "W": "#ffffff",
+    "Y": "#ffd35c",
+    "o": "#cf6a22"
+   }
+  },
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["OY.OY....OY.OY", "YOYOYOOOOYOYOY", "..OYOYRRYOYO..", ".....YOOY....."],
+   "colors": {
+    "O": "#ff9340",
+    "R": "#e5484d",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "cane": {
+   "rows": [".GG.", "GGG.", "..N.", "..T.", "..N.", "..T.", "..N.", "..T.", "..N.", "..T."],
+   "colors": {
+    "G": "#5fbf5a",
+    "N": "#a8703f",
+    "T": "#f0cf9c"
+   }
+  },
+  "kite": {
+   "rows": ["....V....", "...VVM...", "..VVVMM..", ".VVVVMMM.", "VVVVVMMMM", "YYYYYOOOO", ".YYYYOOO.", "..YYYOO..", "...YYO...", "....Y....", "....K....", "...K.....", "....K...."],
+   "colors": {
+    "K": "#2a2233",
+    "M": "#ee4fa5",
+    "O": "#ff9340",
+    "V": "#a78bfa",
+    "Y": "#ffd35c"
+   }
+  },
+  "leafg": {
+   "rows": ["..GGg", ".GGGg", "GGLGg", "GLGGg", "gGgg.", "g...."],
+   "colors": {
+    "G": "#5fbf5a",
+    "L": "#bdf08f",
+    "g": "#37803f"
+   }
+  },
+  "petalm": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ffab2e",
+    "W": "#ffe0a0",
+    "p": "#e07a18"
+   }
+  },
+  "pot": {
+   "rows": ["..GGGGG..", "...WWW...", ".tttttt..", "oOYOYOYOo", "OOOOOOOOO", "OYOYOYOYO", ".OOOOOOO.", "..ooooo.."],
+   "colors": {
+    "G": "#5fbf5a",
+    "O": "#ff9340",
+    "W": "#ffffff",
+    "Y": "#ffd35c",
+    "o": "#cf6a22",
+    "t": "#c99a60"
+   }
+  }
+ }
+}

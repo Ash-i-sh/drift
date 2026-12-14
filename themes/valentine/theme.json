@@ -1,0 +1,84 @@
+{
+ "id": "valentine",
+ "name": "Valentine's Day",
+ "version": 1,
+ "about": "Cupid darts after drifting hearts.",
+ "week": 7,
+ "on": "02-14",
+ "colors": {
+  "back": "#14070d",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ff8fb0",
+  "glow": "#8a2348"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ff6f91", "#ffb0c8"],
+  "gap": 30,
+  "length": 5,
+  "size": 7,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["heart"]
+ },
+ "fall": {
+  "images": ["heart"],
+  "count": 20,
+  "size": [5, 10],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 20,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "shoot",
+  "item": "heart",
+  "with": "cupid",
+  "colors": ["#ff6f91", "#ffffff", "#ffc2d4"],
+  "count": 5,
+  "size": 1.1
+ },
+ "burst": {
+  "colors": ["#ff6f91", "#ffb0c8"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Happy Valentine's Day",
+   "body": "Tell somebody they matter.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": -3,
+   "rows": [".RR.RR....RR.RR.", ".RRRRR....RRRRR.", "..RRR......RRR..", "...R........R...", "...w........w...", "..PPPPPPPPPPPP.."],
+   "colors": {
+    "P": "#ff9dbd",
+    "R": "#e5484d",
+    "w": "#cfd5e2"
+   }
+  }
+ },
+ "art": {
+  "cupid": {
+   "rows": [".........P....", "PP.......PPP..", "NNNNNNNNNPPPP.", "PP.......PPP..", ".........P...."],
+   "colors": {
+    "N": "#a8703f",
+    "P": "#ff9dbd"
+   }
+  },
+  "heart": {
+   "rows": [".RR.RR.", "RPRRRRR", "RPRRRRR", "RRRRRRr", ".RRRRr.", "..RRr..", "...r..."],
+   "colors": {
+    "P": "#ff9dbd",
+    "R": "#e5484d",
+    "r": "#a82c3a"
+   }
+  }
+ }
+}

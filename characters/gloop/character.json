@@ -1,0 +1,56 @@
+{
+ "id": "gloop",
+ "name": "Gloop the Slime",
+ "version": 1,
+ "body": "slime",
+ "scale": 3.1,
+ "colors": {
+  "K": "#17402f",
+  "W": "#ffffff",
+  "C": "#ff9dbb",
+  "G": "#57cf8d"
+ },
+ "blink": {
+  "W": "#57cf8d",
+  "K": "#2f8f5f"
+ },
+ "limbs": {
+  "arm": "#57cf8d",
+  "hand": "#a6f3c4",
+  "leg": "#3fb277",
+  "foot": "#2f8f5f"
+ },
+ "rope": {
+  "style": "goo",
+  "color": "#6fdda0",
+  "length": 70
+ },
+ "tricks": [
+  "climb",
+  "wave",
+  "swing",
+  "split",
+  "catch"
+ ],
+ "head": {
+  "rows": [
+   ".KK...KK.",
+   ".KW...KW.",
+   ".KK...KK.",
+   "C..K.K..C",
+   "...KKK..."
+  ],
+  "x": -4.5,
+  "y": -2.6
+ },
+ "face": {
+  "eye": 1,
+  "mouth": 4,
+  "box": [
+   -7,
+   -6,
+   14,
+   11
+  ]
+ }
+}

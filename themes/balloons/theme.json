@@ -1,0 +1,87 @@
+{
+ "id": "balloons",
+ "name": "Hot Air Balloons",
+ "version": 1,
+ "about": "Small balloons drift up past your work.",
+ "week": 28,
+ "on": "07-14",
+ "regions": ["FR"],
+ "colors": {
+  "back": "#0a1120",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#9cc8ff",
+  "glow": "#3a5f9a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#5b9dff", "#ffffff", "#e5484d"],
+  "gap": 22,
+  "length": 0,
+  "size": 7,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["flagb", "flagw", "flagr"]
+ },
+ "fall": {
+  "images": [],
+  "count": 10,
+  "size": [3, 7],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.25,
+  "colors": ["#ffffff"]
+ },
+ "toy": {
+  "do": "rise",
+  "item": "airship",
+  "colors": ["#ff9340", "#ffffff", "#5b9dff"],
+  "count": 6,
+  "size": 1.0
+ },
+ "burst": {
+  "colors": ["#5b9dff", "#ffffff", "#e5484d"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": -2,
+   "rows": [".....b........", "..BBBBBBBBBB..", ".BBBBBBBBBBBB.", "BBBBBBBBBBBBB.", "..bbbbbbbbbb.."],
+   "colors": {
+    "B": "#5b9dff",
+    "b": "#2f5fb8"
+   }
+  }
+ },
+ "art": {
+  "airship": {
+   "rows": ["..RRWWRR..", ".RRRWWRRR.", "RRRWWWWRRR", "RRRWWWWRRR", ".RRWWWWRR.", "..RRWWRR..", "...k..k...", "...NNNN...", "...NNNN..."],
+   "colors": {
+    "N": "#a8703f",
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "k": "#5b566b"
+   }
+  },
+  "flagb": {
+   "rows": ["BBBBB", "BBBBB", ".BBB.", ".BBB.", "..B.."],
+   "colors": {
+    "B": "#5b9dff"
+   }
+  },
+  "flagr": {
+   "rows": ["RRRRR", "RRRRR", ".RRR.", ".RRR.", "..R.."],
+   "colors": {
+    "R": "#e5484d"
+   }
+  },
+  "flagw": {
+   "rows": ["WWWWW", "WWWWW", ".WWW.", ".WWW.", "..W.."],
+   "colors": {
+    "W": "#ffffff"
+   }
+  }
+ }
+}

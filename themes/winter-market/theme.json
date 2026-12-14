@@ -1,0 +1,97 @@
+{
+ "id": "winter-market",
+ "name": "Winter Market",
+ "version": 1,
+ "about": "Marshmallows hop into the cocoa.",
+ "week": 50,
+ "colors": {
+  "back": "#100a07",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#f5b98a",
+  "glow": "#5c3420"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#e5484d", "#ffd35c"],
+  "gap": 36,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["mug", "star3"]
+ },
+ "fall": {
+  "images": ["flake"],
+  "count": 24,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "mug",
+  "item": "mallow",
+  "with": "mug",
+  "colors": ["#ffffff", "#b9825a"],
+  "count": 5
+ },
+ "burst": {
+  "colors": ["#e5484d", "#ffd35c"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 4,
+   "y": -3,
+   "rows": [".....TTT.....", "....TWWWT....", "...nNNNNNn...", "..NNTNNTNNN..", ".NTNNTNNTNNN.", ".WWWWWWWWWWW."],
+   "colors": {
+    "N": "#a8703f",
+    "T": "#f0cf9c",
+    "W": "#ffffff",
+    "n": "#6b432a"
+   }
+  },
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["NTNTNTNTNTNTNT", "TNTNTNTNTNTNTN", ".........NTN..", ".........TNT.."],
+   "colors": {
+    "N": "#a8703f",
+    "T": "#f0cf9c"
+   }
+  }
+ },
+ "art": {
+  "flake": {
+   "rows": ["...W...", ".W.W.W.", "..WWW..", "WWWWWWW", "..WWW..", ".W.W.W.", "...W..."],
+   "colors": {
+    "W": "#ffffff"
+   }
+  },
+  "mallow": {
+   "rows": [".WWWWW.", "WWWWWWw", "WKWWKWw", "WWKKWWw", "WWWWWWw", ".wwwww."],
+   "colors": {
+    "K": "#2a2233",
+    "W": "#ffffff",
+    "w": "#cfd5e2"
+   }
+  },
+  "mug": {
+   "rows": [".WW.WW.WW..", "RRRRRRRRR..", "RRRRRRRRRRR", "RRRWWWRRR.R", "RRRWWWRRR.R", "RRRRRRRRRRR", ".RRRRRRR...", ".rrrrrrr..."],
+   "colors": {
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "r": "#a82c3a"
+   }
+  },
+  "star3": {
+   "rows": ["..Y..", "YYYYY", ".YWY.", "YY.YY"],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

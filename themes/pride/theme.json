@@ -1,0 +1,65 @@
+{
+ "id": "pride",
+ "name": "Pride",
+ "version": 1,
+ "about": "A rainbow to slide down.",
+ "week": 23,
+ "colors": {
+  "back": "#0a0810",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ff9ad1",
+  "glow": "#5a2a8a"
+ },
+ "hang": {
+  "shape": "flag",
+  "colors": ["#e5484d", "#ff9340", "#ffd35c", "#5fbf5a", "#5b9dff", "#a78bfa"],
+  "gap": 22,
+  "length": 0,
+  "size": 9,
+  "cable": "#55503f",
+  "twinkle": true
+ },
+ "fall": {
+  "images": ["heart"],
+  "count": 12,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "ribbon",
+  "item": "heart",
+  "colors": ["#e5484d", "#ff9340", "#ffd35c", "#5fbf5a", "#5b9dff", "#a78bfa"]
+ },
+ "burst": {
+  "colors": ["#e5484d", "#ff9340", "#ffd35c", "#5fbf5a", "#5b9dff", "#a78bfa"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": 0,
+   "rows": ["RRRRRRRRRRRRRR", "OOOOOOOOOOOOOO", "YYYYYYYYYYYYYY", "GGGGGGGGGGGGGG", "BBBBBBBBBBBBBB"],
+   "colors": {
+    "B": "#5b9dff",
+    "G": "#5fbf5a",
+    "O": "#ff9340",
+    "R": "#e5484d",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "heart": {
+   "rows": [".RR.RR.", "RPRRRRR", "RPRRRRR", "RRRRRRr", ".RRRRr.", "..RRr..", "...r..."],
+   "colors": {
+    "P": "#ff9dbd",
+    "R": "#e5484d",
+    "r": "#a82c3a"
+   }
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "id": "midsummer",
+ "name": "Midsummer",
+ "version": 1,
+ "about": "Dandelion seeds and flower crowns.",
+ "week": 25,
+ "on": "06-21",
+ "regions": ["SE", "FI", "NO", "DK", "EE", "LV"],
+ "colors": {
+  "back": "#0d0d05",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffe066",
+  "glow": "#7a6a14"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ffffff", "#ffd35c"],
+  "gap": 30,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["daisy"]
+ },
+ "fall": {
+  "images": ["seed"],
+  "count": 18,
+  "size": [5, 11],
+  "speed": [8, 18],
+  "sway": 20,
+  "spin": 20,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "swarm",
+  "item": "seed",
+  "colors": ["#ffffff", "#ffe066"],
+  "count": 16,
+  "size": 1.0
+ },
+ "burst": {
+  "colors": ["#ffffff", "#ffd35c"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": 0,
+   "rows": [".P..W..Y..W..P.", "PYPWYWYOYWYWPYP", "GPGGWGGYGGWGGPG", ".GGGGGGGGGGGGG."],
+   "colors": {
+    "G": "#5fbf5a",
+    "O": "#ff9340",
+    "P": "#ff9dbd",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "daisy": {
+   "rows": ["...W...", ".W.W.W.", "..YYY..", "WWYYYWW", "..YYY..", ".W.W.W.", "...W..."],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  },
+  "seed": {
+   "rows": ["W.W.W", ".WWW.", "W.W.W", "..w..", "..w..", "..w..", "..n.."],
+   "colors": {
+    "W": "#ffffff",
+    "n": "#6b432a",
+    "w": "#cfd5e2"
+   }
+  }
+ }
+}

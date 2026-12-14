@@ -1,0 +1,96 @@
+<p align="center"><img src="website/assets/icon.png" width="84" alt=""></p>
+<h1 align="center">Drift</h1>
+<p align="center">A notch for the top of your Windows PC or Mac.<br>Music, timers, files and Claude alerts, with a cat inside and someone hanging from it.</p>
+
+<p align="center"><img src="media/notch.webp" width="820" alt="The notch opens to a music player, closes again, and a second notch slides out beside it"></p>
+
+Everything you see here was recorded from the app itself.
+
+## Download
+
+Get the newest version from [Releases](../../releases/latest).
+
+| Computer | File |
+| --- | --- |
+| Windows 10 or 11, 64-bit | `Drift-Windows-x64.zip` |
+| Mac with Apple silicon | `Drift-Apple-Silicon.zip` (preview) |
+| Mac with Intel | `Drift-Intel.zip` (preview) |
+| Chrome or Edge, for live video | `Drift-Browser.zip` |
+
+**Windows:** unzip the whole folder and open `Drift.exe`. Windows may show a blue notice because the app is not signed. Choose More info, then Run anyway.
+
+**Mac:** unzip, then Control-click Drift and choose Open. The Mac versions are put together on Windows. They have not been tested on a real Mac and are not signed by Apple.
+
+## What it does
+
+### A second notch when something needs you
+
+<img src="media/second-notch.webp" width="820" alt="A second notch asks to run a command. The pointer clicks Allow and it folds away">
+
+When a Claude Code session finishes, or asks to run a command, a second notch slides out beside the first. You can read the command and answer it there. Switch it on in Settings, Activity, Connect. Drift adds its own entries to your Claude settings file, keeps a backup, and removes them again when you disconnect.
+
+### Hover and it opens
+
+- **Music** from any player that talks to your system, with cover art, lyrics and a progress bar you can drag
+- **Focus** timers, a stopwatch, water and break reminders
+- **Tasks, notes, calendar** and weather for the next five days
+- **Shelf**: drop files on the notch, drag them out later, or zip them
+- **Clipboard history**, off until you switch it on
+- **Live video**: a small preview of a window or a browser tab while you work
+- **Every display**: one notch on each, or only on the ones you choose
+
+### It looks different every week
+
+<img src="media/themes.webp" width="720" alt="The notch changes from Lunar New Year to Cherry Blossom, Holi, Halloween, Diwali and Christmas">
+
+There are 54 themes for the year and two for rain and night. Drift picks one by the date, your region and the weather. Festivals that move, like Diwali, Holi, Eid, Lunar New Year and Mid-Autumn, have their dates worked out until 2045. Local custom can differ by a day.
+
+You decide how much of this you want. Keep one theme all year, try any week, choose the outfits yourself, or switch it off. Chill Mode calms everything down while you are in a fullscreen app.
+
+### Someone hangs around up there
+
+<img src="media/characters.jpg" width="820" alt="Eleven pixel art characters hang from ropes">
+
+Eleven characters hang from the notch and six more visit on their festivals. You can grab them and throw them. Each has its own habits: Moko ties up intruders, Nyx chases a laser dot, the snowman throws snowballs at your pointer, and Orbit loses gravity now and then.
+
+<img src="media/moko.webp" width="720" alt="Moko the gecko catches an intruder with its line, drops down, and climbs back up">
+
+## Settings
+
+Right-click the notch and choose Settings. You can change the time format, date style, size, corners, colours, speed, bounce, what the closed notch shows, which tabs you see and how often Drift looks for updates.
+
+## Privacy
+
+There is no account and no telemetry. Notes, tasks and clipboard stay on your computer. Drift goes online only for these:
+
+| What | Where | When |
+| --- | --- | --- |
+| Weather | Open-Meteo | After you choose a city |
+| Missing cover art | Apple's public music search | When a song has no picture and the option is on |
+| Lyrics | LRCLIB | When you open lyrics |
+| Updates and themes | GitHub | On the schedule you choose, or never |
+
+## Build it yourself
+
+Drift is Python 3.12 and Qt. To run it from source:
+
+```
+cd app
+python -m pip install -r requirements.txt
+python drift.py
+```
+
+| Folder | What is in it |
+| --- | --- |
+| `app/` | The app. [User guide](app/README.md) |
+| `themes/` | Weekly themes. [How to make one](themes/README.md) |
+| `characters/` | Characters that hang from the notch. [How to make one](characters/README.md) |
+| `extension/` | The Chrome and Edge extension for live video |
+| `website/` | The website |
+| `build/` | Recording, testing and packaging. [How to publish](PUBLISHING.md) |
+
+## Credits
+
+Icons by [Phosphor](https://phosphoricons.com) and text set in DM Sans. The characters, sounds and sprites are original. The two background pictures were made with an image generator. Licences for Qt, Python and the rest are in [NOTICE.txt](build/NOTICE.txt).
+
+<p align="center">Made with ❤️ by Vijay</p>

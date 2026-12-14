@@ -1,0 +1,95 @@
+{
+ "id": "earth-day",
+ "name": "Earth Day",
+ "version": 1,
+ "about": "Old paper turns into small trees.",
+ "week": 16,
+ "on": "04-22",
+ "colors": {
+  "back": "#060f08",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#8fd873",
+  "glow": "#245c2c"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#5fbf5a", "#bdf08f"],
+  "gap": 30,
+  "length": 5,
+  "size": 7,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["leafg"]
+ },
+ "fall": {
+  "images": ["paper", "leafg"],
+  "count": 14,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "grow",
+  "item": "tree",
+  "colors": ["#8fd873", "#ffffff"],
+  "water": "#9ad7ff",
+  "count": 3
+ },
+ "burst": {
+  "colors": ["#5fbf5a", "#bdf08f"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "It is Earth Day",
+   "body": "One light off, one walk more.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": 0,
+   "rows": [".P..W..Y..W..P.", "PYPWYWYOYWYWPYP", "GPGGWGGYGGWGGPG", ".GGGGGGGGGGGGG."],
+   "colors": {
+    "G": "#5fbf5a",
+    "O": "#ff9340",
+    "P": "#ff9dbd",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "leafg": {
+   "rows": ["..GGg", ".GGGg", "GGLGg", "GLGGg", "gGgg.", "g...."],
+   "colors": {
+    "G": "#5fbf5a",
+    "L": "#bdf08f",
+    "g": "#37803f"
+   }
+  },
+  "paper": {
+   "rows": ["WWWWW.", "WkkkWW", "WWWWWW", "WkkkkW", "WWWWWW", "WkkWWW", "WWWWWW"],
+   "colors": {
+    "W": "#ffffff",
+    "k": "#5b566b"
+   }
+  },
+  "tree": {
+   "rows": ["....GGG....", "..GGGLGGG..", ".GGLGGGGGG.", "GGGGGGLGGGG", "GGLGGGGGGLG", ".GGGGNGGGG.", "....NNN....", ".....N.....", "..OOOOOOO..", "...OOOOO...", "...ooooo..."],
+   "colors": {
+    "G": "#5fbf5a",
+    "L": "#bdf08f",
+    "N": "#a8703f",
+    "O": "#ff9340",
+    "o": "#cf6a22"
+   }
+  }
+ }
+}

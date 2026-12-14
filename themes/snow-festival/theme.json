@@ -1,0 +1,80 @@
+{
+ "id": "snow-festival",
+ "name": "Snow Festival",
+ "version": 1,
+ "about": "Chip by chip a snow bear appears.",
+ "week": 6,
+ "regions": ["JP"],
+ "colors": {
+  "back": "#070c14",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#9fdcff",
+  "glow": "#2a5b8a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#cfeaff", "#9fdcff"],
+  "gap": 30,
+  "length": 5,
+  "size": 7,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["icicle", "flake"]
+ },
+ "fall": {
+  "images": ["flake"],
+  "count": 28,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "build",
+  "item": "bear",
+  "colors": ["#ffffff", "#bfe3ff"],
+  "size": 1.5
+ },
+ "burst": {
+  "colors": ["#cfeaff", "#9fdcff"],
+  "count": 80
+ },
+ "outfit": {
+  "face": {
+   "x": 2,
+   "y": 6,
+   "rows": ["OOOOOOOOOOOOOOOO", ".CCCCCCCCCCCCCC.", ".CWWCCCCCCWWCCC.", ".CWCCCCCCCWCCCC.", "OOOOOOOOOOOOOOOO"],
+   "colors": {
+    "C": "#63e0e8",
+    "O": "#ff9340",
+    "W": "#ffffff"
+   }
+  }
+ },
+ "art": {
+  "bear": {
+   "rows": ["..WW.....WW..", "..WWWWWWWWW..", "..WCWWWWWCW..", "..WWWKKKWWW..", ".CWWWWWWWWWC.", "CWWWWWWWWWWWC", "CWWCWWWWWCWWC", "CWWCWWWWWCWWC", ".CWWWWWWWWWC.", ".CCCCCCCCCCC."],
+   "colors": {
+    "C": "#63e0e8",
+    "K": "#2a2233",
+    "W": "#ffffff"
+   }
+  },
+  "flake": {
+   "rows": ["...W...", ".W.W.W.", "..WWW..", "WWWWWWW", "..WWW..", ".W.W.W.", "...W..."],
+   "colors": {
+    "W": "#ffffff"
+   }
+  },
+  "icicle": {
+   "rows": ["AAAAA", "WCCCA", "WCCA.", ".WCA.", ".WCA.", ".WC..", "..C..", "..C.."],
+   "colors": {
+    "A": "#b9c2cf",
+    "C": "#63e0e8",
+    "W": "#ffffff"
+   }
+  }
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "id": "carnival",
+ "name": "Carnival",
+ "version": 1,
+ "about": "Feathers, confetti and a samba on the dock.",
+ "week": 8,
+ "regions": ["BR", "PT", "ES", "TT"],
+ "dates": ["2026-02-17", "2027-02-09", "2028-02-29", "2029-02-13", "2030-03-05", "2031-02-25", "2032-02-10", "2033-03-01", "2034-02-21", "2035-02-06", "2036-02-26", "2037-02-17", "2038-03-09", "2039-02-22", "2040-02-14", "2041-03-05", "2042-02-18", "2043-02-10", "2044-03-01", "2045-02-21"],
+ "colors": {
+  "back": "#0a0712",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffcf4a",
+  "glow": "#7a1f78"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#63e0e8", "#ee4fa5", "#ffd35c"],
+  "gap": 34,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["feather", "maraca"]
+ },
+ "fall": {
+  "images": [],
+  "count": 30,
+  "size": [3, 6],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 180,
+  "alpha": 0.5,
+  "colors": ["#ee4fa5", "#ffd35c", "#63e0e8", "#5fbf5a"]
+ },
+ "toy": {
+  "do": "dance",
+  "item": "maraca",
+  "colors": ["#ee4fa5", "#ffd35c", "#63e0e8", "#5fbf5a"],
+  "count": 14
+ },
+ "burst": {
+  "colors": ["#63e0e8", "#ee4fa5", "#ffd35c"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": -4,
+   "rows": ["...C..M..Y..G...", "..CC.MMM.YY.GG..", ".CCCMMMMMYYYGGG.", ".CCBMMmMMYyYGGg.", "..CBMMmMMYyYGg..", "..YYYYWYYWYYYY..", "..YMYYMYYMYYMY.."],
+   "colors": {
+    "B": "#5b9dff",
+    "C": "#63e0e8",
+    "G": "#5fbf5a",
+    "M": "#ee4fa5",
+    "W": "#ffffff",
+    "Y": "#ffd35c",
+    "g": "#37803f",
+    "m": "#a82a74",
+    "y": "#dd9f2c"
+   }
+  }
+ },
+ "art": {
+  "feather": {
+   "rows": ["...C.", "..CCB", ".CCBB", "CCPBb", "CPBBb", "CPBb.", ".WB..", "..W..", "...W."],
+   "colors": {
+    "B": "#5b9dff",
+    "C": "#63e0e8",
+    "P": "#ff9dbd",
+    "W": "#ffffff",
+    "b": "#2f5fb8"
+   }
+  },
+  "maraca": {
+   "rows": ["..YYY..", ".YRYRY.", ".YYRYY.", ".YRYRY.", "..YYY..", "...N...", "...N...", "...N...", "...N..."],
+   "colors": {
+    "N": "#a8703f",
+    "R": "#e5484d",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

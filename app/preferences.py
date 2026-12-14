@@ -1,0 +1,256 @@
+"""Settings window."""
+from island import *
+from controls import *
+import relay,updater,random
+from PySide6.QtWidgets import QScrollArea,QStackedWidget
+modes=['All displays','Primary only','Follow pointer','Follow active window','Custom']
+slots=['Time','Date','Weather','Battery','Water','Processor','Memory','Volume','Next task','Companion','Music bars','Nothing']
+accents={'Mint':'#85e6ca','Tangerine':'#ffa274','Lavender':'#c7b0ff','Sky':'#79bfff','Rose':'#ff9fb5','Lemon':'#f2dc7a','White':'#ffffff'}
+pages=[('General','Setup'),('Time and date','Clock'),('Notch','Tools'),('Appearance','Palette'),('Activity','Alerts'),('Features','Apps'),
+    ('Displays','Screen'),('Companion','Paw'),('Wellbeing','Wellbeing'),('About','Info')]
+class Preferences(QWidget):
+    def __init__(self,h,index=0):
+        super().__init__()
+        self.h=h;o=self.o=h.o
+        self.setWindowTitle('Drift settings');self.setWindowIcon(h.icon)
+        area=(h.app.screenAt(QCursor.pos()) or h.app.primaryScreen()).availableGeometry()
+        self.setMinimumSize(720,460);self.resize(min(868,area.width()-40),min(664,area.height()-60))
+        self.setObjectName('prefs')
+        self.setStyleSheet(f"""#prefs,#page,QStackedWidget,QScrollArea{{background:{PAGE};border:none}}
+        QLabel{{color:{TEXT};background:transparent}} QToolTip{{background:#222226;color:white;border:1px solid #3a3a40;padding:4px}}
+        QListView{{background:#26262a;border:1px solid #3a3a40;border-radius:13px;outline:none;padding:5px 0}}
+        QScrollBar:vertical{{background:transparent;width:9px;margin:6px 2px 6px 0}} QScrollBar::handle:vertical{{background:#38383e;border-radius:3px;min-height:36px}}
+        QScrollBar::handle:vertical:hover{{background:#4c4c54}} QScrollBar::add-line,QScrollBar::sub-line,QScrollBar::add-page,QScrollBar::sub-page{{height:0;background:transparent}}""")
+        self.match()
+        out=QHBoxLayout(self);out.setContentsMargins(14,16,0,0);out.setSpacing(6)
+        side=QVBoxLayout();out.addLayout(side);self.nav=Nav(pages);side.addWidget(self.nav);side.addStretch();side.addWidget(Credit(),0,Qt.AlignLeft);side.addSpacing(14)
+        self.stack=QStackedWidget();out.addWidget(self.stack,1)
+        for name,_ in pages:getattr(self,'page_'+name.split()[0].lower())(name)
+        self.nav.picked.connect(self.turn)
+        at=next((j for j,(k,_) in enumerate(pages) if k==index),0) if isinstance(index,str) else index
+        self.nav.select(at,True)
+    def showEvent(self,e):
+        super().showEvent(e)
+        try:native.dark_title(self)
+        except Exception:pass
+    def match(self):
+        Look.accent=next(iter(self.h.windows.values())).accent() if self.h.windows else '#85e6ca';Look.motion=self.o['motion']
+    def turn(self,j):
+        """New page rises into place."""
+        self.stack.setCurrentIndex(j);page=self.stack.currentWidget();body=page.widget()
+        page.verticalScrollBar().setValue(0)
+        if not Look.motion or not self.isVisible():return
+        s=Spring(26);s.to=0.;clock=QTimer(page,timerType=Qt.PreciseTimer);last=[time.perf_counter()]
+        def frame():
+            now=time.perf_counter();s.step(min(.034,now-last[0]),'soft');last[0]=now
+            try:body.move(0,round(s.v)-page.verticalScrollBar().value())
+            except RuntimeError:clock.stop();return
+            if not s.moving:clock.stop();clock.deleteLater()
+        clock.timeout.connect(frame);clock.start(8);frame()
+    # building blocks
+    def page(self,title,sub=''):
+        scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        body=QWidget();body.setObjectName('page');scroll.setWidget(body);self.stack.addWidget(scroll)
+        self.column=QVBoxLayout(body);self.column.setContentsMargins(22,6,24,28);self.column.setSpacing(12)
+        head=QLabel(title);head.setStyleSheet('font-size:26px;font-weight:700;padding:2px 0 4px');f=head.font();self.column.addWidget(head);self.column.addStretch()
+        if sub:self.say(sub)
+    def put(self,w):self.column.insertWidget(self.column.count()-1,w);return w
+    def say(self,text):
+        a=QLabel(text);a.setWordWrap(True);a.setStyleSheet(f'color:{MUTED};font-size:12px;padding:0 2px 2px');return self.put(a)
+    def card(self,title=''):
+        if title:
+            a=QLabel(title);a.setStyleSheet('font-size:13px;font-weight:600;padding:8px 2px 0');self.put(a)
+        self.group=self.put(Card());return self.group
+    def set(self,k,v):self.h.change(k,v);self.match();self.update();[a.update() for a in self.findChildren(Moving)]
+    def switch(self,name,k,hint='',fn=None):
+        b=Switch(bool(self.o[k]));b.toggled.connect(fn or (lambda v:self.set(k,v)));self.group.add(name,b,hint);return b
+    def pick(self,name,k,choices,hint='',fn=None,stack=False):
+        b=Choice(choices,self.o[k]);b.picked.connect(fn or (lambda v:self.set(k,v)));self.group.add(name,b,hint,stack);return b
+    def segments(self,name,k,choices,hint='',stack=False):
+        b=Segments(choices,self.o[k]);b.picked.connect(lambda v:self.set(k,v));self.group.add(name,b,hint,stack);return b
+    def slide(self,name,k,low,high,step=1,unit='',hint=''):
+        b=Slider(low,high,self.o[k],step,unit);b.moved.connect(lambda v:self.set(k,v));self.group.add(name,b,hint);return b
+    def number(self,name,k,low,high,step=1,unit='',zero='',hint=''):
+        b=Stepper(low,high,self.o[k],step,unit,zero);b.moved.connect(lambda v:self.set(k,v));self.group.add(name,b,hint);return b
+    def button(self,name,text,fn,hint='',prime=False,danger=False):
+        b=Press(text,prime,danger);b.clicked.connect(fn);b.row=self.group.add(name,b,hint);return b
+    # pages
+    def page_general(self,title):
+        self.page(title)
+        self.card()
+        self.switch('Open when I hover','hover');self.number('Wait before opening','dwell',80,1600,20,' ms');self.number('Stay open after I leave','delay',200,4000,100,' ms')
+        self.switch('Open with '+('Ctrl + Alt + D' if WIN else 'the menu bar icon'),'hotkey','Works from any app.' if WIN else 'Global shortcuts are available on Windows for now.')
+        self.card()
+        if native.autostart() is not None:
+            b=Switch(bool(native.autostart()))
+            def start(v):
+                try:native.autostart(v)
+                except OSError:b.setChecked(not v)
+            b.toggled.connect(start);self.group.add('Start when I sign in',b)
+        self.switch('Hide in fullscreen apps','fullscreen');self.switch('Quiet mode','quiet','Silences reminders and app notices. Permission requests still come through.')
+        self.switch('Show microphone and camera use','sensors','A small dot appears in the notch while an app is listening or watching.')
+        self.card('Handy gestures')
+        for a,b in (('Pull the notch down','Opens it. Pull further to move it somewhere else.'),('Scroll on the notch','Changes the volume. Hold Shift for brightness.'),('Drop files on the notch','Parks them in the Shelf.'),('Right-click','Shows placement and quick actions.')):self.group.add(a,None,b)
+        self.card();self.button('Quit Drift','Quit',QApplication.quit,danger=True)
+    def page_time(self,title):
+        self.page(title);now=dt.datetime.now();o=self.o
+        self.card('Time')
+        self.segments('Format','clock24',[(True,now.strftime('%H:%M')),(False,now.strftime('%I:%M').lstrip('0')+now.strftime(' %p'))])
+        self.switch('Show seconds','seconds');self.switch('Show AM and PM','ampm','Used with the 12-hour format.')
+        self.card('Date')
+        self.pick('Style','datefmt',[(k,now.strftime(v)) for k,v in dates.items()]);self.segments('Week starts on','weekstart',['Monday','Sunday'])
+        self.card('Weather');self.segments('Temperature','unit',[('Celsius','°C'),('Fahrenheit','°F')])
+        city=Press(o['city'] or 'Choose a city');self.group.add('City',city,'Forecasts come from Open-Meteo.')
+        def ask():
+            i=self.h.current()
+            if i:self.h.studio.action(i,'City',0);city.setText(o['city'] or 'Choose a city')
+        city.clicked.connect(ask)
+    def page_notch(self,title):
+        self.page(title,'Changes show on your real notch straight away.')
+        self.card('What it shows when idle')
+        for k,name in (('left','Left'),('center','Middle'),('right','Right')):self.pick(name,k,slots)
+        self.card('Size and shape')
+        self.slide('Width','idlew',150,360,2,' px');self.slide('Height','idleh',28,48,1,' px');self.slide('Corner roundness','corner',12,42,1);self.slide('Overall size','scale',75,160,5,'%')
+        self.segments('Attach to the top','style',[('Docked','Attached'),('Floating','Floating')]);self.switch('Curved shoulders','shoulders','Blends the notch into the edge of the screen.')
+        self.card('Small activities')
+        self.switch('Show the song while music plays','musicPill');self.switch('Show the timer while it runs','timerPill')
+        self.card('Tabs')
+        chips=Chips(tabs[1:],self.o['tabs']);chips.changed.connect(lambda v:self.set('tabs',v));self.group.add('Visible tabs',chips,'Home is always there.',True)
+        self.card()
+        def reset():
+            for k in ('left','center','right','idlew','idleh','corner','scale','style','shoulders','musicPill','timerPill','tabs'):self.o[k]=json.loads(json.dumps(defaults[k]))
+            self.set('scale',100);self.h.settings('Notch')
+        self.button('Start over','Reset notch',reset,'Puts this page back to how Drift came.')
+    def page_appearance(self,title):
+        self.page(title)
+        self.card('Colour')
+        self.pick('Theme','theme',list(themes))
+        sw=Swatches(accents,self.o['accent'],self.o['accentc'])
+        def paint(k,c):self.o['accentc']=c;self.set('accent',k)
+        sw.picked.connect(paint);self.group.add('Accent',sw,'Used with the Dark theme.',True)
+        self.slide('Opacity','opacity',50,100,5,'%');self.switch('Shadow','shadow');self.switch('Glow from album art','glow')
+        self.card('Weekly themes');packs=self.h.packs;now=dt.datetime.now();key=lambda a:a.name
+        self.theme=self.pick('Show','season',[('Automatic','A new one every week'),('Off','None')]+[(a.id,a.name) for a in sorted((a for a in packs.all.values() if a.colors),key=key)],' ',self.season)
+        self.seasonnote=self.group.box.itemAt(self.group.box.count()-1).widget().note
+        rows=[a for a in packs.all.values() if a.colors];order=lambda a:packs.days(a,now.date())[0] or now.date().replace(month=12,day=31);rows.sort(key=order)
+        at=packs.week(now.date())[2];self.year=Year(rows,rows.index(at) if at in rows else -1);self.group.add(f'All of {now:%Y}',self.year,'Pick a tile, try it on, and keep it if you like it. The dot marks this week.',True)
+        box=QWidget();line=QHBoxLayout(box);line.setContentsMargins(0,0,0,0);line.setSpacing(8);self.tryon=Press('Try it on',True);self.keep=Press('Keep it');line.addWidget(self.tryon);line.addWidget(self.keep);self.chosen=self.group.add(' ',box,' ')
+        def show(j):
+            a=rows[j];l,r=packs.days(a,now.date());when=(f'{l.day} {l:%B} to {r.day} {r:%B}. ' if l else '');self.chosen.title.setText(a.name);self.chosen.note.setText(when+a.about)
+        self.year.picked.connect(show);show(self.year.at)
+        def wear():
+            packs.preview(rows[self.year.at]);i=next((i for i in self.h.windows.values() if i.scr==self.h.app.primaryScreen()),None)
+            if i and i.isVisible():i.showpanel('Home');i.leaveAt=time.time()+7
+        self.tryon.clicked.connect(wear);self.keep.clicked.connect(lambda:self.theme.setCurrentIndex(next(j for j,a in enumerate(self.theme.choices) if a[0]==rows[self.year.at].id)))
+        from PySide6.QtCore import QLocale
+        lands=sorted(((k,QLocale.territoryToString(QLocale.codeToTerritory(k))) for k in sorted({r for a in packs.all.values() for r in a.regions}|{'GB','CA','AU','NZ','ZA','NG','KE','PL','GR','UA','AR','CL','CO','PE'})),key=lambda r:r[1])
+        home=QLocale.territoryToString(QLocale.system().territory());self.pick('Festivals from','region',[('Automatic',f'My region ({home})')]+lands,'When two festivals fall in one week, the one from here comes first.',lambda v:(self.set('region',v),packs.plans.clear(),packs.refresh(True),self.seasontext()))
+        relook=lambda k:lambda v:(self.set(k,v),packs.refresh(True))
+        self.switch('Rain when it rains','rainlook','Follows the weather of the city you set. Only with a new theme every week.',relook('rainlook'));self.switch('Stars after sunset','nightlook','',relook('nightlook'))
+        self.switch('Get new themes from GitHub','themeSync','Pictures and colours only. A theme can never run code.')
+        party=self.button('Celebrate','Confetti',packs.celebrate,'Try the effect of the current theme.');self.party=party;self.seasontext()
+        self.card('Motion')
+        self.switch('Animate','motion','Turn off for instant changes and still artwork.')
+        self.segments('Speed','speed',['Relaxed','Normal','Fast']);self.segments('Bounce','bounce',['None','Subtle','Playful'])
+        self.switch('Grow under the pointer','grow')
+    def season(self,v):
+        self.set('season',v)
+        if v!='Off':self.o['seasonSkip']=''
+        p=self.h.packs;p.trial=None;p.refresh(True);self.match();self.seasontext();[a.update() for a in self.findChildren(Moving)]
+    def seasontext(self):
+        p=self.h.packs;a=p.now;auto=self.o['season']=='Automatic';text='The notch keeps its plain colours.' if not a else f'{a.name} stays on until you change it.'
+        if auto:
+            day=dt.date.today();l,r,_=p.week(day);b=p.week(r+dt.timedelta(1))[2];text=(f'{a.name} until {r:%A}, {r.day} {r:%B}.' if a else 'Skipped this week.')+(f' Then {b.name}.' if b else '')
+        self.seasonnote.setText(text);self.party.row.setVisible(bool(a and a.burst))
+    def page_activity(self,title):
+        self.page(title,'A second notch slides out of the first when something finishes or needs you.')
+        h=self.h
+        self.card('Claude Code')
+        b=Press('');row=self.group.add('Connection',b,' ');said=row.note
+        def state(text=''):
+            on=relay.connected();b.setText('Disconnect' if on else 'Connect');b.prime=not on;b.update()
+            said.setText(text or ('Connected. Drift hears when a session finishes or asks for something.' if on else 'Adds three hooks to your Claude settings file and saves a backup first. Nothing leaves this computer.'))
+        def link():
+            try:relay.connect(not relay.connected());state()
+            except (OSError,ValueError):state('The Claude settings file could not be read, so nothing was changed.')
+        b.clicked.connect(link);state()
+        self.switch('Show finished sessions and requests','claude','You can allow or deny a request from the notch. Drift never answers by itself.')
+        self.card('Other apps')
+        self.switch('Codex','codex','Shows finished runs from its local session logs.')
+        self.switch('App notifications','alerts','Shows new notifications from any app. Windows may ask for access.' if WIN else 'Reads visible notification banners. Needs Accessibility access.');self.switch('Group repeats','quietFeed')
+        self.card('Second notch')
+        self.segments('Place','signalPlace',[('Beside','Beside the notch'),('Below','Below it')],'Beside keeps your windows uncovered.',True)
+        self.segments('Details','signalFold',['Show, then fold','Stay open',('Slim','Slim only')],'Folded notices open again when you point at them.',True)
+        self.number('Keep notices for','signalSecs',4,60,1,' s')
+        self.button('See how it looks','Try it',lambda:h.relay.push(h.Signal('done','Drift','This is the second notch','It folds away after a few seconds. Point at it to read more.',seconds=self.o['signalSecs'])),prime=True)
+    def page_features(self,title):
+        self.page(title);h=self.h
+        self.card('Music');self.switch('Media controls','media');self.switch('Find missing artwork','covers','For players that send no picture. Looks the song name up in Apple\'s public music search.');self.switch('Synced lyrics','lyrics','Sends the song name to LRCLIB when you open lyrics.')
+        self.card('Clipboard and files')
+        self.switch('Clipboard history','clipboard','Stays in memory for up to a day and is never saved to disk.');self.number('Items to keep','limit',1,100);self.switch('Keep the Shelf after quitting','keepFiles')
+        self.card('Computer')
+        self.switch('Battery updates','power');self.switch('System monitor','system');self.switch('Local AI usage','ai','Counts tokens from Claude Code and Codex logs while that panel is open.')
+        self.switch('Local activity file','signals','Lets your own scripts post notices through activity.json in the Drift folder.')
+        self.button('Drift folder','Open',lambda:h.studio.action(h.current(),'Open folder',0))
+    def page_displays(self,title):
+        self.page(title);h=self.h;o=self.o
+        self.card();self.pick('Show on','mode',modes,'Custom uses the displays switched on below.')
+        for s in h.app.screens():
+            name=screen_id(s);self.card(name+('  ·  Primary' if s==h.app.primaryScreen() else ''))
+            b=Switch(name in o['selected']);b.toggled.connect(lambda v,n=name:self.set('selected',[a for a in o['selected'] if a!=n]+([n] if v else [])));self.group.add('Use in Custom',b)
+            c=Segments(['Top','Left','Right','Free'],o['positions'].get(name,['Top'])[0]);c.picked.connect(lambda x,n=name:h.place(n,x,.5,.5 if x!='Top' else 0));self.group.add('Position',c)
+        self.card();self.button('Put every notch back in the middle','Centre all',lambda:(h.change('positions',{}),h.settings('Displays')))
+    def page_companion(self,title):
+        o=self.o;n=min(6,1+o['xp']//10)
+        self.page(title,f"Level {1+o['xp']//10}. {(d:=int((time.time()-o['born'])/86400)+1)} day{'s'*(d>1)} old, {o['meals']} meal{'s'*(o['meals']!=1)}. Every ten friendship points unlock a new colour and hat.")
+        index=lambda k,names:[(j,a) for j,a in enumerate(names)]
+        self.card();self.switch('Show companion','pet');self.segments('Pet','animal',animals,stack=True)
+        self.pick('Colour','fur',index('fur',furs[:n]));self.pick('Hat','hat',hats[:n],'Worn when the outfit has none.');self.pick('Scene','scene',['Plain','Christmas','Autumn','Gaming'])
+        self.card('Hanging character');packs=self.h.packs
+        def choose(v):self.set('character',v);self.h.cast.sync()
+        cast=sorted(packs.cast.values(),key=lambda a:(a.guest,a.name))
+        self.pick('Character','character',[('None','None')]+[(a.id,a.name) for a in cast],'Hangs from the notch on the main display. Drag it, throw it, or tap it for a wave.',choose)
+        self.pick('Outfit','outfit',['With the theme','None']+[(k,n) for k,(n,_) in packs.wardrobe.items()]+[(a.id,a.name) for a in sorted(packs.all.values(),key=lambda a:a.name) if a.outfit],'For the character and the pet.',lambda v:(self.set('outfit',v),packs.refresh(True)))
+        self.segments('Adventures','adventure',['Calm','Normal','Lively'],'How often something happens.',True)
+        self.segments('Chill Mode','chill',['Automatic','Always','Never'],'Nobody lets go of the rope. Automatic means during a focus timer and in fullscreen apps.',True)
+        self.switch('Guests','guests','Some themes bring a visitor, such as a lion dancer for Lunar New Year.')
+        def play():
+            s=self.h.cast.stage
+            if s:s.perform(random.choice((['theme']*2 if packs.now and packs.now.toy else [])+[t for t in s.c.tricks if t not in ('climb','wave','swing')] or ['swing']))
+        self.button('Show me','Play',play,'Plays one adventure now.')
+        self.card('Behaviour');self.switch('Reactions','react');self.switch('Calm personality','calm');self.switch('Notice the current app','notice','Uses only the name of the program in front.')
+        self.switch('Take walks on the desktop','roam');self.number('Time between walks','interval',2,180,1,' min')
+    def page_wellbeing(self,title):
+        self.page(title)
+        self.card('Water');self.number('Remind me every','drink',0,240,5,' min','Off');self.number('Daily glasses','goal',1,24)
+        self.button('Glasses today','Reset',lambda:self.set('water',0))
+        self.card('Breaks');self.number('Stretch every','rest',0,240,5,' min','Off');self.number('Break length','breaklen',1,60,1,' min');self.number('Rest my eyes every','eyes',0,120,5,' min','Off','Look 20 feet away for 20 seconds.')
+        self.card('Focus');self.number('Daily focus goal','focusgoal',5,600,5,' min');self.switch('Pause when I step away','autoPause');self.switch('Start breaks by itself','autoBreak')
+        self.card('Active hours');self.number('From','start',0,23,1,':00');self.number('Until','end',1,24,1,':00');self.switch('Skip reminders while I am away','smart')
+    def page_about(self,title):
+        self.page(title);u=self.h.updater
+        self.card();self.group.add('Drift '+u.version,None,'An independent companion for Windows and macOS. No account, no telemetry. Settings stay on this computer.')
+        self.card('Updates')
+        b=Press('Check now');row=self.group.add('Status',b,' ')
+        def state():
+            s,r=u.state,u.release
+            text={'checking':'Checking GitHub…','found':f"Drift {r['version']} is ready." if r else '','loading':f"Downloading {r['version']}…" if r else '','staged':'Ready to install.','installing':'Installing…','offline':'GitHub could not be reached. Drift will try again.'}.get(s,'')
+            if not u.repo:text='Updates start once Drift has its GitHub repository.'
+            elif not text:text='You have the newest version.' if s=='current' else 'Not checked yet.' if not self.o['checkedAt'] else ''
+            if u.repo and self.o['checkedAt'] and s not in ('checking','loading','installing'):
+                at=dt.datetime.fromtimestamp(self.o['checkedAt']);text+=' Last checked '+('today' if at.date()==dt.date.today() else at.strftime('%d %b').lstrip('0'))+' at '+clocktext(self.o,at,False)+'.'
+            row.note.setText(text.strip());b.prime=s in ('found','staged');b.setText('Update' if b.prime else 'Check now');b.setVisible(bool(u.repo) and s not in ('checking','loading','installing'))
+        def press():
+            if u.state=='found':
+                u.answer('update')
+            elif u.state=='staged':u.install()
+            else:u.check(True)
+            state()
+        b.clicked.connect(press);u.changed.connect(state);self.state=state;state()
+        self.segments('When there is an update','updates',['Ask me','Automatic','Off'],'Ask me shows it in the second notch. Automatic installs it while you are away.',True)
+        self.pick('Check','checkEvery',list(updater.hours))
+        self.put(Credit(15))
+    def closeEvent(self,e):
+        try:self.h.updater.changed.disconnect(self.state)
+        except (RuntimeError,TypeError):pass
+        super().closeEvent(e)

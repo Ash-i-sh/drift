@@ -1,0 +1,104 @@
+{
+ "id": "spring",
+ "name": "Spring and Nowruz",
+ "version": 1,
+ "about": "Seeds go in, hyacinths come up.",
+ "week": 12,
+ "on": "03-20",
+ "regions": ["IR", "AF", "AZ", "KZ", "TJ", "UZ", "TR"],
+ "colors": {
+  "back": "#071008",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#a6e36f",
+  "glow": "#2f6b2c"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#e5484d", "#5fbf5a"],
+  "gap": 30,
+  "length": 5,
+  "size": 7,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["apple", "leafg"]
+ },
+ "fall": {
+  "images": ["petal"],
+  "count": 16,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "grow",
+  "item": "hyacinth",
+  "with": "tulip",
+  "colors": ["#a78bfa", "#ff9dbd", "#ffffff"],
+  "count": 5
+ },
+ "burst": {
+  "colors": ["#e5484d", "#5fbf5a"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": 0,
+   "rows": [".P..W..Y..W..P.", "PYPWYWYOYWYWPYP", "GPGGWGGYGGWGGPG", ".GGGGGGGGGGGGG."],
+   "colors": {
+    "G": "#5fbf5a",
+    "O": "#ff9340",
+    "P": "#ff9dbd",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "apple": {
+   "rows": ["...n...", "..nGG..", ".RRRRR.", "RRWRRRR", "RWRRRRr", "RRRRRRr", ".RRRRr.", "..R.r.."],
+   "colors": {
+    "G": "#5fbf5a",
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "n": "#6b432a",
+    "r": "#a82c3a"
+   }
+  },
+  "hyacinth": {
+   "rows": ["..V..", ".VMV.", "VVVMV", ".VMV.", "VMVVV", ".VVV.", "..G..", "G.G.G", "GGGGG", "..G.."],
+   "colors": {
+    "G": "#5fbf5a",
+    "M": "#ee4fa5",
+    "V": "#a78bfa"
+   }
+  },
+  "leafg": {
+   "rows": ["..GGg", ".GGGg", "GGLGg", "GLGGg", "gGgg.", "g...."],
+   "colors": {
+    "G": "#5fbf5a",
+    "L": "#bdf08f",
+    "g": "#37803f"
+   }
+  },
+  "petal": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ff9dbd",
+    "W": "#ffffff",
+    "p": "#e8588a"
+   }
+  },
+  "tulip": {
+   "rows": ["R.R.R", "RRRRR", "RRRRR", "RRRRr", ".RRr.", "..G..", "G.G.G", "GGGGG", "..G..", "..G.."],
+   "colors": {
+    "G": "#5fbf5a",
+    "R": "#e5484d",
+    "r": "#a82c3a"
+   }
+  }
+ }
+}

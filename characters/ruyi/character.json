@@ -1,0 +1,71 @@
+{
+ "id": "ruyi",
+ "name": "Ruyi the Lion Dancer",
+ "version": 1,
+ "body": "climber",
+ "scale": 3,
+ "colors": {
+  "R": "#e5383b",
+  "Y": "#ffcb47",
+  "W": "#fff8ea",
+  "K": "#2a1a1a",
+  "G": "#38b27a",
+  "P": "#ff8fa3"
+ },
+ "blink": {
+  "K": "#e5383b"
+ },
+ "limbs": {
+  "arm": "#ffcb47",
+  "hand": "#fff8ea",
+  "leg": "#e5383b",
+  "foot": "#ffcb47",
+  "tail": "#ffcb47"
+ },
+ "rope": {
+  "style": "cord",
+  "color": "#ffcb47",
+  "length": 110
+ },
+ "tricks": [
+  "wave",
+  "swing",
+  "dance",
+  "catch"
+ ],
+ "head": {
+  "rows": [
+   "..Y...YYY...Y..",
+   ".YRY.YRRRY.YRY.",
+   ".WRRRRRGRRRRRW.",
+   "WWRWWWRGRWWWRWW",
+   "WRRWKKWRWKKWRRW",
+   "WRRWKKWRWKKWRRW",
+   "WYRRWWRPRWWRRYW",
+   "WYYRRRPPPRRRYYW",
+   "WWYYYYYYYYYYYWW",
+   ".WKWKWKWKWKWKW.",
+   ".WRRRRRRRRRRRW.",
+   "..WWWWWWWWWWW.."
+  ]
+ },
+ "torso": {
+  "x": -4,
+  "y": -7,
+  "rows": [
+   ".YYYYYY.",
+   "RRRYYRRR",
+   "RYRRRRYR",
+   "WWWWWWWW",
+   "RRRRRRRR",
+   ".YRYYRY.",
+   "..WWWW.."
+  ]
+ },
+ "treat": "envelope",
+ "face": {
+  "eye": 4.5,
+  "mouth": 9
+ },
+ "guest": true
+}

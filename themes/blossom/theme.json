@@ -1,0 +1,77 @@
+{
+ "id": "blossom",
+ "name": "Cherry Blossom",
+ "version": 1,
+ "about": "Petals drift, a small shiba tries to catch them.",
+ "week": 13,
+ "regions": ["JP", "KR"],
+ "guest": "kinako",
+ "colors": {
+  "back": "#150a10",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffb3cb",
+  "glow": "#8a3a58"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ff9dbd", "#ffd3e0"],
+  "gap": 30,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["blossom"]
+ },
+ "fall": {
+  "images": ["petal"],
+  "count": 32,
+  "size": [6, 11],
+  "speed": [14, 32],
+  "sway": 18,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "catch",
+  "item": "petal",
+  "colors": ["#ffb3cb", "#ffffff"],
+  "count": 5,
+  "size": 1.1
+ },
+ "burst": {
+  "colors": ["#ff9dbd", "#ffd3e0"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": 1,
+   "rows": ["..PP.......PP..", ".PPYP.....PYPP.", "..PPgGGGGGgPP.."],
+   "colors": {
+    "G": "#5fbf5a",
+    "P": "#ff9dbd",
+    "Y": "#ffd35c",
+    "g": "#37803f"
+   }
+  }
+ },
+ "art": {
+  "blossom": {
+   "rows": ["...PPP...", ".P.PPP.P.", "PPPPpPPPP", "PPPpYpPPP", "PPpYYYpPP", "PPPpYpPPP", ".P.PpP.P.", "...PPP..."],
+   "colors": {
+    "P": "#ff9dbd",
+    "Y": "#ffd35c",
+    "p": "#e8588a"
+   }
+  },
+  "petal": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ff9dbd",
+    "W": "#ffffff",
+    "p": "#e8588a"
+   }
+  }
+ }
+}

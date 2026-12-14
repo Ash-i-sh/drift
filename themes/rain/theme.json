@@ -1,0 +1,35 @@
+{
+ "id": "rain",
+ "name": "Rainy Day",
+ "version": 1,
+ "about": "It is raining outside, so it rains in here.",
+ "week": 0,
+ "when": "rain",
+ "fall": {
+  "images": [],
+  "count": 34,
+  "size": [5, 10],
+  "speed": [150, 230],
+  "sway": 0,
+  "spin": 0,
+  "alpha": 0.55,
+  "colors": ["#8fd0ff", "#6fb4ea"],
+  "streak": true
+ },
+ "burst": {
+  "colors": ["#7cc4ff", "#ffffff"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": -2,
+   "rows": ["....YYYYYY.....", "..YYYYYYYYYY...", "..YYYYYYYYYY...", ".yyyyyyyyyyyy..", "YYYYYYYYYYYYYYY"],
+   "colors": {
+    "Y": "#ffd35c",
+    "y": "#dd9f2c"
+   }
+  }
+ },
+ "art": {}
+}

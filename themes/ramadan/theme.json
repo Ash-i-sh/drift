@@ -1,0 +1,91 @@
+{
+ "id": "ramadan",
+ "name": "Ramadan and Eid al-Fitr",
+ "version": 1,
+ "about": "Lanterns sway while stars fall.",
+ "week": 8,
+ "regions": ["SA", "AE", "EG", "TR", "PK", "BD", "ID", "MY", "MA", "DZ", "JO", "QA", "KW", "OM"],
+ "stars": 30,
+ "dates": ["2026-03-20", "2027-03-10", "2028-02-27", "2029-02-15", "2030-02-05", "2031-01-25", "2032-01-14", "2033-01-03", "2034-12-12", "2035-12-02", "2036-11-20", "2037-11-10", "2038-10-30", "2039-10-19", "2040-10-08", "2041-09-27", "2042-09-16", "2043-09-06", "2044-08-25", "2045-08-15"],
+ "colors": {
+  "back": "#060a1e",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffd98a",
+  "glow": "#2a3f9a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ffd35c", "#63e0e8"],
+  "gap": 38,
+  "length": 5,
+  "size": 9,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["fanous", "moonlamp", "star3"]
+ },
+ "fall": {
+  "images": ["star3"],
+  "count": 18,
+  "size": [3, 8],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 20,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "catch",
+  "item": "star3",
+  "colors": ["#ffd35c", "#ffffff"],
+  "count": 5,
+  "size": 1.2
+ },
+ "burst": {
+  "colors": ["#ffd35c", "#63e0e8"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Eid Mubarak",
+   "body": "A joyful day to you and yours.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["bbbYbbbbbbYbbb", "bYbbbbYbbbbbbb", ".........bbYb.", ".........Yb..."],
+   "colors": {
+    "Y": "#ffd35c",
+    "b": "#2f5fb8"
+   }
+  }
+ },
+ "art": {
+  "fanous": {
+   "rows": ["...Y...", "..YYY..", ".YCYCY.", ".CYCYC.", ".YCWCY.", ".CYCYC.", "..YYY..", "..Y.Y.."],
+   "colors": {
+    "C": "#63e0e8",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  },
+  "moonlamp": {
+   "rows": ["..YYY...", ".YYW....", "YYW.....", "YY......", "YYW.....", ".YYW....", "..YYY..."],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  },
+  "star3": {
+   "rows": ["..Y..", "YYYYY", ".YWY.", "YY.YY"],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "id": "tomatina",
+ "name": "Tomato Week",
+ "version": 1,
+ "about": "Splat. It washes off by itself.",
+ "week": 34,
+ "regions": ["ES"],
+ "colors": {
+  "back": "#140505",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ff7a66",
+  "glow": "#8a1c1c"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#e5484d", "#5fbf5a"],
+  "gap": 32,
+  "length": 5,
+  "size": 7,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["tomato"]
+ },
+ "fall": {
+  "images": ["tomato"],
+  "count": 8,
+  "size": [6, 10],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "toss",
+  "item": "tomato",
+  "colors": ["#e5484d", "#ff6b5e", "#c9303a"],
+  "count": 8
+ },
+ "burst": {
+  "colors": ["#e5484d", "#5fbf5a"],
+  "count": 80
+ },
+ "outfit": {
+  "face": {
+   "x": 2,
+   "y": 6,
+   "rows": ["BBBBBBBBBBBBBBBB", ".CCCCCBBBBCCCCC.", ".CWCCCB..BCWCCC.", "..BBBB....BBBB.."],
+   "colors": {
+    "B": "#5b9dff",
+    "C": "#63e0e8",
+    "W": "#ffffff"
+   }
+  }
+ },
+ "art": {
+  "tomato": {
+   "rows": ["..g.g..", ".RGGGR.", "RWRRRRR", "RRRRRRr", "RRRRRRr", ".RRRRr."],
+   "colors": {
+    "G": "#5fbf5a",
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "g": "#37803f",
+    "r": "#a82c3a"
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Drift Video</title>
+<style>
+body{font:13px/1.5 system-ui;width:276px;background:#101013;color:#fafafa;margin:20px}
+h1{font-size:18px;margin:0}p{color:#b5b6c3}input,button{width:100%;padding:10px 16px;border:0;border-radius:14px;font:inherit;box-sizing:border-box}
+button{cursor:pointer;background:#5fcaff;font-weight:600;color:#07111a;margin-top:10px}
+input{background:#26262b;color:white;letter-spacing:2px}
+</style>
+<h1>Drift Video</h1><p id="msg">Right-click Drift and choose Live video → Pair a browser tab. Enter the code to preview this tab’s playing video.</p>
+<form><input id="code" autocomplete="off" maxlength="12" placeholder="One-time code" aria-label="Pairing code" required pattern="[0-9a-fA-F]{12}"><button>Connect this tab</button></form>
+<button id="stop" hidden>Disconnect video</button>
+<script src="popup.js"></script></html>

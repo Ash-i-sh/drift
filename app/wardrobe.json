@@ -1,0 +1,275 @@
+[
+ {
+  "id": "knit-scarf",
+  "name": "Knitwear",
+  "outfit": {
+   "hat": {
+    "x": 3,
+    "y": -4,
+    "rows": [
+     "......WW......",
+     "......WW......",
+     "....RRRRRR....",
+     "..RRWRRWRRWR..",
+     ".RWRRWRRWRRRR.",
+     ".RRRRRRRRRRRR.",
+     "WWwWWwWWwWWwWW"
+    ],
+    "colors": {
+     "R": "#e5484d",
+     "W": "#ffffff",
+     "w": "#cfd5e2"
+    }
+   },
+   "neck": {
+    "x": 3,
+    "y": 12,
+    "rows": [
+     "RRRWRRRWRRRWRR",
+     "RRRWRRRWRRRWRR",
+     ".........RRW..",
+     ".........RRW.."
+    ],
+    "colors": {
+     "R": "#e5484d",
+     "W": "#ffffff"
+    }
+   }
+  }
+ },
+ {
+  "id": "detective",
+  "name": "Detective",
+  "outfit": {
+   "hat": {
+    "x": 3,
+    "y": -1,
+    "rows": [
+     ".....TTTT.....",
+     "...TtTTtTTt...",
+     "..TTtTTtTTtT..",
+     "..tttttttttt..",
+     "TTTT......TTTT"
+    ],
+    "colors": {
+     "T": "#f0cf9c",
+     "t": "#c99a60"
+    }
+   }
+  }
+ },
+ {
+  "id": "chef",
+  "name": "Chef",
+  "outfit": {
+   "hat": {
+    "x": 3,
+    "y": -3,
+    "rows": [
+     "..WWW.WWW.WW..",
+     ".WWWWWWWWWWWW.",
+     ".WWWWWWWWWWWW.",
+     "..WWWWWWWWWW..",
+     "...wWWwWWwW...",
+     "...WWWWWWWW..."
+    ],
+    "colors": {
+     "W": "#ffffff",
+     "w": "#cfd5e2"
+    }
+   }
+  }
+ },
+ {
+  "id": "crown",
+  "name": "Crown",
+  "outfit": {
+   "hat": {
+    "x": 3,
+    "y": -2,
+    "rows": [
+     ".Y....YY....Y.",
+     ".YY..YYYY..YY.",
+     ".YYYYYYYYYYYY.",
+     ".YRYYYCCYYYRY.",
+     ".yyyyyyyyyyyy."
+    ],
+    "colors": {
+     "C": "#63e0e8",
+     "R": "#e5484d",
+     "Y": "#ffd35c",
+     "y": "#dd9f2c"
+    }
+   }
+  }
+ },
+ {
+  "id": "explorer",
+  "name": "Explorer",
+  "outfit": {
+   "hat": {
+    "x": 3,
+    "y": -2,
+    "rows": [
+     "....TTTTTT....",
+     "...TTTTTTTT...",
+     "...TTTTTTTT...",
+     "...nnnnnnnn...",
+     "TTTTTTTTTTTTTT"
+    ],
+    "colors": {
+     "T": "#f0cf9c",
+     "n": "#6b432a"
+    }
+   },
+   "neck": {
+    "x": 6,
+    "y": 13,
+    "rows": [
+     "RR....RR",
+     "RRRrrRRR",
+     "RRRrrRRR",
+     "RR....RR"
+    ],
+    "colors": {
+     "R": "#e5484d",
+     "r": "#a82c3a"
+    }
+   }
+  }
+ },
+ {
+  "id": "sport",
+  "name": "Sporty",
+  "outfit": {
+   "hat": {
+    "x": 2,
+    "y": 4,
+    "rows": [
+     "BBBBBBBBBBBBBBBB",
+     "WWWWWWWWWWWWWWWW"
+    ],
+    "colors": {
+     "B": "#5b9dff",
+     "W": "#ffffff"
+    }
+   }
+  }
+ },
+ {
+  "id": "wizard",
+  "name": "Wizard",
+  "outfit": {
+   "hat": {
+    "x": 4,
+    "y": -4,
+    "rows": [
+     "........V....",
+     ".......VV....",
+     "......VVV....",
+     ".....VVYVV...",
+     "....VVVVVVV..",
+     "...VYVVVVVV..",
+     ".vvvvvvvvvvvv"
+    ],
+    "colors": {
+     "V": "#a78bfa",
+     "Y": "#ffd35c",
+     "v": "#6845b5"
+    }
+   }
+  }
+ },
+ {
+  "id": "gentle",
+  "name": "Bow tie",
+  "outfit": {
+   "neck": {
+    "x": 6,
+    "y": 13,
+    "rows": [
+     "RR....RR",
+     "RRRrrRRR",
+     "RRRrrRRR",
+     "RR....RR"
+    ],
+    "colors": {
+     "R": "#e5484d",
+     "r": "#a82c3a"
+    }
+   }
+  }
+ },
+ {
+  "id": "summer",
+  "name": "Holiday",
+  "outfit": {
+   "face": {
+    "x": 2,
+    "y": 6,
+    "rows": [
+     "KKKKKKKKKKKKKKKK",
+     ".KOOOOKKKKOOOOK.",
+     ".KoOOOK..KoOOOK.",
+     "..KKKK....KKKK.."
+    ],
+    "colors": {
+     "K": "#2a2233",
+     "O": "#ff9340",
+     "o": "#cf6a22"
+    }
+   },
+   "neck": {
+    "x": 3,
+    "y": 12,
+    "rows": [
+     "MW.YW....MW.YW",
+     "WYWMWYWMWYWMWY",
+     "..YWMWYWMWYW.."
+    ],
+    "colors": {
+     "M": "#ee4fa5",
+     "W": "#ffffff",
+     "Y": "#ffd35c"
+    }
+   }
+  }
+ },
+ {
+  "id": "graduate",
+  "name": "Graduate",
+  "outfit": {
+   "hat": {
+    "x": 3,
+    "y": -3,
+    "rows": [
+     "......KKK......",
+     "...KKKKKKKKK...",
+     "KKKKKKKYKKKKKKK",
+     "...KKKKYKKKK...",
+     "...KKKKYKKKK.Y.",
+     "...kkkkkkkkk.Y."
+    ],
+    "colors": {
+     "K": "#2a2233",
+     "Y": "#ffd35c",
+     "k": "#5b566b"
+    }
+   },
+   "face": {
+    "x": 2,
+    "y": 6,
+    "rows": [
+     "KKKKKK....KKKKKK",
+     "KWWWWKKKKKKWWWWK",
+     "KWWWWK....KWWWWK",
+     "KKKKKK....KKKKKK"
+    ],
+    "colors": {
+     "K": "#2a2233",
+     "W": "#ffffff"
+    }
+   }
+  }
+ }
+]

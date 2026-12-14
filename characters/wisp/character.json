@@ -1,0 +1,53 @@
+{
+ "id": "wisp",
+ "name": "Wisp the Shy Ghost",
+ "version": 1,
+ "body": "ghost",
+ "scale": 3.1,
+ "colors": {
+  "K": "#3a3557",
+  "C": "#ffb0c8",
+  "W": "#ffffff"
+ },
+ "blink": {
+  "W": "#3a3557"
+ },
+ "limbs": {
+  "arm": "#e9fbf4",
+  "hand": "#ffb98a",
+  "leg": "#b9e6da",
+  "foot": "#9fb0ff"
+ },
+ "rope": {
+  "style": "mist",
+  "color": "#dff7f0",
+  "length": 62
+ },
+ "tricks": [
+  "wave",
+  "swing",
+  "haunt",
+  "catch"
+ ],
+ "head": {
+  "rows": [
+   ".KK...KK.",
+   ".KW...KW.",
+   ".KK...KK.",
+   "CC.....CC",
+   "...KKK..."
+  ],
+  "x": -4.5,
+  "y": -4.5
+ },
+ "face": {
+  "eye": 1,
+  "mouth": 4.4,
+  "box": [
+   -7,
+   -6.6,
+   14,
+   11
+  ]
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "id": "onam",
+ "name": "Onam",
+ "version": 1,
+ "about": "A carpet of flowers grows on the dock.",
+ "week": 35,
+ "regions": ["IN", "NP", "MU", "FJ", "LK", "SG", "MY", "TT", "GY"],
+ "dates": ["2026-08-26", "2027-09-12", "2028-09-01", "2029-08-22", "2030-09-09", "2031-08-30", "2032-09-16", "2033-09-07", "2034-08-28", "2035-09-14", "2036-09-03", "2037-08-24", "2038-09-10", "2039-09-01", "2040-08-21", "2041-09-08", "2042-08-29", "2043-09-16", "2044-09-05", "2045-08-26"],
+ "colors": {
+  "back": "#081006",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffd24a",
+  "glow": "#2f7a30"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#5fbf5a", "#ffab2e"],
+  "gap": 30,
+  "length": 5,
+  "size": 7,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["leafg", "petalm"]
+ },
+ "fall": {
+  "images": ["petalm", "petal"],
+  "count": 24,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "build",
+  "item": "rangoli",
+  "flat": true,
+  "colors": ["#ff9340", "#ffd35c", "#ee4fa5", "#ffffff"],
+  "size": 1.9
+ },
+ "burst": {
+  "colors": ["#5fbf5a", "#ffab2e"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Happy Onam",
+   "body": "May the table be full.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["OY.OY....OY.OY", "YOYOYOOOOYOYOY", "..OYOYRRYOYO..", ".....YOOY....."],
+   "colors": {
+    "O": "#ff9340",
+    "R": "#e5484d",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "leafg": {
+   "rows": ["..GGg", ".GGGg", "GGLGg", "GLGGg", "gGgg.", "g...."],
+   "colors": {
+    "G": "#5fbf5a",
+    "L": "#bdf08f",
+    "g": "#37803f"
+   }
+  },
+  "petal": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ff9dbd",
+    "W": "#ffffff",
+    "p": "#e8588a"
+   }
+  },
+  "petalm": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ffab2e",
+    "W": "#ffe0a0",
+    "p": "#e07a18"
+   }
+  },
+  "rangoli": {
+   "rows": [".....OOOOO.....", "...OOYYYYYOO...", "..OYYMMMMMYYO..", ".OYMMWWWWWMMYO.", "OYMWWGGGGGWWMYO", "OYMWGGYYYGGWMYO", "OYMWWGGGGGWWMYO", ".OYMMWWWWWMMYO.", "..OYYMMMMMYYO..", "...OOYYYYYOO...", ".....OOOOO....."],
+   "colors": {
+    "G": "#5fbf5a",
+    "M": "#ee4fa5",
+    "O": "#ff9340",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

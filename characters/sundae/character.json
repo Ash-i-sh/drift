@@ -1,0 +1,78 @@
+{
+ "id": "sundae",
+ "name": "Sundae the Ice Cream",
+ "version": 1,
+ "body": "cone",
+ "scale": 3,
+ "colors": {
+  "S": "#ffa3bb",
+  "L": "#ffd0dc",
+  "K": "#4a2233",
+  "C": "#ff7396",
+  "W": "#eab870",
+  "D": "#c98f4a",
+  "R": "#e8364f",
+  "M": "#fff6ea"
+ },
+ "blink": {
+  "K": "#e07f9a"
+ },
+ "limbs": {
+  "arm": "#ffa3bb",
+  "hand": "#ffd0dc",
+  "leg": "#ffa3bb",
+  "foot": "#e07f9a"
+ },
+ "rope": {
+  "style": "cord",
+  "color": "#ffe9c9",
+  "length": 92
+ },
+ "tricks": [
+  "climb",
+  "swing",
+  "scoop"
+ ],
+ "head": {
+  "rows": [
+   "......RR.....",
+   "......RR.....",
+   "...LLLMMMS...",
+   "..LLMMMMMMS..",
+   ".LLSSMSSMSSS.",
+   ".LSSSSSSSSSS.",
+   "SSSKSSSSSKSSS",
+   "SSSKSSSSSKSSS",
+   "SCSSSKKKSSSCS",
+   ".SSSSSSSSSSS.",
+   ".SS.SSSS.SS.."
+  ]
+ },
+ "torso": {
+  "x": -5.5,
+  "y": -1,
+  "rows": [
+   "WWWWWWWWWWW",
+   "DWWDWWDWWDW",
+   ".WWDWWDWWD.",
+   ".DWWDWWDWW.",
+   "..WDWWDWW..",
+   "..DWWDWWD..",
+   "...WWDWW...",
+   "...WDWWD...",
+   "....DWW....",
+   ".....W....."
+  ]
+ },
+ "face": {
+  "eye": 6.5,
+  "mouth": 8,
+  "top": 1.6,
+  "box": [
+   -6.5,
+   -5.5,
+   13,
+   11
+  ]
+ }
+}

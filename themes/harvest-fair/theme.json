@@ -1,0 +1,87 @@
+{
+ "id": "harvest-fair",
+ "name": "Harvest Fair",
+ "version": 1,
+ "about": "Acorns bounce around like pinballs.",
+ "week": 40,
+ "regions": ["DE", "AT", "CH"],
+ "colors": {
+  "back": "#110b05",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#f0b860",
+  "glow": "#6b4318"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#a8703f", "#5b9dff", "#ffffff"],
+  "gap": 30,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["pretzel", "flagb", "flagw"]
+ },
+ "fall": {
+  "images": ["acorn"],
+  "count": 10,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "bounce",
+  "item": "acorn",
+  "colors": ["#a8703f"],
+  "count": 9
+ },
+ "burst": {
+  "colors": ["#a8703f", "#5b9dff", "#ffffff"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -3,
+   "rows": [".........RR...", ".....gggRW....", "...gGGGGGGg...", "...GGGGGGGG...", "...YYYYYYYY...", "gGGGGGGGGGGGGg"],
+   "colors": {
+    "G": "#5fbf5a",
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "Y": "#ffd35c",
+    "g": "#37803f"
+   }
+  }
+ },
+ "art": {
+  "acorn": {
+   "rows": ["...n...", ".nnnnn.", "nnNnNnn", "nnnnnnn", ".TTTTt.", ".TTTTt.", "..TTt..", "...t..."],
+   "colors": {
+    "N": "#a8703f",
+    "T": "#f0cf9c",
+    "n": "#6b432a",
+    "t": "#c99a60"
+   }
+  },
+  "flagb": {
+   "rows": ["BBBBB", "BBBBB", ".BBB.", ".BBB.", "..B.."],
+   "colors": {
+    "B": "#5b9dff"
+   }
+  },
+  "flagw": {
+   "rows": ["WWWWW", "WWWWW", ".WWW.", ".WWW.", "..W.."],
+   "colors": {
+    "W": "#ffffff"
+   }
+  },
+  "pretzel": {
+   "rows": [".NN...NN.", "N..N.N..N", "N..NNN..N", ".N.N.N.N.", ".N..N..N.", "..NNNNN.."],
+   "colors": {
+    "N": "#a8703f"
+   }
+  }
+ }
+}

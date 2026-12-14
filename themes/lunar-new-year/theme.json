@@ -1,0 +1,92 @@
+{
+ "id": "lunar-new-year",
+ "name": "Lunar New Year",
+ "version": 1,
+ "about": "Red lanterns, and a lion dancer comes by.",
+ "week": 5,
+ "regions": ["CN", "TW", "HK", "MO", "SG", "MY", "VN", "KR"],
+ "guest": "ruyi",
+ "dates": ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03", "2031-01-23", "2032-02-11", "2033-01-31", "2034-02-19", "2035-02-08", "2036-01-28", "2037-02-15", "2038-02-04", "2039-01-24", "2040-02-12", "2041-02-01", "2042-01-22", "2043-02-10", "2044-01-30", "2045-02-17"],
+ "colors": {
+  "back": "#150405",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffcb47",
+  "glow": "#8f1a1a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#e5484d", "#ffcb47"],
+  "gap": 44,
+  "length": 5,
+  "size": 10,
+  "cable": "#8f2a2a",
+  "twinkle": true,
+  "images": ["lantern"]
+ },
+ "fall": {
+  "images": ["petalr"],
+  "count": 20,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "catch",
+  "item": "envelope",
+  "colors": ["#ffcb47", "#e5484d"],
+  "count": 4
+ },
+ "burst": {
+  "colors": ["#e5484d", "#ffcb47"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Happy Lunar New Year",
+   "body": "Luck, health and good company.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -3,
+   "rows": ["......RR......", ".....YYYY.....", "...KKRRRRKK...", "..KRRYRRYRRK..", "..KRRRYYRRRK..", ".YYYYYYYYYYYY."],
+   "colors": {
+    "K": "#2a2233",
+    "R": "#e5484d",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "envelope": {
+   "rows": ["RRRRRRR", "RRYYYRR", "RYYRYYR", "RYRRRYR", "RYYRYYR", "RRYYYRR", "RRRRRRR", "rrrrrrr"],
+   "colors": {
+    "R": "#e5484d",
+    "Y": "#ffd35c",
+    "r": "#a82c3a"
+   }
+  },
+  "lantern": {
+   "rows": ["...YYY...", "..RRRRR..", ".RRYRYRR.", "RRRYRYRRR", "RRRYRYRRR", ".RRYRYRR.", "..RRRRR..", "...YYY...", "....R....", "...R.R..."],
+   "colors": {
+    "R": "#e5484d",
+    "Y": "#ffd35c"
+   }
+  },
+  "petalr": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#f0616d",
+    "W": "#ffc9c9",
+    "p": "#c23a4a"
+   }
+  }
+ }
+}

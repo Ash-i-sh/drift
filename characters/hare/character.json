@@ -1,0 +1,72 @@
+{
+ "id": "hare",
+ "name": "Hazel the Moon Rabbit",
+ "version": 1,
+ "body": "climber",
+ "scale": 2.9,
+ "colors": {
+  "W": "#f7f5ff",
+  "S": "#d3cff0",
+  "P": "#ffb7cf",
+  "K": "#37305a",
+  "Y": "#ffe08a"
+ },
+ "blink": {
+  "K": "#d3cff0"
+ },
+ "limbs": {
+  "arm": "#f7f5ff",
+  "hand": "#f7f5ff",
+  "leg": "#e6e2fa",
+  "foot": "#f7f5ff"
+ },
+ "rope": {
+  "style": "silk",
+  "color": "#ffe9a8",
+  "length": 110
+ },
+ "tricks": [
+  "climb",
+  "wave",
+  "swing",
+  "catch",
+  "dance"
+ ],
+ "head": {
+  "rows": [
+   "..WW.....WW..",
+   "..WPW...WPW..",
+   "..WPW...WPW..",
+   "..WPW...WPW..",
+   "..WWWWWWWWW..",
+   ".WWWWWYWWWWW.",
+   "WWWWWWWWWWWWW",
+   "WWWKWWWWWKWWW",
+   "WPWKWWWWWKWPW",
+   "WWWWWWPWWWWWW",
+   ".WWWWKWKWWWW.",
+   "..SWWWWWWWS.."
+  ]
+ },
+ "torso": {
+  "x": -4,
+  "y": -7,
+  "rows": [
+   ".WWWWWW.",
+   "WWWYYWWW",
+   "WWYWWWWW",
+   "WWYWWWWW",
+   "WWWYYWWW",
+   ".WWWWWW.",
+   "..SWWS.."
+  ]
+ },
+ "upright": true,
+ "treat": "mooncake",
+ "face": {
+  "eye": 7.5,
+  "mouth": 10,
+  "top": 4
+ },
+ "guest": true
+}

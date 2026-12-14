@@ -1,0 +1,61 @@
+{
+ "id": "pinch",
+ "name": "Pinch the Crab",
+ "version": 1,
+ "body": "crab",
+ "scale": 3.1,
+ "colors": {
+  "C": "#ff7a4d",
+  "L": "#ffab85",
+  "D": "#d9572c",
+  "W": "#ffffff",
+  "K": "#3a1a12"
+ },
+ "blink": {
+  "W": "#d9572c",
+  "K": "#d9572c"
+ },
+ "limbs": {
+  "arm": "#e8663a",
+  "hand": "#ff7a4d",
+  "leg": "#d9572c",
+  "foot": "#d9572c"
+ },
+ "rope": {
+  "style": "cord",
+  "color": "#ffe9c9",
+  "length": 96
+ },
+ "tricks": [
+  "climb",
+  "wave",
+  "swing",
+  "scuttle",
+  "catch"
+ ],
+ "head": {
+  "rows": [
+   "..WW.....WW..",
+   "..WK.....KW..",
+   "...D.....D...",
+   "..LLCCCCCCC..",
+   ".LLCCCCCCCCC.",
+   "CCCCCCCCCCCCC",
+   "CCCCKCCCKCCCC",
+   ".CCCCKKKCCCC.",
+   "..DDDDDDDDD.."
+  ]
+ },
+ "face": {
+  "eye": 1,
+  "mouth": 7,
+  "top": 3,
+  "box": [
+   -6.5,
+   -4.5,
+   13,
+   9
+  ]
+ },
+ "guest": true
+}

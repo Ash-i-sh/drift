@@ -1,0 +1,72 @@
+{
+ "id": "matsuri",
+ "name": "Summer Night Festival",
+ "version": 1,
+ "about": "Goldfish in a pond on the dock.",
+ "week": 30,
+ "regions": ["JP"],
+ "colors": {
+  "back": "#10060a",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ff9a5c",
+  "glow": "#8a2030"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#e5484d", "#ffcb47"],
+  "gap": 36,
+  "length": 5,
+  "size": 9,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["lantern"]
+ },
+ "fall": {
+  "images": [],
+  "count": 14,
+  "size": [2, 4],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5,
+  "colors": ["#ffd35c", "#ff9340"]
+ },
+ "toy": {
+  "do": "fish",
+  "item": "fish",
+  "colors": ["#2a86c8", "#7fd0f2"]
+ },
+ "burst": {
+  "colors": ["#e5484d", "#ffcb47"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": 2,
+   "rows": ["WWWWWWRRWWWWWWW.", "WWWWWWRRWWWWWWWW", "..............WW", "..............W."],
+   "colors": {
+    "R": "#e5484d",
+    "W": "#ffffff"
+   }
+  }
+ },
+ "art": {
+  "fish": {
+   "rows": ["O....OO.", "OO.OOOOO", ".OOWOOKO", ".OOOWOOO", "OO.OOOOO", "O....OO."],
+   "colors": {
+    "K": "#2a2233",
+    "O": "#ff9340",
+    "W": "#ffffff"
+   }
+  },
+  "lantern": {
+   "rows": ["...YYY...", "..RRRRR..", ".RRYRYRR.", "RRRYRYRRR", "RRRYRYRRR", ".RRYRYRR.", "..RRRRR..", "...YYY...", "....R....", "...R.R..."],
+   "colors": {
+    "R": "#e5484d",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

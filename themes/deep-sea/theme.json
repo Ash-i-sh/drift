@@ -1,0 +1,76 @@
+{
+ "id": "deep-sea",
+ "name": "Glowing Deep Sea",
+ "version": 1,
+ "about": "Jellyfish pulse in the dark.",
+ "week": 29,
+ "colors": {
+  "back": "#020811",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#5fd8ff",
+  "glow": "#0d3a7a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#a78bfa", "#63e0e8"],
+  "gap": 36,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["jelly", "bubble"]
+ },
+ "fall": {
+  "images": ["bubble"],
+  "count": 18,
+  "size": [4, 9],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 0,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "swarm",
+  "item": "jelly",
+  "with": "bubble",
+  "way": "up",
+  "colors": ["#a78bfa", "#63e0e8", "#ffffff"],
+  "count": 14,
+  "size": 1.0
+ },
+ "burst": {
+  "colors": ["#a78bfa", "#63e0e8"],
+  "count": 80
+ },
+ "outfit": {
+  "face": {
+   "x": 2,
+   "y": 5,
+   "rows": ["...............Y", "...............Y", "CCCCCCCCCCCCCC.Y", "CWWCCCCCCCWWCC.Y", "CWCCCCCCCCWCCC.Y", ".CCCCCKKCCCCC..Y"],
+   "colors": {
+    "C": "#63e0e8",
+    "K": "#2a2233",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "bubble": {
+   "rows": [".CCC.", "CW..C", "C...C", "C...C", ".CCC."],
+   "colors": {
+    "C": "#63e0e8",
+    "W": "#ffffff"
+   }
+  },
+  "jelly": {
+   "rows": ["..VVVVV..", ".VVWVVVV.", "VVWVVVVVV", "VVVVVVVVV", "VMVMVMVMV", ".V..V..V.", "V..V..V..", ".V..V..V.", "V.....V.."],
+   "colors": {
+    "M": "#ee4fa5",
+    "V": "#a78bfa",
+    "W": "#ffffff"
+   }
+  }
+ }
+}

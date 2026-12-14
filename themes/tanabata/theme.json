@@ -1,0 +1,94 @@
+{
+ "id": "tanabata",
+ "name": "Tanabata",
+ "version": 1,
+ "about": "Wishes on paper, swaying under the notch.",
+ "week": 27,
+ "on": "07-07",
+ "regions": ["JP"],
+ "stars": 22,
+ "colors": {
+  "back": "#060a1a",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#a9b8ff",
+  "glow": "#3a3a9a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ee4fa5", "#ffd35c", "#63e0e8"],
+  "gap": 24,
+  "length": 8,
+  "size": 9,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["tag", "tagy", "tagb"]
+ },
+ "fall": {
+  "images": ["star3"],
+  "count": 16,
+  "size": [3, 7],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "swarm",
+  "item": "tag",
+  "with": "tagb",
+  "colors": ["#ffd35c", "#ffffff"],
+  "count": 14,
+  "size": 0.9
+ },
+ "burst": {
+  "colors": ["#ee4fa5", "#ffd35c", "#63e0e8"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -1,
+   "rows": ["..Y........Y..", ".YWY......YWY.", "..Y........Y..", "...k......k...", "...bbbbbbbb..."],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c",
+    "b": "#2f5fb8",
+    "k": "#5b566b"
+   }
+  }
+ },
+ "art": {
+  "star3": {
+   "rows": ["..Y..", "YYYYY", ".YWY.", "YY.YY"],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  },
+  "tag": {
+   "rows": [".N.", "MMM", "MWM", "MMM", "MWM", "MMM", "MWM", "MMM"],
+   "colors": {
+    "M": "#ee4fa5",
+    "N": "#a8703f",
+    "W": "#ffffff"
+   }
+  },
+  "tagb": {
+   "rows": [".N.", "CCC", "CWC", "CCC", "CWC", "CCC", "CWC", "CCC"],
+   "colors": {
+    "C": "#63e0e8",
+    "N": "#a8703f",
+    "W": "#ffffff"
+   }
+  },
+  "tagy": {
+   "rows": [".N.", "YYY", "YWY", "YYY", "YWY", "YYY", "YWY", "YYY"],
+   "colors": {
+    "N": "#a8703f",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "id": "critters",
+ "name": "Cat and Critter Week",
+ "version": 1,
+ "about": "A ball of yarn rolls away.",
+ "week": 31,
+ "on": "08-08",
+ "colors": {
+  "back": "#120a10",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffa9c4",
+  "glow": "#7a3a5c"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ff9dbd"],
+  "gap": 36,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["yarn"]
+ },
+ "fall": {
+  "images": [],
+  "count": 12,
+  "size": [3, 5],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5,
+  "colors": ["#ff9dbd", "#ffd35c"]
+ },
+ "toy": {
+  "do": "unroll",
+  "item": "yarn",
+  "colors": ["#ff8fb5"]
+ },
+ "burst": {
+  "colors": ["#ff9dbd"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": 0,
+   "rows": [".PP........PP.", "PMMP......PMMP", "PMMPPPPPPPPMMP", ".PPPPPPPPPPPP."],
+   "colors": {
+    "M": "#ee4fa5",
+    "P": "#ff9dbd"
+   }
+  }
+ },
+ "art": {
+  "yarn": {
+   "rows": ["..PPPP..", ".PpPPpP.", "PPPppPPP", "pPPPPPPp", "PppPPppP", "PPPppPPP", ".PPPPPp.", "..PPpp.."],
+   "colors": {
+    "P": "#ff9dbd",
+    "p": "#e8588a"
+   }
+  }
+ }
+}

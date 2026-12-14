@@ -1,0 +1,93 @@
+{
+ "id": "countdown",
+ "name": "Year-End Countdown",
+ "version": 1,
+ "about": "A mirror ball drops at the top of every hour.",
+ "week": 52,
+ "from": "12-27",
+ "to": "12-31",
+ "hourly": true,
+ "moments": [
+  {
+   "on": "12-31",
+   "at": "18:00",
+   "title": "Last evening of the year",
+   "body": "Thank you for a good one."
+  }
+ ],
+ "colors": {
+  "back": "#080709",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffe0a0",
+  "glow": "#6b5420"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ffd35c", "#ffffff"],
+  "gap": 36,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["disco", "flute"]
+ },
+ "fall": {
+  "images": [],
+  "count": 24,
+  "size": [3, 6],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 200,
+  "alpha": 0.5,
+  "colors": ["#ffd35c", "#ffffff", "#f0b94a"]
+ },
+ "toy": {
+  "do": "mirror",
+  "item": "disco",
+  "colors": ["#ffd35c", "#ff7d8e", "#6fb6ff", "#ffffff"]
+ },
+ "burst": {
+  "colors": ["#ffd35c", "#ffffff"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 4,
+   "y": -5,
+   "rows": ["......W.....", ".....WMW....", ".....MMB....", "....BMMMM...", "....MMBMM...", "...MMMMMBM..", "...BMMBMMM..", "..WWWWWWWWW."],
+   "colors": {
+    "B": "#5b9dff",
+    "M": "#ee4fa5",
+    "W": "#ffffff"
+   }
+  },
+  "face": {
+   "x": 3,
+   "y": 6,
+   "rows": ["..Y........Y..", "YYYYY....YYYYY", "YKKKYYYYYYKKKY", ".YYYY....YYYY.", "..Y........Y.."],
+   "colors": {
+    "K": "#2a2233",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "disco": {
+   "rows": ["..AAWWA..", ".AVAWWCA.", "AWAVAACAA", "AAWACAAVA", "ACAAWAVAA", "AAVACAAWA", ".ACAAVAA.", "..AWAAC.."],
+   "colors": {
+    "A": "#b9c2cf",
+    "C": "#63e0e8",
+    "V": "#a78bfa",
+    "W": "#ffffff"
+   }
+  },
+  "flute": {
+   "rows": ["Y.Y.Y", ".Y.Y.", "YYYYY", "YWYYY", ".YYY.", "..Y..", "..Y..", ".YYY."],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

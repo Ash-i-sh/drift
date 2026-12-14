@@ -1,0 +1,539 @@
+"""Characters that hang from the notch on a real rope.
+
+A character is a pack: drawings as pixel rows, a rope style and a list of tricks. The tricks live here, so a
+new pack can mix them without bringing any code. The rope is a chain of points, the body is a weight on its
+end and every limb is a spring, so no two moves are quite the same."""
+from art import *
+from motion import *
+from core import *
+from kinds import *
+from plays import Plays,TRICKS
+import random,re,time,acts
+from PySide6.QtCore import QTimer,QRect,QPoint
+from PySide6.QtGui import QRegion,QCursor
+from PySide6.QtWidgets import QWidget
+G=1900.                       # gravity, pixels per second squared
+wish=lambda a,b:random.uniform(a,b)
+# Eight angles in degrees: front arm, back arm, front leg, back leg, each as upper and lower part.
+# 0 points to the feet, 90 points forward, 180 points to the head.
+poses=dict(
+ hang=(150,168,18,-8,64,-30,-64,30),cling=(150,168,18,-8,13,-17,-13,17),stand=(16,30,-16,4,9,-3,-9,-5),crouch=(60,92,-42,10,72,-42,-28,-88),air=(128,152,-128,-150,48,-34,-26,-74),
+ reach=(176,180,-18,6,16,-18,-12,-22),punch=(92,90,-46,48,52,8,-48,-66),wind=(-70,28,60,96,44,-16,-34,-60),cheer=(150,178,-150,-178,14,-4,-14,-8),
+ flail=(120,60,-95,-150,60,-10,-60,-30),drift=(62,96,-54,-84,24,-12,-30,-48),up=(172,178,-172,-178,16,-18,-12,-22),sneak=(96,104,88,98,30,-30,-20,-50),pour=(84,70,-20,10,10,-4,-10,-8),ride=(100,96,-100,-96,44,-30,-40,-74))
+class Chain:
+    """Verlet rope. Pinned at the top, and at the bottom while somebody holds it."""
+    def __init__(self,a,b,length,style,color):
+        self.n=max(6,min(22,round(length/11)));self.length=length;self.style=style;self.color=color;self.age=0.;self.free=False;self.grow=1.;self.seed=random.random()*9
+        self.p=[[lerp(a[0],b[0],k/self.n),lerp(a[1],b[1],k/self.n)] for k in range(self.n+1)];self.q=[v[:] for v in self.p]
+    def step(self,dt,top=None,end=None):
+        self.age+=dt;drag=math.exp(-dt*1.6)
+        for v,o in zip(self.p,self.q):
+            x,y=v;v[0]+=(x-o[0])*drag;v[1]+=(y-o[1])*drag+G*dt*dt*.8;o[0],o[1]=x,y
+        part=self.length/self.n
+        for _ in range(10):
+            if top:self.p[0][:]=top
+            if end:self.p[-1][:]=end
+            for a,b in zip(self.p,self.p[1:]):
+                dx,dy=b[0]-a[0],b[1]-a[1];l=math.hypot(dx,dy) or 1e-6
+                if l>part:k=(l-part)/l/2;a[0]+=dx*k;a[1]+=dy*k;b[0]-=dx*k;b[1]-=dy*k
+        if top:self.p[0][:]=top
+        if end:self.p[-1][:]=end
+    def path(self):
+        pts=self.p[:max(2,round(1+self.n*self.grow))];path=QPainterPath(QPointF(*pts[0]))
+        for a,b in zip(pts[1:],pts[2:]):path.quadTo(QPointF(*a),QPointF((a[0]+b[0])/2,(a[1]+b[1])/2))
+        path.lineTo(QPointF(*pts[-1]));return path
+    def rect(self):
+        xs,ys=[v[0] for v in self.p],[v[1] for v in self.p];return QRectF(min(xs),min(ys),max(xs)-min(xs),max(ys)-min(ys)).adjusted(-12,-12,12,12)
+    def draw(self,p):
+        a=1-smooth((self.age-.5)/.7) if self.free else 1
+        if a>0:strand(p,self.path(),self.style,self.color,a,self.seed)
+class Sprite:
+    """Pixel rows drawn as small squares, so they stay crisp at any angle."""
+    def __init__(self,d,colors):
+        self.rows=[str(r)[:40] for r in (d.get('rows') or [])[:40]];self.w=max(map(len,self.rows),default=0);self.h=len(self.rows)
+        self.x=float(d.get('x',-self.w/2));self.y=float(d.get('y',-self.h/2));self.colors=colors;self.store={};self.cells=any(k in colors for row in self.rows for k in row)
+    def draw(self,p,swap=None):acts.stamp(p,self.rows,lambda k:(swap or {}).get(k) or self.colors.get(k),self.x,self.y,self.store,id(swap) if swap else 0)
+class Character:
+    """Checked contents of character.json."""
+    def __init__(self,folder,built=False):
+        d=json.loads((folder/'character.json').read_text('utf-8-sig'));self.folder=folder;self.built=built;self.id=str(d['id']);self.version=int(d['version']);self.name=str(d.get('name') or self.id)[:40]
+        if not re.fullmatch(r'[a-z0-9-]{1,40}',self.id):raise ValueError('Bad id')
+        good=lambda c:isinstance(c,str) and re.fullmatch(r'#[0-9a-fA-F]{6}',c)
+        tones=lambda v:{str(k)[:1]:c for k,c in dict(v or {}).items() if good(c)}
+        self.colors=tones(d.get('colors'));self.blink=tones(d.get('blink'));self.body=d.get('body') if d.get('body') in DRAW and d.get('body')!='scoop' else 'climber';self.guest=bool(d.get('guest'));self.treat=str(d.get('treat') or 'leaf')[:40]
+        part=lambda k:Sprite(d[k],self.colors) if isinstance(d.get(k),dict) else None
+        self.head,self.torso,self.villain,self.prize,self.nose=map(part,('head','torso','villain','prize','nose'))
+        l=d.get('limbs') or {};self.limbs={k:l[k] if good(l.get(k)) else '' if k=='tail' else '#5fd3a6' for k in ('arm','hand','leg','foot','tail')}
+        l=d.get('villainLimbs') or {};self.foe={k:l[k] if good(l.get(k)) else '#6b5a8e' for k in ('arm','hand','leg','foot')}
+        r=d.get('rope') or {};self.style=r.get('style') if r.get('style') in LINES else 'cord';self.line=r.get('color') if good(r.get('color')) else '#ffffff'
+        self.length=clamp(float(r.get('length',110)),14,240);self.unit=clamp(float(d.get('scale',3)),1.5,5);self.tricks=[t for t in d.get('tricks') or [] if t in TRICKS];num=lambda k,low,high,v:clamp(float(d[k]),low,high) if isinstance(d.get(k),(int,float)) else v
+        self.upright=self.body not in ('climber','bat') or bool(d.get('upright'));self.pack=d['pack'] if good(d.get('pack')) else '';self.reach=num('reach',.6,2,1.);self.tempo=num('tempo',.3,1.5,1.);self.ownhat=int(num('hatRows',0,20,0));self.small=Sprite(dict(rows=self.head.rows[self.ownhat:],x=self.head.x,y=self.head.y+self.ownhat),self.colors) if self.ownhat and self.head else None
+        e=d.get('face') or {};self.anchors={k:clamp(float(e[k]),-8,40) for k in ('eye','mouth','x','top') if isinstance(e.get(k),(int,float))};self.box=[float(v) for v in e['box']][:4] if isinstance(e.get('box'),list) and len(e['box'])==4 else None
+        if not self.head or not self.head.cells:raise ValueError('A character needs a head')
+    @property
+    def face(self):
+        """Where the props of an activity go, in units of the pets' pixel grid."""
+        h=self.head;bx,by,bw,bh=self.box or (h.x,h.y,h.w,h.h);z=bw/16;l=bx/z;e=self.anchors;eye=e.get('eye',h.h*.38);mouth=e.get('mouth',h.h*.78)
+        return acts.Face(l,l+16,(by+e.get('top',0))/z,(h.y+eye)/z,(h.x+e.get('x',h.w/2))/z,(h.y+mouth)/z,(by+bh)/z),z
+    def dressed(self,p,outfit,shut=False):
+        """The head with an outfit on. A hat of its own comes off for another one."""
+        (self.small if self.small and outfit and outfit.get('hat') else self.head).draw(p,self.blink if shut else None)
+        if outfit:
+            f,z=self.face
+            if self.small and outfit.get('hat'):f.top+=self.ownhat/z
+            p.save();p.scale(z,z);wear(p,outfit,f);p.restore()
+    def act(self,p,kinds,t,side=1,flip=False):
+        f,z=self.face;p.save();p.scale(z,z);acts.Props(p,f,t,toy='#ff8fab',side=side,flip=flip).draw(kinds);p.restore()
+class Body:
+    """Anyone who stands, falls, runs or hangs."""
+    def __init__(self,stage,look,limbs,unit,kind,head,torso=None,foe=False):
+        self.s=stage;self.c=look;self.limbs=limbs;self.u=unit;self.kind=kind;self.head=head;self.torso=torso;self.foe=foe
+        self.x=self.y=self.vx=self.vy=0.;self.mode='air';self.face=1;self.turn=Spring(0,.3);self.squash=Spring(0,.004);self.tilt=Spring(0,.2);self.lag=Spring(0,.05)
+        self.joints=[Spring(a,.4) for a in poses['stand']];self.phase=0.;self.running=False;self.blink=0.;self.look=Spring(0,.02);self.nose=True;self.scale=Spring(1,.004);self.wrap=0.;self.dazed=0.;self.hop=0.;self.low=False
+        self.foot=FOOT[kind];self.reach=1. if foe else look.reach;self.pack='' if foe else look.pack;self.tempo=1. if foe else look.tempo;self.jet=0.;self.open=Spring(0,.01);self.shy=Spring(0,.01);self.snap=False;self.full=True
+        self.bounce=0.;self.grav=1;self.hidden=False;self.goal=None;self.pull=26.;self.kinds=();self.outfit=None;self.spin=0.;self.slow=0.;self.now=0.
+    def stand(self,k,now=False):
+        for s,a in zip(self.joints,poses[k]):
+            s.to=float(a)
+            if now:s.snap()
+    def aim(self,to,n=0):
+        """Point an arm at a place on the screen."""
+        x,y=self.spot(3,-6);dx,dy=to[0]-x,to[1]-y;t=math.radians(self.turn.v+self.tilt.v)
+        a=math.degrees(math.atan2((dx*math.cos(t)+dy*math.sin(t))*self.face,-dx*math.sin(t)+dy*math.cos(t)));j=self.joints[2*n]
+        self.joints[2*n].to=self.joints[2*n+1].to=j.v+(a-j.v+180)%360-180
+    def spot(self,lx,ly):
+        """Point of the body in screen coordinates."""
+        t=math.radians(self.turn.v+self.tilt.v);lx*=self.face*self.u*self.scale.v;ly*=self.u*self.scale.v
+        return self.x+lx*math.cos(t)-ly*math.sin(t),self.y+lx*math.sin(t)+ly*math.cos(t)
+    def hand(self,n=0):
+        a,b=(math.radians(self.joints[2*n+k].v) for k in (0,1))
+        if self.kind=='snowman':return self.spot(4.5+7.5*math.sin(a),-9+7.5*math.cos(a))
+        return self.spot((3 if n==0 else -3)+4.2*math.sin(a)+4.6*math.sin(b),-6+4.2*math.cos(a)+4.6*math.cos(b))
+    def step(self,dt):
+        dt*=self.tempo if self.mode=='floor' else 1;floor=self.s.floor-self.foot*self.u*self.scale.v
+        if self.mode=='fly':
+            # Steering flight for wings, sheets and jetpacks.
+            x,y=self.goal() if callable(self.goal) else self.goal or (self.x,self.y);k=self.pull;d=1.7*math.sqrt(k);self.vx+=((x-self.x)*k-self.vx*d)*dt;self.vy+=((y-self.y)*k-self.vy*d)*dt;v=math.hypot(self.vx,self.vy)
+            if v>900:self.vx*=900/v;self.vy*=900/v
+            self.x+=self.vx*dt;self.y=min(floor,self.y+self.vy*dt);self.phase+=dt*(17-min(6,max(0,self.vy*.02)))
+        elif self.mode=='drift':
+            self.x+=self.vx*dt;self.y+=self.vy*dt;self.turn.snap(self.turn.v+self.spin*dt);r=self.u*9
+            for n,(low,high) in enumerate(((self.s.left+r,self.s.right-r),(r+46,self.s.floor-r))):
+                v=(self.x,self.y)[n]
+                if not low<v<high:
+                    self.s.spark(self.x+(0 if n else math.copysign(r,v-low)),self.y+(math.copysign(r,v-low) if n else 0),5,['#ffffff','#bfe3ff'],90);self.squash.vel+=3;self.spin*=-.8
+                    if n:self.y=clamp(v,low,high);self.vy=abs(self.vy) if v<low else -abs(self.vy)
+                    else:self.x=clamp(v,low,high);self.vx=abs(self.vx) if v<low else -abs(self.vx)
+        elif self.mode=='air':
+            self.vy+=G*dt*self.grav
+            if self.slow and self.vy>self.slow:self.vy+=(self.slow-self.vy)*min(1,dt*7)
+            self.vx*=math.exp(-dt*.5);self.x+=self.vx*dt;self.y+=self.vy*dt
+            if self.y>=floor and self.vy>160 and self.bounce:self.y=floor;self.squash.vel+=2+6*min(1,self.vy/900);self.s.dust(self.x,self.s.floor,2);self.vy*=-self.bounce
+            elif self.y>=floor and self.vy>0:
+                hard=min(1,self.vy/1200);self.y=floor;self.mode='floor';self.squash.vel+=7*hard+2;self.vy=0;self.vx*=.25;self.s.dust(self.x,self.s.floor,int(4+8*hard))
+        elif self.mode=='floor':
+            self.y+=(floor-self.y)*min(1,dt*20);self.x+=self.vx*dt
+            if self.running:
+                self.phase+=dt*abs(self.vx)/(self.u*5.2)
+                if self.kind=='climber':
+                    k=self.phase;amp=min(1,abs(self.vx)/200)
+                    for n,sign in ((4,1),(6,-1)):h=48*math.sin(k)*sign;self.joints[n].to=h*amp+6;self.joints[n+1].to=(h-46*(1+math.cos(k)*sign)*.8)*amp
+                    for n,sign in ((0,-1),(2,1)):h=46*math.sin(k)*sign;self.joints[n].to=h*amp+10;self.joints[n+1].to=h*amp+64
+                elif self.kind in HOPS:
+                    self.hop=abs(math.sin(self.phase*.55));low=self.hop<.16
+                    if low and not self.low:self.squash.vel+=3.2;self.s.dust(self.x,self.s.floor,2)
+                    self.low=low
+            else:self.vx*=math.exp(-dt*9);self.hop*=math.exp(-dt*14)
+        self.x=clamp(self.x,self.s.left+24,self.s.right-24);self.tilt.to=clamp(self.vx*.035,-13,13) if self.mode in ('floor','fly') else 0;self.lag.to=clamp(-self.vx*.018,-9,9)
+        for s in self.joints:s.step(dt,'lead' if self.running else 'settle')
+        if self.mode!='drift':self.turn.step(dt,'soft')
+        self.squash.step(dt,'pop',1.2);self.tilt.step(dt,'settle');self.lag.step(dt,'trail');self.common(dt)
+    def common(self,dt):
+        self.look.step(dt,'settle');self.scale.step(dt,'pop');self.open.step(dt,'soft');self.shy.step(dt,'settle');self.blink=max(0,self.blink-dt);self.dazed=max(0,self.dazed-dt)
+        if not self.blink and random.random()<dt/3.3:self.blink=.14
+    def rect(self):r=30*self.u*max(.4,self.scale.v);return QRectF(self.x-r,self.y-r,2*r,2*r)
+    def draw(self,p):
+        if self.scale.v<=.02 or self.hidden:return
+        p.save();p.setRenderHint(QPainter.Antialiasing);sq=clamp(self.squash.v*.5,-.3,.34);foot=self.foot*self.u*self.scale.v;p.translate(self.x,self.y-self.hop*15)
+        if self.mode=='floor' and math.cos(math.radians(self.turn.v))>.5:p.translate(0,foot);p.scale(1+sq,1-sq);p.translate(0,-foot)
+        else:p.scale(1-sq*.5,1+sq*.5)
+        p.rotate(self.turn.v+self.tilt.v);p.scale(self.u*self.face*self.scale.v,self.u*self.scale.v);p.setPen(Qt.NoPen)
+        DRAW[self.kind](self,p)
+        if self.wrap>0:self.bound(p)
+        p.restore()
+    def skull(self,p):
+        """The head with its clothes and whatever the character is busy with."""
+        t=self.now;busy=self.kinds and not self.foe;dx,dy,a=acts.bob(self.kinds,t) if busy else (0,0,0);p.save();p.translate(dx*.6,dy*.6);p.rotate(self.look.v*(4 if self.kind in ('climber','snowman') else 2)+a+(5*math.sin(time.perf_counter()*9) if self.dazed else 0))
+        shut=self.blink or self.dazed or busy and acts.closed(self.kinds,t)
+        if self.foe or self.kind=='scoop' and self.foe:self.head.draw(p)
+        else:
+            self.c.dressed(p,self.outfit,shut)
+            if busy:self.c.act(p,self.kinds,t,flip=90<self.turn.v%360<270)
+        p.restore()
+    def bound(self,p):
+        """Tied up in rope."""
+        p.save();p.setBrush(Qt.NoBrush)
+        for n in range(round(6*self.wrap)):
+            y=-7+n*2.2
+            for c,w in ((QColor(0,0,0,70),2.3),(QColor(self.c.line),1.5)):p.setPen(QPen(c,w,Qt.SolidLine,Qt.RoundCap));p.drawLine(QPointF(-4.8,y+.7),QPointF(4.8,y-.5))
+        p.restore()
+class Thing:
+    """Loose object with weight. Some can be picked up with the pointer."""
+    def __init__(self,stage,sprite,x,y,unit,grab=False,bounce=.46):
+        self.s=stage;self.p=sprite;self.x,self.y=x,y;self.vx=self.vy=0.;self.u=unit;self.turn=self.spin=0.;self.grab=grab;self.bounce=bounce;self.fixed=self.gone=self.held=False;self.scale=Spring(0,.004);self.scale.to=1.;self.r=max(sprite.w,sprite.h)*unit/2;self.life=1e9;self.bite=0.;self.flow=None;self.sway=0.;self.t=wish(0,9);self.landed=False;self.trail=None;self.front=False;self.splat=None;self.show=self.flat=1.;self.eaten=0.
+    def step(self,dt):
+        self.scale.step(dt,'pop');self.life-=dt
+        if self.life<.25:self.scale.to=0.
+        if self.life<0:self.gone=True
+        self.t+=dt
+        if self.trail and self.s.clock%.04<dt:self.s.spark(self.x,self.y,1,self.trail,30)
+        if self.fixed or self.held:return
+        if self.flow is not None:
+            # Light things drift. They stop for good once they touch the ground.
+            fx,fy=self.flow;self.x+=(fx+self.sway*math.cos(self.t*1.7))*dt;self.y+=fy*dt;self.turn=.35*self.sway*math.sin(self.t*1.7)+self.spin*self.t
+            if fy>0 and self.y>self.s.floor-self.r*.8:self.y=self.s.floor-self.r*.8;self.flow=None;self.fixed=self.landed=True;self.life=min(self.life,2.2)
+            elif self.y<-60 or not -90<self.x<self.s.right+90:self.gone=True
+            return
+        low=self.s.floor-min(self.p.w,self.p.h)*self.u/2;self.vy+=G*dt;self.x+=self.vx*dt;self.y+=self.vy*dt;self.turn+=self.spin*dt
+        if self.y>low:
+            self.y=low
+            self.landed=True
+            if self.vy>90:self.vy*=-self.bounce;self.vx*=.72;self.spin=self.vx*1.5+wish(-60,60);self.s.dust(self.x,self.s.floor,2)
+            else:self.vy=0;self.vx*=math.exp(-dt*5);self.spin*=math.exp(-dt*8)
+        if not self.s.left+self.r<self.x<self.s.right-self.r:self.x=clamp(self.x,self.s.left+self.r,self.s.right-self.r);self.vx*=-.6
+    def rect(self):r=self.r*1.6+8;return QRectF(self.x-r,self.y-r,2*r,2*r)
+    def draw(self,p):
+        z=self.u*max(0,self.scale.v);p.save();p.setRenderHint(QPainter.Antialiasing);p.translate(self.x,self.y);p.rotate(self.turn);p.scale(z,z);p.translate(-self.p.x-self.p.w/2,-self.p.y-self.p.h/2)
+        if self.flat!=1:p.translate(0,self.p.y+self.p.h/2);p.scale(1,self.flat);p.translate(0,-self.p.y-self.p.h/2)
+        if self.show<1:p.setClipRect(QRectF(self.p.x,self.p.y+self.p.h*(1-self.show),self.p.w,self.p.h*self.show),Qt.IntersectClip)
+        if self.eaten:p.setClipRect(QRectF(self.p.x+self.p.w*self.eaten,self.p.y,self.p.w*(1-self.eaten),self.p.h),Qt.IntersectClip)
+        if self.bite:p.setClipRect(QRectF(self.p.x,self.p.y,self.p.w*(1-self.bite),self.p.h),Qt.IntersectClip)
+        self.p.draw(p);p.restore()
+class Shot:
+    """A thrown line with a suction cup, or a shard of ice on its way."""
+    def __init__(self,stage,who,to,speed=1500,line=True):
+        self.s=stage;self.who=who;self.to=to;self.line=line;self.start=who.hand();b=self.goal();self.time=max(.09,math.hypot(b[0]-self.start[0],b[1]-self.start[1])/speed);self.t=0.;self.hit=self.done=False;self.loose=self.tug=0.;self.seed=random.random()*9
+    def goal(self):return self.to() if callable(self.to) else self.to
+    def tip(self):
+        b=self.goal();k=1 if self.hit else clamp(self.t/self.time);return lerp(self.start[0],b[0],k),lerp(self.start[1],b[1],k)
+    def step(self,dt):
+        self.t+=dt;self.tug*=math.exp(-dt*9)
+        if self.t>=self.time and not self.hit:
+            self.hit=True;self.s.spark(*self.goal(),6,['#ffffff',self.who.c.line])
+            if not self.line:self.done=True
+        if self.loose:
+            self.loose+=dt
+            if self.loose>.45:self.done=True
+    def rect(self):return QRectF(QPointF(*self.who.hand()),QPointF(*self.tip())).normalized().adjusted(-40,-40,40,130)
+    def draw(self,p):
+        a,b=self.who.hand(),self.tip();p.setRenderHint(QPainter.Antialiasing);turn=math.degrees(math.atan2(b[1]-a[1],b[0]-a[0]))
+        if not self.line:
+            p.save();p.translate(*b);p.rotate(turn);p.setPen(QPen(col('#7fb8de'),.8));p.setBrush(col('#e4f5ff'));p.drawPolygon(QPolygonF([QPointF(11,0),QPointF(-5,4),QPointF(-9,0),QPointF(-5,-4)]));p.restore();return
+        path=QPainterPath(QPointF(*a));l=math.hypot(b[0]-a[0],b[1]-a[1]) or 1;nx,ny=-(b[1]-a[1])/l,(b[0]-a[0])/l;alpha=1.
+        if self.loose:
+            k=self.loose/.45;alpha=1-k;b=(lerp(b[0],a[0],k*.7),lerp(b[1],a[1],k*.4)+70*k*k);path.quadTo(QPointF((a[0]+b[0])/2,(a[1]+b[1])/2+90*k),QPointF(*b))
+        else:
+            wave=(1-clamp(self.t/self.time))*9+self.tug*4
+            for n in range(1,13):k=n/12;s=math.sin(k*math.pi*4+self.t*60)*wave*math.sin(k*math.pi);path.lineTo(QPointF(lerp(a[0],b[0],k)+nx*s,lerp(a[1],b[1],k)+ny*s))
+        style=self.who.c.style;strand(p,path,'silk' if style in ('tail','mist','goo') else style,self.who.c.line,alpha,self.seed)
+        if style not in ('cord','tether'):return
+        p.save();p.setOpacity(p.opacity()*alpha);p.translate(*b);p.rotate(turn);p.setPen(QPen(col('#0b1020',.3),1));p.setBrush(QColor('#ff8a4c'));p.drawChord(QRectF(-7,-7,12,14),90*16,180*16);p.restore()
+class Stage(QWidget,Plays):
+    """Clear window over one display. Only drawn pixels react to the mouse, everything else passes through."""
+    cond=None;limit=0.;dt=1/60;lasttrick='';steer=None;over=False;extra={}
+    def __init__(self,hub,island,look,guest=False):
+        super().__init__(None,Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.Tool|Qt.WindowDoesNotAcceptFocus|Qt.NoDropShadowWindowHint)
+        self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating);self.setWindowTitle('Drift character');self.setMouseTracking(True)
+        self.h=hub;self.i=island;self.c=look;self.setScreen(island.scr);g=island.scr.availableGeometry();self.setGeometry(g);self.left,self.right,self.floor=0,g.width(),g.height()-2
+        self.guest=guest;self.marks=[];self.strings=[];self.mouse=(0.,0.);self.mousestill=0.;self.checked=0.
+        self.things=[];self.shots=[];self.loose=[];self.bits=[];self.foes=[];self.dirty=QRegion();self.grab=None;self.at=self.throw=(0.,0.);self.pressed=(0,0,0);self.moved=0;self.still=0.
+        self.top=not look.upright;self.hero=h=Body(self,look,look.limbs,look.unit,look.body,look.head,look.torso);self.want=look.length;self.len=Spring(12,.2);self.gx,self.gy=self.anchor();self.gx+=3;self.gvx=self.gvy=0.;self.rope=None
+        self.script=self.life();self.until=self.clock=0.;self.next=wish(9,16);self.last=0.;h.turn.snap(180 if self.top else 0);h.stand(self.rest,True);self.join();self.hang();self.len.to=self.want
+        self.timer=QTimer(self,timerType=Qt.PreciseTimer);self.timer.timeout.connect(self.frame);self.pace=max(8,int(1000/max(60,island.scr.refreshRate())))
+    def anchor(self):
+        """Under the notch, towards its right end. It follows while the notch opens."""
+        g=self.geometry();me=self.i.island();return float(me.center().x()-g.x()+min(me.width()*.27,120)*(-1 if self.guest else 1)),float(me.bottom()-g.y()-3)
+    @property
+    def rest(self):return ('hang' if self.hero.limbs.get('tail') or self.c.body!='climber' else 'cling') if self.top else 'drift' if self.c.body=='climber' else 'stand'
+    def grip(self):
+        """Where the body holds the rope: the tail when upside down, a hand otherwise, the hat for a snowman."""
+        if self.c.body in GRIP:return GRIP[self.c.body]
+        if not self.top:return -2,-8
+        k=smooth((self.hero.turn.v-60)/100);return lerp(3,0,k),lerp(-15.5,self.hero.foot+(1.6 if self.rest=='hang' else -.6),k)
+    def idle(self):self.hero.stand(self.rest)
+    def join(self):a=self.anchor();self.rope=Chain(a,(self.gx,self.gy),max(12,self.len.v),self.c.style,self.c.line);self.hero.mode='rope'
+    def showEvent(self,e):super().showEvent(e);self.dirty=QRegion(self.rect());self.last=time.perf_counter();self.timer.start(self.pace);self.i.raise_()
+    def hideEvent(self,e):super().hideEvent(e);self.timer.stop()
+    def dust(self,x,y,n):
+        for _ in range(n):self.bits.append([x+wish(-9,9),y-2,wish(-70,70),wish(-60,-8),wish(2,4.5),'#ffffff' if self.c.style in ('ice','mist') else '#c9ced8',0.,wish(.3,.55),120])
+    def spark(self,x,y,n,colors,force=170):
+        for _ in range(n):a=wish(0,6.28);v=wish(.3,1)*force;self.bits.append([x,y,math.cos(a)*v,math.sin(a)*v-40,wish(2,4.5),random.choice(colors),0.,wish(.35,.7),500])
+    def frame(self):
+        now=time.perf_counter();dt=clamp(now-self.last,0,.034);self.last=now;self.advance(dt);self.redraw()
+        # Hanging still needs only a slow heartbeat for the blinking, a gentle sway half the frames.
+        rest=self.hero.mode=='rope' and not (self.shots or self.things or self.foes or self.loose or self.bits or self.grab or self.marks or self.strings) and not self.len.moving and not any(s.moving for s in self.hero.joints);speed=math.hypot(self.gvx,self.gvy);calm=rest and speed<5
+        self.still=self.still+dt if calm else 0.;pace=66 if self.still>.6 and not (self.hero.kinds and acts.lively(time.time(),8,16)) else 33 if rest and speed<45 else self.pace
+        if self.timer.interval()!=pace:self.timer.setInterval(pace)
+    def advance(self,dt):
+        self.clock+=dt;self.dt=dt;h=self.hero;self.notice(dt)
+        if not self.grab or self.grab is not h:self.think()
+        self.len.step(dt,'soft',.8*h.tempo)
+        for _ in range(4):self.swing(dt/4)
+        if h.mode!='rope':h.step(dt)
+        else:
+            for s in (*h.joints,h.squash,h.lag):s.step(dt*h.tempo,'settle')
+            h.turn.step(dt,'soft',.8);h.lag.to=clamp(-self.gvx*.02,-9,9);h.common(dt);self.hang()
+        if self.rope:self.rope.length=max(10,self.len.v);self.rope.step(dt,self.anchor(),(self.gx,self.gy))
+        for group in (self.foes,self.things,self.shots):
+            for a in group[:]:a.step(dt)
+        for m in self.marks:m[4]+=dt
+        self.marks=[m for m in self.marks if m[4]<m[5]]
+        for r in self.strings[:]:r.step(dt)
+        self.things=[a for a in self.things if not a.gone];self.shots=[a for a in self.shots if not a.done]
+        for r in self.loose:r.step(dt,self.anchor() if r.free else None)
+        self.loose=[r for r in self.loose if r.age<1.25]
+        for b in self.bits:b[6]+=dt;b[3]+=b[8]*dt;b[0]+=b[2]*dt;b[1]+=b[3]*dt
+        self.bits=[b for b in self.bits if b[6]<b[7]]
+    def swing(self,dt):
+        """The body is a weight on a slightly stretchy rope."""
+        if self.hero.mode!='rope':return
+        ax,ay=self.anchor()
+        if self.grab is self.hero:
+            x,y=self.gx,self.gy;tx,ty=self.at;l=math.hypot(tx-ax,ty-ay) or 1;most=self.len.v+120*(1-math.exp(-max(0,l-self.len.v)/170));k=1-math.exp(-dt*22)
+            if l>most:tx,ty=ax+(tx-ax)/l*most,ay+(ty-ay)/l*most
+            self.gx+=(tx-x)*k;self.gy+=(ty-y)*k
+            if dt:self.gvx,self.gvy=(self.gx-x)/dt*.6,(self.gy-y)/dt*.6
+            return
+        dx,dy=self.gx-ax,self.gy-ay;l=math.hypot(dx,dy) or 1e-6;fx,fy=0.,G
+        if self.steer is not None:fx=(self.steer-self.gx)*34-self.gvx*5
+        if l>self.len.v:
+            nx,ny=dx/l,dy/l;pull=420*(l-self.len.v)+26*(self.gvx*nx+self.gvy*ny)
+            if pull>0:fx-=nx*pull;fy-=ny*pull
+        drag=math.exp(-dt*.75);self.gvx=(self.gvx+fx*dt)*drag;self.gvy=(self.gvy+fy*dt)*drag;self.gx+=self.gvx*dt;self.gy+=self.gvy*dt
+    def hang(self):
+        """Place the body at the end of the rope, turned along it."""
+        h=self.hero;ax,ay=self.anchor();h.tilt.snap(clamp(math.degrees(math.atan2(ax-self.gx,max(8,self.gy-ay)))*.8,-70,70));h.x=h.y=0.;x,y=h.spot(*self.grip());h.x,h.y=self.gx-x,self.gy-y
+    # Stories. Each yields seconds to wait, or a condition to wait for.
+    def think(self):
+        if self.clock<self.until or self.cond and not self.cond() and self.clock<self.limit:return
+        self.cond=None
+        try:v=next(self.script)
+        except StopIteration:self.script=self.life();return
+        if callable(v):self.cond=v;self.limit=self.clock+7
+        else:self.until=self.clock+(v or 0)
+    def begin(self,story):self.script=story;self.until=0.;self.cond=None
+    def clear(self):self.foes=[];self.shots=[];self.things=[];h=self.hero;h.nose=h.full=True;h.running=h.hidden=h.snap=False;h.jet=h.slow=h.bounce=0.;h.grav=1;h.shy.to=h.open.to=0.;self.steer=None;self.strings=[];self.over=False
+    def towards(self,side):self.hero.face=side*(-1 if self.hero.turn.v>90 else 1);self.hero.look.to=1.
+    def shoot(self,to,speed=1500,line=True):
+        h=self.hero;s=Shot(self,h,to,speed,line);self.shots.append(s)
+        if h.mode=='rope':x,y=s.goal();l=math.hypot(x-h.x,y-h.y) or 1;self.gvx-=(x-h.x)/l*70;self.gvy-=(y-h.y)/l*40
+        return s
+    def release(self,push=(0,0)):
+        """Let go of the rope. The rest of it curls away."""
+        h=self.hero
+        if h.mode!='rope':return
+        self.rope.free=True;self.rope.age=0.;self.loose.append(self.rope);self.rope=None;h.mode='air';h.vx,h.vy=self.gvx+push[0],self.gvy+push[1];h.tilt.to=0;h.turn.to=360. if h.turn.v>90 else 0.
+    def run(self,x,speed=300):
+        """Run or hop to a place. The place may move."""
+        h=self.hero;h.running=True
+        for _ in range(900):
+            d=x()-h.x
+            if abs(d)<9:break
+            h.face=1 if d>0 else -1;h.vx+=(math.copysign(min(speed,60+abs(d)*4),d)-h.vx)*.18;yield 0
+        h.running=False;h.stand('stand');yield .12
+    def life(self):
+        while True:
+            h=self.hero
+            if h.mode!='rope':yield from self.comeback();continue
+            if self.top:h.turn.to=180.
+            self.idle();h.look.to=wish(-1,1);yield wish(4,9)
+            small=[t for t in self.c.tricks if t in ('climb','wave','swing')];big=[t for t in self.c.tricks if t not in small]
+            if self.ready and big and not self.h.calm():
+                big+=['theme']*(len(big) if self.toy else 0);trick=random.choice([t for t in big if t!=self.lasttrick or t=='theme'] or big);self.lasttrick=trick;yield from getattr(self,'do_'+trick)()
+                self.next=self.clock+wish(*{'Calm':(240,480),'Lively':(12,28)}.get(self.h.o['adventure'],(45,110)))
+            elif self.guest:yield from self.leave();return
+            elif small and random.random()<.34:yield from getattr(self,'do_'+random.choice(small))()
+    def perform(self,trick):
+        """Play one trick now."""
+        if self.hero.mode!='rope' or self.foes or self.things:return
+        def story():yield from getattr(self,'do_'+trick)();self.next=self.clock+20
+        self.begin(story())
+    def do_climb(self):
+        self.len.to=self.want*wish(.55,.75);yield .8
+        self.hero.look.to=1;yield .7;self.len.to=self.want*wish(1.15,1.45);yield 1.;self.len.to=self.want;yield .5
+    def do_swing(self):
+        for _ in range(4):self.gvx+=math.copysign(150,self.gvx or wish(-1,1));yield .38
+    def do_wave(self):
+        h=self.hero
+        for _ in range(3):h.joints[0].to=150.;h.joints[1].to=168.;yield .17;h.joints[0].to=114.;h.joints[1].to=98.;yield .17
+        self.idle();yield .3
+    def do_grab(self):
+        """Aim at a treat. Sometimes it comes loose, sometimes the line does."""
+        h=self.hero;side=random.choice((-1,1))
+        if not self.c.prize:yield from self.do_swing();return
+        x=clamp(h.x+side*wish(190,330),60,self.right-60);y=h.y+wish(-30,120);prize=Thing(self,self.c.prize,x,y,h.u*.9);prize.fixed=True;self.things.append(prize)
+        yield .45;self.towards(side);yield .25;h.aim((x,y));yield .22;s=self.shoot(lambda:(prize.x,prize.y));yield lambda:s.hit
+        for _ in range(random.choice((2,3))):h.aim((x,y));s.tug=1.;self.gvx+=side*wish(170,240);h.squash.vel+=1.5;prize.turn=wish(-16,16);yield .34
+        if random.random()<.55:
+            t0=self.clock
+            while (k:=(self.clock-t0)/.42)<1:b=h.hand();e=smooth(k);prize.x,prize.y=lerp(x,b[0],e),lerp(y,b[1],e)-46*math.sin(math.pi*e);prize.turn+=14;yield 0
+            s.done=True;h.joints[0].to=h.joints[1].to=150.
+            for n in range(1,5):
+                t0=self.clock
+                while self.clock-t0<.24:prize.x,prize.y=h.hand();prize.turn=0;yield 0
+                prize.bite=n/4;h.squash.vel+=2.2;self.spark(prize.x,prize.y,4,['#e8506a','#ffffff'],80)
+            prize.gone=True;self.idle();yield .2;yield from self.do_wave()
+        else:
+            s.to=(x,y);s.loose=.001;self.gvx-=side*460;self.gvy-=60;h.stand('flail');h.dazed=1.1;prize.fixed=False;prize.vx=-side*40;prize.vy=-120;prize.spin=side*200;prize.life=1.7;yield 1.2;h.look.to=0;yield .5
+    def do_pointer(self):
+        """Hook the mouse pointer for a moment. The pointer itself is never moved."""
+        h=self.hero
+        def tip():q=self.mapFromGlobal(QCursor.pos());return float(q.x()),float(q.y())
+        x,y=tip()
+        if not 60<math.hypot(x-h.x,y-h.y)<620 or not self.rect().contains(QPoint(int(x),int(y))):yield from self.do_grab();return
+        self.towards(1 if x>h.x else -1);h.aim((x,y));yield .25;s=self.shoot(tip);yield lambda:s.hit;t0=self.clock;long=wish(1.8,2.6)
+        while self.clock-t0<long:
+            x,y=tip();l=math.hypot(x-h.x,y-h.y) or 1;h.aim((x,y));pull=min(26,l*.05);self.gvx+=(x-h.x)/l*pull;self.gvy+=(y-h.y)/l*pull*.5
+            if l>760:break
+            yield 0
+        s.to=(x,y);s.loose=.001;self.gvx*=1.3;h.stand('flail');yield .6
+    def do_snowball(self):
+        h=self.hero;x=clamp(h.x+random.choice((-1,1))*wish(160,360),60,self.right-60);y=self.floor-6;h.face=1 if x>h.x else -1;h.joints[0].to=170.;yield .35;h.joints[0].to=70.
+        s=self.shoot((x,y),900,False);yield lambda:s.done;self.spark(x,y,16,['#ffffff','#dff0ff','#bfe0fa'],220);yield .5
+    def do_villain(self):
+        """An intruder turns up. Tie it up, drop down, send it off, climb home."""
+        if not self.c.villain:yield from self.do_swing();return
+        h=self.hero;side=random.choice((-1,1));far=min(420,self.right*.28)
+        if not 90<h.x+side*far<self.right-90:side=-side
+        x=clamp(h.x+side*far,90,self.right-90);f=Body(self,self.c,self.c.foe,h.u*.95,'climber',self.c.villain,None,True);f.face=-side;f.x,f.y=x,self.floor-f.foot*f.u;f.mode='floor';f.scale.snap(0);f.scale.to=1.;self.foes.append(f)
+        self.spark(x,self.floor-30,12,['#b9a3e8','#7c5cc4','#ffffff'],200);f.stand('cheer');yield .5
+        for _ in range(2):f.squash.vel+=3.4;yield .24
+        f.running=True;t0=self.clock
+        while self.clock-t0<1.1:f.face=1 if math.sin((self.clock-t0)*5)>0 else -1;f.vx=f.face*130;yield 0
+        f.running=False;f.vx=0;f.face=-side;f.stand('cheer');self.towards(side);yield .35
+        to=lambda:(f.x,f.y-5*f.u);h.aim(to());yield .2;s=self.shoot(to,1700);yield lambda:s.hit;f.stand('flail');f.squash.vel+=4;t0=self.clock
+        while f.wrap<1:f.wrap=clamp((self.clock-t0)/.45);yield 0
+        f.stand('stand');s.to=to();s.loose=.001;yield .3;self.spark(self.gx,self.gy,5,['#ffffff'],90);h.stand('air');self.release((side*120,-260));yield lambda:h.mode=='floor'
+        h.turn.snap(0);h.stand('crouch');yield .22;yield from self.run(lambda:f.x-side*9*h.u,390);h.face=side
+        for n in range(3):
+            h.stand('wind');yield .1;h.stand('punch');h.vx=side*120;h.squash.vel+=1.5;yield .07;f.squash.vel+=7;f.vx=side*(60+90*(n==2));f.dazed=1;f.tilt.vel+=side*260;self.spark(f.x-side*8,f.y-9*f.u,9,['#ffe07a','#ffffff','#ff9d5c'],260);yield .17
+        f.mode='air';f.vx,f.vy=side*250,-620;f.turn.to=side*400.;h.stand('cheer');yield .42;self.spark(f.x,f.y-10,22,['#b9a3e8','#7c5cc4','#ffffff'],300);self.foes=[];yield .3
+        for _ in range(2):h.squash.vel+=4;yield .26
+        yield from self.comeback()
+    def do_nose(self):
+        """The carrot falls off. It has to be fetched, wherever somebody has put it."""
+        h=self.hero
+        if not self.c.nose:yield from self.do_climb();return
+        h.squash.vel+=3;yield .1;h.nose=False;n=Thing(self,self.c.nose,*h.spot(4,-16),h.u,True,.55);n.scale.snap(1);n.vx=wish(-130,130);n.vy=-120;n.spin=wish(-300,300);self.things.append(n);h.look.to=1 if n.vx>0 else -1
+        yield .9;h.stand('cheer');yield .3;h.stand('flail');yield .6;a=self.anchor();cut=(lerp(a[0],self.gx,.3),lerp(a[1],self.gy,.3));h.joints[0].to=178.;yield .3
+        s=self.shoot(cut,700,False);yield lambda:s.done;self.spark(*cut,14,['#ffffff','#dff0ff','#9fd2f5'],200);h.stand('air');self.release((0,-40));yield lambda:h.mode=='floor';yield .4
+        for _ in range(60):
+            yield from self.run(lambda:n.x,250)
+            if n.held or n.y<self.floor-70:h.look.to=0;h.joints[0].to=165.;h.squash.vel+=3.4;yield .5;continue
+            if abs(n.x-h.x)<14:break
+        h.stand('crouch');h.squash.vel+=4;yield .2;n.fixed=True;n.grab=n.held=False
+        if self.grab is n:self.grab=None
+        a=(n.x,n.y);t0=self.clock;turn=(n.turn+180)%360-180
+        while (k:=(self.clock-t0)/.4)<1:b=h.spot(4,-16);e=smooth(k);n.x,n.y=lerp(a[0],b[0],e),lerp(a[1],b[1],e)-34*math.sin(math.pi*e);n.turn=lerp(turn,0,e);yield 0
+        n.gone=True;h.nose=True;self.spark(*h.spot(4,-16),8,['#ffb067','#ffffff'],120);h.stand('cheer')
+        for _ in range(3):h.squash.vel+=3.8;yield .24
+        yield from self.comeback()
+    def comeback(self):
+        """Back under the notch, a new line up, and home."""
+        h=self.hero;h.outfit=h.outfit;h.jet=0.;h.grav=1
+        if h.mode in ('fly','drift'):yield from self.perch();return
+        if h.mode=='air':yield lambda:h.mode=='floor'
+        h.slow=h.bounce=0.;h.turn.snap(0);yield .1;yield from self.run(lambda:self.anchor()[0],340);h.look.to=0;h.stand('crouch');h.squash.vel+=3;yield .2;h.stand('reach')
+        if self.c.style=='ice':
+            # The line freezes its way up from the hat.
+            b=h.spot(*self.grip());ice=Chain(b,self.anchor(),99,'ice',self.c.line);self.loose.append(ice);t0=self.clock
+            while (k:=(self.clock-t0)/.75)<1:
+                a=self.anchor();b=h.spot(*self.grip());ice.age=0.;ice.grow=smooth(k);ice.p=[[lerp(b[0],a[0],j/ice.n),lerp(b[1],a[1],j/ice.n)] for j in range(ice.n+1)];ice.q=[v[:] for v in ice.p]
+                if random.random()<.5:self.spark(*ice.p[round(ice.n*ice.grow)],1,['#ffffff','#cfeaff'],60)
+                yield 0
+            self.loose.remove(ice);self.spark(*self.anchor(),12,['#ffffff','#cfeaff'],150)
+        else:
+            h.aim(self.anchor());yield .16;s=self.shoot(self.anchor,2300);yield lambda:s.hit;s.done=True
+        a=self.anchor();self.gx,self.gy=h.spot(*self.grip());self.gvx=0.;self.gvy=-260.;self.len.snap(max(12,math.hypot(a[0]-self.gx,a[1]-self.gy)));self.join();yield .1;self.len.to=self.want
+        yield lambda:self.len.v<self.want*1.9
+        if self.top:h.turn.to=180.
+        self.idle();yield .9
+    # Drawing and the mouse.
+    def redraw(self):
+        region=QRegion()
+        for a in [self.hero,*self.foes,*self.things,*self.shots,*self.loose,*self.strings,*([self.rope] if self.rope else [])]:region+=a.rect().toAlignedRect()
+        for b in self.bits:region+=QRect(int(b[0])-8,int(b[1])-8,16,16)
+        for m in self.marks:region+=QRect(int(m[0]-m[2]-6),int(m[1]-m[2]-6),int(2*m[2]+12),int(2*m[2]+12))
+        if self.over:region+=self.rect()
+        self.update(region.united(self.dirty));self.dirty=region
+    def paintEvent(self,e):
+        p=QPainter(self)
+        try:self.paint(p)
+        finally:p.end()
+    def paint(self,p):
+        p.setRenderHint(QPainter.Antialiasing)
+        self.backdrop(p)
+        for a in (*self.loose,*([self.rope] if self.rope else []),*self.foes,*(t for t in self.things if not t.bite and not t.front),self.hero,*(t for t in self.things if t.bite or t.front),*self.shots):a.draw(p)
+        p.setPen(Qt.NoPen)
+        for x,y,_,_,s,c,t,life,_ in self.bits:k=s*(1-t/life)**.6;p.fillRect(QRectF(x-k/2,y-k/2,k,k),QColor(c))
+    def mousePressEvent(self,e):
+        q=e.position();self.at=(q.x(),q.y());h=self.hero;self.throw=(0.,0.);self.pressed=(q.x(),q.y(),time.perf_counter())
+        if e.button()==Qt.RightButton:self.h.settings('Companion');return
+        t=next((a for a in self.things if a.grab and math.hypot(a.x-q.x(),a.y-q.y())<a.r+16),None)
+        if t:self.grab=t;t.held=True
+        elif math.hypot(h.x-q.x(),h.y-q.y())<24*h.u and not self.foes:self.grab=h;h.stand('flail');h.look.to=0
+    def mouseMoveEvent(self,e):
+        q=e.position();a=self.grab
+        if not a:self.setCursor(Qt.OpenHandCursor);return
+        now=time.perf_counter();dt=max(.004,now-self.moved);self.moved=now;self.throw=tuple(lerp(v,(n-o)/dt,.45) for v,n,o in zip(self.throw,(q.x(),q.y()),self.at));self.at=(q.x(),q.y());self.setCursor(Qt.ClosedHandCursor)
+        if a is self.hero and a.mode=='rope':
+            t=self.anchor()
+            if math.hypot(q.x()-t[0],q.y()-t[1])>self.len.v+330:self.clear();self.release();self.begin(self.life())
+            else:return
+        a.x,a.y=q.x(),q.y();a.vx=a.vy=0.
+        if a is self.hero:a.mode='air'
+    def mouseReleaseEvent(self,e):
+        a=self.grab;self.grab=None;self.setCursor(Qt.ArrowCursor)
+        if not a:return
+        a.vx,a.vy=(clamp(v,-1500,1500) for v in self.throw)
+        if a is not self.hero:a.held=False;return
+        if a.mode!='rope':return
+        tap=time.perf_counter()-self.pressed[2]<.25 and math.hypot(self.at[0]-self.pressed[0],self.at[1]-self.pressed[1])<5;self.idle()
+        if tap:self.perform('wave')
+class Cast:
+    """Keeps the chosen character on the main display, and lets a guest of the season drop by next to it."""
+    def __init__(self,hub):self.h=hub;self.stage=self.guest=None;self.visit=time.time()+wish(60,150);self.song=False
+    @property
+    def look(self):return self.h.packs.cast.get(self.h.o['character'])
+    def place(self):
+        h=self.h;main=h.app.primaryScreen();i=next((a for a in h.windows.values() if a.scr==main),None) or next(iter(h.windows.values()),None);return i if i and i.isVisible() and i.placement()[0]=='Top' and h.o['motion'] else None
+    def sync(self):
+        h=self.h;look=self.look;i=self.place();s=self.stage;ok=bool(look and i)
+        if s and (not ok or s.c is not look or s.i is not i or s.geometry()!=i.scr.availableGeometry()):self.stop();s=None
+        if ok and not s:self.stage=Stage(h,i,look);self.stage.show()
+        if self.guest and (not i or self.guest.over=='left'):self.drop()
+        if self.stage:
+            on=bool(h.studio.song().get('playing'))
+            if on and not self.song:self.stage.cue('sound')
+            self.song=on
+        name=h.packs.now.guest if h.packs.now and h.packs.now.guests and time.time()>self.visit else ''
+        if i and self.stage and name and h.o['guests'] and not h.calm():self.invite(name)
+    def invite(self,name):
+        """Somebody of the season comes down on the other side, shows something and leaves."""
+        look=self.h.packs.cast.get(name);i=self.place();self.visit=time.time()+wish(*{'Calm':(900,1800),'Lively':(90,180)}.get(self.h.o['adventure'],(300,700)))
+        if not look or not i or self.guest or look is self.look:return
+        self.guest=g=Stage(self.h,i,look,True);g.next=0.;g.until=0.;g.begin(g.appear());g.show()
+    def drop(self):
+        if self.guest:self.guest.timer.stop();self.guest.hide();self.guest.deleteLater();self.guest=None
+    def stop(self):
+        self.drop()
+        if self.stage:self.stage.timer.stop();self.stage.hide();self.stage.deleteLater();self.stage=None
+def portrait(p,look,x,base,unit,phase=0.,turn=0,kinds=(),t=0.,side=1,outfit=None):
+    """The character's face inside the notch."""
+    h=look.head;whole=ROUND.get(look.body);hx,hy,hw,hh=whole or (h.x,h.y,h.w,h.h);k=unit*min(13/hh,(17 if whole else 15)/hw);t=t if phase else 1.4;p.save();p.setRenderHint(QPainter.Antialiasing);p.translate(x,base-hh*k/2);dx,dy,a=acts.bob(kinds,t) if phase and kinds else (0,0,0)
+    p.translate(dx*unit,dy*unit);p.rotate(turn*4+a);p.scale(k,k);p.translate(-hx-hw/2,-hy-hh/2);shut=bool(phase and (acts.closed(kinds,t) if kinds else t%6<.22)) or 'nap' in kinds
+    if whole:DRAW[look.body](Still(look),p)
+    look.dressed(p,outfit,shut)
+    if look.nose:p.save();p.translate(1.4,.6);look.nose.draw(p);p.restore()
+    if kinds:look.act(p,kinds,t,side)
+    p.restore()

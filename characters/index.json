@@ -1,0 +1,140 @@
+{
+ "characters": [
+  {
+   "id": "echo",
+   "name": "Echo the Bat",
+   "version": 1,
+   "file": "packs/echo-1.zip",
+   "sha256": "49ab743279713e13d737bca182a0bf8392eef214c46d4bae5b3ea3f2b0752772",
+   "size": 486
+  },
+  {
+   "id": "fern",
+   "name": "Fern the Sprout",
+   "version": 1,
+   "file": "packs/fern-1.zip",
+   "sha256": "be32251c2e29452780cdec933bfbe46951237907ec1e2869a9a89b5989a84a9a",
+   "size": 479
+  },
+  {
+   "id": "gloop",
+   "name": "Gloop the Slime",
+   "version": 1,
+   "file": "packs/gloop-1.zip",
+   "sha256": "78b258e48f86c292cb23fa0746a4f05891f2c6e63b77c79d02edaab5a5bcacae",
+   "size": 469
+  },
+  {
+   "id": "hare",
+   "name": "Hazel the Moon Rabbit",
+   "version": 1,
+   "file": "packs/hare-1.zip",
+   "sha256": "ccec6c53825cac07ee69a47f3bde6382fe4801c507d1c6f1525ac2c430784d7e",
+   "size": 547
+  },
+  {
+   "id": "kinako",
+   "name": "Kinako the Shiba",
+   "version": 1,
+   "file": "packs/kinako-1.zip",
+   "sha256": "945224de5f6d14f4cf47e470994bbf5f2b496f1d5fddd64206876502c4ca010a",
+   "size": 550
+  },
+  {
+   "id": "lupe",
+   "name": "Lupe the Sugar Skull",
+   "version": 1,
+   "file": "packs/lupe-1.zip",
+   "sha256": "ac01379846e0bc043390737879e76ecfb63943fd9712cfb759f573d75cdd4f92",
+   "size": 554
+  },
+  {
+   "id": "moko",
+   "name": "Moko",
+   "version": 1,
+   "file": "packs/moko-1.zip",
+   "sha256": "75737517af08798ffb3510e9b63fb0f5ff090c149e1b6e6c426419745de154e1",
+   "size": 627
+  },
+  {
+   "id": "mosso",
+   "name": "Mosso the Sloth",
+   "version": 1,
+   "file": "packs/mosso-1.zip",
+   "sha256": "ea86175c4c71ddec46ac92e6e8cea0f9e317423787657363e449f308ad141972",
+   "size": 536
+  },
+  {
+   "id": "nyx",
+   "name": "Nyx the Void Cat",
+   "version": 1,
+   "file": "packs/nyx-1.zip",
+   "sha256": "250ee061fb6096e1a30bbc43173ca6c64ff347058f97cb63de1fe70c8434e01c",
+   "size": 548
+  },
+  {
+   "id": "orbit",
+   "name": "Orbit the Astronaut",
+   "version": 1,
+   "file": "packs/orbit-1.zip",
+   "sha256": "0247bf43daa66682c68af493cfb2ac560a8df908a961440d2d72f1a9f3f6de68",
+   "size": 591
+  },
+  {
+   "id": "pinch",
+   "name": "Pinch the Crab",
+   "version": 1,
+   "file": "packs/pinch-1.zip",
+   "sha256": "a95e81d887187412bf371ce742574dd81a5791995c8fdb6cacd34823347fc7a7",
+   "size": 487
+  },
+  {
+   "id": "rattle",
+   "name": "Rattle the Skeleton",
+   "version": 1,
+   "file": "packs/rattle-1.zip",
+   "sha256": "534945a365e61609042b69e366a522e669f0f82103952e5b974f39694161cfbf",
+   "size": 492
+  },
+  {
+   "id": "ruyi",
+   "name": "Ruyi the Lion Dancer",
+   "version": 1,
+   "file": "packs/ruyi-1.zip",
+   "sha256": "66b183f469b97d30028e28de7ac28b5eb32c1cae6befddc64f0731622d21aba5",
+   "size": 559
+  },
+  {
+   "id": "snowman",
+   "name": "Snowman",
+   "version": 1,
+   "file": "packs/snowman-1.zip",
+   "sha256": "17f265d0ace0f181ac9bce9c513ca2c6034e46a3b23256db6664796e628719b3",
+   "size": 439
+  },
+  {
+   "id": "sundae",
+   "name": "Sundae the Ice Cream",
+   "version": 1,
+   "file": "packs/sundae-1.zip",
+   "sha256": "8d45cd1bfc09f8fdd8d34c836a7d6a778be72f0c26168ab8d3b1610eda4c9dbf",
+   "size": 561
+  },
+  {
+   "id": "thimble",
+   "name": "Thimble the Spider",
+   "version": 1,
+   "file": "packs/thimble-1.zip",
+   "sha256": "4eb62b9191bf482bb83d12d8376ca2455c25a982a459bf95359cc9de96e7c0f7",
+   "size": 510
+  },
+  {
+   "id": "wisp",
+   "name": "Wisp the Shy Ghost",
+   "version": 1,
+   "file": "packs/wisp-1.zip",
+   "sha256": "172d8f5490642e394be643e826a3f40105b9eedf59d63b26b0f75c27b0600cb4",
+   "size": 455
+  }
+ ]
+}

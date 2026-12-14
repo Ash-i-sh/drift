@@ -1,0 +1,83 @@
+{
+ "id": "books",
+ "name": "Books and Paper Planes",
+ "version": 1,
+ "about": "Paper planes glide past the windows.",
+ "week": 17,
+ "on": "04-23",
+ "colors": {
+  "back": "#110d08",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#e9c48c",
+  "glow": "#5c4222"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#f0cf9c", "#ffffff"],
+  "gap": 30,
+  "length": 5,
+  "size": 7,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["paper", "pencil"]
+ },
+ "fall": {
+  "images": [],
+  "count": 16,
+  "size": [2, 4],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5,
+  "colors": ["#e9c48c", "#ffffff"]
+ },
+ "toy": {
+  "do": "swarm",
+  "item": "plane",
+  "way": "across",
+  "colors": ["#ffffff", "#e9c48c"],
+  "count": 10,
+  "size": 0.9
+ },
+ "burst": {
+  "colors": ["#f0cf9c", "#ffffff"],
+  "count": 80
+ },
+ "outfit": {
+  "face": {
+   "x": 2,
+   "y": 6,
+   "rows": ["KKKKKK....KKKKKK", "KWWWWKKKKKKWWWWK", "KWWWWK....KWWWWK", "KKKKKK....KKKKKK"],
+   "colors": {
+    "K": "#2a2233",
+    "W": "#ffffff"
+   }
+  }
+ },
+ "art": {
+  "paper": {
+   "rows": ["WWWWW.", "WkkkWW", "WWWWWW", "WkkkkW", "WWWWWW", "WkkWWW", "WWWWWW"],
+   "colors": {
+    "W": "#ffffff",
+    "k": "#5b566b"
+   }
+  },
+  "pencil": {
+   "rows": ["..K..", ".TTT.", ".YYY.", ".YYY.", ".YYY.", ".YYY.", ".YYY.", ".PPP."],
+   "colors": {
+    "K": "#2a2233",
+    "P": "#ff9dbd",
+    "T": "#f0cf9c",
+    "Y": "#ffd35c"
+   }
+  },
+  "plane": {
+   "rows": ["W..........", "WWW........", ".WWWWW.....", ".wWWWWWWW..", "..wwwWWWWWW", "..wwwwww...", ".ww........"],
+   "colors": {
+    "W": "#ffffff",
+    "w": "#cfd5e2"
+   }
+  }
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "id": "lupe",
+ "name": "Lupe the Sugar Skull",
+ "version": 1,
+ "body": "climber",
+ "scale": 3,
+ "colors": {
+  "W": "#fffaf0",
+  "M": "#f0509a",
+  "T": "#2cc4c0",
+  "O": "#ffab2e",
+  "K": "#2a2033",
+  "G": "#69c16a"
+ },
+ "blink": {
+  "K": "#f0509a"
+ },
+ "limbs": {
+  "arm": "#2cc4c0",
+  "hand": "#ffab2e",
+  "leg": "#f0509a",
+  "foot": "#ffab2e",
+  "tail": "#ffab2e"
+ },
+ "rope": {
+  "style": "cord",
+  "color": "#ffab2e",
+  "length": 105
+ },
+ "tricks": [
+  "climb",
+  "wave",
+  "swing",
+  "catch",
+  "dance"
+ ],
+ "head": {
+  "rows": [
+   "...OMOTOMO...",
+   "..GWWWWWWWG..",
+   ".WWWWTMTWWWW.",
+   "WWMMMWTWMMMWW",
+   "WMMKMMWMMKMMW",
+   "WMKKKMWMKKKMW",
+   "WWMKMWWWMKMWW",
+   "WTWWWWKWWWWTW",
+   ".WWTWWWWWTWW.",
+   "..WKWKWKWKW..",
+   "...WWWWWWW..."
+  ]
+ },
+ "torso": {
+  "x": -4,
+  "y": -7,
+  "rows": [
+   ".TTTTTT.",
+   "TTOTTOTT",
+   "TMTOOTMT",
+   "TTOTTOTT",
+   "TMTOOTMT",
+   ".TTMMTT.",
+   "..TTTT.."
+  ]
+ },
+ "treat": "petal",
+ "face": {
+  "eye": 5,
+  "mouth": 9
+ },
+ "guest": true
+}

@@ -1,0 +1,104 @@
+{
+ "id": "diwali",
+ "name": "Diwali",
+ "version": 1,
+ "about": "Oil lamps glow, sparklers rain gold.",
+ "week": 45,
+ "regions": ["IN", "NP", "MU", "FJ", "LK", "SG", "MY", "TT", "GY"],
+ "dates": ["2026-11-08", "2027-10-29", "2028-10-17", "2029-11-05", "2030-10-26", "2031-11-14", "2032-11-02", "2033-10-22", "2034-11-10", "2035-10-30", "2036-10-19", "2037-11-07", "2038-10-27", "2039-11-15", "2040-11-04", "2041-10-24", "2042-11-12", "2043-11-01", "2044-10-20", "2045-11-08"],
+ "colors": {
+  "back": "#0d0614",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffc04a",
+  "glow": "#7a3a10"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ffc04a", "#ff9340"],
+  "gap": 38,
+  "length": 3,
+  "size": 9,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["diya"]
+ },
+ "fall": {
+  "images": ["petalm"],
+  "count": 20,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "sparkler",
+  "item": "sparkler",
+  "colors": ["#ffe08a", "#ffb13d", "#fff8df"]
+ },
+ "burst": {
+  "colors": ["#ffc04a", "#ff9340"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Happy Diwali",
+   "body": "Light in every corner.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -3,
+   "rows": [".......Y......", "......YRY.....", "...MMMMYMMMM..", ".MMYMMMMMMYMM.", "MMMMMYMMYMMMMM", "YYYYYYYYYYYYYY"],
+   "colors": {
+    "M": "#ee4fa5",
+    "R": "#e5484d",
+    "Y": "#ffd35c"
+   }
+  },
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["OY.OY....OY.OY", "YOYOYOOOOYOYOY", "..OYOYRRYOYO..", ".....YOOY....."],
+   "colors": {
+    "O": "#ff9340",
+    "R": "#e5484d",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "diya": {
+   "rows": [".....Y.....", "....YWY....", "....YOY....", ".....O.....", "TN.......NT", "NTOOOOOOOTN", ".NNTNTNTNN.", "..nnnnnnn.."],
+   "colors": {
+    "N": "#a8703f",
+    "O": "#ff9340",
+    "T": "#f0cf9c",
+    "W": "#ffffff",
+    "Y": "#ffd35c",
+    "n": "#6b432a"
+   }
+  },
+  "petalm": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ffab2e",
+    "W": "#ffe0a0",
+    "p": "#e07a18"
+   }
+  },
+  "sparkler": {
+   "rows": [".Y.", "YWY", ".Y.", ".A.", ".A.", ".A.", ".A.", ".A."],
+   "colors": {
+    "A": "#b9c2cf",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "id": "starlight",
+ "name": "Starlight",
+ "version": 1,
+ "about": "Small stars come out after sunset.",
+ "week": 0,
+ "when": "night",
+ "stars": 30,
+ "burst": {
+  "colors": ["#a9b8ff", "#ffffff"],
+  "count": 80
+ },
+ "art": {}
+}

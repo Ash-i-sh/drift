@@ -1,0 +1,81 @@
+{
+ "id": "dragon-boat",
+ "name": "Dragon Boat Festival",
+ "version": 1,
+ "about": "Rice dumplings tumble down to be stacked.",
+ "week": 22,
+ "regions": ["CN", "TW", "HK", "MO", "SG", "MY", "VN", "KR"],
+ "dates": ["2026-06-19", "2027-06-09", "2028-05-28", "2029-06-16", "2030-06-05", "2031-06-24", "2032-06-12", "2033-06-01", "2034-06-20", "2035-06-10", "2036-05-30", "2037-06-18", "2038-06-07", "2039-05-27", "2040-06-14", "2041-06-03", "2042-06-22", "2043-06-11", "2044-05-31", "2045-06-19"],
+ "colors": {
+  "back": "#041110",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#6fd9a8",
+  "glow": "#17604e"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#5fbf5a", "#f0cf9c"],
+  "gap": 30,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["bamboo", "dumpling"]
+ },
+ "fall": {
+  "images": ["leafg"],
+  "count": 14,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "stack",
+  "item": "dumpling",
+  "colors": ["#5fbf5a"],
+  "count": 4,
+  "size": 1.1
+ },
+ "burst": {
+  "colors": ["#5fbf5a", "#f0cf9c"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -2,
+   "rows": ["......TT......", "....TTTTTT....", "..TTtTTtTTtT..", ".TTTTTTTTTTTT.", "TtTTtTTtTTtTTt"],
+   "colors": {
+    "T": "#f0cf9c",
+    "t": "#c99a60"
+   }
+  }
+ },
+ "art": {
+  "bamboo": {
+   "rows": ["......G", "...GGG.", ".GGG...", "GGG....", ".G.GG..", "..G..G.", ".G.....", "G......"],
+   "colors": {
+    "G": "#5fbf5a"
+   }
+  },
+  "dumpling": {
+   "rows": ["....G....", "...GgG...", "..GTTTG..", "..GTTTG..", ".GTTGTTG.", ".GTGGGTG.", "GGGgGgGGG", ".ggg.ggg."],
+   "colors": {
+    "G": "#5fbf5a",
+    "T": "#f0cf9c",
+    "g": "#37803f"
+   }
+  },
+  "leafg": {
+   "rows": ["..GGg", ".GGGg", "GGLGg", "GLGGg", "gGgg.", "g...."],
+   "colors": {
+    "G": "#5fbf5a",
+    "L": "#bdf08f",
+    "g": "#37803f"
+   }
+  }
+ }
+}

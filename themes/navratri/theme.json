@@ -1,0 +1,94 @@
+{
+ "id": "navratri",
+ "name": "Navratri",
+ "version": 1,
+ "about": "Dandiya sticks spin all the way down.",
+ "week": 41,
+ "regions": ["IN", "NP", "MU", "FJ", "LK", "SG", "MY", "TT", "GY"],
+ "dates": ["2026-10-11", "2027-09-30", "2028-09-19", "2029-10-08", "2030-09-28", "2031-10-17", "2032-10-05", "2033-09-24", "2034-10-13", "2035-10-02", "2036-09-20", "2037-10-09", "2038-09-29", "2039-10-18", "2040-10-07", "2041-09-26", "2042-10-14", "2043-10-04", "2044-09-22", "2045-10-11"],
+ "colors": {
+  "back": "#10050f",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ff8ad0",
+  "glow": "#7a1a6a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#a78bfa", "#ffd35c", "#63e0e8"],
+  "gap": 30,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["mirrorw", "petalm"]
+ },
+ "fall": {
+  "images": [],
+  "count": 22,
+  "size": [2, 5],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5,
+  "colors": ["#ffd35c", "#ee4fa5", "#63e0e8"]
+ },
+ "toy": {
+  "do": "glide",
+  "item": "stick2",
+  "spin": true,
+  "colors": ["#ffd35c", "#ee4fa5", "#63e0e8"],
+  "size": 1.0
+ },
+ "burst": {
+  "colors": ["#a78bfa", "#ffd35c", "#63e0e8"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Happy Navratri",
+   "body": "Nine nights, good shoes.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -2,
+   "rows": ["....MMMMMM....", "..MMYMMMMYMM..", ".MYMMMYYMMMYM.", "MMMMYMMMMYMMMM", "YCYCYCYCYCYCYC"],
+   "colors": {
+    "C": "#63e0e8",
+    "M": "#ee4fa5",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "mirrorw": {
+   "rows": ["..VVV..", ".VYWYV.", "VYWCWYV", "VWCWCWV", "VYWCWYV", ".VYWYV.", "..VVV.."],
+   "colors": {
+    "C": "#63e0e8",
+    "V": "#a78bfa",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  },
+  "petalm": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ffab2e",
+    "W": "#ffe0a0",
+    "p": "#e07a18"
+   }
+  },
+  "stick2": {
+   "rows": ["Y", "M", "Y", "M", "Y", "M", "Y", "M", "Y"],
+   "colors": {
+    "M": "#ee4fa5",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

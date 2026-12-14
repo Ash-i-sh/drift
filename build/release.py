@@ -1,0 +1,53 @@
+"""Gets a version ready to publish. See PUBLISHING.md.
+
+    python build/release.py repo owner/name        set the GitHub repository
+    python build/release.py version 1.1.0          set the version
+    python build/release.py                        test, pack, check and copy the downloads to the website
+    python build/release.py check                  check the packages in dist/ only"""
+import sys,re,json,zipfile,shutil,subprocess
+from pathlib import Path
+CH=Path('app/channel.json');PAGE=Path('website/index.html');FILES=('Drift-Windows-x64.zip','Drift-Apple-Silicon.zip','Drift-Intel.zip','Drift-Browser.zip')
+def put(**k):
+    d={**json.loads(CH.read_text('utf-8-sig')),**k};CH.write_text(json.dumps(d)+'\n','utf8',newline='\n');print(d)
+def repo(name):
+    if name and not re.fullmatch(r'[\w.-]+/[\w.-]+',name):raise SystemExit('Write it as owner/name')
+    put(repo=name);base=f'https://github.com/{name}/releases/latest/download/' if name else 'downloads/'
+    site='https://{}.github.io/{}/'.format(*name.lower().split('/')) if name else '';text=re.sub(r'(og:image" content=")[^"]*',lambda m:m[1]+site+'assets/share.jpg',PAGE.read_text('utf8'))
+    PAGE.write_text(re.sub(r'href="(?:downloads/|https://github\.com/[^"]+/releases/latest/download/)(Drift-[\w-]+\.zip)"',lambda m:f'href="{base}{m[1]}"',text),'utf8',newline='\n')
+def check():
+    """The packages hold exactly the files of this folder, and every link in the documents leads somewhere."""
+    from bundle import code,papers,VERSION
+    bad=[]
+    for name in FILES:
+        with zipfile.ZipFile(Path('dist')/name) as z:
+            names=set(z.namelist());bad+=[f'{name}: {a}' for a in ([z.testzip()] if z.testzip() else [])]
+            if 'Browser' in name:want=[('Drift-Browser/'+p.name,p) for p in Path('extension').iterdir() if p.is_file()]
+            else:
+                top,inner=('Drift/','Drift/runtime/') if 'Windows' in name else ('Drift.app/Contents/Resources/','Drift.app/Contents/Resources/')
+                want=[(inner+n,p) for n,p in code()]+[(top+n,p) for n,p in papers()]
+                if 'Windows' in name:bad+=[f'{name}: {n} is missing' for n in ('Drift/Drift.exe','Drift/runtime/pythonw.exe') if n not in names]
+                elif not z.getinfo('Drift.app/Contents/MacOS/Drift').external_attr>>16&0o111:bad.append(f'{name}: the program cannot be started')
+            for n,p in want:
+                if n not in names:bad.append(f'{name}: {n} is missing')
+                elif z.read(n)!=p.read_bytes():bad.append(f'{name}: {n} is out of date')
+        print(f'{name:28}{(Path("dist")/name).stat().st_size/1048576:6.1f} MB')
+    for f in (PAGE,*Path('.').glob('*.md'),Path('app/README.md'),Path('themes/README.md'),Path('characters/README.md')):
+        text=f.read_text('utf8')
+        for link in re.findall(r'(?:src|href|poster)="([^"]+)"|\]\(([^)]+)\)',text):
+            to=''.join(link)
+            if to.startswith('#'):bad+=[] if f'id="{to[1:]}"' in text else [f'{f}: {to}']
+            elif not to.startswith(('http','../../releases','downloads/')) and not (f.parent/to.split('#')[0]).exists():bad.append(f'{f}: {to}')
+    for a in bad:print('PROBLEM',a)
+    print('Version',VERSION,'is ready' if not bad else 'is not ready');return not bad
+def build():
+    for t in ('app/test_core.py','build/update_test.py','build/sync_test.py','build/alerts.py'):
+        print('Testing',t);subprocess.run([sys.executable,t],check=True)
+    subprocess.run([sys.executable,'build/themes.py'],check=True,stdout=subprocess.DEVNULL);subprocess.run([sys.executable,'build/bundle.py'],check=True)
+    if not check():raise SystemExit(1)
+    to=Path('website/downloads');to.mkdir(exist_ok=True)
+    for n in FILES:shutil.copy(Path('dist')/n,to/n)
+a=sys.argv[1:];sys.path.insert(0,'build')
+if a[:1]==['repo']:repo(a[1] if a[1:] else '')
+elif a[:1]==['version']:put(version='.'.join(map(str,map(int,a[1].split('.')))))
+elif a==['check']:sys.exit(not check())
+else:build()

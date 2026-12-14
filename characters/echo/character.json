@@ -1,0 +1,61 @@
+{
+ "id": "echo",
+ "name": "Echo the Bat",
+ "version": 1,
+ "body": "bat",
+ "scale": 3,
+ "colors": {
+  "V": "#7a67a8",
+  "L": "#a592d4",
+  "P": "#ffb0c8",
+  "W": "#ffffff",
+  "K": "#241c3a",
+  "N": "#4c3e70",
+  "T": "#ffffff"
+ },
+ "blink": {
+  "W": "#7a67a8",
+  "K": "#4c3e70"
+ },
+ "limbs": {
+  "arm": "#4c3e70",
+  "hand": "#9c7fc4",
+  "leg": "#4c3e70",
+  "foot": "#4c3e70"
+ },
+ "rope": {
+  "style": "cord",
+  "color": "#cdbb9d",
+  "length": 26
+ },
+ "tricks": [
+  "wave",
+  "swing",
+  "moth",
+  "catch"
+ ],
+ "head": {
+  "rows": [
+   "V.........V",
+   "VV.......VV",
+   "VPV.....VPV",
+   "VPVVLLVVVPV",
+   "VVVLVVVVVVV",
+   "VVWKVVVKWVV",
+   "VVWKVVVKWVV",
+   "VVVVVNVVVVV",
+   ".VVTKKKTVV.",
+   "..VVVVVVV.."
+  ]
+ },
+ "face": {
+  "eye": 5,
+  "mouth": 8,
+  "box": [
+   -5.5,
+   -2,
+   11,
+   7
+  ]
+ }
+}

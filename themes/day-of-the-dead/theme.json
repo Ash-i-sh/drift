@@ -1,0 +1,99 @@
+{
+ "id": "day-of-the-dead",
+ "name": "Day of the Dead",
+ "version": 1,
+ "about": "Paper banners, marigolds, a sugar skull.",
+ "week": 44,
+ "regions": ["MX"],
+ "guest": "lupe",
+ "from": "11-01",
+ "to": "11-04",
+ "colors": {
+  "back": "#12060e",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffab2e",
+  "glow": "#8a1c5a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ee4fa5", "#2cc4c0", "#ff9340"],
+  "gap": 24,
+  "length": 0,
+  "size": 11,
+  "cable": "#55503f",
+  "twinkle": false,
+  "images": ["banner", "bannert", "bannero"]
+ },
+ "fall": {
+  "images": ["petalm"],
+  "count": 30,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 16,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "swarm",
+  "item": "petalm",
+  "with": "skull",
+  "spin": true,
+  "colors": ["#ffab2e", "#ee4fa5", "#2cc4c0"],
+  "count": 16,
+  "size": 1.1
+ },
+ "burst": {
+  "colors": ["#ee4fa5", "#2cc4c0", "#ff9340"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -1,
+   "rows": ["..OO..MM..OO..", ".OYYOMMMMOYYO.", "OOYYOMYYMOYYOO", ".OOOOMMMMOOOO.", "...GGGGGGGG..."],
+   "colors": {
+    "G": "#5fbf5a",
+    "M": "#ee4fa5",
+    "O": "#ff9340",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "banner": {
+   "rows": ["MMMMMMMMMMM", "MM.MMMMM.MM", "MMMM.M.MMMM", "MMMMM.MMMMM", "MM.M.M.M.MM", "M.M.M.M.M.M", ".M.M.M.M.M."],
+   "colors": {
+    "M": "#ee4fa5"
+   }
+  },
+  "bannero": {
+   "rows": ["MMMMMMMMMMM", "MM.MMMMM.MM", "MMMM.M.MMMM", "MMMMM.MMMMM", "MM.M.M.M.MM", "M.M.M.M.M.M", ".M.M.M.M.M."],
+   "colors": {
+    "M": "#ff9340"
+   }
+  },
+  "bannert": {
+   "rows": ["MMMMMMMMMMM", "MM.MMMMM.MM", "MMMM.M.MMMM", "MMMMM.MMMMM", "MM.M.M.M.MM", "M.M.M.M.M.M", ".M.M.M.M.M."],
+   "colors": {
+    "M": "#2cc4c0"
+   }
+  },
+  "petalm": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ffab2e",
+    "W": "#ffe0a0",
+    "p": "#e07a18"
+   }
+  },
+  "skull": {
+   "rows": [".WWWWW.", "WWWWWWW", "WKKWKKW", "WKKWKKW", "WWMKMWW", ".WKWKW.", "..WWW.."],
+   "colors": {
+    "K": "#2a2233",
+    "M": "#ee4fa5",
+    "W": "#ffffff"
+   }
+  }
+ }
+}

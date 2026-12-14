@@ -1,0 +1,77 @@
+{
+ "id": "koinobori",
+ "name": "Children's Day",
+ "version": 1,
+ "about": "Carp streamers swim by and can be ridden.",
+ "week": 18,
+ "on": "05-05",
+ "regions": ["JP", "KR"],
+ "colors": {
+  "back": "#050d18",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#7cc4ff",
+  "glow": "#1c4f8a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#e5484d", "#5b9dff"],
+  "gap": 44,
+  "length": 5,
+  "size": 10,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["carp"]
+ },
+ "fall": {
+  "images": ["petal"],
+  "count": 14,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "ride",
+  "item": "carp",
+  "way": "sky",
+  "colors": ["#e5484d", "#ffffff"],
+  "size": 1.5
+ },
+ "burst": {
+  "colors": ["#e5484d", "#5b9dff"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": -4,
+   "rows": [".......W.......", "......WWw......", ".....WWWww.....", "....WWWRwww....", "...WWWWRwwww...", ".WWWWWWRwwwwww.", "WWWWWWWRwwwwwww"],
+   "colors": {
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "w": "#cfd5e2"
+   }
+  }
+ },
+ "art": {
+  "carp": {
+   "rows": [".RRRRRRRR.....R.", "RRWRWRWRRRR..RR.", "RWKWRWRWRRRRRRR.", "RRWRWRWRRRRRRRR.", "rrRRRRRRRRR..RR.", ".rrrrrrrr.....r."],
+   "colors": {
+    "K": "#2a2233",
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "r": "#a82c3a"
+   }
+  },
+  "petal": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ff9dbd",
+    "W": "#ffffff",
+    "p": "#e8588a"
+   }
+  }
+ }
+}

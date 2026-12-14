@@ -1,0 +1,93 @@
+{
+ "id": "halloween",
+ "name": "Halloween",
+ "version": 1,
+ "about": "A skeleton comes by and falls to pieces.",
+ "week": 44,
+ "on": "10-31",
+ "guest": "rattle",
+ "colors": {
+  "back": "#0a0612",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#9dff6a",
+  "glow": "#4a1f80"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ffffff", "#ff9340", "#9dff6a"],
+  "gap": 36,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["ghosty", "pumpkin", "candy"]
+ },
+ "fall": {
+  "images": [],
+  "count": 16,
+  "size": [2, 5],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5,
+  "colors": ["#9dff6a", "#a78bfa"]
+ },
+ "toy": {
+  "do": "catch",
+  "item": "candy",
+  "colors": ["#ff9340", "#9dff6a"],
+  "count": 5,
+  "size": 1.1
+ },
+ "burst": {
+  "colors": ["#ffffff", "#ff9340", "#9dff6a"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Happy Halloween",
+   "body": "Mind the notch.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": -4,
+   "rows": [".......vv......", "......vv.......", ".....vvvv......", ".....vvvvv.....", "....vvvvvv.....", "....OOYYOO.....", "vvvvvvvvvvvvvvv"],
+   "colors": {
+    "O": "#ff9340",
+    "Y": "#ffd35c",
+    "v": "#6845b5"
+   }
+  }
+ },
+ "art": {
+  "candy": {
+   "rows": ["O...OOO.O", "OOOOWWOOO", ".OOWOOWO.", "OOOWWOOOO", "O.OOO...O"],
+   "colors": {
+    "O": "#ff9340",
+    "W": "#ffffff"
+   }
+  },
+  "ghosty": {
+   "rows": ["..WWW..", ".WWWWW.", ".WKWKW.", "WWWWWWW", "WWWWWWW", "WWWWWWW", "W.W.W.W"],
+   "colors": {
+    "K": "#2a2233",
+    "W": "#ffffff"
+   }
+  },
+  "pumpkin": {
+   "rows": [".....g.....", "....gG.....", "..OOOOOOO..", ".OOoOOOoOO.", "OOOoOOOoOOO", "OOoOOOOOoOO", "OOOoOOOoOOO", ".OOoOOOoOO.", "..ooooooo.."],
+   "colors": {
+    "G": "#5fbf5a",
+    "O": "#ff9340",
+    "g": "#37803f",
+    "o": "#cf6a22"
+   }
+  }
+ }
+}

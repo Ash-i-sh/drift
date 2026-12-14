@@ -1,0 +1,89 @@
+{
+ "id": "thanksgiving",
+ "name": "Cozy Harvest",
+ "version": 1,
+ "about": "Pie on the dock, and somebody sneaks a slice.",
+ "week": 47,
+ "regions": ["US"],
+ "dates": ["2026-11-26", "2027-11-25", "2028-11-23", "2029-11-22", "2030-11-28", "2031-11-27", "2032-11-25", "2033-11-24", "2034-11-23", "2035-11-22", "2036-11-27", "2037-11-26", "2038-11-25", "2039-11-24", "2040-11-22", "2041-11-28", "2042-11-27", "2043-11-26", "2044-11-24", "2045-11-23"],
+ "colors": {
+  "back": "#130806",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#f0a060",
+  "glow": "#7a2a20"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ffd35c", "#ff9340"],
+  "gap": 36,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["corn", "maple", "pie"]
+ },
+ "fall": {
+  "images": ["mapler"],
+  "count": 14,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "feast",
+  "item": "pie",
+  "colors": ["#a8703f", "#ffe9c4", "#e5484d"],
+  "size": 1.5
+ },
+ "burst": {
+  "colors": ["#ffd35c", "#ff9340"],
+  "count": 80
+ },
+ "outfit": {
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["NTNTNTNTNTNTNT", "TNTNTNTNTNTNTN", ".........NTN..", ".........TNT.."],
+   "colors": {
+    "N": "#a8703f",
+    "T": "#f0cf9c"
+   }
+  }
+ },
+ "art": {
+  "corn": {
+   "rows": ["..Y..", ".YyY.", ".YYy.", ".yYY.", "GGYyG", ".GYG.", ".GGG."],
+   "colors": {
+    "G": "#5fbf5a",
+    "Y": "#ffd35c",
+    "y": "#dd9f2c"
+   }
+  },
+  "maple": {
+   "rows": ["...O...", ".O.O.O.", "OOOOOOO", ".OOyOO.", "OOOyOOO", "..OyO..", "...y...", "...y..."],
+   "colors": {
+    "O": "#ff9340",
+    "y": "#dd9f2c"
+   }
+  },
+  "mapler": {
+   "rows": ["...R...", ".R.R.R.", "RRRRRRR", ".RRrRR.", "RRRrRRR", "..RrR..", "...r...", "...r..."],
+   "colors": {
+    "R": "#e5484d",
+    "r": "#a82c3a"
+   }
+  },
+  "pie": {
+   "rows": ["....NNNNNN....", "..NNTTNTTTNN..", ".NTTNTTTTNTTN.", "NTTTTTNTTTTTTN", "TRRRRRRRRRRRRT", ".TTTTTTTTTTTT.", "..tttttttttt.."],
+   "colors": {
+    "N": "#a8703f",
+    "R": "#e5484d",
+    "T": "#f0cf9c",
+    "t": "#c99a60"
+   }
+  }
+ }
+}

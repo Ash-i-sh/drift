@@ -1,0 +1,16 @@
+PySide6-Essentials==6.9.3
+PySide6-Addons==6.9.3
+psutil==7.2.2
+pycaw==20260927 ; sys_platform == 'win32'
+screen-brightness-control==0.27.2 ; sys_platform == 'win32'
+winrt-Windows.Media.Control ; sys_platform == 'win32'
+winrt-Windows.Storage.Streams ; sys_platform == 'win32'
+winrt-Windows.Foundation.Collections ; sys_platform == 'win32'
+winrt-Windows.Media ; sys_platform == 'win32'
+winrt-Windows.UI.Notifications.Management ; sys_platform == 'win32'
+winrt-Windows.UI.Notifications ; sys_platform == 'win32'
+winrt-Windows.ApplicationModel ; sys_platform == 'win32'
+winrt-Windows.Foundation ; sys_platform == 'win32'
+pyobjc-framework-Cocoa==13.1 ; sys_platform == 'darwin'
+pyobjc-framework-Quartz==13.1 ; sys_platform == 'darwin'
+pyobjc-framework-ApplicationServices==13.1 ; sys_platform == 'darwin'

@@ -1,0 +1,10 @@
+// Run from the project root: node build/packicons.cjs
+const fs=require('fs')
+const keys={'Home':'music-notes','Media':'play-fill','Pause':'pause-fill','Timer':'timer','Calendar':'calendar-dots','Shelf':'tray','Clipboard':'clipboard-text','System':'pulse','Settings':'gear-six','Water':'drop','Pet':'heart-fill','Play':'basketball','Feed':'fish','Back':'caret-left','Forward':'caret-right','Close':'x','Sound':'speaker-high','Light':'sun','Prev':'skip-back-fill','Next':'skip-forward-fill','Alerts':'bell','AI usage':'sparkle','Battery':'battery-high','Stop':'stop-fill','Tasks':'list-checks','Notes':'note-pencil','Add':'plus','Pin':'push-pin','Tools':'squares-four','Video':'monitor-play','Liked':'heart-fill','Favorite':'heart','Devices':'bluetooth','Search':'magnifying-glass','Done':'check-circle-fill','Todo':'circle','Apps':'plus','Launch':'arrow-up-right','Weather':'cloud-sun','Music':'headphones','Folder':'folder','Delete':'trash','Lyrics':'microphone-stage','Copy':'copy','More':'dots-three','Mute':'speaker-slash','Screen':'monitor','Repeat':'repeat','Clock':'clock','Edit':'pencil-simple','Setup':'sliders-horizontal','Hotkey':'command','Moon':'moon-stars','Mic':'microphone','Mail':'envelope','Signal':'wifi-high','Sun':'sun-fill','MoonClear':'moon-stars-fill','SunCloud':'cloud-sun-fill','MoonCloud':'cloud-moon-fill','Cloud':'cloud-fill','Fog':'cloud-fog-fill','Rain':'cloud-rain-fill','Snow':'cloud-snow-fill','Storm':'cloud-lightning-fill','Charge':'lightning-fill','Camera':'camera','Cpu':'cpu','Memory':'memory','Check':'check','Down':'caret-down','Minus':'minus','Palette':'palette','Paw':'paw-print','Wellbeing':'heartbeat','Info':'info','Keyboard':'keyboard','Update':'arrow-circle-down','Gift':'gift','Refresh':'arrows-clockwise'}
+const svgs={}
+for(let [k,n] of Object.entries(keys)){
+ const p='toolchain/icons/assets/'+(n.endsWith('-fill')?'fill':'regular')+'/'+n+'.svg'
+ svgs[k]=fs.readFileSync(p,'utf8').trim()
+}
+fs.writeFileSync('app/symbols.py','# Phosphor Icons, MIT. See Phosphor-license.txt\npaths='+JSON.stringify(svgs))
+fs.writeFileSync('website/glyphs.js','const glyphs='+JSON.stringify(svgs))

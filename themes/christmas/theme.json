@@ -1,0 +1,86 @@
+{
+ "id": "christmas",
+ "name": "Christmas",
+ "version": 1,
+ "about": "Help untangle the fairy lights.",
+ "week": 51,
+ "from": "12-17",
+ "to": "12-26",
+ "moments": [
+  {
+   "on": "12-24",
+   "at": "18:00",
+   "title": "It is Christmas Eve",
+   "body": "Close the laptop a little earlier tonight."
+  },
+  {
+   "on": "12-25",
+   "at": "08:00",
+   "title": "Merry Christmas",
+   "body": "Have a warm and happy day.",
+   "burst": true
+  }
+ ],
+ "colors": {
+  "back": "#050807",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ff8076",
+  "glow": "#1f8a5b"
+ },
+ "hang": {
+  "shape": "bulb",
+  "colors": ["#ff5d5d", "#ffc94d", "#4fd69c", "#6fb6ff"],
+  "gap": 28,
+  "length": 4,
+  "size": 6,
+  "cable": "#2f5443",
+  "twinkle": true
+ },
+ "fall": {
+  "images": ["flake"],
+  "count": 26,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "lights",
+  "item": "star3",
+  "colors": ["#ff5d5d", "#ffc94d", "#4fd69c", "#6fb6ff"]
+ },
+ "burst": {
+  "colors": ["#ff5d5d", "#ffc94d", "#4fd69c", "#6fb6ff"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 4,
+   "y": -3,
+   "rows": ["....RRRR....", "..RRRRRRRR..", ".RRRRRRRRrWW", "RRRRRRRRR.WW", "WWWWWWWWWWW.", "wwwwwwwwwww."],
+   "colors": {
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "r": "#a82c3a",
+    "w": "#cfd5e2"
+   }
+  }
+ },
+ "art": {
+  "flake": {
+   "rows": ["...W...", ".W.W.W.", "..WWW..", "WWWWWWW", "..WWW..", ".W.W.W.", "...W..."],
+   "colors": {
+    "W": "#ffffff"
+   }
+  },
+  "star3": {
+   "rows": ["..Y..", "YYYYY", ".YWY.", "YY.YY"],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

@@ -1,0 +1,100 @@
+{
+ "id": "tulips",
+ "name": "Tulip Festival",
+ "version": 1,
+ "about": "Windmills turn and petals fly.",
+ "week": 19,
+ "regions": ["NL"],
+ "colors": {
+  "back": "#0d0a12",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffb02e",
+  "glow": "#8a2a30"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#e5484d", "#ffd35c"],
+  "gap": 30,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["tulip", "mill", "tulipy"]
+ },
+ "fall": {
+  "images": ["petalr", "petalm"],
+  "count": 24,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "swarm",
+  "item": "petalr",
+  "with": "petalm",
+  "spin": true,
+  "colors": ["#f0616d", "#ffab2e"],
+  "count": 16,
+  "size": 1.2
+ },
+ "burst": {
+  "colors": ["#e5484d", "#ffd35c"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -2,
+   "rows": ["..W........W..", ".WWW.WWWW.WWW.", ".WWWWWWWWWWWW.", "..WwWWWWWWwW..", "...WWWWWWWW..."],
+   "colors": {
+    "W": "#ffffff",
+    "w": "#cfd5e2"
+   }
+  }
+ },
+ "art": {
+  "mill": {
+   "rows": [".WW..rr..", ".WWW.rrr.", "..WWWrr..", "rr.WKr.WW", "rrrWWWWWW", ".rr..WWW.", ".r...WW.."],
+   "colors": {
+    "K": "#2a2233",
+    "W": "#ffffff",
+    "r": "#a82c3a"
+   }
+  },
+  "petalm": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ffab2e",
+    "W": "#ffe0a0",
+    "p": "#e07a18"
+   }
+  },
+  "petalr": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#f0616d",
+    "W": "#ffc9c9",
+    "p": "#c23a4a"
+   }
+  },
+  "tulip": {
+   "rows": ["R.R.R", "RRRRR", "RRRRR", "RRRRr", ".RRr.", "..G..", "G.G.G", "GGGGG", "..G..", "..G.."],
+   "colors": {
+    "G": "#5fbf5a",
+    "R": "#e5484d",
+    "r": "#a82c3a"
+   }
+  },
+  "tulipy": {
+   "rows": ["Y.Y.Y", "YYYYY", "YYYYY", "YYYYy", ".YYy.", "..G..", "G.G.G", "GGGGG", "..G..", "..G.."],
+   "colors": {
+    "G": "#5fbf5a",
+    "Y": "#ffd35c",
+    "y": "#dd9f2c"
+   }
+  }
+ }
+}

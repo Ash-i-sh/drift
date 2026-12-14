@@ -1,0 +1,75 @@
+{
+ "id": "st-patrick",
+ "name": "St. Patrick's Day",
+ "version": 1,
+ "about": "A rainbow slide with coins at the end.",
+ "week": 11,
+ "on": "03-17",
+ "regions": ["IE", "US", "CA", "AU"],
+ "colors": {
+  "back": "#04100a",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#62d982",
+  "glow": "#136b3a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#5fbf5a", "#bdf08f"],
+  "gap": 30,
+  "length": 5,
+  "size": 7,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["clover"]
+ },
+ "fall": {
+  "images": ["clover"],
+  "count": 20,
+  "size": [6, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "ribbon",
+  "item": "coin",
+  "colors": ["#ff6b6b", "#ffa94d", "#ffd35c", "#69db7c", "#5fb3ff", "#b197fc"]
+ },
+ "burst": {
+  "colors": ["#5fbf5a", "#bdf08f"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -3,
+   "rows": ["...gggggggg...", "...GGGGGGGG...", "...GGGGGGGG...", "...KKKYYKKK...", "...GGGYYGGG...", "gGGGGGGGGGGGGg"],
+   "colors": {
+    "G": "#5fbf5a",
+    "K": "#2a2233",
+    "Y": "#ffd35c",
+    "g": "#37803f"
+   }
+  }
+ },
+ "art": {
+  "clover": {
+   "rows": ["..G.G..", ".GGGGG.", "GGGLGGG", ".GLGLG.", "GGGLGGG", ".GGGGG.", "...g...", "..g...."],
+   "colors": {
+    "G": "#5fbf5a",
+    "L": "#bdf08f",
+    "g": "#37803f"
+   }
+  },
+  "coin": {
+   "rows": [".YYYY.", "YYWWYy", "YWYYYy", "YWYYYy", "YYYYyy", ".yyyy."],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c",
+    "y": "#dd9f2c"
+   }
+  }
+ }
+}

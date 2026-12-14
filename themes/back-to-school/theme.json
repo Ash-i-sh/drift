@@ -1,0 +1,85 @@
+{
+ "id": "back-to-school",
+ "name": "Back to School",
+ "version": 1,
+ "about": "Skating across the dock on an eraser.",
+ "week": 37,
+ "colors": {
+  "back": "#0b0f1a",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffd85c",
+  "glow": "#2c4a8a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ffd35c", "#ff9dbd"],
+  "gap": 28,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["pencil"]
+ },
+ "fall": {
+  "images": ["paper"],
+  "count": 10,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "ride",
+  "item": "eraser",
+  "way": "dock",
+  "colors": ["#5b9dff", "#ffffff", "#ff9dbd"],
+  "size": 1.5
+ },
+ "burst": {
+  "colors": ["#ffd35c", "#ff9dbd"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -3,
+   "rows": ["......KKK......", "...KKKKKKKKK...", "KKKKKKKYKKKKKKK", "...KKKKYKKKK...", "...KKKKYKKKK.Y.", "...kkkkkkkkk.Y."],
+   "colors": {
+    "K": "#2a2233",
+    "Y": "#ffd35c",
+    "k": "#5b566b"
+   }
+  }
+ },
+ "art": {
+  "eraser": {
+   "rows": ["BBBBBBWWWWWPPPP", "BBBBBBWWWWWPPPP", "BBBBBBWWWWWPPPp", "bbbbbbwwwwwpppp"],
+   "colors": {
+    "B": "#5b9dff",
+    "P": "#ff9dbd",
+    "W": "#ffffff",
+    "b": "#2f5fb8",
+    "p": "#e8588a",
+    "w": "#cfd5e2"
+   }
+  },
+  "paper": {
+   "rows": ["WWWWW.", "WkkkWW", "WWWWWW", "WkkkkW", "WWWWWW", "WkkWWW", "WWWWWW"],
+   "colors": {
+    "W": "#ffffff",
+    "k": "#5b566b"
+   }
+  },
+  "pencil": {
+   "rows": ["..K..", ".TTT.", ".YYY.", ".YYY.", ".YYY.", ".YYY.", ".YYY.", ".PPP."],
+   "colors": {
+    "K": "#2a2233",
+    "P": "#ff9dbd",
+    "T": "#f0cf9c",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

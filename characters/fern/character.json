@@ -1,0 +1,55 @@
+{
+ "id": "fern",
+ "name": "Fern the Sprout",
+ "version": 1,
+ "body": "bud",
+ "scale": 3.2,
+ "colors": {
+  "G": "#86d66f",
+  "L": "#bdf08f",
+  "D": "#4f9f4a",
+  "K": "#23401f",
+  "C": "#ff9dbb"
+ },
+ "blink": {
+  "K": "#4f9f4a"
+ },
+ "limbs": {
+  "arm": "#6cc35a",
+  "hand": "#bdf08f",
+  "leg": "#57ad4c",
+  "foot": "#4f9f4a"
+ },
+ "rope": {
+  "style": "vine",
+  "color": "#5fae45",
+  "length": 100
+ },
+ "tricks": [
+  "climb",
+  "wave",
+  "swing",
+  "berry",
+  "catch"
+ ],
+ "head": {
+  "rows": [
+   "...D...D...",
+   "..DDD.DDD..",
+   "...DDDDD...",
+   "..LLGGGGG..",
+   ".LLGGGGGGG.",
+   "LGGKGGGKGGG",
+   "GGGKGGGKGGG",
+   "GCGGGGGGGCG",
+   "GGGGKKKGGGG",
+   ".GGGGGGGGG.",
+   "..DDDDDDD.."
+  ]
+ },
+ "face": {
+  "eye": 5.5,
+  "mouth": 8,
+  "top": 1.5
+ }
+}

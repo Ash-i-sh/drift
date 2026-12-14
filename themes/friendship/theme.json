@@ -1,0 +1,88 @@
+{
+ "id": "friendship",
+ "name": "Raksha Bandhan and Friendship",
+ "version": 1,
+ "about": "Threads that tie people together.",
+ "week": 33,
+ "regions": ["IN", "NP", "MU", "FJ", "LK", "SG", "MY", "TT", "GY"],
+ "dates": ["2026-08-28", "2027-08-17", "2028-08-05", "2029-08-23", "2030-08-13", "2031-08-02", "2032-08-20", "2033-08-10", "2034-08-29", "2035-08-18", "2036-08-06", "2037-08-25", "2038-08-14", "2039-08-04", "2040-08-22", "2041-08-11", "2042-08-30", "2043-08-20", "2044-08-08", "2045-08-27"],
+ "colors": {
+  "back": "#140806",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffae5c",
+  "glow": "#8a2a50"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ff9340", "#ee4fa5"],
+  "gap": 36,
+  "length": 5,
+  "size": 8,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["bead"]
+ },
+ "fall": {
+  "images": ["petalm"],
+  "count": 14,
+  "size": [5, 11],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "lights",
+  "beads": true,
+  "item": "bead",
+  "colors": ["#ff9340", "#ee4fa5", "#ffd35c", "#e5484d"]
+ },
+ "burst": {
+  "colors": ["#ff9340", "#ee4fa5"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Happy Raksha Bandhan",
+   "body": "Call your brother or sister.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["ROYORMYMROYORM", "..OY.WMYMW.YO.", ".....ROYOR...."],
+   "colors": {
+    "M": "#ee4fa5",
+    "O": "#ff9340",
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ },
+ "art": {
+  "bead": {
+   "rows": ["..ORO..", ".OMYMO.", "RMYWYMR", "OYWYWYO", "RMYWYMR", ".OMYMO.", "..ORO.."],
+   "colors": {
+    "M": "#ee4fa5",
+    "O": "#ff9340",
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  },
+  "petalm": {
+   "rows": [".PP..", "PWPP.", "PPPp.", ".PPpp", "..pp."],
+   "colors": {
+    "P": "#ffab2e",
+    "W": "#ffe0a0",
+    "p": "#e07a18"
+   }
+  }
+ }
+}

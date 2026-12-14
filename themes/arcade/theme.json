@@ -1,0 +1,74 @@
+{
+ "id": "arcade",
+ "name": "Retro Arcade",
+ "version": 1,
+ "about": "Neon steps across the window tops.",
+ "week": 21,
+ "colors": {
+  "back": "#07060f",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ff5fd0",
+  "glow": "#2a1a80"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#39f3ff", "#ff4fd8", "#ffe14d"],
+  "gap": 26,
+  "length": 5,
+  "size": 6,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["gem", "pixel"]
+ },
+ "fall": {
+  "images": [],
+  "count": 20,
+  "size": [2, 4],
+  "speed": [40, 90],
+  "sway": 0,
+  "spin": 40,
+  "alpha": 0.5,
+  "colors": ["#39f3ff", "#ff4fd8", "#ffe14d"]
+ },
+ "toy": {
+  "do": "steps",
+  "item": "gem",
+  "colors": ["#39f3ff", "#ff4fd8", "#ffe14d"]
+ },
+ "burst": {
+  "colors": ["#39f3ff", "#ff4fd8", "#ffe14d"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 2,
+   "y": 0,
+   "rows": ["...MMMMMMMMMM...", "..MMMMMMMMMMMM..", ".CCCCCCCCCCCCCC.", "CCCWCCCCCCCCCCCC"],
+   "colors": {
+    "C": "#63e0e8",
+    "M": "#ee4fa5",
+    "W": "#ffffff"
+   }
+  }
+ },
+ "art": {
+  "gem": {
+   "rows": ["..CCC..", ".CWCCc.", "CWCCCcc", "CCCCccc", ".CCccc.", "..Ccc..", "...c..."],
+   "colors": {
+    "C": "#63e0e8",
+    "W": "#ffffff",
+    "c": "#2597a8"
+   }
+  },
+  "pixel": {
+   "rows": ["MMMC", "MWCC", "MCCV", "CCVV"],
+   "colors": {
+    "C": "#63e0e8",
+    "M": "#ee4fa5",
+    "V": "#a78bfa",
+    "W": "#ffffff"
+   }
+  }
+ }
+}

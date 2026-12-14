@@ -1,0 +1,65 @@
+{
+ "id": "thimble",
+ "name": "Thimble the Spider",
+ "version": 1,
+ "body": "spider",
+ "scale": 3.2,
+ "colors": {
+  "A": "#6c58a6",
+  "H": "#9a84d6",
+  "W": "#ffffff",
+  "K": "#241c3a",
+  "C": "#ff9dbb",
+  "L": "#6fbf5a",
+  "R": "#e8506a"
+ },
+ "blink": {
+  "W": "#6c58a6",
+  "K": "#4a3b78"
+ },
+ "limbs": {
+  "arm": "#6c58a6",
+  "hand": "#9a84d6",
+  "leg": "#8571c2",
+  "foot": "#ffc46b"
+ },
+ "rope": {
+  "style": "silk",
+  "color": "#ffffff",
+  "length": 110
+ },
+ "tricks": [
+  "climb",
+  "wave",
+  "swing",
+  "bungee",
+  "grab",
+  "catch"
+ ],
+ "head": {
+  "rows": [
+   "...HHAAA...",
+   ".HHAAAAAAA.",
+   ".HAAAAAAAA.",
+   "HAWWAAAWWAA",
+   "AAWKAAAKWAA",
+   "AAWKAAAKWAA",
+   "ACAAAAAAACA",
+   ".AAAKKKAAA.",
+   "..AAAAAAA.."
+  ]
+ },
+ "prize": {
+  "rows": [
+   "..L..",
+   ".RRR.",
+   "RWRRR",
+   "RRRRR",
+   ".RRR."
+  ]
+ },
+ "face": {
+  "eye": 4,
+  "mouth": 7
+ }
+}

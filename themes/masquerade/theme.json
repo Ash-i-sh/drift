@@ -1,0 +1,69 @@
+{
+ "id": "masquerade",
+ "name": "Venice Masquerade",
+ "version": 1,
+ "about": "Ornate masks float down to be tried on.",
+ "week": 9,
+ "regions": ["IT"],
+ "colors": {
+  "back": "#0b0614",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#e8c56a",
+  "glow": "#4b2580"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#a78bfa", "#ffd35c"],
+  "gap": 42,
+  "length": 5,
+  "size": 9,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["mask"]
+ },
+ "fall": {
+  "images": [],
+  "count": 18,
+  "size": [2, 5],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 40,
+  "alpha": 0.5,
+  "colors": ["#e8c56a", "#a78bfa"]
+ },
+ "toy": {
+  "do": "catch",
+  "item": "mask",
+  "wear": true,
+  "colors": ["#a78bfa", "#ffd35c"],
+  "count": 3,
+  "size": 0.8
+ },
+ "burst": {
+  "colors": ["#a78bfa", "#ffd35c"],
+  "count": 80
+ },
+ "outfit": {
+  "hat": {
+   "x": 3,
+   "y": -2,
+   "rows": ["....vvvvvv....", "..vvvVVVVvvv..", "YvvvvvvvvvvvvY", ".YYvvvvvvvvYY.", "...YYYYYYYY..."],
+   "colors": {
+    "V": "#a78bfa",
+    "Y": "#ffd35c",
+    "v": "#6845b5"
+   }
+  }
+ },
+ "art": {
+  "mask": {
+   "rows": [".V.......V.", "VVVVVVVVVVV", "VYKKVYVKKYV", "VKKKKYKKKKV", "VYKKYVYKKYV", ".VVVV.VVVV.", "..VV...VV.."],
+   "colors": {
+    "K": "#2a2233",
+    "V": "#a78bfa",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "id": "new-year",
+ "name": "New Year",
+ "version": 1,
+ "about": "Fresh start, fireworks over the dock.",
+ "week": 1,
+ "on": "01-01",
+ "colors": {
+  "back": "#060608",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#ffd27a",
+  "glow": "#7a5a1c"
+ },
+ "hang": {
+  "shape": "star",
+  "colors": ["#ffd27a", "#ffffff", "#f0b94a", "#cfd6e6"],
+  "gap": 34,
+  "length": 5,
+  "size": 6,
+  "cable": "#55503f",
+  "twinkle": true
+ },
+ "fall": {
+  "images": ["star3"],
+  "count": 20,
+  "size": [4, 9],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 60,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "rocket",
+  "item": "rocket",
+  "colors": ["#ffd35c", "#5b9dff", "#ff7d8e", "#ffffff"]
+ },
+ "burst": {
+  "colors": ["#ffd27a", "#4c6fff", "#ff7d8e", "#ffffff", "#5fdcb0"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Happy New Year",
+   "body": "May it be a kind one.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "hat": {
+   "x": 4,
+   "y": -5,
+   "rows": ["......W.....", ".....WMW....", ".....MMB....", "....BMMMM...", "....MMBMM...", "...MMMMMBM..", "...BMMBMMM..", "..WWWWWWWWW."],
+   "colors": {
+    "B": "#5b9dff",
+    "M": "#ee4fa5",
+    "W": "#ffffff"
+   }
+  }
+ },
+ "art": {
+  "rocket": {
+   "rows": ["...R...", "..RRR..", "..WWW..", "..WBW..", "..WWW..", "..WWW..", ".RRWRR.", "RR.W.RR", "...Y..."],
+   "colors": {
+    "B": "#5b9dff",
+    "R": "#e5484d",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  },
+  "star3": {
+   "rows": ["..Y..", "YYYYY", ".YWY.", "YY.YY"],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

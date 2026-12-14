@@ -1,0 +1,91 @@
+{
+ "id": "desert-starlight",
+ "name": "Eid al-Adha and Desert Starlight",
+ "version": 1,
+ "about": "Starlight falls softly, ready to be caught.",
+ "week": 24,
+ "regions": ["SA", "AE", "EG", "TR", "PK", "BD", "ID", "MY", "MA", "DZ", "JO", "QA", "KW", "OM"],
+ "stars": 26,
+ "dates": ["2026-05-27", "2027-05-17", "2028-05-05", "2029-04-24", "2030-04-14", "2031-04-03", "2032-03-22", "2033-03-12", "2034-03-01", "2035-02-18", "2036-02-08", "2037-01-27", "2038-01-17", "2039-01-06", "2040-12-15", "2041-12-04", "2042-11-23", "2043-11-13", "2044-11-01", "2045-10-22"],
+ "colors": {
+  "back": "#070a1c",
+  "text": "#f8f7f5",
+  "muted": "#aeb0ba",
+  "accent": "#f2cf78",
+  "glow": "#2b3a8a"
+ },
+ "hang": {
+  "shape": "picture",
+  "colors": ["#ffd35c", "#63e0e8"],
+  "gap": 40,
+  "length": 5,
+  "size": 9,
+  "cable": "#55503f",
+  "twinkle": true,
+  "images": ["fanous", "moonlamp"]
+ },
+ "fall": {
+  "images": ["star3"],
+  "count": 20,
+  "size": [4, 8],
+  "speed": [14, 32],
+  "sway": 10,
+  "spin": 20,
+  "alpha": 0.5
+ },
+ "toy": {
+  "do": "catch",
+  "item": "star3",
+  "colors": ["#ffd35c", "#ffffff"],
+  "count": 5,
+  "size": 1.2
+ },
+ "burst": {
+  "colors": ["#ffd35c", "#63e0e8"],
+  "count": 80
+ },
+ "moments": [
+  {
+   "on": "day",
+   "at": "08:00",
+   "title": "Eid Mubarak",
+   "body": "Peace and good company.",
+   "burst": true
+  }
+ ],
+ "outfit": {
+  "neck": {
+   "x": 3,
+   "y": 12,
+   "rows": ["bbbYbbbbbbYbbb", "bYbbbbYbbbbbbb", ".........bbYb.", ".........Yb..."],
+   "colors": {
+    "Y": "#ffd35c",
+    "b": "#2f5fb8"
+   }
+  }
+ },
+ "art": {
+  "fanous": {
+   "rows": ["...Y...", "..YYY..", ".YCYCY.", ".CYCYC.", ".YCWCY.", ".CYCYC.", "..YYY..", "..Y.Y.."],
+   "colors": {
+    "C": "#63e0e8",
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  },
+  "moonlamp": {
+   "rows": ["..YYY...", ".YYW....", "YYW.....", "YY......", "YYW.....", ".YYW....", "..YYY..."],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  },
+  "star3": {
+   "rows": ["..Y..", "YYYYY", ".YWY.", "YY.YY"],
+   "colors": {
+    "W": "#ffffff",
+    "Y": "#ffd35c"
+   }
+  }
+ }
+}

@@ -1,0 +1,452 @@
+{
+ "themes": [
+  {
+   "id": "arcade",
+   "name": "Retro Arcade",
+   "version": 1,
+   "file": "packs/arcade-1.zip",
+   "sha256": "58067404fefcbd902fcef34e2a807c0d7f733c7dd16b24f4092d0175ba986850",
+   "size": 650
+  },
+  {
+   "id": "aurora",
+   "name": "Arctic Aurora",
+   "version": 1,
+   "file": "packs/aurora-1.zip",
+   "sha256": "2c5918288863945a3a7c42c6eb932fd614c61480ce8ca93d4906f035fae3aaad",
+   "size": 651
+  },
+  {
+   "id": "autumn",
+   "name": "Autumn Leaves",
+   "version": 1,
+   "file": "packs/autumn-1.zip",
+   "sha256": "0d5a66dd6451283dc5a5b21214b0dce391be7c763396aab6533b5c1fc16c446d",
+   "size": 653
+  },
+  {
+   "id": "back-to-school",
+   "name": "Back to School",
+   "version": 1,
+   "file": "packs/back-to-school-1.zip",
+   "sha256": "076476e258e95d761463498bed0f336383f024d0b4162e1c7f74ee205ebb4f7f",
+   "size": 738
+  },
+  {
+   "id": "balloons",
+   "name": "Hot Air Balloons",
+   "version": 1,
+   "file": "packs/balloons-1.zip",
+   "sha256": "3ac0fbbfa9b533e1275eed52e39dcdaeead02c6fe231384ac9571d2061f6120a",
+   "size": 744
+  },
+  {
+   "id": "blossom",
+   "name": "Cherry Blossom",
+   "version": 1,
+   "file": "packs/blossom-1.zip",
+   "sha256": "dbea7f23818c7267c0ee6dd22bc81665222262cc148d136a228e052850936f49",
+   "size": 706
+  },
+  {
+   "id": "books",
+   "name": "Books and Paper Planes",
+   "version": 1,
+   "file": "packs/books-1.zip",
+   "sha256": "13b5aa9232de23b15c0611244cedd1d98009d28085a46a63ab04836ac2a75355",
+   "size": 732
+  },
+  {
+   "id": "cabin",
+   "name": "Cozy Winter Cabin",
+   "version": 1,
+   "file": "packs/cabin-1.zip",
+   "sha256": "00a7e2de8553110486f8fd30ece112fee5d71d77824867ec5c8d263550bf3c88",
+   "size": 689
+  },
+  {
+   "id": "carnival",
+   "name": "Carnival",
+   "version": 1,
+   "file": "packs/carnival-1.zip",
+   "sha256": "837b84b335dd0a40a3673c1900780303010122e57c036c09e5d942cd2ae67bfb",
+   "size": 903
+  },
+  {
+   "id": "christmas",
+   "name": "Christmas",
+   "version": 1,
+   "file": "packs/christmas-1.zip",
+   "sha256": "3d052e80db0533d54526e2bc3ba4c5a9d11bb1459fd200b2b5d63e352f9114f2",
+   "size": 780
+  },
+  {
+   "id": "countdown",
+   "name": "Year-End Countdown",
+   "version": 1,
+   "file": "packs/countdown-1.zip",
+   "sha256": "89a0d423db1eb15ae1550756b0deee1b8cf6be82128da35e1eaf49fd190f571f",
+   "size": 875
+  },
+  {
+   "id": "critters",
+   "name": "Cat and Critter Week",
+   "version": 1,
+   "file": "packs/critters-1.zip",
+   "sha256": "2251702028b08853d4d81947b273a29c1d55d8aff7aca7bb41715f860d6b0211",
+   "size": 613
+  },
+  {
+   "id": "day-of-the-dead",
+   "name": "Day of the Dead",
+   "version": 1,
+   "file": "packs/day-of-the-dead-1.zip",
+   "sha256": "da9181f25ae4533d49e78c87ac552729d063bf72e033c6c2f5264f89852e9a73",
+   "size": 832
+  },
+  {
+   "id": "deep-sea",
+   "name": "Glowing Deep Sea",
+   "version": 1,
+   "file": "packs/deep-sea-1.zip",
+   "sha256": "6c5ccbe273f0025b90a43c8e200b412d98dacbceb893d10b19bdf96ef7b5ad26",
+   "size": 692
+  },
+  {
+   "id": "desert-starlight",
+   "name": "Eid al-Adha and Desert Starlight",
+   "version": 1,
+   "file": "packs/desert-starlight-1.zip",
+   "sha256": "26f9ef4195ac1d58d41ae803796a89ea34b7e92437e8a1ca49659f5846617d3e",
+   "size": 947
+  },
+  {
+   "id": "diwali",
+   "name": "Diwali",
+   "version": 1,
+   "file": "packs/diwali-1.zip",
+   "sha256": "94c4abc3970bba17b2e002536bc930f2c6ade9e323e324f729b1bc2f09ff4fd8",
+   "size": 1006
+  },
+  {
+   "id": "dragon-boat",
+   "name": "Dragon Boat Festival",
+   "version": 1,
+   "file": "packs/dragon-boat-1.zip",
+   "sha256": "ccbee7a9c9317fb17554aa7f7eb7de7f61d6d715daf76eef265e078a0c0258a6",
+   "size": 863
+  },
+  {
+   "id": "dussehra",
+   "name": "Dussehra",
+   "version": 1,
+   "file": "packs/dussehra-1.zip",
+   "sha256": "64ab47817ee991fb56c1a5718b511f11babba590d0f42e85161d4cc169d11c90",
+   "size": 994
+  },
+  {
+   "id": "earth-day",
+   "name": "Earth Day",
+   "version": 1,
+   "file": "packs/earth-day-1.zip",
+   "sha256": "01a705e1653cc2ec2d8d83317ba7d25d09c010e50a16e56de33922820ccaacf9",
+   "size": 859
+  },
+  {
+   "id": "first-snow",
+   "name": "First Snow",
+   "version": 1,
+   "file": "packs/first-snow-1.zip",
+   "sha256": "0becab40edf401637a9753a7773c8b7c5a373ea13ab8a2765db11ef2d8a20cdf",
+   "size": 694
+  },
+  {
+   "id": "friendship",
+   "name": "Raksha Bandhan and Friendship",
+   "version": 1,
+   "file": "packs/friendship-1.zip",
+   "sha256": "5542abf3b6d35523ab4bb7b54ad5e187b7a1486a385a1bff49ab21bc0a9ff22f",
+   "size": 916
+  },
+  {
+   "id": "ganesh-chaturthi",
+   "name": "Ganesh Chaturthi",
+   "version": 1,
+   "file": "packs/ganesh-chaturthi-1.zip",
+   "sha256": "07ba51ab465c751dd07270b53f59554551e7bf9232e852495b188d89598bea42",
+   "size": 940
+  },
+  {
+   "id": "gingerbread",
+   "name": "Gingerbread Week",
+   "version": 1,
+   "file": "packs/gingerbread-1.zip",
+   "sha256": "405c50b8ea007c9e2034dc98e3834808239cc35546e37f1f24d610a4cd35e5b9",
+   "size": 731
+  },
+  {
+   "id": "glitch",
+   "name": "Glitch Week",
+   "version": 1,
+   "file": "packs/glitch-1.zip",
+   "sha256": "30e03c294362cd882bbe8e7eb2b153c88c26d8a2b03129344d0df92853a22113",
+   "size": 612
+  },
+  {
+   "id": "halloween",
+   "name": "Halloween",
+   "version": 1,
+   "file": "packs/halloween-1.zip",
+   "sha256": "9860708f0cb7092cea3db0274b4e21af020c52dae6caf59288720ee4bfd1bb13",
+   "size": 841
+  },
+  {
+   "id": "harvest-fair",
+   "name": "Harvest Fair",
+   "version": 1,
+   "file": "packs/harvest-fair-1.zip",
+   "sha256": "382f1ec3f7f867685075cc0ed099b8c5cc738ce3a3a0e97f4988ca6d01779a93",
+   "size": 783
+  },
+  {
+   "id": "holi",
+   "name": "Holi",
+   "version": 1,
+   "file": "packs/holi-1.zip",
+   "sha256": "1ae5987fec774123e447fe251e83fa11517aa9995e0e965d66adf8a30b184059",
+   "size": 893
+  },
+  {
+   "id": "island",
+   "name": "Tropical Island",
+   "version": 1,
+   "file": "packs/island-1.zip",
+   "sha256": "f060b91d8d09b92e1666b878af356e4284c199291d4549de17f57d538d02b0b9",
+   "size": 820
+  },
+  {
+   "id": "koinobori",
+   "name": "Children's Day",
+   "version": 1,
+   "file": "packs/koinobori-1.zip",
+   "sha256": "f46f17ebb0b69fab213a5db74b8b064ce9c853b39ec3ceacce28966a5ddcdb50",
+   "size": 735
+  },
+  {
+   "id": "lunar-new-year",
+   "name": "Lunar New Year",
+   "version": 1,
+   "file": "packs/lunar-new-year-1.zip",
+   "sha256": "715dc6bd4392a99aaf2478989dfbf43521564237f9f4d5c5b1999dd9c6185ab2",
+   "size": 960
+  },
+  {
+   "id": "masquerade",
+   "name": "Venice Masquerade",
+   "version": 1,
+   "file": "packs/masquerade-1.zip",
+   "sha256": "158de5aca3d2f46db636165ae0d0e142cc415222b4385a9948cf67de150752c2",
+   "size": 664
+  },
+  {
+   "id": "matsuri",
+   "name": "Summer Night Festival",
+   "version": 1,
+   "file": "packs/matsuri-1.zip",
+   "sha256": "cc514fe89d1c3148104718f92f64f2d29fb9761b24c2660daced1e1c33dc6468",
+   "size": 694
+  },
+  {
+   "id": "mid-autumn",
+   "name": "Mid-Autumn Festival",
+   "version": 1,
+   "file": "packs/mid-autumn-1.zip",
+   "sha256": "22bfc8eba20bb13d17f8b7aa3d324a7752941c861f30ed25c10d217580a25528",
+   "size": 976
+  },
+  {
+   "id": "midsummer",
+   "name": "Midsummer",
+   "version": 1,
+   "file": "packs/midsummer-1.zip",
+   "sha256": "97a1a4ff0175fbd4eb04f37408ef4ae31aa0b0da1cceb4e42736c1bafcf34f05",
+   "size": 710
+  },
+  {
+   "id": "navratri",
+   "name": "Navratri",
+   "version": 1,
+   "file": "packs/navratri-1.zip",
+   "sha256": "7534963e366e3898f04a40f599398ebfb0b131855439ef7d316e7a029e225f7e",
+   "size": 935
+  },
+  {
+   "id": "new-year",
+   "name": "New Year",
+   "version": 1,
+   "file": "packs/new-year-1.zip",
+   "sha256": "502b184c8669ddab14a4f067dfa35c0581a642ef015d68694fc8edb560a7f45a",
+   "size": 755
+  },
+  {
+   "id": "onam",
+   "name": "Onam",
+   "version": 1,
+   "file": "packs/onam-1.zip",
+   "sha256": "31eef728bd966e4c30571455cd1f8c0a0e195e4f6d13f5635fdeea84d040659e",
+   "size": 1027
+  },
+  {
+   "id": "perseids",
+   "name": "Perseid Meteor Shower",
+   "version": 1,
+   "file": "packs/perseids-1.zip",
+   "sha256": "3548832db0956ba13576a2e520a49319b265ab0ef75204377d72d1f37ecd297a",
+   "size": 683
+  },
+  {
+   "id": "pongal",
+   "name": "Pongal and Makar Sankranti",
+   "version": 1,
+   "file": "packs/pongal-1.zip",
+   "sha256": "9e2484c4fe4ae8a61295539c20b6b1d0fd1d36f4128775ff5e546504d92c37f6",
+   "size": 1083
+  },
+  {
+   "id": "pride",
+   "name": "Pride",
+   "version": 1,
+   "file": "packs/pride-1.zip",
+   "sha256": "481f5d94c832dc1449752c74d2ff427ed39fc5bb43e0a7e2f4ed06ec9b6fd85d",
+   "size": 618
+  },
+  {
+   "id": "pumpkin-patch",
+   "name": "Pumpkin Patch",
+   "version": 1,
+   "file": "packs/pumpkin-patch-1.zip",
+   "sha256": "a6b89a68144d26be9da21693fa6d6d29553391b7fad489ffacd5bd0ee2c994e0",
+   "size": 660
+  },
+  {
+   "id": "rain",
+   "name": "Rainy Day",
+   "version": 1,
+   "file": "packs/rain-1.zip",
+   "sha256": "7d68991a6240b35885da2f9bf93d816155c0b12e63c70d9be356be12861de96b",
+   "size": 430
+  },
+  {
+   "id": "ramadan",
+   "name": "Ramadan and Eid al-Fitr",
+   "version": 1,
+   "file": "packs/ramadan-1.zip",
+   "sha256": "40cd04488887c5b383b7782280579f29954e55797c3137ec24464d3a9ac33215",
+   "size": 939
+  },
+  {
+   "id": "sky-lanterns",
+   "name": "Loy Krathong and Yi Peng",
+   "version": 1,
+   "file": "packs/sky-lanterns-1.zip",
+   "sha256": "853e867c50a3fd94762f18cfe00fe781836ea32c1cd6acb3a105a4ede9a74c23",
+   "size": 853
+  },
+  {
+   "id": "snow-festival",
+   "name": "Snow Festival",
+   "version": 1,
+   "file": "packs/snow-festival-1.zip",
+   "sha256": "d0e0aa54d3895b043298a22ac2f9ec0659c4c5f399498f7fc8e8a1eb442297de",
+   "size": 724
+  },
+  {
+   "id": "songkran",
+   "name": "Songkran",
+   "version": 1,
+   "file": "packs/songkran-1.zip",
+   "sha256": "e1338b9d602e81f9b8c7147a7bcacbd1cfa40c85c81e2ec22d774c421a4737b2",
+   "size": 837
+  },
+  {
+   "id": "spring",
+   "name": "Spring and Nowruz",
+   "version": 1,
+   "file": "packs/spring-1.zip",
+   "sha256": "9ae4f474b057e5c58beb805a0ba39c663411c03e4651ac96dd91e59dc5c857a1",
+   "size": 903
+  },
+  {
+   "id": "st-patrick",
+   "name": "St. Patrick's Day",
+   "version": 1,
+   "file": "packs/st-patrick-1.zip",
+   "sha256": "aa6a5cbc56500084c2ed858aca246d702b5e12519396597f78ee91e332b6b3d8",
+   "size": 749
+  },
+  {
+   "id": "starlight",
+   "name": "Starlight",
+   "version": 1,
+   "file": "packs/starlight-1.zip",
+   "sha256": "6647d66931ebb7a11b630041134fb58007de55121ba196ab002a798e5f51b39c",
+   "size": 268
+  },
+  {
+   "id": "tanabata",
+   "name": "Tanabata",
+   "version": 1,
+   "file": "packs/tanabata-1.zip",
+   "sha256": "8034c4283f14cb1589704ac59544a26c81a8b943aa6f51d586421f6199ce61ae",
+   "size": 735
+  },
+  {
+   "id": "thanksgiving",
+   "name": "Cozy Harvest",
+   "version": 1,
+   "file": "packs/thanksgiving-1.zip",
+   "sha256": "f87e90516b4d8446e7958fd9cb0bda611b73ecb64733c258e01e25ff5a6a6f9b",
+   "size": 906
+  },
+  {
+   "id": "tomatina",
+   "name": "Tomato Week",
+   "version": 1,
+   "file": "packs/tomatina-1.zip",
+   "sha256": "96f0c93417384bbff11dc013f621ae32779493e9959b11cff667d0f6f91f6d6a",
+   "size": 652
+  },
+  {
+   "id": "tulips",
+   "name": "Tulip Festival",
+   "version": 1,
+   "file": "packs/tulips-1.zip",
+   "sha256": "264f8af784d4f79c892413d157a2bbc83bfbe3583c04cf95bd20ceaafb025942",
+   "size": 832
+  },
+  {
+   "id": "valentine",
+   "name": "Valentine's Day",
+   "version": 1,
+   "file": "packs/valentine-1.zip",
+   "sha256": "6267714e465ba60152e0678dea21766ff610e7e91c843e343b2e6f0819d4edac",
+   "size": 757
+  },
+  {
+   "id": "vesak",
+   "name": "Lotus Lanterns",
+   "version": 1,
+   "file": "packs/vesak-1.zip",
+   "sha256": "6e5cd4038a69529399e311b7f20e9d73ac9ef24fe4205405d8c5bb1d329b4b61",
+   "size": 797
+  },
+  {
+   "id": "winter-market",
+   "name": "Winter Market",
+   "version": 1,
+   "file": "packs/winter-market-1.zip",
+   "sha256": "a28eab5b510d5d4fdab32a82dedbb06028752925f6759710633bd8d6c72e4747",
+   "size": 799
+  }
+ ]
+}
