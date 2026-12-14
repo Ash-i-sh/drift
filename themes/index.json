@@ -83,10 +83,10 @@
   {
    "id": "coffeehouse",
    "name": "Coffeehouse",
-   "version": 1,
-   "file": "packs/coffeehouse-1.zip",
-   "sha256": "359dc7546334e0d6113c2bec4d99dfa8240771cc067cb02f0438736fc3487a0d",
-   "size": 688
+   "version": 2,
+   "file": "packs/coffeehouse-2.zip",
+   "sha256": "9a7fcf978d33093afea405e3903f26e6f5f2cd29663daf87c868be0f1e8e9235",
+   "size": 696
   },
   {
    "id": "countdown",

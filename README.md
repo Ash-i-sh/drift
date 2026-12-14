@@ -15,7 +15,7 @@ Get the newest version from [Releases](../../releases/latest).
 | Windows 10 or 11, 64-bit | `Drift-Windows-x64.zip` |
 | Mac with Apple silicon | `Drift-Apple-Silicon.zip` (preview) |
 | Mac with Intel | `Drift-Intel.zip` (preview) |
-| Chrome or Edge, for live video | `Drift-Browser.zip` |
+| Chrome or Edge, for download progress and live video | `Drift-Browser.zip` |
 
 **Windows:** unzip the whole folder and open `Drift.exe`. Windows may show a blue notice because the app is not signed. Choose More info, then Run anyway.
 
@@ -38,6 +38,19 @@ When a Claude Code session finishes, or asks to run a command, a second notch sl
 - **Clipboard history**, off until you switch it on
 - **Live video**: a small preview of a window or a browser tab while you work
 - **Every display**: one notch on each, or only on the ones you choose
+
+### Small jobs, done from the notch
+
+- **Downloads** open a second notch with the progress, then the finished file with Show in folder
+- **Files from your phone**: scan a code, pick photos, and they land on the Shelf. No app and no account, only the same Wi-Fi
+- **Your next meeting** counts down and has a Join button. Paste the calendar link from Google, Outlook or iCloud
+- **Copy text from the screen**: drag over a picture or a video and the words are on your clipboard (Windows)
+- **Convert and shrink** photos and PDFs that sit on the Shelf
+- **Keep awake** for an hour, two, or until you stop it. A low battery ends it
+- **Battery of your headphones, mouse and keyboard**, shown when they connect or run low
+- **Hide the notch** from screen sharing and recordings, always or only in calls
+- **Teleprompter** right under the camera, which screen sharing never shows
+- **Claude and Codex limits** with the time they start again
 
 ### It looks different every week
 
@@ -99,6 +112,9 @@ There is no account and no telemetry. Notes, tasks and clipboard stay on your co
 | Missing cover art | Apple's public music search | When a song has no picture and the option is on |
 | Lyrics | LRCLIB | When you open lyrics |
 | Updates and themes | GitHub | On the schedule you choose, or never |
+| Meetings | The calendar address you paste | Every ten minutes, after you add one |
+
+Files from your phone go straight to your computer over your own Wi-Fi. Text on the screen is read on your computer.
 
 ## Build it yourself
 
@@ -115,7 +131,7 @@ python drift.py
 | `app/` | The app. [User guide](app/README.md) |
 | `themes/` | Weekly themes. [How to make one](themes/README.md) |
 | `characters/` | Characters that hang from the notch. [How to make one](characters/README.md) |
-| `extension/` | The Chrome and Edge extension for live video |
+| `extension/` | The Chrome and Edge extension for download progress and live video |
 | `website/` | The website |
 | `build/` | Recording, testing and packaging. [How to publish](PUBLISHING.md) |
 

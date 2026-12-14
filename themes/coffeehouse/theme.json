@@ -1,7 +1,7 @@
 {
   "id": "coffeehouse",
   "name": "Coffeehouse",
-  "version": 1,
+  "version": 2,
   "about": "Caramel light, porcelain mugs and a little steam.",
   "colors": {
     "back": "#1a100c",
@@ -45,7 +45,8 @@
   },
   "toy": {
     "do": "mug",
-    "item": "mug"
+    "item": "bean",
+    "with": "mug"
   },
   "art": {
     "mug": {

@@ -9,7 +9,7 @@ def check(ok,*text):
     if not ok:bad.append(text);print('FAIL',*text)
 def on(y,m,d,home='',hour=12):
     o['region']=home or 'GB';o['season']='Automatic';o['seasonSkip']='';a=k.pick(dt.datetime(y,m,d,hour));return a.id if a else ''
-all_=list(k.all.values());check(len(all_)==56,'themes',len(all_))
+all_=list(k.all.values());check(len(all_)==59,'themes',len(all_))
 moves=[a for a in all_ if a.dates]
 for home in ('GB','IN','CN','US','TH','SA','JP','BR','MX'):
     for y in range(2026,2046):

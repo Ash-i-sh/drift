@@ -8,6 +8,7 @@ from PySide6.QtGui import QMouseEvent
 from PySide6.QtCore import QEvent
 app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.mkdtemp();bad=[]
 (Path(d)/'c.json').write_text(json.dumps(dict(character='moko',fullscreen=False,chill='Never',guests=False)));h=Hub(app,Path(d)/'c.json');QTest.qWait(2500);h.cast.sync();QTest.qWait(3500);s=h.cast.stage
+if s:s.next=1e9   # no tricks of its own, nobody can grab a character in the middle of one
 def send(kind,x,y,held=True):
     p=QPointF(x,y);QApplication.sendEvent(s,QMouseEvent(kind,p,p,Qt.LeftButton if kind!=QEvent.MouseMove else Qt.NoButton,Qt.LeftButton if held else Qt.NoButton,Qt.NoModifier))
 def check(ok,what):

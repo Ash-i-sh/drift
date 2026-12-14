@@ -1,8 +1,8 @@
 {
-  "manifest_version":3, "name":"Drift Video", "version":"1.0.0", "minimum_chrome_version":"116",
-  "description":"Preview video from a selected tab in your local Drift island.",
-  "permissions":["activeTab","scripting"],
-  "action":{"default_popup":"popup.html","default_title":"Drift Video"},
+  "manifest_version":3, "name":"Drift", "version":"1.1.0", "minimum_chrome_version":"116",
+  "description":"Shows your downloads and the video of a tab you pick in the Drift notch on this computer.",
+  "permissions":["activeTab","scripting","downloads","storage"],
+  "action":{"default_popup":"popup.html","default_title":"Drift"},
   "background":{"service_worker":"worker.js"},
-  "content_security_policy":{"extension_pages":"script-src 'self'; object-src 'self'; connect-src ws://127.0.0.1:49731"}
+  "content_security_policy":{"extension_pages":"script-src 'self'; object-src 'self'; connect-src ws://127.0.0.1:49731 ws://127.0.0.1:49732"}
 }

@@ -1,9 +1,9 @@
 """Packs Drift for people to download.
 
     python build/bundle.py [win] [mac] [browser]        (no names: everything, into dist/)"""
-import sys,tarfile,zipfile,plistlib,stat,shutil,re,json,subprocess
+import os,sys,tarfile,zipfile,plistlib,stat,shutil,re,json,subprocess
 from pathlib import Path
-DIST=Path('dist');TOOLS=Path('toolchain');VERSION=json.loads(Path('app/channel.json').read_text('utf-8-sig'))['version']
+DIST=Path('dist');TOOLS=Path(os.environ.get('DRIFT_TOOLS','toolchain'));VERSION=json.loads(Path('app/channel.json').read_text('utf-8-sig'))['version']
 def code():
     """The app's own files, with the path each gets in the package."""
     for p in sorted(Path('app').iterdir()):

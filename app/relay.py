@@ -110,8 +110,10 @@ class Relay(QObject):
         sock.deleteLater()
     def claude(self,e,sock):
         """Returns True when the connection stays open for an answer."""
+        name=e.get('hook_event_name')
+        if name=='DriftStatus':self.h.handy.limits.feed(e.get('rate_limits'));return False
         self.seen=True
-        name=e.get('hook_event_name');project=Path(str(e.get('cwd') or '')).name;pid=int(e.get('drift_pid') or 0);session=str(e.get('session_id') or '')
+        project=Path(str(e.get('cwd') or '')).name;pid=int(e.get('drift_pid') or 0);session=str(e.get('session_id') or '')
         known=dict(project=project,pid=pid,session=session)
         if name=='PermissionRequest':
             tool=str(e.get('tool_name') or 'a tool');args=e.get('tool_input')
@@ -139,7 +141,7 @@ class Relay(QObject):
         if s.kind=='ask':at=sum(a.kind=='ask' for a in self.items)
         self.items.insert(at,s)
         for a in self.items[12:]:self.drop(a,False)
-        if s.kind!='ask':
+        if s.kind not in ('ask','load'):
             h.studio.inbox.insert(0,(s.source+(' · '+s.project if s.project else ''),s.title+(' · '+s.body if s.body else '')));del h.studio.inbox[24:]
         if h.quiet and s.kind not in ('ask','update'):self.items.remove(s)
         if s.kind in ('done','note'):h.act('cheer' if s.kind=='done' else 'alert',5)

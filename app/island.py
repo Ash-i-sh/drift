@@ -1,18 +1,19 @@
 from art import *
 from core import *
-import native,calendar
+import native,calendar,panels
 from motion import *
 from PySide6.QtCore import QTimer,QPoint,QMimeData,QUrl,QEvent,QRect
 from PySide6.QtGui import QCursor,QDrag,QDesktopServices,QRadialGradient
 from PySide6.QtWidgets import QWidget,QApplication,QMenu,QToolTip
+from types import SimpleNamespace
 tabs=['Home','Timer','Tasks','Notes','Shelf','Clipboard','Tools']
-details=['Media','Lyrics','Companion','Weather','Inbox','Calendar','System','AI usage','Alerts','Battery']
+details=['Media','Lyrics','Companion','Weather','Inbox','Calendar','System','AI usage','Alerts','Battery','Devices','Phone']
 headed=set(tabs+details)
 sizes={k:(500,244) for k in headed}
 sizes.update({k:(500,276) for k in ('Notes','Tasks','Shelf','Clipboard','Inbox')})
 sizes.update(Timer=(500,252),Tools=(500,262),Lyrics=(500,326),Calendar=(500,282),Weather=(500,268),System=(500,258))
 sizes['AI usage']=(500,206);sizes['Alerts']=(500,196);sizes['Battery']=(500,196)
-sizes.update(Video=(396,302),Live=(164,36),Idle=(196,36),Playing=(300,36),Focus=(206,36),Sound=(300,48),Light=(300,48),
+sizes.update(Prompter=(540,206),Video=(396,302),Live=(164,36),Idle=(196,36),Playing=(300,36),Focus=(206,36),Sound=(300,48),Light=(300,48),
     Card=(392,68),Drop=(330,84),Tuck=(54,36),Explore=(124,36))
 BEACON=404
 # Compact views stretch with the notch. Panels keep their layout and are revealed by it.
@@ -132,6 +133,7 @@ class Island(Overlay):
     def wide(self,v):
         """Compact activities hug their text. Lists are as tall as their rows."""
         o=self.o;h=self.h
+        if panels.size(h,v):return panels.size(h,v)
         if v=='Idle':
             side=max(self.slot(o['left'])[0],self.slot(o['right'])[0])
             return max(o['idlew'],math.ceil(2*side+self.slot(o['center'])[0]+60)),o['idleh']
@@ -215,7 +217,7 @@ class Island(Overlay):
         """Point the second notch at the most urgent signal."""
         top=self.h.relay.items[0] if self.h.relay.items else None
         if top and top is not self.sig:
-            self.sig=top;self.heat={};self.sigNew=time.perf_counter()
+            self.sig=top;self.heat={};self.sigNew=time.perf_counter();self.load_.snap(max(0.,top.progress or 0.))
             if not self.sigOn:
                 g=self.scr.availableGeometry();room=(g.right()+1-self.island().right())/self.zoom
                 self.side=1 if room>=BEACON+60 or room>=(self.island().x()-g.x())/self.zoom else -1
@@ -254,6 +256,8 @@ class Island(Overlay):
         if s.kind=='ask':return 'Needs you',s.title
         if s.source in ('Claude Code','Codex'):return s.title,s.project
         if s.source=='Drift':return s.title,'' if s.progress is None else f'{round(100*self.load_.v)}%'
+        if s.source=='Calendar':return short(s.title),s.body.split('  ')[0]
+        if s.source in ('Downloads','Files','Phone'):return short(s.title),'Done' if s.progress is None else f'{round(100*clamp(self.load_.v))}%' if s.progress>=0 else s.body.split('  ')[0]
         return s.source,s.title
     def slim(self):
         one,two=self.slimtext(self.sig)
@@ -278,6 +282,7 @@ class Island(Overlay):
         o=self.o;h=self.h;s=h.studio;bat=h.battery
         if k in ('Nothing','Companion') and (k=='Nothing' or h.pet_on() and not h.walk):return (0 if k=='Nothing' else 34),'',''
         if k in ('Music bars','Companion'):return 20,'',''
+        if k in ('Next meeting','Device battery'):text,ic=h.handy.slot(k);return QFontMetricsF(font(12,True)).horizontalAdvance(text)+20,text,ic
         sky=s.weather and s.weather['now']
         text,ic={'Time':lambda:(clocktext(o),''),'Date':lambda:(dt.datetime.now().strftime(dates.get(o['datefmt'],'%a %d')),''),
             'Weather':lambda:(s.degrees(sky['temperature_2m']) if sky else '–',sky_icon(sky['weather_code'],sky['is_day']) if sky else 'Weather'),
@@ -340,11 +345,12 @@ class Island(Overlay):
         self.hud=''
         self.hoverAt=0
         self.page=self.month=0
-        self.leaveAt=time.time()+2 if k and not self.inside else 0
+        self.leaveAt=time.time()+2 if k and not self.inside and k not in panels.sticky else 0
         self.refresh()
         self.h.read_panel()
         self.h.live.sync()
     def card(self,title,sub='',action='',seconds=4,symbol=''):
+        if self.panel=='Prompter':return
         self.hud='Card'
         self.text,self.sub,self.action=title,sub,action
         self.symbol=symbol or {'Drank it':'Water','Take break':'Timer','Dismiss':'Sun','Battery':'Battery','Shelf':'Shelf','Settings':'Settings','Inbox':'Mail','Timer':'Timer','Alerts':'Alerts'}.get(action,'Info')
@@ -354,7 +360,7 @@ class Island(Overlay):
         self.inside=False
         self.hoverAt=0
         self.hot=''
-        if self.panel:self.leaveAt=time.time()+self.o['delay']/1000
+        if self.panel and self.panel not in panels.sticky:self.leaveAt=time.time()+self.o['delay']/1000
         self.refresh()
         if self.o['motion']:self.wake()
     def tick(self,t):
@@ -376,7 +382,7 @@ class Island(Overlay):
         if self.hud and self.hud!='Drop' and t>self.until and not (self.hud=='Card' and self.inside):
             self.hud=self.text=self.sub=self.action=''
             self.refresh()
-        if self.panel and not self.hud and not self.pressed:
+        if self.panel and self.panel!='Prompter' and not self.hud and not self.pressed:
             keys=native.keypress()
             if 27 in keys or (1 in keys and not over):self.showpanel('')
     def default(self):
@@ -405,6 +411,7 @@ class Island(Overlay):
         if e.button()==Qt.RightButton:
             k=self.hit(e)
             if k.startswith('Shortcut '):self.h.studio.edit_slot(int(k[-1])-1)
+            elif self.h.handy.context(self,k):pass
             else:self.h.menu(self,e.globalPosition().toPoint())
             return
         self.pressed=self.hit(e)
@@ -492,6 +499,9 @@ class Island(Overlay):
             if k!='base' and k!='Scrub' and self.view!='Tools':
                 tip={'Home':'Music','Source':'Playback source','Output':'Audio output','Scrub':'Seek','Water':'Log a glass','Companion':'Companion','Play video':'Play or pause'}.get(k,k.split(':',1)[-1])
                 if k.startswith('row:'):tip=k.split(':')[1].capitalize()
+                if k.startswith('file:'):tip='Right-click to convert or open'
+                if k.startswith('join:'):tip='Join'
+                if k.startswith(('prompt:','phone:')):tip={'slower':'Slower','faster':'Faster','restart':'From the start','edit':'Edit the text','play':'Play or pause','link':'Copy the address'}.get(tip,tip.capitalize())
                 if k.startswith('Shortcut '):tip=(self.o['shortcuts'][int(k[-1])-1] or 'Add a shortcut')+' · Right-click to change'
                 QToolTip.showText(e.globalPos(),tip,self)
             return True
@@ -504,6 +514,7 @@ class Island(Overlay):
         sign=1 if d.y()>0 else -1
         if self.panel in headed and self.point(e).y()<46:
             self.cycle(-sign)
+        elif self.panel=='Prompter':self.h.handy.prompter.scroll(-d.y()/2.4);self.repaint_area()
         elif self.panel in ('Shelf','Clipboard','Tasks','Notes','Inbox'):
             self.page=max(0,min(self.pages-1,self.page-sign))
             self.update()
@@ -538,7 +549,7 @@ class Island(Overlay):
             _,n,choice=k.split(':');s=next((a for a in h.relay.items if a.id==int(n)),None)
             if s and choice!='peek':h.relay.answer(s,choice)
             return
-        if h.studio.action(self,k,x):return
+        if h.handy.action(self,k,x) or h.studio.action(self,k,x):return
         if k=='Displays':h.settings('Displays')
         elif k=='Pet settings':h.settings('Companion')
         elif k=='base':
@@ -754,7 +765,7 @@ class Island(Overlay):
         p.setPen(Qt.NoPen if beside or self.gap_.v<5 else QPen(col(fg,.11*smooth((self.gap_.v-5)/5)),1));p.setBrush(fill);p.drawPath(path)
         p.setClipPath(path);p.translate(r.x(),r.y())
         self.sighits=hits=[]
-        tone={'Claude Code':'#e58a62','Codex':'#b9c0ff','Drift':self.accent()}.get(s.source,'#ffc46b')
+        tone={'Claude Code':'#e58a62','Codex':'#b9c0ff',**{a:self.accent() for a in ('Drift','Downloads','Files','Phone','Calendar')}}.get(s.source,'#ffc46b')
         fresh=smooth((now-self.sigNew)/.22) if motion else 1
         t=now-self.sigNew-.24 if motion else 9
         base=o['idleh'];wide=smooth((h-base-16)/44)*fresh;thin=(1-smooth((h-base)/18))*fresh*smooth((w-96)/40)
@@ -773,7 +784,13 @@ class Island(Overlay):
             else:icon(p,x,y,s.icon if s.icon else 'Keyboard' if ask else 'AI usage' if s.source in ('Claude Code','Codex') else 'Alerts',col(tone),21*z*(1+pop(t)))
         if thin>0:
             p.setOpacity(thin);one,two=self.slimtext(s);f=QFontMetricsF(font(12,True)).horizontalAdvance(one)
-            badge(26,base/2,22);label(p,44,0,f+2,base,one,12,col(fg),True);label(p,44+f+7,0,w-44-f-22,base,two,12,col(mut))
+            if s.progress is None:badge(26,base/2,22)
+            else:
+                # The ring fills up while something loads.
+                p.setBrush(Qt.NoBrush);p.setPen(QPen(col(fg,.16),2.4));p.drawEllipse(QPointF(26,base/2),9.5,9.5);k=clamp(self.load_.v)
+                if s.progress>=0 and k>.005:p.setPen(QPen(col(tone),2.4,Qt.SolidLine,Qt.RoundCap));p.drawArc(QRectF(16.5,base/2-9.5,19,19),1440,-round(5760*k))
+                icon(p,26,base/2,s.icon or 'Down',col(tone),11)
+            label(p,44,0,f+2,base,one,12,col(fg),True);label(p,44+f+7,0,w-44-f-22,base,two,12,col(mut))
             if thin>.5:hits.append((QRectF(0,0,w,h),f'signal:{s.id}:'+('peek' if ask else 'open')))
         if wide<=0:p.restore();return
         p.setOpacity(wide)
@@ -809,7 +826,12 @@ class Island(Overlay):
             for j,line in enumerate(lines):p.drawText(QRectF(64,51+17*j,w-84,17),Qt.AlignVCenter|Qt.AlignLeft|Qt.TextDontClip,line)
             y=51+17*max(1,len(lines))+8
             if s.progress is not None:
-                k=clamp(self.load_.v);rect(p,64,y+3,w-128,4,2,col(fg,.14));rect(p,64,y+3,max(4,(w-128)*k),4,2,col(tone));label(p,w-56,y-6,42,22,f'{round(100*k)}%',11,col(mut),True)
+                k=clamp(self.load_.v);rect(p,64,y+3,w-128,4,2,col(fg,.14))
+                if s.progress>=0:rect(p,64,y+3,max(4,(w-128)*k),4,2,col(tone));label(p,w-56,y-6,42,22,f'{round(100*k)}%',11,col(mut),True)
+                else:
+                    # The full size is unknown, so a short piece travels along the bar.
+                    q=.5-.5*math.cos(now*2.1) if motion else .35;rect(p,64+(w-128)*.74*q,y+3,(w-128)*.26,4,2,col(tone))
+                    if motion and self.peek:self.keep(.12)
             x=64
             for j,(c,text) in reversed(list(enumerate(s.buttons))):
                 a=QFontMetricsF(font(12,True)).horizontalAdvance(text)+32;prime=j==len(s.buttons)-1
@@ -952,6 +974,7 @@ class Island(Overlay):
                     if ic:icon(p,x+7,ht/2,ic,col({'Weather':'#ffc46b','Water':'#68bffe'}.get(k,acc)),14)
                     if k=='Time' and o['seconds']:txt(x,0,size+6,ht,text,13,fg,True)
                     else:roll(place,x+(20 if ic else 0),0,size+6,ht,text,12 if ic or k=='Date' else 13,fg if k=='Time' or ic else mut)
+            if h.handy.awake:icon(p,w/2-29,ht/2,'Awake',col(acc),13)
             for j,(on,c) in enumerate(zip(h.sensors,('#ff9f43','#4cd471'))):
                 if on:rect(p,w/2+23+j*8,ht/2-3,6,6,3,col(c))
             return
@@ -1076,17 +1099,8 @@ class Island(Overlay):
                 for j,n in enumerate((5,15,25,50)):btn(str(n)+' min',24+j*84,204,77,30,prime=o['minutes']==n)
                 ib('−',398,219,'Minus',14,fg,True);roll('minutes',413,204,32,30,o['minutes'],13,fg,True,'center');ib('+',460,219,'Add',14,fg,True)
             return
-        if v=='Tools':
-            sky=s.weather and s.weather['now']
-            rows=[('Weather','Weather',s.degrees(sky['temperature_2m']) if sky else ''),('Calendar','Calendar',str(today.day)),('System','System',f'{h.stats[0]:.0f}%' if h.stats[2] else ''),
-                ('Live video','Video','On' if h.live.source else ''),('Inbox','Mail',str(len(s.inbox) or '')),('Companion','Paw','Lv '+str(1+o['xp']//10)),
-                ('Output','Sound',f'{h.vol}%'),('Devices','Devices',''),('Displays','Screen',str(len(h.windows))),
-                ('AI usage','AI usage',''),('Alerts','Alerts',''),('Battery','Battery',power)]
-            for j,(k,ic,val) in enumerate(rows):
-                x=20+j%3*156;y=54+j//3*49
-                tile(k,x,y,148,42,r=14);badge(x+8,y+8,26,ic);txt(x+43,y,72 if val else 98,42,k,12,fg,True)
-                if val:right(x+88,y,50,42,val,11,mut,True)
-            return
+        kit=SimpleNamespace(**{n:a for n,a in locals().items() if n in ('fg','mut','acc','bg','txt','btn','tile','ib','bar','badge','right','circle')})
+        if v in panels.views and v!='AI usage':panels.draw(self,p,v,w,ht,kit);return
         if v in ('Tasks','Clipboard','Notes','Shelf','Inbox'):
             files=v=='Shelf';clip=v=='Clipboard';task=v=='Tasks';mail=v=='Inbox'
             if clip and not o['clipboard']:off('Clipboard history is off',112);return
@@ -1096,7 +1110,7 @@ class Island(Overlay):
             if data:txt(32+wide(v,16,True),54,40,28,len(data),13,mut,True)
             if files or clip or mail:
                 if data:btn('Clear shelf' if files else 'Clear history' if clip else 'Clear notices',410,53,66,28,'Clear')
-                if files and data:btn('Copy paths',250,53,94,28);btn('Zip',350,53,54,28)
+                if files and data:btn('Convert',172,53,72,28);btn('Copy paths',250,53,94,28);btn('Zip',350,53,54,28)
             else:btn('New',380,53,96,28,'New '+('task' if task else 'note'),True)
             if (clip or v=='Notes') and (data or s.search):
                 x=390 if clip else 358;ib('Search',x,67,'Search',17,acc if s.search else mut)
@@ -1191,12 +1205,7 @@ class Island(Overlay):
                 y=82+j*32;txt(262,y,136,18,name.removesuffix('.exe'),12,fg,True);right(400,y,76,18,mem(size),11,mut,True);bar(262,y+21,214,size/top,mix(acc,bg,.25),3)
             if not rows:txt(262,112,214,24,'Reading…',13,mut)
             return
-        if v=='AI usage':
-            txt(24,54,300,24,'Tokens today',16,fg,True);right(260,54,216,24,'From local logs',12,mut)
-            for j,k in enumerate(('Claude Code','Codex')):
-                x=24+j*230;rect(p,x,90,222,92,18,col(fg,.06));txt(x+18,100,180,22,k,12,mut,True)
-                txt(x+18,124,190,44,num(h.tokens[j]) if h.tokens is not None else 'Reading…',31 if h.tokens is not None else 18,fg,True)
-            return
+        if v=='AI usage':panels.draw(self,p,v,w,ht,kit);return
         if v=='Alerts':
             txt(24,53,200,28,'Alerts',16,fg,True)
             if h.feed:btn('Clear alerts',410,53,66,28,'Clear')
@@ -1219,12 +1228,7 @@ class Island(Overlay):
                     a=(year,month,d)==(today.year,today.month,today.day);x=20+j*36;y=106+row*27
                     if a:rect(p,x+5.5,y,25,25,12.5,col(acc))
                     txt(x,y,36,25,d,12,ink if a else mut if j in ((0,6) if sunday else (5,6)) else fg,a,True)
-            rect(p,294,60,1,ht-84,0,col(fg,.08));txt(316,54,160,26,'Up next',15,fg,True)
-            due=sorted((a for a in o['tasks'] if a[1] and not a[2]),key=lambda a:a[1])[:3]
-            for j,a in enumerate(due):
-                y=90+j*44;rect(p,316,y+2,3,32,1.5,col(acc));txt(328,y,148,18,a[0],13,fg,True);txt(328,y+18,148,17,dt.datetime.fromtimestamp(a[1]).strftime('%a ')+clocktext(o,dt.datetime.fromtimestamp(a[1]),False),11,mut)
-            if not due:txt(316,88,160,20,'No reminders set',12,mut)
-            btn('New reminder',316,96+len(due)*44+(24 if not due else 0),124,28)
+            rect(p,294,60,1,ht-84,0,col(fg,.08));txt(316,54,130,26,'Up next',15,fg,True);panels.upnext(self,p,w,ht,kit)
             return
 
         ib('Back',26,26,c=mut);txt(48,11,w-230,30,'Live video',15,fg,True);ib('Close',w-26,26,z=15,c=mut)
@@ -1267,13 +1271,16 @@ def blocks(v,w,h):
     if v in ('Tasks','Notes','Clipboard','Shelf','Inbox','Alerts'):
         if h==232:return [R(0,44,w,44),R(0,88,w,60),R(0,148,w,h-148)]
         rows=max(0,math.ceil((h-88-14)/37));return [R(0,44,w,44)]+[R(0,88+37*j,w,37 if j<rows-1 else max(1,h-88-37*j)) for j in range(max(1,rows))]
-    if v=='Tools':return [R(0 if not c else 14+156*c,50+49*r,170 if not c else 156 if c==1 else w-326,49 if r<3 else h-197) for r in range(4) for c in range(3)]
+    if v=='Tools':return [R((0,134,250,366)[c],50+49*r,(134,116,116,w-366)[c],49 if r<3 else h-197) for r in range(4) for c in range(4)]
     if v=='Timer':return [R(0,44,158,154),R(158,44,166,154),R(324,44,w-324,154),R(0,198,w,h-198)]
     if v=='Weather':return [R(0,44,w,64),R(0,108,w,h-146),R(0,h-38,w,38)]
     if v=='Calendar':return [R(0,44,292,42),R(0,86,292,h-86),R(292,44,w-292,h-44)]
     if v=='System':return [R(0,44,126,h-44),R(126,44,128,h-44),R(254,44,w-254,h-44)]
     if v in ('Companion','Battery'):return [R(0,44,146,h-44),R(146,44,w-146,h-44)]
     return [R(0,0,w,h)]
+def short(text,n=24):
+    """Long file names keep their start and their ending."""
+    return text if len(text)<=n else text[:n-9].rstrip()+'…'+text[-8:]
 def mono(size):
     f=QFont('Cascadia Mono' if WIN else 'Menlo');f.setStyleHint(QFont.Monospace);f.setPixelSize(size);return f
 def wrap(text,f,width,limit):

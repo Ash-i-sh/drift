@@ -2,13 +2,14 @@
 from island import *
 from controls import *
 import relay,updater,random
+from more_settings import MorePages
 from PySide6.QtWidgets import QScrollArea,QStackedWidget
 modes=['All displays','Primary only','Follow pointer','Follow active window','Custom']
-slots=['Time','Date','Weather','Battery','Water','Processor','Memory','Volume','Next task','Companion','Music bars','Nothing']
+slots=['Time','Date','Weather','Battery','Water','Processor','Memory','Volume','Next task','Next meeting','Device battery','Companion','Music bars','Nothing']
 accents={'Mint':'#85e6ca','Tangerine':'#ffa274','Lavender':'#c7b0ff','Sky':'#79bfff','Rose':'#ff9fb5','Lemon':'#f2dc7a','White':'#ffffff'}
-pages=[('General','Setup'),('Time and date','Clock'),('Notch','Tools'),('Appearance','Palette'),('Activity','Alerts'),('Features','Apps'),
+pages=[('General','Setup'),('Time and date','Clock'),('Notch','Tools'),('Appearance','Palette'),('Activity','Alerts'),('Meetings','Meeting'),('Files','Shelf'),('Features','Apps'),
     ('Displays','Screen'),('Companion','Paw'),('Wellbeing','Wellbeing'),('About','Info')]
-class Preferences(QWidget):
+class Preferences(MorePages,QWidget):
     def __init__(self,h,index=0):
         super().__init__()
         self.h=h;o=self.o=h.o
@@ -187,6 +188,7 @@ class Preferences(QWidget):
         self.card('Other apps')
         self.switch('Codex','codex','Shows finished runs from its local session logs.')
         self.switch('App notifications','alerts','Shows new notifications from any app. Windows may ask for access.' if WIN else 'Reads visible notification banners. Needs Accessibility access.');self.switch('Group repeats','quietFeed')
+        self.limit_rows()
         self.card('Second notch')
         self.segments('Place','signalPlace',[('Beside','Beside the notch'),('Below','Below it')],'Beside keeps your windows uncovered.',True)
         self.segments('Details','signalFold',['Show, then fold','Stay open',('Slim','Slim only')],'Folded notices open again when you point at them.',True)
@@ -198,7 +200,7 @@ class Preferences(QWidget):
         self.card('Clipboard and files')
         self.switch('Clipboard history','clipboard','Stays in memory for up to a day and is never saved to disk.');self.number('Items to keep','limit',1,100);self.switch('Keep the Shelf after quitting','keepFiles')
         self.card('Computer')
-        self.switch('Battery updates','power');self.switch('System monitor','system');self.switch('Local AI usage','ai','Counts tokens from Claude Code and Codex logs while that panel is open.')
+        self.switch('Battery updates','power');self.switch('Headphones, mice and keyboards','gear','Tells you when one connects and when its battery runs low.');self.switch('System monitor','system')
         self.switch('Local activity file','signals','Lets your own scripts post notices through activity.json in the Drift folder.')
         self.button('Drift folder','Open',lambda:h.studio.action(h.current(),'Open folder',0))
     def page_displays(self,title):

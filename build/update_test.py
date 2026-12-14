@@ -1,14 +1,14 @@
 """Full update test: a small installed copy finds a release, downloads, verifies and replaces itself.
 A local server stands in for GitHub. Nothing outside a temporary folder is touched."""
 import sys;sys.path.insert(0,'app')
-import updates,tempfile,threading,json,zipfile,hashlib,shutil,subprocess,time,http.server
+import os,updates,tempfile,threading,json,zipfile,hashlib,shutil,subprocess,time,http.server
 from pathlib import Path
 tmp=Path(tempfile.mkdtemp(prefix='drift update '));bad=[]
 def check(text,ok):print('ok  ' if ok else 'FAIL',text);None if ok else bad.append(text)
 # A pretend app: the real Python runtime plus updates.py. Drift.exe is a copy of cmd's 'where', which exits at once.
 def make(root,version):
     run=root/'runtime';run.mkdir(parents=True)
-    for f in Path('toolchain/py').iterdir():
+    for f in (Path(os.environ.get('DRIFT_TOOLS','toolchain'))/'py').iterdir():
         if f.is_file() and f.suffix in ('.dll','.zip','.pyd','.exe','._pth'):shutil.copy(f,run)
     (run/'python312._pth').write_text('python312.zip\n.\n');shutil.copy('app/updates.py',run)
     (run/'channel.json').write_text(json.dumps(dict(version=version,repo='someone/drift')));(run/f'only-{version}.txt').write_text(version);shutil.copy('C:/Windows/System32/where.exe',root/'Drift.exe')

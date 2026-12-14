@@ -144,16 +144,16 @@ if WIN:
         return active(root+'microphone'),active(root+'webcam')
     from PySide6.QtCore import QAbstractNativeEventFilter
     class Hotkey(QAbstractNativeEventFilter):
-        """Ctrl+Alt+D from any app."""
-        def __init__(self,fn):super().__init__();self.fn=fn;self.on=False
+        """Ctrl+Alt and one key, from any app. The key is D unless another one is given."""
+        def __init__(self,fn,key=0x44,id=0xD1F7):super().__init__();self.fn=fn;self.key=key;self.id=id;self.on=False
         def set(self,on):
-            if on and not self.on:self.on=bool(u.RegisterHotKey(None,0xD1F7,0x4003,0x44))
-            elif self.on and not on:u.UnregisterHotKey(None,0xD1F7);self.on=False
+            if on and not self.on:self.on=bool(u.RegisterHotKey(None,self.id,0x4003,self.key))
+            elif self.on and not on:u.UnregisterHotKey(None,self.id);self.on=False
             return self.on
         def nativeEventFilter(self,kind,message):
             if self.on:
                 msg=w.MSG.from_address(int(message))
-                if msg.message==0x312 and msg.wParam==0xD1F7:self.fn();return True,0
+                if msg.message==0x312 and msg.wParam==self.id:self.fn();return True,0
             return False,0
     def focus(pid,source=''):
         """Bring the window that owns this process to the front, walking up from the hook's parent."""

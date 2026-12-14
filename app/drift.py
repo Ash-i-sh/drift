@@ -69,7 +69,8 @@ class Hub(QObject):
         self.app=app
         self.path=path
         from studio import Studio,extras
-        self.o=json.loads(json.dumps({**defaults,**extras}))
+        import handy
+        self.o=json.loads(json.dumps({**defaults,**extras,**handy.extras}))
         try:
             saved=json.loads(path.read_text())
             if saved.get('look')!=2:saved.update(style='Docked',opacity=100,look=2)
@@ -114,6 +115,7 @@ class Hub(QObject):
         self.packs=Packs(self);self.updater=Updater(self)
         from cast import Cast
         self.cast=Cast(self);self.packs.changed.connect(self.cast.sync)
+        self.handy=handy.Handy(self)
         self.sync()
         app.screenAdded.connect(self.sync);app.screenRemoved.connect(self.sync);app.primaryScreenChanged.connect(self.sync)
         app.clipboard().dataChanged.connect(self.clip)
@@ -122,6 +124,7 @@ class Hub(QObject):
         self.loop();self.pulse.start(200)
         self.hotkey=native.Hotkey(self.toggle) if native.Hotkey else None
         if self.hotkey:app.installNativeEventFilter(self.hotkey);self.hotkey.set(self.o['hotkey'])
+        self.handy.listen()
         app.aboutToQuit.connect(self.cleanup)
         QTimer.singleShot(950,self.prepare_text)
     def prepare_text(self):
@@ -149,6 +152,7 @@ class Hub(QObject):
     def cleanup(self):
         self.cast.stop()
         if self.hotkey:self.hotkey.set(False)
+        self.handy.close()
         self.relay.listen(False)
         self.studio.ambient.close()
         self.live.stop()
@@ -170,6 +174,7 @@ class Hub(QObject):
         if k=='hotkey' and self.hotkey:self.hotkey.set(v)
         if k=='claude':self.relay.listen(v)
         if k=='codex':self.relay.offsets=None
+        self.handy.changed(k)
         if k=='sensors' and not v:self.sensors=('','')
         if k=='lyrics' and not v:self.studio.lines=[];self.studio.lyric_key=None
         if k=='alerts':
@@ -225,6 +230,7 @@ class Hub(QObject):
         paused=self.o['pause']>time.time()
         add('Resume companion' if paused else 'Pause companion for 30 min',lambda:self.change('pause',0 if paused else time.time()+1800))
         def hide():self.hidden=time.time()+3600;self.sync()
+        self.handy.menu(add)
         add('Hide for an hour',hide);q.addSeparator();add('Quit Drift',self.app.quit)
     def sync(self,*args):
         screens=self.app.screens()
@@ -244,7 +250,7 @@ class Hub(QObject):
         o=self.o;s=self.app.screenAt(QCursor.pos())
         enabled=displays(o['mode'],list(self.windows),o['selected'],screen_id(self.app.primaryScreen()),screen_id(s) if s else '',self.active)
         for k,i in self.windows.items():
-            vis=k in enabled and k not in self.full and time.time()>=self.hidden
+            vis=k in enabled and (k not in self.full or i.panel=='Prompter') and time.time()>=self.hidden
             if i.isVisible()!=vis:
                 if vis:i.refresh();i.show()
                 else:i.hide();i.showpanel('')
@@ -347,12 +353,13 @@ class Hub(QObject):
             self.job('bright:'+i.name,lambda:native.brightness(d*5,index))
         else:self.job('vol:'+i.name+':'+str(time.time()),lambda:native.volume('mute' if d=='mute' else d*2))
     def meter(self,i,k):
-        if i and i.isVisible():
+        if i and i.isVisible() and i.panel!='Prompter':
             i.hud=k;i.until=time.time()+1.6;i.refresh()
     @Slot(str,object,object)
     def receive(self,k,v,err):
         self.queued.discard(k)
         i=self.current()
+        if self.handy.receive(k,v,err):self.refresh();return
         if k=='forecast':
             self.studio.weather=v
             self.studio.status='Check the city name or connection' if err else ''
@@ -465,6 +472,7 @@ class Hub(QObject):
             a=self.battery
             if o['power'] and i and a and old and not self.quiet and (old.power_plugged!=a.power_plugged or old.percent>15>=a.percent):
                 self.act('charge' if a.power_plugged else 'battery',6);i.card('Charging' if a.power_plugged else 'Low battery' if a.percent<=15 else 'On battery',f'{a.percent:.0f}% remaining','Battery',symbol='Battery')
+        self.handy.tick(now)
         if self.ready('updates',5):self.updater.tick(now)
         if self.ready('season',30):self.packs.refresh()
         self.relay.tick(now,any(a.near for a in self.windows.values()))

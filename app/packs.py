@@ -50,6 +50,7 @@ class Pack:
         t=sub('toy');self.toy=None
         if t.get('do') in TOYS:
             self.toy={k:bool(t[k]) for k in ('spin','wear','aurora','beads','flat','low','mix') if k in t};self.toy.update({k:str(t[k])[:24] for k in ('do','item','with','way') if k in t});self.toy.update({k:tones(t[k],['#ffffff']) for k in ('colors','trail') if k in t});self.toy.setdefault('item','ball')
+            if self.toy['do']=='mug' and 'item' in self.toy:self.toy.setdefault('with',self.toy['item'])   # it needs something to land in
             if 'count' in t:self.toy['count']=int(amount(t['count'],1,16,5))
             if 'size' in t:self.toy['size']=amount(t['size'],.4,4,1)
             if 'water' in t:self.toy['water']=tone(t['water'],'#6cc4ff')

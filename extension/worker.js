@@ -9,7 +9,9 @@ chrome.tabs.onRemoved.addListener(id=>{if(id===active)close()});
 chrome.tabs.onUpdated.addListener((id,change)=>{if(id===active&&change.status==='loading')close()});
 chrome.runtime.onMessage.addListener((m,src,reply)=>{
   if(src.url!==chrome.runtime.getURL('popup.html'))return;
-  if(m.type==='status'){reply({paired:active!==null});return}
+  if(m.type==='status'){chrome.storage.local.get('key').then(({key})=>reply({paired:active!==null,linked:!!key}));return true}
+  if(m.type==='link'){link(m.code).then(reply);return true}
+  if(m.type==='unlink'){chrome.storage.local.remove('key').then(()=>reply({}));return true}
   if(m.type==='stop'){close();reply({});return}
   if(m.type!=='start')return;
   close();
@@ -49,3 +51,36 @@ chrome.runtime.onMessage.addListener((m,src,reply)=>{
   }).catch(()=>reply({error:'Choose a video in a regular web tab.'}));
   return true;
 });
+
+// Downloads. While one runs, its name and size go to Drift on this computer. The connection closes when it is done.
+const LOADS='ws://127.0.0.1:49732',finished=new Set();
+let line=null;
+function link(code){
+  return new Promise(done=>{
+    const ws=new WebSocket(LOADS);let ok=false;
+    ws.onopen=()=>ws.send(JSON.stringify({code}));
+    ws.onmessage=async({data})=>{ok=true;await chrome.storage.local.set({key:JSON.parse(data).key});ws.close();done({linked:true});report()};
+    ws.onclose=()=>{if(!ok)done({loadError:'That code did not work. Press Connect in Drift again for a new one.'})};
+  });
+}
+async function report(){
+  if(line)return;
+  line=true;
+  const {key}=await chrome.storage.local.get('key');
+  if(!key){line=null;finished.clear();return}
+  const ws=line=new WebSocket(LOADS);let clock,idle=0;
+  const send=async()=>{
+    const ended=[...finished],going=await chrome.downloads.search({state:'in_progress'});
+    const rows=going.filter(a=>a.filename);
+    for(const id of ended){const [a]=await chrome.downloads.search({id});if(a)rows.push(a)}
+    if(ws.readyState!==1)return;
+    ws.send(JSON.stringify({downloads:rows.slice(0,20).map(a=>({path:a.filename,got:Math.round(a.bytesReceived),total:Math.max(0,Math.round(a.totalBytes)),state:a.state}))}));
+    ended.forEach(id=>finished.delete(id));
+    idle=going.length||finished.size?0:idle+1;
+    if(idle>2)ws.close();
+  };
+  ws.onopen=()=>{ws.send(JSON.stringify({key}));send();clock=setInterval(send,400)};
+  ws.onclose=()=>{clearInterval(clock);finished.clear();if(line===ws)line=null};
+}
+chrome.downloads.onCreated.addListener(report);
+chrome.downloads.onChanged.addListener(d=>{if(d.state?.current==='complete')finished.add(d.id);report()});
