@@ -1,11 +1,17 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Drift Video</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Drift</title>
 <style>
 body{font:13px/1.5 system-ui;width:276px;background:#101013;color:#fafafa;margin:20px}
-h1{font-size:18px;margin:0}p{color:#b5b6c3}input,button{width:100%;padding:10px 16px;border:0;border-radius:14px;font:inherit;box-sizing:border-box}
-button{cursor:pointer;background:#5fcaff;font-weight:600;color:#07111a;margin-top:10px}
-input{background:#26262b;color:white;letter-spacing:2px}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:14px;margin:18px 0 2px}p{color:#b5b6c3;margin:0 0 10px}
+input,button{width:100%;padding:10px 16px;border:0;border-radius:14px;font:inherit;box-sizing:border-box}
+button{cursor:pointer;background:#85e6ca;font-weight:600;color:#07130f;margin-top:8px}button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button.plain{background:#26262b;color:#fafafa}
+input{background:#26262b;color:white;letter-spacing:2px}input::placeholder{color:#a3a4b0;letter-spacing:0}
 </style>
-<h1>Drift Video</h1><p id="msg">Right-click Drift and choose Live video → Pair a browser tab. Enter the code to preview this tab’s playing video.</p>
-<form><input id="code" autocomplete="off" maxlength="12" placeholder="One-time code" aria-label="Pairing code" required pattern="[0-9a-fA-F]{12}"><button>Connect this tab</button></form>
-<button id="stop" hidden>Disconnect video</button>
+<h1>Drift</h1>
+<h2>Downloads</h2><p id="loadmsg">Shows the percentage and the time left in the notch. In Drift, open Settings, Files, and press Connect to get a code.</p>
+<form id="load"><input id="loadcode" autocomplete="off" maxlength="12" placeholder="Code from Drift" aria-label="Code for downloads" required pattern="[0-9a-fA-F]{12}"><button>Connect downloads</button></form>
+<button id="unload" class="plain" hidden>Disconnect downloads</button>
+<h2>Video</h2><p id="msg">Right-click the notch and choose Live video, then Pair a browser tab. The code connects this tab.</p>
+<form id="video"><input id="code" autocomplete="off" maxlength="12" placeholder="Code from Drift" aria-label="Code for video" required pattern="[0-9a-fA-F]{12}"><button>Connect this tab</button></form>
+<button id="stop" class="plain" hidden>Disconnect video</button>
 <script src="popup.js"></script></html>

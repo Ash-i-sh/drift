@@ -29,8 +29,8 @@ def freeze(stamp=None):
     datetime.datetime=Now
 real_sleep=time.sleep
 MORNING=datetime.datetime(2026,12,14,10,9,12).timestamp()
-pointer=QSvgRenderer(Path('toolchain/icons/assets/fill/cursor-fill.svg').read_bytes().replace(b'currentColor',b'#ffffff'))
-outline=QSvgRenderer(Path('toolchain/icons/assets/fill/cursor-fill.svg').read_bytes().replace(b'currentColor',b'#101014'))
+pointer=QSvgRenderer((Path(os.environ.get('DRIFT_TOOLS','toolchain'))/'icons/assets/fill/cursor-fill.svg').read_bytes().replace(b'currentColor',b'#ffffff'))
+outline=QSvgRenderer((Path(os.environ.get('DRIFT_TOOLS','toolchain'))/'icons/assets/fill/cursor-fill.svg').read_bytes().replace(b'currentColor',b'#101014'))
 def finish(code=0):
     """Leave without tearing Qt down widget by widget, which can fail after hundreds of test stages."""
     import os;sys.stdout.flush();os._exit(int(code))

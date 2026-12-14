@@ -15,6 +15,43 @@
 - **Pet:** pat it, feed it or play. It wears headphones when music plays and gets a book, a pencil or an umbrella when it fits.
 - **Hanging character:** grab it and throw it. A click makes it wave.
 
+## Downloads
+
+A second notch follows each download and ends with Show in folder and Add to Shelf. Without the browser extension it shows the size so far. With it you also get the percentage and the time left:
+
+1. Install the Drift extension, as described under Live video.
+2. In Drift, open Settings, Files, and press Connect next to Browser extension.
+3. Open Drift from the extensions menu of the browser and type the code under Downloads.
+
+Closing the card only hides it. The download goes on.
+
+## Files from your phone
+
+1. Open the notch, Tools, Phone, and press Show the code.
+2. Point the phone camera at the code and open the link.
+3. Pick photos or files.
+
+They land on the Shelf and in Downloads, From phone. Phone and computer need the same Wi-Fi. The link works until you press Stop, or for ten minutes after the last file. It is not encrypted, so use it at home or at work and not in a café. If the page does not open, allow Drift for private networks in the Windows firewall.
+
+## Meetings
+
+Open Settings, Meetings, and paste the private address of your calendar. The page says where Google, Outlook and iCloud keep it. A second notch comes up before each meeting with a Join button for Meet, Teams, Zoom, Webex and others. Meetings also show on the Calendar page, and you can put the next one in the closed notch under Settings, Notch.
+
+Drift stores the address encrypted for your user account and asks your calendar every ten minutes.
+
+## Tools
+
+- **Keep awake:** press the tile to switch it on or off. Right-click it to choose 30 minutes, one hour, two or four. It ends by itself when the battery is down to 20%.
+- **Copy text:** press the tile and drag over the words, in a picture, a video or any window. Esc cancels. You can switch on Ctrl + Alt + T in Settings, Files. Windows only for now.
+- **Convert:** right-click a file on the Shelf, or press Convert. Photos become JPG, PNG or WebP, get smaller, or join into one PDF. PDFs become photos or get smaller. The original never changes. The new file lands next to it.
+- **Devices:** battery of Bluetooth headphones, mice and keyboards, as far as Windows or macOS knows it.
+- **Prompter:** write your text, press play, and it scrolls under the camera. Scroll over it to move by hand.
+- **Hide from screen sharing:** Settings, Meetings. You still see the notch, the people in the call do not.
+
+## Claude and Codex limits
+
+Tools, AI usage shows how much of each limit is used and when it starts again. Codex writes this to its own log, so there is nothing to set up. Claude Code shows it only in the terminal: press Connect next to Claude limits in Settings, Activity, and Drift adds a status line that passes the numbers on. If you already have a status line of your own, Drift leaves it alone.
+
 ## Alerts from Claude Code
 
 Open Settings, Activity, and press Connect. Drift adds its own entries to the Claude settings file in your user folder, keeps a backup next to it and leaves everything else as it was. Disconnect takes the entries out again.
@@ -35,7 +72,7 @@ You then see when a session finishes, waits for you, or asks to use a tool. Requ
 **One browser tab:** install the Drift extension. Open `chrome://extensions` or `edge://extensions`, switch on Developer mode, press Load unpacked and choose the unzipped `Drift-Browser` folder.
 
 1. Right-click the notch, Live video, Pair a browser tab.
-2. Go to the tab with the video, open Drift Video from the extensions menu and type the code.
+2. Go to the tab with the video, open Drift from the extensions menu and type the code under Video.
 3. Open the notch. The tab keeps the sound.
 
 Pictures go from the extension to Drift on the same computer and nowhere else.
