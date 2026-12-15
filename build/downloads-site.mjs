@@ -35,4 +35,12 @@ for(const key of [...Object.keys(miniatures),...starters]){
 if(entries.length!==catalog.length||entries.length!==new Set(entries.map(e=>e.key)).size)throw new Error('Duplicate or missing entry')
 fs.writeFileSync('website/library.json',JSON.stringify(entries))
 fs.writeFileSync('website/downloads.json',JSON.stringify(snapshot,null,2)+'\n')
+const {total,count,windows,apple,intel}=snapshot
+const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})
+const summary='**'+total+' desktop downloads** across '+count+' stable releases as of '+date+' UTC. Windows accounts for '+windows+', Apple silicon '+apple+' and Intel Macs '+intel+'.'
+const doc=fs.readFileSync('README.md','utf8')
+fs.writeFileSync('README.md',doc.replace(/<!-- download-counts -->[\s\S]*?<!-- \/download-counts -->/,'<!-- download-counts -->\n'+summary+'\n<!-- /download-counts -->'))
+const page=fs.readFileSync('website/index.html','utf8')
+if(!page.includes('/releases/download/'+snapshot.tag+'/'))throw new Error('Update the release links before refreshing download totals')
+fs.writeFileSync('website/index.html',page.replace(/(data-stat="(total|count|windows|apple|intel)">)[0-9,]+/g,(_,prefix,key)=>prefix+snapshot[key]))
 console.log(snapshot.tag,snapshot.total,snapshot.count,'releases',entries.length,'characters')

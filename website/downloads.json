@@ -2,26 +2,26 @@
   "tag": "v1.4.0",
   "published": "2026-12-15T14:43:15Z",
   "count": 6,
-  "total": 58,
+  "total": 66,
   "windows": 14,
-  "apple": 21,
-  "intel": 23,
+  "apple": 25,
+  "intel": 27,
   "assets": {
     "Drift-Apple-Silicon.dmg": {
       "size": 83887544,
-      "count": 0
+      "count": 2
     },
     "Drift-Apple-Silicon.zip": {
       "size": 80617673,
-      "count": 0
+      "count": 2
     },
     "Drift-Intel.dmg": {
       "size": 83559723,
-      "count": 0
+      "count": 2
     },
     "Drift-Intel.zip": {
       "size": 80257264,
-      "count": 0
+      "count": 2
     },
     "Drift-Windows-x64.zip": {
       "size": 39031822,

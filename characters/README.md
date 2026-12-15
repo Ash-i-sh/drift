@@ -1,6 +1,6 @@
 # Make a character
 
-A character is a folder with one file, `character.json`: a head and a body made of pixel rows, colours, a rope and a list of tricks. Like themes, characters hold no code and reach everyone through GitHub.
+A character folder contains `character.json` with its pixel drawing, palette, rope and tricks. Realistic looks and miniatures also include a `parts/` folder with a manifest and PNG artwork. Drift downloads data and supplies the animation code itself.
 
 ## Add one
 
@@ -8,7 +8,9 @@ A character is a folder with one file, `character.json`: a head and a body made 
 2. In `character.json` set `"id"` to the folder name and `"version"` to 1.
 3. Draw the head and change the colours.
 4. Look at it: `python build/cast_look.py dist/preview/look.png my-friend:wave my-friend:swing`.
-5. Pack it: `python build/themes.py`. Then commit and push.
+5. For a downloadable miniature, add its ID and gallery pose to `build/miniatures.json`. The current gallery needs rendered parts and a valid pose. A local pixel character can stay in its folder without a gallery entry.
+6. From the repository root run `python build/catalogue_previews.py` and then `python build/character_library.py`. Verify with `python build/character_library_test.py` and `python build/catalogue_page_test.py` before publishing the matching previews, packs and `characters/catalogue.json` together.
+7. Increment the manifest version when artwork changes. Keep `characters/library.json` and its archives available for 1.3.0 clients.
 
 Raise `"version"` whenever you change it.
 

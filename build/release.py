@@ -30,13 +30,13 @@ def check():
             for n,p in want:
                 if n not in names:bad.append(f'{name}: {n} is missing')
                 elif z.read(n)!=p.read_bytes():bad.append(f'{name}: {n} is out of date')
-        print(f'{name:28}{(Path("dist")/name).stat().st_size/1048576:6.1f} MB')
+        print(f'{name:28}{(Path("dist")/name).stat().st_size/1_000_000:6.1f} MB')
     for f in (PAGE,*Path('.').glob('*.md'),Path('app/README.md'),Path('themes/README.md'),Path('characters/README.md')):
         text=f.read_text('utf8')
         for link in re.findall(r'(?:src|href|poster)="([^"]+)"|\]\(([^)]+)\)',text):
             to=''.join(link)
             if to.startswith('#'):bad+=[] if f'id="{to[1:]}"' in text else [f'{f}: {to}']
-            elif not to.startswith(('http','../../releases','downloads/')) and not (f.parent/to.split('#')[0]).exists():bad.append(f'{f}: {to}')
+            elif not to.startswith(('http','../../releases','downloads/')) and not (f.parent/to.split('#',1)[0].split('?',1)[0]).exists():bad.append(f'{f}: {to}')
     for a in bad:print('PROBLEM',a)
     print('Version',VERSION,'is ready' if not bad else 'is not ready');return not bad
 def build():

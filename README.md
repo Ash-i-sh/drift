@@ -24,7 +24,11 @@ The builds are unsigned. Your system may show a warning. Check the source and [v
 
 Hover at the top of the screen to open Drift. Right-click the notch for **Settings** or use the tray or menu bar. Under **Displays**, choose one monitor or several. Companions need a visible notch on the top edge.
 
-[View downloads by platform](https://drift.shutterisland.in/#download). The website counts desktop ZIPs and DMGs across stable GitHub releases. Repeat downloads count. It excludes the extension and checksum files.
+<!-- download-counts -->
+**66 desktop downloads** across 6 stable releases as of 15 Dec 2026 UTC. Windows accounts for 14, Apple silicon 25 and Intel Macs 27.
+<!-- /download-counts -->
+
+[See live counts by platform](https://drift.shutterisland.in/#download). GitHub counts each download of a desktop ZIP or DMG, including repeats. The totals exclude the browser extension and checksum files.
 
 ## Meet the miniatures
 
