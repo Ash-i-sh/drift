@@ -1,35 +1,47 @@
 <p align="center"><img src="website/assets/icon.png" width="84" alt=""></p>
 <h1 align="center">Drift</h1>
-<p align="center">A notch for the top of your Windows PC or Mac.<br>Music, timers, files and Claude alerts, with a cat inside and someone hanging from it.</p>
+<p align="center">Music, timers, files and alerts at the top of your Windows PC or Mac.<br>Hover to open the notch. Pick a companion to hang from it.</p>
 
 <p align="center"><img src="media/notch.webp" width="820" alt="The Drift notch opens to its music player over a desktop wallpaper, then shows a Claude Code alert beside it"></p>
 
-The intro and alert demos were recorded in Drift 1.3.0.
+<p align="center"><a href="https://drift.shutterisland.in/">Website</a> · <a href="https://drift.shutterisland.in/#characters">Watch the miniatures</a> · <a href="https://drift.shutterisland.in/#download">Download counts</a> · <a href="app/README.md">User guide</a></p>
 
-## Character downloads
+## Download Drift 1.4.0
 
-Open **Settings → Companion → Character library** to browse the packs. Drift 1.3.0 ships with 16 rendered originals and offers 40 optional downloads. The **Pixel originals** tab has a pixel version of every starter character. Download the characters you want, then choose one under **Hanging character**.
+| Computer | Download | Also available |
+| --- | --- | --- |
+| Windows 10 or 11 · x64 | [ZIP · 39.0 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Windows-x64.zip) | Portable |
+| Mac · Apple silicon | [DMG · 83.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.dmg) | [ZIP · 80.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.zip) |
+| Mac · Intel | [DMG · 83.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.dmg) | [ZIP · 80.3 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.zip) |
 
-Use **Import ZIP** or **Import folder** to bring in a Shimeji-ee sprite set. Drift reads its numbered PNG artwork and supplies the movement and rope physics.
+[Release notes](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.4.0) · [SHA-256 checksums](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/SHA256SUMS.txt) · [All versions](https://github.com/Vijay-Janarthanan/drift/releases) · [Optional Chrome and Edge extension](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Browser.zip)
 
-Nine characters have refreshed artwork and routines, including Spider-Man’s web patrol, Batman’s cape glide, and Yoda’s stone balance. Princess Leia, C-3PO, and R2-D2 can perform the Rebel Relay together.
+**Windows** — Extract the entire ZIP. Open `Drift.exe` and keep its `runtime` folder alongside it.
 
-![R2-D2 rolling and projecting a map in Drift](media/r2-d2-routine.webp)
+**Mac** — Use About This Mac to check your chip. Open the matching DMG, drag Drift into Applications, eject the disk image and open Drift.
 
-## Download
+The builds are unsigned. Your system may show a warning. Check the source and [verify your download](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/SHA256SUMS.txt) before opening it.
 
-Get [Drift 1.3.0](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.3.0) or browse [all releases](https://github.com/Vijay-Janarthanan/drift/releases).
+Hover at the top of the screen to open Drift. Right-click the notch for **Settings** or use the tray or menu bar. Under **Displays**, choose one monitor or several. Companions need a visible notch on the top edge.
 
-| Computer | File |
-| --- | --- |
-| Windows 10 or 11, 64-bit | `Drift-Windows-x64.zip` |
-| Mac with Apple silicon | `Drift-Apple-Silicon.dmg` or `Drift-Apple-Silicon.zip` (unsigned previews) |
-| Mac with Intel | `Drift-Intel.dmg` or `Drift-Intel.zip` (unsigned previews) |
-| Chrome or Edge, for download progress and live video | `Drift-Browser.zip` |
+[View downloads by platform](https://drift.shutterisland.in/#download). The website counts desktop ZIPs and DMGs across stable GitHub releases. Repeat downloads count. It excludes the extension and checksum files.
 
-**Windows:** unzip the whole folder and open `Drift.exe`. Windows may show a blue notice because the app is not signed. Choose More info, then Run anyway.
+## Meet the miniatures
 
-**Mac:** open the DMG and drag Drift into Applications. The Mac builds are unsigned previews and macOS may show a Gatekeeper warning. The ZIPs are still available in the release. See [installer packaging](build/INSTALLER_PACKAGING.md) for Windows MSIX and Mac DMG build instructions.
+<img src="media/miniatures.webp" width="820" alt="Iron Man releases the rope and flies with directional jets, followed by Batman gliding under the notch">
+
+[Watch all 18 miniatures](https://drift.shutterisland.in/#visits) · [Search the character gallery](https://drift.shutterisland.in/#characters)
+
+The **Characters** page has 34 cards. The 16 original pixel companions work offline, and each has a downloadable **Realistic** look. The other 18 are miniatures with 264 poses between them. Their artwork downloads only when you choose them or request a scene cast.
+
+<img src="website/assets/characters-page.webp" width="820" alt="The Characters page in Drift 1.4.0 with collection filters, preview pictures, download sizes and switches for the originals">
+
+1. Open **Settings → Characters**. Pick a collection, then select a card. A size on the card tells you how much artwork Drift will fetch. The card changes to **In use** when the character is ready.
+2. Open **Companion** and choose **Play routine**, **Play moment** or **Surprise me**. Drag and release your companion to swing it from the notch.
+3. Under **Visits and conversations**, choose a scene. Use **Download cast** if anyone is missing, then **Play scene**. Pick a display, a repeat interval and whether to show dialogue.
+4. To free space, open a card’s menu and choose **Remove download**. Original characters keep their pixel look. For custom Shimeji artwork, use **Import ZIP** or **Import folder** on the Characters page.
+
+Already using 1.3.0? Install 1.4.0 and open **Characters**. Drift checks the catalog, updates older downloads and folds each original’s separate pixel entry into its card. [More on upgrades and offline use](app/README.md#themes-and-characters).
 
 ## What it does
 
@@ -66,47 +78,17 @@ When a Claude Code session finishes, or asks to run a command, a second notch sl
 
 <img src="media/themes.webp" width="720" alt="The notch changes from Lunar New Year to Cherry Blossom, Holi, Halloween, Diwali and Christmas">
 
-There are 54 themes for the year and two for rain and night. Drift picks one by the date, your region and the weather. Festivals that move, like Diwali, Holi, Eid, Lunar New Year and Mid-Autumn, have their dates worked out until 2045. Local custom can differ by a day.
+Drift includes 59 themes and weather effects. Drift picks one by the date, your region and the weather. Festivals that move, like Diwali, Holi, Eid, Lunar New Year and Mid-Autumn, have their dates worked out until 2045. Local custom can differ by a day.
 
 You decide how much of this you want. Keep one theme all year, try any week, choose the outfits yourself, or switch it off. Chill Mode calms everything down while you are in a fullscreen app.
 
-### Someone hangs around up there
+### Visits and conversations
 
-<img src="media/characters.jpg" width="820" alt="Eleven pixel art characters hang from ropes">
+<img src="website/assets/cast/miniatures.jpg" width="820" alt="Six Friends miniatures sharing a coffee break below the desktop notch">
 
-Eleven characters hang from the notch and six more visit on their festivals. You can grab them and throw them. Each has its own habits: Moko ties up intruders, Nyx chases a laser dot, the snowman throws snowballs at your pointer, and Orbit loses gravity now and then.
+**Friends** has a pancake mishap and a six-person coffee break. **The Office** has a staff meeting and a drill. **Breaking Bad** brings Walter, Jesse and Saul together for a blue candy test. Choose **Manual only** to start each visit yourself. **Stop** ends a visit early.
 
-<img src="media/moko.webp" width="720" alt="Moko the gecko catches an intruder with its line, drops down, and climbs back up">
-
-#### Character collections in Drift 1.1
-
-<img src="media/collections.webp" width="820" alt="Spider-Man swings between ropes, Iron Man flies on jets, Marty rides a hoverboard, and all six Friends gather under the notch">
-
-- **Superheroes** include Spider-Man on two web anchors, Iron Man testing his flight controls and Batman gliding on a cape that bends with his speed.
-- **Back to the Future** pairs Doc Brown’s time circuit with Marty McFly’s hoverboard.
-- **Friends** gives Rachel a lookbook, Monica a pancake pan, Phoebe a guitar, Joey a slice of pizza, Chandler a cue card and Ross a fossil. Invite a partner or gather all six.
-
-Open **Settings → Companion** to browse all 40 characters, or use **Collection** to filter the list. **Play routine** starts a character’s signature routine and **Play moment** starts a second trick. **Invite** brings down a collection partner, and **Gather the cast** works with eligible collections of at least three characters. **Surprise me** queues a different trick if another routine is already playing. The characters are unofficial fan interpretations drawn for Drift.
-
-#### Visits and conversations in Drift 1.2
-
-<img src="media/visits.webp" width="820" alt="Original pixel characters Jesse, Walter and Saul hang below the notch as a speech bubble appears">
-
-**Breaking Bad** stages a blue rock candy test with Walter, Jesse and Saul. **Friends** gives Monica, Joey and Phoebe a pancake mishap with a midair catch. The cast speaks in optional on-screen bubbles, and each character in the four collections has a second short routine.
-
-Under **Settings → Companion → Visits and conversations**, choose either scene, alternate them, or match the current theme. Visits can be manual or repeat every 5, 15, 30 or 60 minutes. Pick the primary screen, the display under the pointer, or a specific display with a visible top notch. Automatic visits wait while Drift is busy or Chill Mode is active.
-
-Under **Settings → Appearance → Scene themes**, apply **Desert Night**, **Coffeehouse** or **Rainy Rooftops**. Use **Theme particles** to keep the palette and outfit while muting falling effects and confetti.
-
-#### The Office, Star Wars and crossovers
-
-<img src="media/office-star-wars.png" width="820" alt="The Office and Star Wars companions performing their new routines">
-
-- **The Office** brings Michael Scott, Dwight Schrute, Jim Halpert and Pam Beesly. Michael unfolds a meeting agenda, Dwight winches down for an inspection, Jim folds and releases a paper glider, and Pam reveals a painted landscape.
-- **Star Wars** brings R2-D2, C-3PO, Leia Organa, Yoda and Darth Vader. R2 rolls on three wheels and projects a map. Threepio tests each servo, Leia sends a holographic dispatch, Yoda floats with a stone, and Vader guides two cargo crates with springs.
-- **Crossovers** bring the collections together. Dwight issues Vader a parking ticket while Saul reviews it. R2 brings Doc Brown a spare fuse during a check with Iron Man. Monica, Pam and Yoda work out breakfast seating.
-
-Choose these from **Settings → Companion → Visits and conversations**. Use **Crossovers only** for automatic crossover visits, or **All visits** to rotate through every scene. Your display, interval and speech-bubble settings apply to both pack and crossover scenes.
+Other routines include Marty’s hoverboard, Leia’s hologram and Lupe’s dance. The [45-second recording](https://drift.shutterisland.in/#visits) has chapter controls so you can jump to a favorite.
 
 ## Settings
 
@@ -114,7 +96,7 @@ Right-click the notch and choose Settings. You can change the time format, date 
 
 ## Privacy
 
-There is no account and no telemetry. Notes, tasks and clipboard stay on your computer. Drift goes online only for these:
+There is no account and no telemetry. Notes, tasks and clipboard stay on your computer. These features use the network.
 
 | What | Where | When |
 | --- | --- | --- |
@@ -122,6 +104,7 @@ There is no account and no telemetry. Notes, tasks and clipboard stay on your co
 | Missing cover art | Apple's public music search | When a song has no picture and the option is on |
 | Lyrics | LRCLIB | When you open lyrics |
 | Updates and themes | GitHub | On the schedule you choose, or never |
+| Character catalog and artwork | GitHub | On a catalog check, when selecting new artwork, or when downloading missing cast members |
 | Meetings | The calendar address you paste | Every ten minutes, after you add one |
 
 Files from your phone go straight to your computer over your own Wi-Fi. Text on the screen is read on your computer.
@@ -147,6 +130,6 @@ python drift.py
 
 ## Credits
 
-Icons by [Phosphor](https://phosphoricons.com) and text set in DM Sans. The characters, sounds and sprites are original. The two background pictures were made with an image generator. Licences for Qt, Python and the rest are in [NOTICE.txt](build/NOTICE.txt).
+Icons by [Phosphor](https://phosphoricons.com) and text set in DM Sans. The optional film and TV miniatures are fan artwork. Character names and designs belong to their respective owners. The two background pictures were made with an image generator. Licences for Qt, Python and the rest are in [NOTICE.txt](build/NOTICE.txt).
 
 <p align="center">Made with ❤️ by Vijay</p>

@@ -11,18 +11,15 @@ Run every command in this folder. `python` here means `toolchain/py/python.exe`,
 
 ## A new version
 
-1. `python build/release.py version 1.1.0`
-2. `python build/release.py` runs the tests, packs all four files into `dist/` and checks them.
-3. Commit and push.
-4. On GitHub, create a release with the tag `v1.1.0` and attach the four zip files from `dist/`. The first line of the text is what people read in the second notch.
-
-Keep the file names as they are. The app looks for them by name and compares the checksum that GitHub shows for each file. A release marked as a draft or pre-release is ignored.
-
-People who chose Ask me see the offer in the second notch. With Automatic, Drift installs it when the computer has been idle for a few minutes.
+1. Set the version in `app/channel.json`. Run `python build/catalogue_previews.py` and `python build/character_library.py` from the project root. Run the catalogue, character library, companion, cast and desktop test suites.
+2. Publish the checked data and source together. Confirm the public `characters/catalogue.json` matches your checkout. Keep the older `characters/library.json` and its archives for 1.3.0.
+3. Run `python build/bundle.py` with the release toolchain. Check each ZIP, generate `SHA256SUMS.txt` and attach the ZIPs and checksums to a draft GitHub release that targets the tested commit.
+4. Run the macOS disk images workflow for the draft tag. Check both Mac runners. Verify the resulting DMGs and update the checksum file to cover all six downloads before publishing.
+5. Run `node build/downloads-site.mjs` after publication. This refreshes the gallery artwork, metadata and data snapshot. Match the release links, versions, byte sizes and fallback counts in `website/index.html` and the README. Verify the rendered pages, then publish GitHub Pages and the Drift Firebase target.
 
 ## A new theme or character
 
-No release needed. See [themes](themes/README.md) and [characters](characters/README.md), run `python build/themes.py`, commit and push.
+For themes, see the [theme guide](themes/README.md). For characters, see the [character guide](characters/README.md). Add a miniature’s gallery pose to `build/miniatures.json`, bump the pack version, then rebuild the previews and catalog. Keep referenced archives available for older clients. An artwork change can ship independently when it only uses motion supported by the installed runtime.
 
 ## New recordings
 

@@ -3,20 +3,23 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drift, a notch for your desktop</title>
-<meta name="description" content="Drift puts music, timers, files, Claude alerts and 40 animated companions at the top of your Windows or Mac desktop.">
-<meta property="og:title" content="Drift, a notch for your desktop"><meta property="og:description" content="Music, timers, files, alerts and animated companions at the top edge of your screen."><meta property="og:image" content="https://vijay-janarthanan.github.io/drift/assets/share.jpg?v=130-demos2"><meta property="og:type" content="website">
+<meta name="description" content="Drift puts music, timers, files, Claude alerts and animated companions at the top of your Windows or Mac desktop.">
+<meta property="og:title" content="Drift, a notch for your desktop"><meta property="og:description" content="Music, timers, files, alerts and animated companions at the top edge of your screen."><meta property="og:image" content="https://drift.shutterisland.in/assets/cast/miniatures.jpg"><meta property="og:type" content="website">
 <meta name="theme-color" content="#eceff2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17191c" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/icon.png">
 <link rel="preload" href="assets/sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script defer src="icons.js"></script><script defer src="looks.js"></script><script defer src="site.js?v=130-demos2"></script><script defer src="notch.js"></script><script defer src="pal.js"></script>
+<script defer src="icons.js"></script><script defer src="looks.js"></script><script defer src="site.js?v=140"></script><script defer src="notch.js"></script><script defer src="pal.js?v=140"></script>
+<link rel="canonical" href="https://drift.shutterisland.in/">
+<link rel="stylesheet" href="library.css">
+<script type="module" src="library.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar over" id="bar">
- <a class="brand" href="#main"><img src="assets/icon.png" width="28" height="28" alt="">Drift</a>
+ <a class="brand" href="#main" aria-label="Drift home"><img src="assets/icon.png" width="28" height="28" alt="">Drift</a>
  <nav aria-label="Main"><a href="#alerts">Alerts</a><a href="#panels">Panels</a><a href="#characters">Characters</a><a href="#themes">Themes</a></nav>
- <a class="button small" href="#download">Download</a>
+ <a class="button small" href="#download" aria-label="Downloads"><span>Downloads</span><i data-icon="download-simple"></i></a>
 </header>
 <div class="island" id="island">
  <img class="trim" alt="" hidden>
@@ -32,7 +35,8 @@
  <div class="inner">
   <h1>Give your desktop a notch.</h1>
   <p>Music, timers, files and Claude alerts live at the top edge. Hover to open it, move away and it folds.</p>
-  <div class="acts"><a class="button light" href="#download">Download</a><button class="button glass" data-notch type="button">Open the notch</button></div>
+  <div class="acts"><a class="button light" href="#download">Download Drift <span aria-hidden="true">↓</span></a><button class="button glass" data-notch type="button">Open the notch</button></div>
+  <div class="byline"><a href="#download">Drift 1.4.0</a><span><b data-stat="total">58</b> desktop downloads</span><a href="#characters">Meet the miniatures <span aria-hidden="true">↘</span></a></div>
  </div>
 </section>
 
@@ -88,44 +92,43 @@
  </div>
 </section>
 
-<section class="characters" id="characters">
- <h2>Someone hangs around up there.</h2>
- <p class="lead">Pick one. It moves onto this page's notch too, where you can grab it and throw it.</p>
- <div class="pick" id="cast" role="group" aria-label="Choose a character"></div>
- <div class="stage"><video id="actor" data-play muted loop playsinline preload="none" poster="assets/cast/moko.jpg" src="assets/cast/moko.mp4" aria-label="Moko the gecko ties up an intruder, drops down, knocks it out and climbs back."></video></div>
- <p id="plot" aria-live="polite">Moko is a gecko with a climbing line. It grabs at things, sometimes misses, and deals with intruders.</p>
+<section class="characters" id="characters" aria-labelledby="cast-title">
+ <div class="chapter"><span>Drift 1.4.0</span> Characters</div>
+ <div class="cast-title"><h2 id="cast-title">Meet the miniatures.</h2><p>Watch Iron Man take off, ride with Marty or catch up with six friends over coffee. These scenes run in the desktop app.</p></div>
+ <figure class="lib-screen" id="visits">
+  <video id="mini-film" controls muted preload="none" width="1120" height="630" playsinline poster="assets/cast/miniatures.jpg" aria-label="Drift companion routines and captioned group visits"><source src="assets/cast/miniatures.mp4" type="video/mp4"></video>
+  <figcaption aria-label="Jump to a clip"><span>Play from</span><button type="button" data-cue="0">Iron Man</button><button type="button" data-cue="5.34">Batman</button><button type="button" data-cue="12.05">Marty</button><button type="button" data-cue="16.65">Friends</button><button type="button" data-cue="23.48">The Office</button><button type="button" data-cue="29.28">Breaking Bad</button><button type="button" data-cue="36.32">Leia</button><button type="button" data-cue="39.72">Lupe</button></figcaption>
+ </figure>
+ <div class="cast-shelf">
+  <div class="cast-shelf-top"><div><h3>Find your companion</h3><p>16 pixel originals come with the app. Choose a realistic look for any original or add one of 18 miniatures.</p></div>
+   <label class="lib-search"><span>Search characters</span><input type="search" placeholder="Find a name or collection" autocomplete="off" id="cast-search"></label>
+  </div>
+  <div class="lib-filters" role="group" aria-label="Filter characters"></div>
+  <div class="cast-shelf-meta"><span id="found" role="status">Loading artwork…</span><div role="group" aria-label="Original artwork style" id="style-choice" hidden><span>Originals</span><button type="button" aria-pressed="true" data-look="pixel">Pixel</button><button type="button" aria-pressed="false" data-look="real">Realistic</button></div></div>
+  <ul id="artwork"></ul>
+  <button type="button" class="more-art" hidden>Show all</button>
+  <noscript><img src="assets/characters-page.webp" loading="lazy" alt="Drift’s Characters page and collection filters"></noscript>
+  <p class="cast-shelf-hint">File sizes show what Drift downloads when you select a card. Open Settings → Characters to try these in Drift.</p>
+ </div>
  <div class="companion-update">
   <div>
-   <h3>Choose which characters to download.</h3>
-   <p>Drift 1.3.0 ships with 16 rendered originals. Open Settings → Companion → Character library to find 40 optional downloads, including pixel versions of the originals and packs from Friends, The Office, and Star Wars.</p>
-   <p>Use <strong>Surprise me</strong> to queue a different trick while the current one plays. If your main screen has no visible top notch, the hanging character can use another display.</p>
-   <p>Try nine updated character routines, bring the Rebel Relay together, or import your own Shimeji sprites.</p>
-   <a href="https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.3.0">See what’s new in 1.3.0</a>
+   <div class="chapter">Drift 1.4.0 guide</div>
+   <h3>Pick a card.<br>Watch the notch.</h3>
+   <ol class="instructions">
+    <li><strong>Right-click the notch.</strong> Open Settings → Characters and pick a collection. Select a card to download its artwork and use it straight away.</li>
+    <li><strong>Try a routine.</strong> In Companion, choose Play routine or Play moment. Surprise me queues another trick.</li>
+    <li><strong>Invite the cast.</strong> Under Visits and conversations, choose a scene, select Download cast if needed, then Play scene. Set a display and frequency for repeat visits.</li>
+   </ol>
+   <a href="https://github.com/Vijay-Janarthanan/drift/blob/main/app/README.md">Read the complete guide ↗</a>
   </div>
-  <img src="assets/character-library.webp" width="868" height="664" loading="lazy" alt="Drift Companion settings showing the Pixel originals and character pack download tabs">
+  <img src="assets/characters-page.webp" width="980" height="720" loading="lazy" alt="Characters settings with artwork, collection filters, look switches and download sizes">
  </div>
- <div class="collections">
-  <h3>Character collections</h3>
-  <p>Watch Spider-Man swing, Iron Man test his jets, Marty carve on a hoverboard, and the six Friends drop in together. Choose Superheroes, Back to the Future, or Friends in the Collection filter.</p>
-  <video controls muted playsinline preload="none" width="900" height="560" poster="assets/cast/collections.jpg" aria-label="Four animated routines from the Drift desktop app">
-   <source src="assets/cast/collections.mp4" type="video/mp4">
-  </video>
- </div>
- <div class="collections" id="visits">
-  <h3>When the cast comes to visit</h3>
-  <p>Walter, Jesse and Saul test a batch of blue rock candy. Monica, Joey and Phoebe try to get breakfast onto a plate. Pick which display they visit, how often they show up and whether they speak in bubbles.</p>
-  <video controls muted playsinline preload="none" width="900" height="560" poster="assets/cast/visits.jpg" aria-label="Breaking Bad and Friends dialogue scenes recorded from Drift">
-   <source src="assets/cast/visits.mp4" type="video/mp4">
-  </video>
-  <p class="visit-themes">Pick Desert Night, Coffeehouse or Rainy Rooftops in Settings → Appearance → Scene themes.</p>
- </div>
- <div class="collections" id="crossovers">
-  <h3>New cast and crossover visits</h3>
-  <p>Watch R2-D2 project a route, Dwight ticket Vader’s shuttle, and Yoda catch breakfast. Find all seven scenes under Visits and conversations.</p>
-  <video controls muted playsinline preload="none" width="900" height="560" poster="assets/cast/crossovers.jpg" aria-label="The Office, Star Wars, and crossover scenes recorded from Drift">
-   <source src="assets/cast/crossovers.mp4" type="video/mp4">
-  </video>
- </div>
+ <div class="try-pixels" id="pixel-demo"><h3>Try the pixel companions</h3>
+ <p>Choose one to hang from this page’s notch. Grab it and give it a swing.</p>
+  <div class="pick" id="cast" role="group" aria-label="Choose a character"></div>
+ <div class="stage"><video id="actor" data-play muted loop playsinline preload="none" poster="assets/cast/moko.jpg" src="assets/cast/moko.mp4" aria-label="Moko the gecko ties up an intruder, drops down, knocks it out and climbs back."></video></div>
+ <p id="plot" aria-live="polite">Moko is a gecko with a climbing line. It grabs at things, sometimes misses, and deals with intruders.</p>
+</div>
 </section>
 
 <section class="looks" id="themes">
@@ -145,20 +148,47 @@
  <div class="sheet"><img src="assets/settings.png" width="868" height="664" loading="lazy" alt="Drift settings showing time format, seconds, date style and weather units"></div>
 </section>
 
-<section class="get" id="download">
- <h2>Download Drift</h2>
- <p class="lead">Extract the portable ZIP on Windows, or open the disk image on Mac and drag Drift to Applications.</p>
- <div class="files">
-  <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest/download/Drift-Windows-x64.zip" download data-os="win"><i data-icon="windows-logo"></i><span><b>Windows</b>10 and 11, 64-bit</span><i data-icon="download-simple"></i></a>
-  <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest/download/Drift-Apple-Silicon.dmg" download data-os="mac"><i data-icon="apple-logo"></i><span><b>Mac with Apple silicon</b>Preview</span><i data-icon="download-simple"></i></a>
-  <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest/download/Drift-Intel.dmg" download data-os="intel"><i data-icon="apple-logo"></i><span><b>Mac with Intel</b>Preview</span><i data-icon="download-simple"></i></a>
+<section id="download" class="downloads" aria-labelledby="download-title">
+ <div class="chapter"><span>Drift 1.4.0</span> Windows &amp; macOS</div>
+ <h2 id="download-title">Download Drift</h2>
+ <div class="download-board">
+  <div class="builds">
+   <p>Includes 16 pixel originals and the new Characters page. Download extra artwork in the app.</p>
+   <a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Windows-x64.zip" data-platform="windows" data-file="Drift-Windows-x64.zip">
+   <i data-icon="windows-logo"></i><span><strong>Windows</strong><small>10 or 11 · x64</small></span>
+   <span class="lib-format"><b>ZIP</b><small>39.0 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.dmg" data-platform="apple" data-file="Drift-Apple-Silicon.dmg">
+   <i data-icon="apple-logo"></i><span><strong>Mac</strong><small>Apple silicon · M series</small></span>
+   <span class="lib-format"><b>DMG</b><small>83.9 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.dmg" data-platform="intel" data-file="Drift-Intel.dmg">
+   <i data-icon="apple-logo"></i><span><strong>Mac</strong><small>Intel processor</small></span>
+   <span class="lib-format"><b>DMG</b><small>83.6 MB</small></span><i data-icon="download-simple"></i></a>
+   <div class="alt-links"><span>Mac ZIP</span><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.zip">Apple silicon</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.zip">Intel</a></div>
+  </div>
+  <aside class="receipt" aria-label="GitHub download activity">
+    <div class="data-title"><i data-icon="download-simple"></i> Desktop downloads</div>
+    <strong data-stat="total">58</strong>
+    <div class="lib-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+    <dl><div><dt>Windows</dt><dd data-stat="windows">14</dd></div><div><dt>Mac · Apple silicon</dt><dd data-stat="apple">21</dd></div><div><dt>Mac · Intel</dt><dd data-stat="intel">23</dd></div></dl>
+    <p>ZIP and DMG downloads across <span data-stat="count">6</span> stable releases. Repeat downloads count. Browser files and checksums are excluded.</p>
+    <a href="https://github.com/Vijay-Janarthanan/drift/releases" id="stats-source">GitHub release snapshot ↗</a>
+  </aside>
  </div>
- <p class="fine">Mac disk images are unsigned previews. <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest">All downloads and release notes</a>.</p>
+ <div class="resources"><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Browser.zip">Browser extension ↓</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/SHA256SUMS.txt">SHA-256 checksums ↗</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.4.0">Release notes ↗</a><a href="https://github.com/Vijay-Janarthanan/drift">Source code ↗</a></div>
+ <div class="lib-manual" id="install">
+  <div><h3>Up and running</h3><p>These builds are unsigned. Your system may show a warning. Check the source and file checksum before opening.</p>
+  <div class="how" role="group" aria-label="Installation guide">
+  <button data-guide="win" type="button" aria-pressed="true">Windows</button><button data-guide="mac" type="button" aria-pressed="false">Mac</button><button data-guide="browser" type="button" aria-pressed="false">Browser</button></div></div>
+  <div>
+   <ol class="instructions" id="guide-win"><li><strong>Download the x64 ZIP.</strong> Right-click it and choose Extract All. Keep the entire Drift folder together.</li><li><strong>Open Drift.exe.</strong> Hover at the top of your screen. Right-click the notch or tray icon for Settings.</li><li><strong>Choose your companion.</strong> In Settings → Characters, click a card. Drift downloads the selected look if needed. Use Companion to start a routine or a group visit.</li></ol>
+   <ol class="instructions" id="guide-mac"><li><strong>Check About This Mac.</strong> Choose Apple silicon for an M-series chip or Intel for an Intel processor.</li><li><strong>Open the DMG.</strong> Drag Drift into Applications, eject the disk image and launch Drift from Applications.</li><li><strong>Look at the top edge.</strong> Control-click the notch to open Settings. In Settings → Characters, click a card. Drift downloads the selected look if needed. Use Companion to start a routine or a group visit.</li></ol>
+   <ol class="instructions" id="guide-browser"><li><strong>Start Drift first.</strong> The browser extension is optional. Extract the Drift-Browser ZIP.</li><li><strong>Open your extensions page.</strong> Go to <code>chrome://extensions</code> or <code>edge://extensions</code>, enable Developer mode, select Load unpacked and choose the extracted Drift-Browser folder.</li><li><strong>Pair a tab.</strong> Right-click the notch → Live video → Pair a browser tab. Enter the code under Video in the extension. For download progress, use Settings → Files → Connect.</li></ol>
+  </div>
+ </div>
+ <p class="tips">For multiple monitors, open <strong>Settings → Displays</strong> and choose where to show Drift. A hanging character needs a visible top notch. <a href="https://github.com/Vijay-Janarthanan/drift/issues">Report a problem ↗</a></p>
 </section>
 </main>
 <footer>
  <p class="heart">Made with <i data-icon="heart-fill" aria-label="love" role="img"></i> by Vijay</p>
- <p><a href="https://www.shutterisland.in/#projects">Shutter Island projects</a><a href="assets/Phosphor-license.txt">Icon licence</a><a href="assets/DM-Sans-license.txt">Font licence</a></p>
+ <p><a href="https://shutterisland.in/#projects">Shutter Island projects</a><a href="assets/Phosphor-license.txt">Icon licence</a><a href="assets/DM-Sans-license.txt">Font licence</a></p>
 </footer>
 </body>
 </html>

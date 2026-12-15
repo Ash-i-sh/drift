@@ -31,7 +31,11 @@ class Clear{
 }
 
 // The bar is clear over the hero.
-new IntersectionObserver(([e])=>$('#bar').classList.toggle('over',e.isIntersecting),{rootMargin:'-60px 0px -90% 0px'}).observe($('#top'))
+const header = $('#bar'), hero = $('#top')
+function barContrast(){header.classList.toggle('over', hero.getBoundingClientRect().bottom > header.offsetHeight)}
+addEventListener('scroll',barContrast,{passive:true})
+addEventListener('resize',barContrast)
+barContrast()
 
 // The second notch follows the scroll position while its section is on screen.
 {
@@ -72,9 +76,6 @@ for(const v of $$('video[data-play]'))calm?v.controls=true:watch.observe(v)
  $('#tug').addEventListener('click',()=>{H.vel+=1500;W.vel-=700;X.vel+=(Math.random()<.5?-1:1)*700;if(calm){H.vel=W.vel=X.vel=0}wake()})
  new ResizeObserver(draw).observe(svg)
 }
-
-// Put the visitor's system first.
-{const mac=/Mac/.test(navigator.platform||navigator.userAgent),best=$(`[data-os=${mac?'mac':'win'}]`);best.classList.add('best');best.parentNode.prepend(best)}
 
 // Panels rise once as they arrive.
 if(!calm){const up=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');up.unobserve(e.target)}}),{threshold:.12});for(const e of $$('.grid>*,.stage,.wear,.sheet,.files a')){e.classList.add('rise');up.observe(e)}}

@@ -63,15 +63,19 @@ You then see when a session finishes, waits for you, or asks to use a tool. Requ
 - **Automatic:** Settings, Appearance, Weekly themes. A new one every week, with festivals on their day.
 - **Keep one:** press a tile, then Keep it. Try it on shows it for a few seconds.
 - **Off:** choose None. Rain and night looks have their own switches.
-- **Characters:** Settings, Companion. Choose who hangs there, the outfit, and how often they act. Chill Mode keeps everyone calm, always or only in fullscreen apps.
+- **Characters** — Right-click the notch and choose **Settings → Characters**. Select a collection, then a picture card. Drift fetches the artwork if needed and activates your choice. Cards show the required file size, download status and which character is in use.
+- **Originals** — Pixel is built in for all 16 originals. Click Realistic to get an alternate look. Switching back to Pixel keeps the download for later. A card’s menu offers **Remove download**.
+- **Upgrades** — Existing 1.3.0 pixel selections move to the Pixel switch on the same character. The app checks GitHub on the first visit to Characters and at startup when theme sync is enabled. It updates installed packs with newer versions. An interrupted download leaves your last working copy in place.
+- **Offline** — The catalog pictures, original pixel looks and previous downloads stay available. Reopen Characters when connected to retry a failed catalog check.
+- **Import artwork** — Choose **Import ZIP** or **Import folder** on Characters and select a Shimeji set with numbered PNGs such as `shime1.png`. Look under Imported sprites. Drift supplies its own movement and rope physics.
+- **Companion** — Set an outfit and adventure frequency. Choose **Play routine** for the signature action, **Play moment** for the second one, or **Surprise me** to mix things up. If a routine is playing, the newest request waits its turn. **Invite** needs a partner and **Gather the cast** needs at least three available characters in a supported collection.
 
 ## Character visits
 
-Open **Settings → Companion → Visits and conversations**. Pick a scene and press **Play scene**. The picker includes Breaking Bad, Friends, The Office, Star Wars and three crossover visits. To schedule repeat visits, choose **Pack visits only**, **Crossovers only**, **All visits** or an individual scene, then set **Visit frequency**. **Visit display** controls where the next scene begins. The selected screen needs a visible top notch. **Stop** ends an active scene. **Dialogue bubbles** toggles captions for scenes and short character routines.
-
-In **Hanging character**, choose a collection and then a character. **Play routine** runs the main action and **Play moment** runs the shorter second action. You can invite a partner or gather a group where the collection supports it. The original companions retain their previous routines.
-
-In **Appearance → Scene themes**, try Desert Night, Coffeehouse or Rainy Rooftops. **Match the theme** plays Breaking Bad with Desert Night and Friends with Coffeehouse. Other themes alternate between both scenes.
+1. Open **Settings → Companion → Visits and conversations**. Try **One more coffee**, **The candy test** or **One very routine drill**.
+2. If a scene needs artwork, click **Download cast**. When the downloads finish, press **Play scene**. **Stop** ends an active scene.
+3. Keep **Visit frequency** on **Manual only**, or choose a repeat interval. Set **Visit display** to the screen you want to use. It needs a visible top notch under **Settings → Displays**. **Dialogue bubbles** controls the captions.
+4. If a companion is missing, check that animation is on, the notch is visible at the top and the card says **In use**. Chill Mode can pause scheduled visits. Use **Browse characters** in Companion to change your selection.
 
 ## Live video
 

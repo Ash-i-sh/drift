@@ -78,7 +78,7 @@ pal.addEventListener('click',hop)
 setInterval(()=>{if(document.hidden||!out)return;pal.classList.add('wink');setTimeout(()=>pal.classList.remove('wink'),140);if(!on&&!calm&&Math.random()<.3){vx+=(Math.random()-.5)*110;wake()}},3300)
 
 // It comes down where there is room for it and climbs up again over long text.
-const places=new Map([['#top',0],['#characters',0],['#themes',0]]);const spot=new IntersectionObserver(es=>{es.forEach(e=>places.set('#'+e.target.id,e.isIntersecting));down([...places.values()].some(Boolean)&&started)},{rootMargin:'-30% 0px -45% 0px'})
+const places=new Map([['#top',0],['#pixel-demo',0],['#themes',0]]);const spot=new IntersectionObserver(es=>{es.forEach(e=>places.set('#'+e.target.id,e.isIntersecting));down([...places.values()].some(Boolean)&&started)},{rootMargin:'-30% 0px -45% 0px'})
 let started=false;face(who);for(const k of places.keys())spot.observe($(k));setTimeout(()=>{started=true;down([...places.values()].some(Boolean))},calm?0:1500)
 
 // The picker
