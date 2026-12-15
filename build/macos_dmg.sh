@@ -1,0 +1,58 @@
+#!/bin/bash
+set -euo pipefail
+if [[ $# -ne 3 ]]; then
+    echo "Usage: $0 APP_ZIP OUTPUT_DMG arm64|x86_64" >&2
+    exit 2
+fi
+archive="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+output="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+architecture="$3"
+case "$architecture" in arm64|x86_64) ;; *) exit 2 ;; esac
+[[ "$(uname -m)" == "$architecture" ]] || { echo "Use a matching Mac to verify the bundled runtime." >&2; exit 2; }
+
+work="$(mktemp -d)"
+staging="$work/volume"
+volume="$work/mount"
+mkdir "$staging" "$volume"
+mounted=false
+cleanup() {
+    if $mounted; then hdiutil detach "$volume" -quiet || true; fi
+    # mktemp created this directory for this invocation only.
+    rm -rf -- "$work"
+}
+trap cleanup EXIT
+
+ditto -x -k "$archive" "$staging"
+app="$staging/Drift.app"
+[[ -x "$app/Contents/MacOS/Drift" ]]
+ln -s /Applications "$staging/Applications"
+hdiutil create -quiet -volname "Drift" -fs HFS+ -format UDZO -srcfolder "$staging" "$output"
+hdiutil verify -quiet "$output"
+hdiutil attach -quiet -nobrowse -readonly -mountpoint "$volume" "$output"
+mounted=true
+
+app="$volume/Drift.app"
+[[ "$(readlink "$volume/Applications")" == /Applications ]]
+cmp "$staging/Drift.app/Contents/MacOS/Drift" "$app/Contents/MacOS/Drift"
+resources="$app/Contents/Resources"
+python="$resources/python/bin/python3.12"
+lipo -verify_arch "$architecture" "$python"
+version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
+(
+    cd "$resources"
+    export QT_QPA_PLATFORM=offscreen
+    export QT_PLUGIN_PATH="$resources/python/lib/python3.12/site-packages/PySide6/Qt/plugins"
+    "$python" -I -B -c '
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+import drift
+import updates
+from PySide6.QtWidgets import QApplication
+app = QApplication([])
+assert updates.channel()[0] == sys.argv[1]
+print("Drift", sys.argv[1], "loaded from the mounted disk image")
+' "$version"
+)
+hdiutil detach -quiet "$volume"
+mounted=false

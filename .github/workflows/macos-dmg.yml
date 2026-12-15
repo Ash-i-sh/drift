@@ -1,0 +1,50 @@
+name: macOS disk images
+
+on:
+  push:
+    branches: [packaging/installers]
+    paths:
+      - .github/workflows/macos-dmg.yml
+      - build/macos_dmg.sh
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published Drift release whose Mac ZIPs should be packaged
+        required: true
+        default: v1.2.0
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+            label: Apple-Silicon
+          - runner: macos-15-intel
+            arch: x86_64
+            label: Intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag || 'v1.2.0' }}
+      LABEL: ${{ matrix.label }}
+      ARCHITECTURE: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the mounted image
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          zip="Drift-$LABEL.zip"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$zip"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt
+          grep -F "  $zip" SHA256SUMS.txt | shasum -a 256 -c -
+          bash build/macos_dmg.sh "$zip" "Drift-$LABEL.dmg" "$ARCHITECTURE"
+      - name: Add the disk image to the release
+        run: gh release upload "$RELEASE_TAG" "Drift-$LABEL.dmg" --repo "$GITHUB_REPOSITORY"
