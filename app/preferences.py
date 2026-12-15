@@ -350,6 +350,10 @@ class Preferences(MorePages,QWidget):
         self.page(title);u=self.h.updater
         self.card();self.group.add('Drift '+u.version,None,'An independent companion for Windows and macOS. No account, no telemetry. Settings stay on this computer.')
         self.card('Updates')
+        if u.managed:
+            self.group.add('Managed by Microsoft Store',None,'Use Microsoft Store to check for app updates. Theme downloads are controlled in Appearance.')
+            self.put(Credit(15))
+            return
         b=Press('Check now');row=self.group.add('Status',b,' ')
         def state():
             s,r=u.state,u.release

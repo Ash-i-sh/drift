@@ -188,6 +188,7 @@ if WIN:
         c.windll.dwmapi.DwmSetWindowAttribute(h,35,c.byref(c.c_int(0x0f0d0d)),4)
     def autostart(on=None):
         """Read, or change, the sign-in entry for this user."""
+        if Path(__file__).with_name('store-managed').is_file():return None
         import winreg
         spot=r'Software\Microsoft\Windows\CurrentVersion\Run';here=Path(__file__).resolve().parent;exe=here.parent/'Drift.exe'
         line=f'"{exe}"' if exe.exists() else f'"{Path(sys.executable).with_name("pythonw.exe")}" -B "{here/"drift.py"}"'

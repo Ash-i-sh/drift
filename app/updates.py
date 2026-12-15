@@ -67,8 +67,13 @@ def package():
     import platform
     if WIN:return 'Drift-Windows-x64.zip'
     return 'Drift-Apple-Silicon.zip' if platform.machine()=='arm64' else 'Drift-Intel.zip'
+def store_managed():
+    """Whether this build is maintained by the Microsoft Store."""
+    return WIN and (HERE/'store-managed').is_file()
+
 def home():
     """Folder that holds the installed app, or None when it runs from source or cannot be changed."""
+    if store_managed():return None
     if WIN:spot=HERE.parent if HERE.name=='runtime' and (HERE.parent/'Drift.exe').is_file() else None
     else:spot=HERE.parent.parent if HERE.name=='Resources' and HERE.parent.parent.suffix=='.app' else None
     if not spot:return None

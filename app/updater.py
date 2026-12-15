@@ -10,6 +10,7 @@ class Updater(QObject):
     def __init__(self,hub):
         super().__init__(hub)
         self.h=hub;self.o=hub.o;self.folder=hub.path.parent/'updates';self.version,self.repo=updates.channel()
+        self.managed=updates.store_managed()
         self.release=None;self.stage=None;self.state='';self.card=None;self.later=0;self.start=time.time()+45
         self.moved.connect(self.progress)
         QTimer.singleShot(2500,self.welcome)
@@ -22,6 +23,7 @@ class Updater(QObject):
         if before!=self.version:self.h.save()
         if failed:self.say('note','The update could not be installed','Drift is still on '+self.version+'. It will try again later.')
         elif before and updates.newer(self.version,before):self.say('done','Updated to '+self.version,'Everything is where you left it.')
+        if self.managed:return
         if self.folder.exists():self.h.pool.submit(updates.shutil.rmtree,self.folder,True)
         spot=updates.home()
         if spot:self.h.pool.submit(updates.tidy,spot)
@@ -31,7 +33,7 @@ class Updater(QObject):
         o=self.o
         if not self.repo or now<self.start:return
         if now-o['checkedAt']>=hours.get(o['checkEvery'],24)*3600 or o['checkedAt']>now+60:
-            if o['updates']!='Off' or o['themeSync']:self.check()
+            if o['themeSync'] or not self.managed and o['updates']!='Off':self.check()
         if self.release and self.state=='found' and now>self.later and not self.card and o['updates']=='Ask me':self.offer()
         if self.state=='staged' and o['updates']=='Automatic' and self.h.idle>240 and not self.busy():self.install()
     def busy(self):
@@ -40,7 +42,7 @@ class Updater(QObject):
         """Look for a newer release and newer theme packs."""
         if not self.repo:return
         self.o['checkedAt']=time.time();self.h.save()
-        if self.state in ('','current','offline'):
+        if not self.managed and self.state in ('','current','offline'):
             self.state='checking' if asked else self.state
             if asked or self.o['updates']!='Off':self.h.job('update',lambda:updates.latest(self.repo,self.version))
         if self.o['themeSync']:self.h.packs.sync(self.repo)
@@ -71,7 +73,7 @@ class Updater(QObject):
         return False
     def load(self):
         """Download in the background, then install."""
-        if self.state in ('loading','installing'):return
+        if self.managed or self.state in ('loading','installing'):return
         self.state='loading';r=self.release
         if self.card:self.card.title='Downloading '+r['version'];self.card.body='Drift reopens by itself when it is done.';self.card.buttons=();self.card.progress=0.;self.card.expire=0
         last=[0.]
