@@ -16,6 +16,6 @@ The manifest declares full trust for the desktop companion and the notification-
 
 ## macOS disk images
 
-The GitHub Actions workflow downloads the release ZIPs, checks their SHA-256 values, and builds a read-only DMG for each architecture. Each volume contains Drift.app and a shortcut to Applications. The matching macOS runner mounts the image, validates its layout, verifies the Python architecture and loads Drift with an offscreen Qt application before uploading the DMG. Standard runners for public repositories are free. [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
+The GitHub Actions workflow downloads the release ZIPs, checks their SHA-256 values, and builds a read-only DMG for each architecture. Each volume contains Drift.app and a shortcut to Applications. The matching macOS runner mounts the image, validates its layout, verifies the Python architecture and loads Drift with a Qt application before uploading the DMG. Standard runners for public repositories are free. [GitHub Actions billing](https://docs.github.com/en/actions/concepts/billing-and-usage)
 
 The DMGs package the existing Mac app. They are unsigned and have not been notarized. [Apple distribution packaging](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution)

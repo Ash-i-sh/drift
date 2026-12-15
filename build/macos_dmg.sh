@@ -26,23 +26,16 @@ ditto -x -k "$archive" "$staging"
 app="$staging/Drift.app"
 [[ -x "$app/Contents/MacOS/Drift" ]]
 ln -s /Applications "$staging/Applications"
-hdiutil create -quiet -volname "Drift" -fs HFS+ -format UDZO -srcfolder "$staging" "$output"
-hdiutil verify -quiet "$output"
-hdiutil attach -quiet -nobrowse -readonly -mountpoint "$volume" "$output"
-mounted=true
-
-app="$volume/Drift.app"
-[[ "$(readlink "$volume/Applications")" == /Applications ]]
-cmp "$staging/Drift.app/Contents/MacOS/Drift" "$app/Contents/MacOS/Drift"
-resources="$app/Contents/Resources"
-python="$resources/python/bin/python3.12"
-lipo -verify_arch "$architecture" "$python"
-version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
-(
-    cd "$resources"
-    export QT_QPA_PLATFORM=offscreen
-    export QT_PLUGIN_PATH="$resources/python/lib/python3.12/site-packages/PySide6/Qt/plugins"
-    "$python" -I -B -c '
+smoke() {
+    resources="$app/Contents/Resources"
+    python="$resources/python/bin/python3.12"
+    lipo "$python" -verify_arch "$architecture"
+    version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
+    (
+        cd "$resources"
+        export QT_QPA_PLATFORM=cocoa
+        export QT_PLUGIN_PATH="$resources/python/lib/python3.12/site-packages/PySide6/Qt/plugins"
+        "$python" -I -B -c '
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path.cwd()))
@@ -51,8 +44,21 @@ import updates
 from PySide6.QtWidgets import QApplication
 app = QApplication([])
 assert updates.channel()[0] == sys.argv[1]
-print("Drift", sys.argv[1], "loaded from the mounted disk image")
-' "$version"
-)
+print("Drift", sys.argv[1], "loaded from the prepared app bundle")
+    ' "$version"
+    )
+}
+
+smoke
+echo "Creating and verifying the disk image"
+hdiutil create -quiet -volname "Drift" -fs HFS+ -format UDZO -imagekey zlib-level=4 -srcfolder "$staging" "$output"
+hdiutil verify -quiet "$output"
+hdiutil attach -quiet -nobrowse -readonly -mountpoint "$volume" "$output"
+mounted=true
+
+app="$volume/Drift.app"
+[[ "$(readlink "$volume/Applications")" == /Applications ]]
+cmp "$staging/Drift.app/Contents/MacOS/Drift" "$app/Contents/MacOS/Drift"
+smoke
 hdiutil detach -quiet "$volume"
 mounted=false
