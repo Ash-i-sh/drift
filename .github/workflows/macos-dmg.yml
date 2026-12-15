@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-26
             arch: arm64
             label: Apple-Silicon
           - runner: macos-15-intel
@@ -37,7 +37,16 @@ jobs:
       ARCHITECTURE: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check for an existing disk image
+        id: release_asset
+        run: |
+          set -euo pipefail
+          assets=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          if grep -Fxq "Drift-$LABEL.dmg" <<< "$assets"; then
+            echo 'present=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Build and test the mounted image
+        if: steps.release_asset.outputs.present != 'true'
         run: |
           set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -47,4 +56,10 @@ jobs:
           tr -d '\r' < SHA256SUMS.txt | grep -F "  $zip" | shasum -a 256 -c -
           bash build/macos_dmg.sh "$zip" "Drift-$LABEL.dmg" "$ARCHITECTURE"
       - name: Add the disk image to the release
-        run: gh release upload "$RELEASE_TAG" "Drift-$LABEL.dmg" --repo "$GITHUB_REPOSITORY"
+        if: steps.release_asset.outputs.present != 'true'
+        run: |
+          set -euo pipefail
+          assets=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          if ! grep -Fxq "Drift-$LABEL.dmg" <<< "$assets"; then
+            gh release upload "$RELEASE_TAG" "Drift-$LABEL.dmg" --repo "$GITHUB_REPOSITORY"
+          fi
