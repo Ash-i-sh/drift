@@ -44,7 +44,7 @@ jobs:
           zip="Drift-$LABEL.zip"
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$zip"
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS.txt
-          grep -F "  $zip" SHA256SUMS.txt | shasum -a 256 -c -
+          tr -d '\r' < SHA256SUMS.txt | grep -F "  $zip" | shasum -a 256 -c -
           bash build/macos_dmg.sh "$zip" "Drift-$LABEL.dmg" "$ARCHITECTURE"
       - name: Add the disk image to the release
         run: gh release upload "$RELEASE_TAG" "Drift-$LABEL.dmg" --repo "$GITHUB_REPOSITORY"
