@@ -36,7 +36,7 @@ new IntersectionObserver(([e])=>$('#bar').classList.toggle('over',e.isIntersecti
 // The second notch follows the scroll position while its section is on screen.
 {
  const box=$('#alerts'),steps=$$('#story li');let film,seen=false
- try{film=new Clear($('#split'),'assets/split.mp4')}catch{}
+ try{film=new Clear($('#split'),'assets/split.mp4?v=130-demos')}catch{}
  const v=film&&film.video;let shown=0,last=-1
  const put=k=>{[[.05,.36],[.36,.74],[.74,1.1]].forEach(([a,b],i)=>steps[i].style.setProperty('--on',smooth((k-a+.05)/.08)*(1-smooth((k-b)/.08))))}
  const loop=()=>{

@@ -2,9 +2,9 @@
 <h1 align="center">Drift</h1>
 <p align="center">A notch for the top of your Windows PC or Mac.<br>Music, timers, files and Claude alerts, with a cat inside and someone hanging from it.</p>
 
-<p align="center"><img src="media/notch.webp" width="820" alt="The notch opens to a music player, closes again, and a second notch slides out beside it"></p>
+<p align="center"><img src="media/notch.webp" width="820" alt="The Drift notch opens to its music player over a desktop wallpaper, then shows a Claude Code alert beside it"></p>
 
-Everything you see here was recorded from the app itself.
+The intro and alert demos were recorded in Drift 1.3.0.
 
 ## Character downloads
 
