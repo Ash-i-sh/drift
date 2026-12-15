@@ -15,9 +15,22 @@ staging="$work/volume"
 volume="$work/mount"
 mkdir "$staging" "$volume"
 mounted=false
+detach_image() {
+    for attempt in 1 2 3 4; do
+        if hdiutil detach -quiet "$volume"; then
+            mounted=false
+            return 0
+        fi
+        sleep 1
+    done
+    # macOS indexing can briefly hold the verified read-only volume open.
+    hdiutil detach -force "$volume" || return
+    mounted=false
+}
 cleanup() {
-    if $mounted; then hdiutil detach "$volume" -quiet || true; fi
-    # mktemp created this directory for this invocation only.
+    if $mounted; then detach_image || return; fi
+    # Ensure this empty mount point can be removed before cleaning the staging tree.
+    rmdir "$volume" || return
     rm -rf -- "$work"
 }
 trap cleanup EXIT
@@ -96,5 +109,4 @@ app="$volume/Drift.app"
 [[ "$(readlink "$volume/Applications")" == /Applications ]]
 cmp "$staging/Drift.app/Contents/MacOS/Drift" "$app/Contents/MacOS/Drift"
 smoke
-hdiutil detach -quiet "$volume"
-mounted=false
+detach_image
