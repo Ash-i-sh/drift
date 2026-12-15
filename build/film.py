@@ -11,8 +11,18 @@ real=time.time,time.perf_counter
 from drift import *
 from PySide6.QtSvg import QSvgRenderer
 import tempfile,subprocess
-from PySide6.QtGui import QImage
+from PySide6.QtGui import QFontDatabase,QImage
 app=QApplication.instance() or QApplication([]);app.setQuitOnLastWindowClosed(False)
+if sys.platform=='win32' and app.platformName()=='offscreen':
+    fonts=Path(os.environ.get('WINDIR',r'C:\Windows'))/'Fonts'
+    for name in ('segoeui.ttf','segoeuib.ttf','seguisb.ttf','consola.ttf'):
+        file=fonts/name
+        if file.is_file():
+            QFontDatabase.addApplicationFont(str(file))
+    ui_font=QFont('Segoe UI')
+    if not all(QFontMetricsF(ui_font).inFont(letter) for letter in 'Aa09'):
+        raise RuntimeError('Segoe UI glyphs are unavailable to the recording process')
+    app.setFont(ui_font)
 plain=Overlay.__init__
 def hidden(self):
     plain(self);self.setAttribute(Qt.WA_DontShowOnScreen)
