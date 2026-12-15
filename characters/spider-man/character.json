@@ -1,7 +1,7 @@
 {
   "id": "spider-man",
   "name": "Spider-Man",
-  "version": 2,
+  "version": 5,
   "collection": "Superheroes",
   "role": "Friendly neighborhood patrol",
   "routine": "Web patrol",
@@ -75,5 +75,6 @@
       ".NNNNNN.",
       "..NNNN.."
     ]
-  }
+  },
+  "parts": "parts"
 }

@@ -1,7 +1,7 @@
 {
   "id": "darth-vader",
   "name": "Darth Vader",
-  "version": 1,
+  "version": 5,
   "collection": "Star Wars",
   "role": "Imperial commander",
   "routine": "Guide a cargo crate",
@@ -75,5 +75,6 @@
     "character_bit"
   ],
   "partner": "yoda",
-  "cape": "#333346"
+  "cape": "#333346",
+  "parts": "parts"
 }

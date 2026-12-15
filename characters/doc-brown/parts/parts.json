@@ -1,0 +1,132 @@
+{
+  "parts": {
+    "idle": {
+      "box": [
+        -4.07025,
+        -14.9,
+        7.533,
+        24.3
+      ]
+    },
+    "hang": {
+      "box": [
+        -5.0625,
+        -16.2365,
+        8.91,
+        25.6365
+      ],
+      "grip-x": 2.12625,
+      "grip-y": -15.426499999999999
+    },
+    "climb": {
+      "box": [
+        -5.60925,
+        -15.9935,
+        10.0845,
+        25.3935
+      ],
+      "grip-x": 1.88325,
+      "grip-y": -15.224000000000002
+    },
+    "gesture-one": {
+      "box": [
+        -3.9690000000000003,
+        -16.520000000000003,
+        11.259,
+        25.92
+      ],
+      "grip-x": 3.13875,
+      "grip-y": -15.709999999999999
+    },
+    "gesture-two": {
+      "box": [
+        -3.564,
+        -16.439,
+        9.234,
+        25.839000000000002
+      ],
+      "grip-x": 3.3817500000000003,
+      "grip-y": -15.629
+    },
+    "gesture-three": {
+      "box": [
+        -3.645,
+        -16.439,
+        7.776,
+        25.839000000000002
+      ],
+      "grip-x": 2.7945,
+      "grip-y": -15.629
+    },
+    "head": {
+      "box": [
+        -2.1,
+        0,
+        4.2,
+        5.1
+      ]
+    },
+    "head-shut": {
+      "box": [
+        -2.1,
+        0,
+        4.2,
+        5.1
+      ]
+    }
+  },
+  "motion": {
+    "idle": [
+      "idle"
+    ],
+    "hang": [
+      "hang"
+    ],
+    "drag": [
+      "hang"
+    ],
+    "air": [
+      "climb"
+    ],
+    "climb": [
+      "hang",
+      "climb"
+    ],
+    "pose-pour": [
+      "gesture-one"
+    ],
+    "pose-punch": [
+      "gesture-two"
+    ],
+    "pose-reach": [
+      "gesture-two"
+    ],
+    "pose-cheer": [
+      "gesture-three"
+    ],
+    "pose-sneak": [
+      "gesture-one"
+    ],
+    "pose-wind": [
+      "gesture-one"
+    ],
+    "pose-up": [
+      "gesture-two"
+    ],
+    "pose-flail": [
+      "gesture-three"
+    ],
+    "pose-crouch": [
+      "gesture-one"
+    ],
+    "pose-ride": [
+      "gesture-two"
+    ],
+    "job": [
+      "gesture-one",
+      "gesture-two",
+      "gesture-three",
+      "gesture-two"
+    ]
+  }
+}

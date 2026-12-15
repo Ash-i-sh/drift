@@ -1,7 +1,7 @@
 {
   "id": "yoda",
   "name": "Yoda",
-  "version": 1,
+  "version": 5,
   "collection": "Star Wars",
   "role": "Jedi teacher",
   "routine": "Balance a stone in midair",
@@ -71,5 +71,6 @@
     "stone_balance",
     "character_bit"
   ],
-  "partner": "princess-leia"
+  "partner": "princess-leia",
+  "parts": "parts"
 }

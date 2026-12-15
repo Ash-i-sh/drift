@@ -45,3 +45,8 @@ Drift 1.2 adds `astromech` as an upright rolling body and nine signature routine
 A new trick or body requires an app update. New choreography can go in `app/cast_routines.py` and the trick list in `app/plays.py`. Body shapes are drawn in `app/kinds.py`.
 
 Please draw your own characters. Film, comic and game characters belong to their owners.
+
+
+## Artwork
+
+The optional costume renders use the [MakeHuman Community CC0 base mesh and rig](https://www.makehumancommunity.org/about/license.html). The staged Rachel Green render also uses CC0 skin and hair assets from the [CharacterCreator asset collection](https://github.com/kblood/CharacterCreator/blob/master/LICENSE-NOTES.md).

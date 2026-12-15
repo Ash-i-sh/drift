@@ -1,7 +1,7 @@
 {
   "id": "joey-tribbiani",
   "name": "Joey Tribbiani",
-  "version": 2,
+  "version": 3,
   "collection": "Friends",
   "role": "Actor",
   "routine": "Rehearse with a slice",
@@ -74,5 +74,6 @@
   },
   "prop": "pizza",
   "style": "snack",
-  "partner": "chandler-bing"
+  "partner": "chandler-bing",
+  "parts": "parts"
 }

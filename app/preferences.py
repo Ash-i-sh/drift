@@ -3,7 +3,7 @@ from island import *
 from controls import *
 import relay,updater,random
 from more_settings import MorePages
-from PySide6.QtWidgets import QScrollArea,QStackedWidget
+from PySide6.QtWidgets import QFileDialog,QScrollArea,QStackedWidget,QTabBar
 modes=['All displays','Primary only','Follow pointer','Follow active window','Custom']
 slots=['Time','Date','Weather','Battery','Water','Processor','Memory','Volume','Next task','Next meeting','Device battery','Companion','Music bars','Nothing']
 accents={'Mint':'#85e6ca','Tangerine':'#ffa274','Lavender':'#c7b0ff','Sky':'#79bfff','Rose':'#ff9fb5','Lemon':'#f2dc7a','White':'#ffffff'}
@@ -27,6 +27,7 @@ class Preferences(MorePages,QWidget):
         side=QVBoxLayout();out.addLayout(side);self.nav=Nav(pages);side.addWidget(self.nav);side.addStretch();side.addWidget(Credit(),0,Qt.AlignLeft);side.addSpacing(14)
         self.stack=QStackedWidget();out.addWidget(self.stack,1)
         for name,_ in pages:getattr(self,'page_'+name.split()[0].lower())(name)
+        h.packs.library_changed.connect(self.refresh_character_library)
         self.nav.picked.connect(self.turn)
         at=next((j for j,(k,_) in enumerate(pages) if k==index),0) if isinstance(index,str) else index
         self.nav.select(at,True)
@@ -219,7 +220,7 @@ class Preferences(MorePages,QWidget):
         from cast_routines import CAST_BITS
         def current():return packs.cast.get(o['character'])
         def members(group):
-            return [('', 'Choose a character…'),('None','None')]+[(a.id,a.name) for a in sorted(packs.cast.values(),key=lambda look:look.name)
+            return [('', 'Choose a character…'),('None','None')]+[(a.id,a.name+(' (Pixel)' if a.collection=='Pixel originals' else '')) for a in sorted(packs.cast.values(),key=lambda look:look.name)
                                        if group=='All characters' or (group=='Seasonal visitors' and a.guest)
                                        or (not a.guest and a.collection==group)]
         def tricks(look):
@@ -230,8 +231,10 @@ class Preferences(MorePages,QWidget):
         def explain():
             look=current()
             status.title.setText((look.role or look.name) if look else 'Choose a character')
+            saved=packs.library.get(o['character'])
             status.note.setText((look.routine or 'Drag the idle character, drop it, or tap it for a wave.')
-                                if look else 'Pick a character to play a routine.')
+                                if look else f'Download {saved["name"]} from the Character library.' if saved
+                                else 'Pick a character to play a routine.')
             partner=packs.cast.get(look.partner) if look else None
             mates=packs.castmates(look) if look else []
             can_gather=len(mates)>=2 and any(trick not in SMALL for trick in look.tricks)
@@ -286,9 +289,11 @@ class Preferences(MorePages,QWidget):
                 button.row.note.setText('Playing on '+stage.i.name+'.')
             else:
                 button.row.note.setText('Up next when the notch is free.')
-        groups=['All characters',*sorted({a.collection for a in packs.cast.values() if not a.guest})]
-        if any(a.guest for a in packs.cast.values()):groups.append('Seasonal visitors')
-        collections=Choice(groups,'All characters')
+        def groups():
+            names=['All characters',*sorted({a.collection for a in packs.cast.values() if not a.guest})]
+            if any(a.guest for a in packs.cast.values()):names.append('Seasonal visitors')
+            return names
+        collections=Choice(groups(),'All characters')
         collections.setAccessibleName('Collection')
         collections.picked.connect(swap)
         self.group.add('Collection',collections,'Filter the character list by pack.')
@@ -304,7 +309,93 @@ class Preferences(MorePages,QWidget):
         surprise=self.button('More adventures','Surprise me',lambda:perform(surprise,'surprise'),' ')
         self.switch('Collection visits','castVisits','Sometimes a partner drops by between adventures.')
         explain()
-        self.scene_controls()
+        self.card('Character library')
+        download_tabs=QTabBar()
+        download_tabs.setAccessibleName('Download collections')
+        download_tabs.setUsesScrollButtons(True)
+        download_tabs.setExpanding(False)
+        download_tabs.setDrawBase(False)
+        download_tabs.setElideMode(Qt.ElideNone)
+        download_tabs.setStyleSheet(f"""
+            QTabBar::tab {{background:{RAISED};color:{MUTED};padding:7px 12px;
+                          border-radius:9px;margin-right:4px;min-height:16px}}
+            QTabBar::tab:selected {{background:{Look.accent};color:#111419;font-weight:600}}
+            QTabBar::tab:hover:!selected {{background:#33333a;color:{TEXT}}}
+            QTabBar QToolButton {{background:#36363d;border:1px solid #4a4a52;border-radius:5px;color:{TEXT}}}
+            QTabBar QToolButton:hover {{background:#4a4a52}}
+        """)
+        self.group.add('Collections',download_tabs,'',True)
+        get_character=Choice([('','Choose a download…')],'',width=250)
+        get_character.setAccessibleName('Downloadable character')
+        self.group.add('Available characters',get_character,'Download only the characters you want to use.')
+        def selected_download():
+            index=get_character.currentIndex()
+            return get_character.choices[index][0] if index>=0 else ''
+        def library_rows():
+            group=download_tabs.tabData(download_tabs.currentIndex())
+            return [row for row in packs.more_characters() if not group or row['collection']==group]
+        def change_download_tab(index=None):
+            rows=library_rows()
+            options=[('','Choose a download…')]+[(row['id'],row['name']) for row in rows]
+            selection=selected_download() or (o['character'] if o['character'] not in packs.cast else '')
+            get_character.replace_choices(options,selection)
+            get_character.setEnabled(bool(rows) and not packs.library_job)
+            download.setEnabled(bool(selected_download()) and not packs.library_job)
+            message=('Pick a character to download.' if rows else
+                     'Everything in this collection is installed.' if packs.library else
+                     'Check GitHub for available characters.')
+            download.row.note.setText(packs.library_status or message)
+        def refresh_download_tabs():
+            previous=download_tabs.tabData(download_tabs.currentIndex())
+            groups=sorted({row['collection'] for row in packs.library.values()
+                           if row['id'] not in packs.starters or row['id'] not in packs.cast})
+            if 'Pixel originals' in groups:
+                groups.remove('Pixel originals')
+                groups.insert(0,'Pixel originals')
+            keys=['',*groups]
+            if [download_tabs.tabData(i) for i in range(download_tabs.count())]!=keys:
+                blocked=download_tabs.blockSignals(True)
+                try:
+                    while download_tabs.count():download_tabs.removeTab(download_tabs.count()-1)
+                    for key in keys:
+                        index=download_tabs.addTab(key or 'All downloads')
+                        download_tabs.setTabData(index,key)
+                    download_tabs.setCurrentIndex(keys.index(previous) if previous in keys else 0)
+                finally:download_tabs.blockSignals(blocked)
+            change_download_tab()
+        download=self.button('Get the selected character','Download',
+                             lambda:packs.install_characters([selected_download()]),' ')
+        check=self.button('Character catalog','Check GitHub',packs.refresh_library,'Find new or updated characters.')
+        self.card('Import sprite packs')
+        def import_zip():
+            source,_=QFileDialog.getOpenFileName(self,'Import Shimeji sprites','','Sprite packs (*.zip)')
+            if source:packs.import_sprites(source)
+        def import_folder():
+            source=QFileDialog.getExistingDirectory(self,'Choose a Shimeji sprite folder')
+            if source:packs.import_sprites(source)
+        archive=self.button('Shimeji sprite pack','Import ZIP',import_zip,
+                            'Choose a ZIP containing numbered files such as shime1.png.')
+        folder=self.button('Extracted sprites','Import folder',import_folder,
+                           'Imported characters appear under Imported sprites.')
+        update_scene=self.scene_controls()
+        def refresh():
+            group=collections.currentText()
+            group=group if group in groups() else 'All characters'
+            collections.replace_choices([(name,name) for name in groups()],group)
+            swap(group)
+            explain()
+            refresh_download_tabs()
+            check.setEnabled(not packs.library_job)
+            archive.setEnabled(not packs.library_job)
+            folder.setEnabled(not packs.library_job)
+            if packs.sprite_status:archive.row.note.setText(packs.sprite_status)
+            update_scene()
+        def download_choice(key):
+            download.setEnabled(bool(key) and not packs.library_job)
+        get_character.picked.connect(download_choice)
+        download_tabs.currentChanged.connect(change_download_tab)
+        self.update_companion_library=refresh
+        refresh()
         self.card('Pet')
         self.switch('Show companion','pet');self.segments('Pet','animal',animals,stack=True)
         self.pick('Colour','fur',list(enumerate(furs[:n])));self.pick('Hat','hat',hats[:n],'Worn when the outfit has none.');self.pick('Scene','scene',['Plain','Christmas','Autumn','Gaming'])
@@ -315,6 +406,8 @@ class Preferences(MorePages,QWidget):
         self.switch('Guests','guests','Some themes bring a visitor, such as a lion dancer for Lunar New Year.')
         self.card('Behaviour');self.switch('Reactions','react');self.switch('Calm personality','calm');self.switch('Notice the current app','notice','Uses only the name of the program in front.')
         self.switch('Take walks on the desktop','roam');self.number('Time between walks','interval',2,180,1,' min')
+    def refresh_character_library(self):
+        self.update_companion_library()
     def scene_controls(self):
         from cast_scenes import (SCENES,FREQUENCIES,TARGET_ANY,TARGET_PRIMARY,TARGET_POINTER,
                                  SCENE_POOL_ALL,SCENE_POOL_PACKS,SCENE_POOL_CROSSOVERS,SCENE_POOL_CLASSIC)
@@ -341,18 +434,32 @@ class Preferences(MorePages,QWidget):
         manual=Choice([(key,scene.title) for key,scene in SCENES.items()],first,width=226)
         manual.setAccessibleName('Choose a scene to play')
         info=self.group.add('Scene to play',manual,SCENES[first].collection)
-        def describe(key):
-            scene=SCENES[key]
-            names=[self.h.packs.cast[slug].name for slug in scene.actors if slug in self.h.packs.cast]
-            info.note.setText(scene.collection+' · '+', '.join(names))
+        def missing():
+            scene=SCENES[manual.choices[manual.currentIndex()][0]]
+            return [slug for slug in scene.actors if slug not in self.h.packs.cast]
+        def describe(key=None):
+            packs=self.h.packs
+            scene=SCENES[manual.choices[manual.currentIndex()][0]]
+            absent=missing()
+            known=all(slug in packs.library for slug in absent)
+            if absent:
+                names=[packs.library.get(slug,{}).get('name',slug.replace('-',' ').title()) for slug in absent]
+                info.note.setText('Needs '+', '.join(names)+'.')
+            else:
+                info.note.setText(scene.collection+' · '+', '.join(packs.cast[slug].name for slug in scene.actors))
+            download.row.setVisible(bool(absent))
+            download.setEnabled(bool(absent) and known and not packs.library_job)
+            download.row.note.setText('Download the missing characters for this scene.' if known else 'Check GitHub under Character library.')
+            play.setEnabled(not absent)
         def preview():
             key=manual.choices[manual.currentIndex()][0]
             error=director.start(key)
             play.row.note.setText(error or ('Playing '+SCENES[key].title+'.'))
             stop_scene.row.note.setText('End the visit and bring the hanging character back.')
         manual.picked.connect(describe)
-        describe(first)
         play=self.button('Play the selected visit','Play scene',preview,'Play on the selected Visit display.',prime=True)
+        download=self.button('Get the scene cast','Download cast',
+                             lambda:self.h.packs.install_characters(missing()),' ')
         def stop():
             if not director.window:
                 stop_scene.row.note.setText('There’s no scene playing.')
@@ -361,6 +468,7 @@ class Preferences(MorePages,QWidget):
             stop_scene.row.note.setText('Scene ended.')
             play.row.note.setText('Play on the selected Visit display.')
         stop_scene=self.button('End the current scene','Stop',stop,'End the visit and bring the hanging character back.')
+        return describe
     def page_wellbeing(self,title):
         self.page(title)
         self.card('Water');self.number('Remind me every','drink',0,240,5,' min','Off');self.number('Daily glasses','goal',1,24)

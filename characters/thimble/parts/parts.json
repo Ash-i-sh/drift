@@ -1,0 +1,40 @@
+{
+ "note": "Rendered by build/real/thimble.py. Boxes are x, y, width, height in body units; limbs hang down from their joint at 0, 0, one picture for every bend of the elbow or knee.",
+ "parts": {
+  "head": {
+   "box": [
+    -6.0164,
+    -5.2409,
+    12.0588,
+    10.0588
+   ]
+  },
+  "head-shut": {
+   "box": [
+    -6.0164,
+    -5.2409,
+    12.0588,
+    10.0588
+   ]
+  },
+  "leg-upper": {
+   "box": [
+    -1.2194,
+    -1.1605,
+    2.4412,
+    7.4706
+   ],
+   "length": 5.2
+  },
+  "leg-lower": {
+   "box": [
+    -1.0835,
+    -1.0446,
+    2.1765,
+    7.2647
+   ],
+   "length": 5.2
+  }
+ },
+ "limbs": {}
+}

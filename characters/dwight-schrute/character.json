@@ -1,7 +1,7 @@
 {
   "id": "dwight-schrute",
   "name": "Dwight Schrute",
-  "version": 1,
+  "version": 3,
   "collection": "The Office",
   "role": "Assistant to the regional manager",
   "routine": "Inspect the perimeter",
@@ -71,5 +71,6 @@
     "perimeter",
     "character_bit"
   ],
-  "partner": "jim-halpert"
+  "partner": "jim-halpert",
+  "parts": "parts"
 }

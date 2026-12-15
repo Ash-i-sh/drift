@@ -1,7 +1,7 @@
 {
   "id": "r2-d2",
   "name": "R2-D2",
-  "version": 1,
+  "version": 3,
   "collection": "Star Wars",
   "role": "Astromech droid",
   "routine": "Run a rolling scan",
@@ -73,5 +73,6 @@
     "droid_scan",
     "character_bit"
   ],
-  "partner": "c-3po"
+  "partner": "c-3po",
+  "parts": "parts"
 }

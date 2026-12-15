@@ -4,6 +4,7 @@
  "version": 1,
  "body": "climber",
  "scale": 3,
+ "parts": "parts",
  "colors": {"G": "#5fd3a6", "D": "#3ba883", "C": "#f4f1d8", "Y": "#ffd35c", "K": "#20302c", "O": "#ff8a4c", "R": "#e8506a", "W": "#ffffff", "L": "#6fbf5a", "P": "#a48fe0"},
  "blink": {"Y": "#5fd3a6", "K": "#3ba883"},
  "limbs": {"arm": "#5fd3a6", "hand": "#f4f1d8", "leg": "#5fd3a6", "foot": "#f4f1d8", "tail": "#4cc096"},

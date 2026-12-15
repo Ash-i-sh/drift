@@ -1,7 +1,7 @@
 {
   "id": "phoebe-buffay",
   "name": "Phoebe Buffay",
-  "version": 2,
+  "version": 3,
   "collection": "Friends",
   "role": "Singer-songwriter",
   "routine": "Play an acoustic set",
@@ -74,5 +74,6 @@
   },
   "prop": "guitar",
   "style": "music",
-  "partner": "joey-tribbiani"
+  "partner": "joey-tribbiani",
+  "parts": "parts"
 }

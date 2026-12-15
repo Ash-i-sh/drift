@@ -166,6 +166,11 @@ class CharacterRoutines(SpecialRoutines):
 
     def job_prop(self, key, *position, **options):
         from cast import Sprite
+        parts=self.hero.c.parts
+        if parts and (art:=parts.prop(key)):
+            item=self.new(art,*position,**options)
+            item.art_flip=self.hero.face<0
+            return item
         palette = self.__dict__.setdefault('job_art',{})
         if key not in palette:
             pixels,colors = PROPS[key]
@@ -232,18 +237,22 @@ class CharacterRoutines(SpecialRoutines):
         pancake = None
         start = self.clock
         while (elapsed := self.clock-start) < 3.25:
-            prop.x,prop.y = hero.hand()
+            phase = ((elapsed-.4)*1.15)%1 if elapsed>.4 else 0.
+            if style=='toss':hero.sprite_action=('toss',phase)
+            elif hero.c.parts and hero.c.parts.motion.get('job'):
+                hero.sprite_action=('job',(elapsed*0.9)%1)
+            prop.follow(hero)
             prop.turn = 12*math.sin(elapsed*8) if style=='music' else 5*math.sin(elapsed*5)
             if self.clock % .25 < self.dt:
                 self.job_beat(hero,prop,style,int(elapsed*4))
             if style == 'toss' and elapsed>.4:
                 if pancake is None:
                     pancake = self.job_prop('pancake',prop.x,prop.y-10,z=.77,fixed=True,front=True)
-                phase = ((elapsed-.4)*1.15)%1
-                pancake.x = prop.x+14*math.sin(math.pi*phase)
-                pancake.y = prop.y-10-56*4*phase*(1-phase)
-                pancake.turn = phase*360
                 prop.turn = -18+20*math.cos(phase*math.tau)
+                x,y=prop.art_point('bowl') or (prop.x,prop.y-10)
+                pancake.x = x+14*math.sin(math.pi*phase)
+                pancake.y = y-56*4*phase*(1-phase)
+                pancake.turn = phase*360
             yield 0
         for item in (prop,pancake):
             if item:
@@ -271,7 +280,7 @@ class CharacterRoutines(SpecialRoutines):
         pulsed = False
         while (elapsed := self.clock-start) < duration:
             speech.age = elapsed
-            prop.x,prop.y = hero.hand()
+            prop.follow(hero)
             prop.turn = 9*math.sin(elapsed*7)
             if elapsed>.78 and not pulsed:
                 hero.squash.vel += 3
@@ -326,7 +335,8 @@ class CharacterRoutines(SpecialRoutines):
             friend.mode = 'rope'
             friend.stand('drift',True)
             friend.scale.snap(0.)
-            line = Chain(anchor,friend.spot(*GRIP.get(friend.kind,(-2,-8))),look.length,look.style,look.line)
+            grip = friend.spot(*(friend.art_point('grip') or GRIP.get(friend.kind,(-2,-8))))
+            line = Chain(anchor,grip,look.length,look.style,look.line)
             seats.append((friend,line,anchor,target))
         self.visitors=[(friend,line) for friend,line,_,_ in seats]
         self.towards(side)
@@ -346,7 +356,7 @@ class CharacterRoutines(SpecialRoutines):
                     joint.step(self.dt,'settle')
                 friend.common(self.dt)
                 friend.stand('cheer' if .75<elapsed<1.65 else 'drift')
-                grip = friend.spot(*GRIP.get(friend.kind,(-2,-8)))
+                grip = friend.spot(*(friend.art_point('grip') or GRIP.get(friend.kind,(-2,-8))))
                 line.length = max(10,math.hypot(grip[0]-anchor[0],grip[1]-anchor[1]))
                 line.step(self.dt,anchor,grip)
             if time>1.28 and not greeted:

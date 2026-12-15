@@ -1,0 +1,30 @@
+{
+ "note": "Rendered by build/real/sundae.py. Boxes are x, y, width, height in body units; limbs hang down from their joint at 0, 0, one picture for every bend of the elbow or knee.",
+ "parts": {
+  "head": {
+   "box": [
+    -6.5961,
+    -8.2036,
+    13.2059,
+    14.5294
+   ]
+  },
+  "head-shut": {
+   "box": [
+    -6.5961,
+    -8.2036,
+    13.2059,
+    14.5294
+   ]
+  },
+  "torso": {
+   "box": [
+    -6.0982,
+    -1.2655,
+    12.2059,
+    10.4118
+   ]
+  }
+ },
+ "limbs": {}
+}

@@ -257,7 +257,7 @@ class Plays(CharacterRoutines):
         yield lambda:s.mode=='floor';s.squash.vel+=6;yield .2;up=s.y-(h.y-h.u*9);v=math.sqrt(2*1900*max(60,up));s.mode='air';s.vy=-v;s.vx=(h.x-s.x)/(v/1900);yield lambda:s.vy>=0;yield lambda:s.y>=h.spot(0,-6)[1];self.foes=[];h.full=True;h.squash.vel+=7;self.gvy+=260;self.spark(h.x,h.y-20,12,[self.c.limbs['hand'],'#ffffff'],170);yield .7
     def do_rattle(self):
         """Drop, fall to pieces, pull yourself together."""
-        yield from self.land();h=self.hero;h.squash.vel+=6;yield .06;h.hidden=True;x,y=h.x,h.y;parts=[self.new(self.c.head,x,y-11*h.u,1.,grab=True,bounce=.6)]+[self.new('bone',x+wish(-16,16),y+wish(-20,16),.9,grab=True,bounce=.5) for _ in range(6)]
+        yield from self.land();h=self.hero;h.squash.vel+=6;yield .06;h.hidden=True;x,y=h.x,h.y;parts=[self.new(self.c.picture('head'),x,y-11*h.u,1.,grab=True,bounce=.6)]+[self.new('bone',x+wish(-16,16),y+wish(-20,16),.9,grab=True,bounce=.5) for _ in range(6)]
         for a in parts:a.scale.snap(1);a.vx=wish(-230,230);a.vy=wish(-420,-120);a.spin=wish(-500,500)
         self.spark(x,y,16,['#f3efe2','#cfc8b4'],220);yield 1.9;skull=parts[0]
         for _ in range(3):

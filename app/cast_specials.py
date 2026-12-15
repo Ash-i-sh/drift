@@ -100,7 +100,7 @@ class SpecialRoutines:
         self.gvx+=side*144
         h.stand('reach')
         def scan(prop,t):
-            prop.x,prop.y=h.hand()
+            prop.follow(h)
             prop.turn=-12+7*math.sin(t*8)
             h.look.to=.7*math.cos(t*5)
         yield from self.wait_for_prop(checklist,1.34,scan)
@@ -181,6 +181,7 @@ class SpecialRoutines:
         layer=Scenery(self,lambda:QRectF(disk.x-58,model.y-24,116,115),beam)
         start=self.clock
         while (t:=self.clock-start)<2.2:
+            if h.kind=='astromech':h.sprite_action=('scan',(t*1.1)%1)
             disk.x,disk.y=h.hand()
             model.x=disk.x+math.sin(t*6)*4
             model.y=disk.y-47+math.sin(t*5)*5

@@ -1,7 +1,7 @@
 {
   "id": "michael-scott",
   "name": "Michael Scott",
-  "version": 1,
+  "version": 3,
   "collection": "The Office",
   "role": "Branch manager",
   "routine": "Call a staff meeting",
@@ -72,5 +72,6 @@
     "staff_meeting",
     "character_bit"
   ],
-  "partner": "pam-beesly"
+  "partner": "pam-beesly",
+  "parts": "parts"
 }

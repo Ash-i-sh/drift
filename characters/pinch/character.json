@@ -4,6 +4,7 @@
  "version": 1,
  "body": "crab",
  "scale": 3.1,
+ "parts": "parts",
  "colors": {
   "C": "#ff7a4d",
   "L": "#ffab85",

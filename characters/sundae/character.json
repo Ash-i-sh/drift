@@ -4,6 +4,7 @@
  "version": 1,
  "body": "cone",
  "scale": 3,
+ "parts": "parts",
  "colors": {
   "S": "#ffa3bb",
   "L": "#ffd0dc",

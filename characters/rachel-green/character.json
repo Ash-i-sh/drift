@@ -1,7 +1,7 @@
 {
   "id": "rachel-green",
   "name": "Rachel Green",
-  "version": 2,
+  "version": 5,
   "collection": "Friends",
   "role": "Fashion buyer",
   "routine": "Style a lookbook",
@@ -73,5 +73,6 @@
   },
   "prop": "lookbook",
   "style": "style",
-  "partner": "monica-geller"
+  "partner": "monica-geller",
+  "parts": "parts"
 }

@@ -1,7 +1,7 @@
 {
   "id": "doc-brown",
   "name": "Doc Brown",
-  "version": 2,
+  "version": 3,
   "collection": "Back to the Future",
   "role": "Inventor",
   "routine": "Calibrate the time circuit",
@@ -73,5 +73,6 @@
   },
   "prop": "circuit",
   "style": "circuit",
-  "partner": "marty-mcfly"
+  "partner": "marty-mcfly",
+  "parts": "parts"
 }

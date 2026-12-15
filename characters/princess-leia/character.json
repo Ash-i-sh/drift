@@ -1,7 +1,7 @@
 {
   "id": "princess-leia",
   "name": "Leia Organa",
-  "version": 1,
+  "version": 5,
   "collection": "Star Wars",
   "role": "Rebel commander",
   "routine": "Send a holographic dispatch",
@@ -70,5 +70,6 @@
     "rebel_dispatch",
     "character_bit"
   ],
-  "partner": "r2-d2"
+  "partner": "r2-d2",
+  "parts": "parts"
 }

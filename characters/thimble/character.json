@@ -4,6 +4,7 @@
  "version": 1,
  "body": "spider",
  "scale": 3.2,
+ "parts": "parts",
  "colors": {
   "A": "#6c58a6",
   "H": "#9a84d6",

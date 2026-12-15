@@ -1,7 +1,7 @@
 {
   "id": "jesse-pinkman",
   "name": "Jesse Pinkman",
-  "version": 1,
+  "version": 3,
   "collection": "Breaking Bad",
   "role": "Candy tester",
   "routine": "Taste-test the batch",
@@ -74,5 +74,6 @@
   ],
   "prop": "blue-candy",
   "style": "snack",
-  "partner": "walter-white"
+  "partner": "walter-white",
+  "parts": "parts"
 }

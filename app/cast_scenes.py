@@ -219,7 +219,7 @@ class SceneWindow(QWidget):
         body.common(self.dt)
         if speaking:
             body.joints[1].to += math.sin(self.clock*10)*1.1
-        grip = body.spot(*GRIP.get(body.kind,(-2,-8)))
+        grip = body.spot(*(body.art_point('grip') or GRIP.get(body.kind,(-2,-8))))
         line.length = max(12, math.hypot(grip[0]-anchor[0],grip[1]-anchor[1])+5)
         if not line.age:
             line.p = [[lerp(anchor[0],grip[0],k/line.n),lerp(anchor[1],grip[1],k/line.n)]
@@ -248,11 +248,11 @@ class SceneWindow(QWidget):
         self.beat_length = self.bubble.life
         self.last_effect = -1
         if beat.prop:
-            self.item = self.new_prop(beat.prop,*body.hand(),1.04)
+            self.item = self.new_prop(beat.prop,*body.hand(),1.04,holder=body)
             if beat.effect=='hologram':
                 self.hologram = self.new_prop('holo',self.item.x,self.item.y-45,1.3)
 
-    def new_prop(self, key, x, y, scale=.75, drift=None):
+    def new_prop(self, key, x, y, scale=.75, drift=None, holder=None):
         from cast_routines import PROPS
         from plays import ART
         if key not in self.cache:
@@ -261,7 +261,10 @@ class SceneWindow(QWidget):
                 self.cache[key] = Sprite({'rows':pixels.split()},colors)
             else:
                 self.cache[key] = Sprite({'rows':ART[key]['rows']},ART[key]['colors'])
-        item = Thing(self,self.cache[key],x,y,3*scale)
+        parts=holder.c.parts if holder else None
+        art=parts.prop(key) if parts else None
+        item = Thing(self,art or self.cache[key],x,y,3*scale)
+        if holder:item.art_flip=holder.face<0
         item.fixed = drift is None
         item.flow = drift
         if drift:
@@ -273,7 +276,7 @@ class SceneWindow(QWidget):
         actor = self.actors[beat.actor]
         elapsed = self.clock-self.beat_started
         x,y = actor.hand()
-        self.item.x,self.item.y = x,y
+        self.item.follow(actor)
         self.item.turn = 10*math.sin(elapsed*8)
         if self.hologram:
             self.hologram.x = x

@@ -9,7 +9,7 @@ from core import *
 from kinds import *
 from plays import Plays,TRICKS,SMALL
 from cast_routines import PROPS,JOB_STYLES
-import random,re,time,acts
+import random,re,time,acts,real
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor
 from PySide6.QtWidgets import QWidget
@@ -71,6 +71,11 @@ class Character:
         self.upright=self.body not in ('climber','bat') or bool(d.get('upright'));self.pack=d['pack'] if good(d.get('pack')) else '';self.reach=num('reach',.6,2,1.);self.tempo=num('tempo',.3,1.5,1.);self.ownhat=int(num('hatRows',0,20,0));self.small=Sprite(dict(rows=self.head.rows[self.ownhat:],x=self.head.x,y=self.head.y+self.ownhat),self.colors) if self.ownhat and self.head else None
         e=d.get('face') or {};self.anchors={k:clamp(float(e[k]),-8,40) for k in ('eye','mouth','x','top') if isinstance(e.get(k),(int,float))};self.box=[float(v) for v in e['box']][:4] if isinstance(e.get('box'),list) and len(e['box'])==4 else None
         if not self.head or not self.head.cells:raise ValueError('A character needs a head')
+        self.parts=None
+        if isinstance(d.get('parts'),str) and re.fullmatch(r'[a-z0-9-]{1,40}',d['parts']):
+            # Rendered pictures for each body part. If any is missing or broken, the pixel drawing stays.
+            try:self.parts=real.Parts(folder/d['parts'])
+            except (OSError,ValueError,KeyError,TypeError):self.parts=None
         self.collection=str(d.get('collection') or 'Drift originals')[:40]
         self.role=str(d.get('role') or '')[:65]
         self.routine=str(d.get('routine') or '')[:70]
@@ -92,9 +97,16 @@ class Character:
         """Where the props of an activity go, in units of the pets' pixel grid."""
         h=self.head;bx,by,bw,bh=self.box or (h.x,h.y,h.w,h.h);z=bw/16;l=bx/z;e=self.anchors;eye=e.get('eye',h.h*.38);mouth=e.get('mouth',h.h*.78)
         return acts.Face(l,l+16,(by+e.get('top',0))/z,(h.y+eye)/z,(h.x+e.get('x',h.w/2))/z,(h.y+mouth)/z,(by+bh)/z),z
+    def picture(self,k):
+        """The rendered picture of a part when there is one, else its pixel drawing: for a part that comes off and flies."""
+        s=getattr(self,k)
+        return real.Picture(self.parts,k,s) if s and self.parts and self.parts.can(k) else s
     def dressed(self,p,outfit,shut=False):
         """The head with an outfit on. A hat of its own comes off for another one."""
-        (self.small if self.small and outfit and outfit.get('hat') else self.head).draw(p,self.blink if shut else None)
+        if self.parts:
+            k='head-bare' if self.small and outfit and outfit.get('hat') and self.parts.can('head-bare','head-bare-shut') else 'head'
+            self.parts.draw(p,k+'-shut' if shut else k)
+        else:(self.small if self.small and outfit and outfit.get('hat') else self.head).draw(p,self.blink if shut else None)
         if outfit:
             f,z=self.face
             if self.small and outfit.get('hat'):f.top+=self.ownhat/z
@@ -108,8 +120,10 @@ class Body:
         self.x=self.y=self.vx=self.vy=0.;self.mode='air';self.face=1;self.turn=Spring(0,.3);self.squash=Spring(0,.004);self.tilt=Spring(0,.2);self.lag=Spring(0,.05)
         self.joints=[Spring(a,.4) for a in poses['stand']];self.phase=0.;self.running=False;self.blink=0.;self.look=Spring(0,.02);self.nose=True;self.scale=Spring(1,.004);self.wrap=0.;self.dazed=0.;self.hop=0.;self.low=False
         self.foot=FOOT[kind];self.reach=1. if foe else look.reach;self.pack='' if foe else look.pack;self.tempo=1. if foe else look.tempo;self.jet=0.;self.open=Spring(0,.01);self.shy=Spring(0,.01);self.snap=False;self.full=True
+        self.stance='stand';self.sprite_action=None
         self.bounce=0. if foe else look.rebound;self.grav=1. if foe else look.gravity;self.hidden=False;self.goal=None;self.pull=26.;self.kinds=();self.outfit=None;self.spin=0.;self.slow=0.;self.now=0.
     def stand(self,k,now=False):
+        self.stance=k;self.sprite_action=None
         for s,a in zip(self.joints,poses[k]):
             s.to=float(a)
             if now:s.snap()
@@ -122,7 +136,14 @@ class Body:
         """Point of the body in screen coordinates."""
         t=math.radians(self.turn.v+self.tilt.v);lx*=self.face*self.u*self.scale.v;ly*=self.u*self.scale.v
         return self.x+lx*math.cos(t)-ly*math.sin(t),self.y+lx*math.sin(t)+ly*math.cos(t)
+    def art_point(self,name):
+        """An anchor on the current authored frame, in local coordinates."""
+        parts=self.c.parts
+        if not self.foe and parts and parts.motion:
+            return parts.point(sprite_frame(self),name)
     def hand(self,n=0):
+        if n==0 and (hand:=self.art_point('carry')):
+            return self.spot(*hand)
         a,b=(math.radians(self.joints[2*n+k].v) for k in (0,1))
         if self.kind=='astromech':return self.spot(4.9,-4.7)
         if self.kind=='snowman':return self.spot(4.5+7.5*math.sin(a),-9+7.5*math.cos(a))
@@ -177,7 +198,8 @@ class Body:
         if self.mode=='floor' and math.cos(math.radians(self.turn.v))>.5:p.translate(0,foot);p.scale(1+sq,1-sq);p.translate(0,-foot)
         else:p.scale(1-sq*.5,1+sq*.5)
         p.rotate(self.turn.v+self.tilt.v);p.scale(self.u*self.face*self.scale.v,self.u*self.scale.v);p.setPen(Qt.NoPen)
-        DRAW[self.kind](self,p)
+        draw=sprite_character if not self.foe and self.c.parts and self.c.parts.motion.get('idle') else DRAW[self.kind]
+        draw(self,p)
         if self.wrap>0:self.bound(p)
         p.restore()
     def skull(self,p):
@@ -220,9 +242,25 @@ class Thing:
             if self.vy>90:self.vy*=-self.bounce;self.vx*=.72;self.spin=self.vx*1.5+wish(-60,60);self.s.dust(self.x,self.s.floor,2)
             else:self.vy=0;self.vx*=math.exp(-dt*5);self.spin*=math.exp(-dt*8)
         if not self.s.left+self.r<self.x<self.s.right-self.r:self.x=clamp(self.x,self.s.left+self.r,self.s.right-self.r);self.vx*=-.6
+    def follow(self,body):
+        self.x,self.y=body.hand()
+        self.art_flip=body.face<0
+    def art_point(self,name):
+        if not isinstance(self.p,real.PropPicture):return
+        if point:=self.p.point(name):
+            z=self.u*max(0,self.scale.v)
+            a=math.radians(self.turn)
+            x=(point[0]-self.p.anchor[0])*z*(-1 if getattr(self,'art_flip',False) else 1)
+            y=(point[1]-self.p.anchor[1])*z
+            return self.x+x*math.cos(a)-y*math.sin(a),self.y+x*math.sin(a)+y*math.cos(a)
     def rect(self):r=self.r*1.6+8;return QRectF(self.x-r,self.y-r,2*r,2*r)
     def draw(self,p):
-        z=self.u*max(0,self.scale.v);p.save();p.setRenderHint(QPainter.Antialiasing);p.translate(self.x,self.y);p.rotate(self.turn);p.scale(z,z);p.translate(-self.p.x-self.p.w/2,-self.p.y-self.p.h/2)
+        z=self.u*max(0,self.scale.v);p.save();p.setRenderHint(QPainter.Antialiasing);p.translate(self.x,self.y);p.rotate(self.turn)
+        if isinstance(self.p,real.PropPicture):
+            p.scale(-z if getattr(self,'art_flip',False) else z,z)
+            p.translate(-self.p.anchor[0],-self.p.anchor[1])
+        else:
+            p.scale(z,z);p.translate(-self.p.x-self.p.w/2,-self.p.y-self.p.h/2)
         if self.flat!=1:p.translate(0,self.p.y+self.p.h/2);p.scale(1,self.flat);p.translate(0,-self.p.y-self.p.h/2)
         if self.show<1:p.setClipRect(QRectF(self.p.x,self.p.y+self.p.h*(1-self.show),self.p.w,self.p.h*self.show),Qt.IntersectClip)
         if self.eaten:p.setClipRect(QRectF(self.p.x+self.p.w*self.eaten,self.p.y,self.p.w*(1-self.eaten),self.p.h),Qt.IntersectClip)
@@ -278,6 +316,7 @@ class Stage(QWidget,Plays):
     def rest(self):return ('hang' if self.hero.limbs.get('tail') or self.c.body!='climber' else 'cling') if self.top else 'drift' if self.c.body=='climber' else 'stand'
     def grip(self):
         """Where the body holds the rope: the tail when upside down, a hand otherwise, the hat for a snowman."""
+        if grip:=self.hero.art_point('grip'):return grip
         if self.c.body in GRIP:return GRIP[self.c.body]
         if not self.top:return -2,-8
         k=smooth((self.hero.turn.v-60)/100);return lerp(3,0,k),lerp(-15.5,self.hero.foot+(1.6 if self.rest=='hang' else -.6),k)
@@ -485,7 +524,7 @@ class Stage(QWidget,Plays):
         """The carrot falls off. It has to be fetched, wherever somebody has put it."""
         h=self.hero
         if not self.c.nose:yield from self.do_climb();return
-        h.squash.vel+=3;yield .1;h.nose=False;n=Thing(self,self.c.nose,*h.spot(4,-16),h.u,True,.55);n.scale.snap(1);n.vx=wish(-130,130);n.vy=-120;n.spin=wish(-300,300);self.things.append(n);h.look.to=1 if n.vx>0 else -1
+        h.squash.vel+=3;yield .1;h.nose=False;n=Thing(self,self.c.picture('nose'),*h.spot(4,-16),h.u,True,.55);n.scale.snap(1);n.vx=wish(-130,130);n.vy=-120;n.spin=wish(-300,300);self.things.append(n);h.look.to=1 if n.vx>0 else -1
         yield .9;h.stand('cheer');yield .3;h.stand('flail');yield .6;a=self.anchor();cut=(lerp(a[0],self.gx,.3),lerp(a[1],self.gy,.3));h.joints[0].to=178.;yield .3
         s=self.shoot(cut,700,False);yield lambda:s.done;self.spark(*cut,14,['#ffffff','#dff0ff','#9fd2f5'],200);h.stand('air');self.release((0,-40));yield lambda:h.mode=='floor';yield .4
         for _ in range(60):
@@ -638,12 +677,30 @@ class Stage(QWidget,Plays):
 class Cast:
     """Keeps the chosen character on the main display, and lets a guest of the season drop by next to it."""
     def __init__(self,hub):
-        from cast_scenes import SceneDirector
+        from cast_scenes import SCENES, SceneDirector
+
+        class InstalledSceneDirector(SceneDirector):
+            def start(self,key=None,automatic=False,now=None):
+                if automatic and key is None:
+                    previous=self.last
+                    seen=set()
+                    try:
+                        while (candidate:=self.choose()) not in seen:
+                            if all(actor in self.h.packs.cast for actor in SCENES[candidate].actors):
+                                key=candidate
+                                break
+                            seen.add(candidate)
+                            self.last=candidate
+                    finally:
+                        self.last=previous
+                    if key is None:return 'Download a scene cast from Companion settings.'
+                return super().start(key,automatic,now)
+
         self.h=hub
         self.stage=self.guest=None
         self.visit=time.time()+wish(60,150)
         self.song=False
-        self.scenes=SceneDirector(self)
+        self.scenes=InstalledSceneDirector(self)
     @property
     def look(self):return self.h.packs.cast.get(self.h.o['character'])
     def place(self):
@@ -679,10 +736,19 @@ class Cast:
         if self.stage:self.stage.timer.stop();self.stage.hide();self.stage.deleteLater();self.stage=None
 def portrait(p,look,x,base,unit,phase=0.,turn=0,kinds=(),t=0.,side=1,outfit=None):
     """The character's face inside the notch."""
+    if look.parts and (look.body=='sprite' or look.parts.motion.get('idle')):
+        box=look.parts.box['head']
+        scale=unit*min(13/box.height(),15/box.width())
+        p.save()
+        p.translate(x,base-box.height()*scale)
+        p.scale(scale,scale)
+        look.parts.draw(p,'head')
+        p.restore()
+        return
     h=look.head;whole=ROUND.get(look.body);hx,hy,hw,hh=whole or (h.x,h.y,h.w,h.h);k=unit*min(13/hh,(17 if whole else 15)/hw);t=t if phase else 1.4;p.save();p.setRenderHint(QPainter.Antialiasing);p.translate(x,base-hh*k/2);dx,dy,a=acts.bob(kinds,t) if phase and kinds else (0,0,0)
     p.translate(dx*unit,dy*unit);p.rotate(turn*4+a);p.scale(k,k);p.translate(-hx-hw/2,-hy-hh/2);shut=bool(phase and (acts.closed(kinds,t) if kinds else t%6<.22)) or 'nap' in kinds
     if whole:DRAW[look.body](Still(look),p)
     look.dressed(p,outfit,shut)
-    if look.nose:p.save();p.translate(1.4,.6);look.nose.draw(p);p.restore()
+    if look.nose:p.save();p.translate(1.4,.6);look.picture('nose').draw(p);p.restore()
     if kinds:look.act(p,kinds,t,side)
     p.restore()

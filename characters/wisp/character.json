@@ -4,6 +4,7 @@
  "version": 1,
  "body": "ghost",
  "scale": 3.1,
+ "parts": "parts",
  "colors": {
   "K": "#3a3557",
   "C": "#ffb0c8",

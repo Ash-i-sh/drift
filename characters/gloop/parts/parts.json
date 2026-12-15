@@ -1,0 +1,30 @@
+{
+ "note": "Rendered by build/real/gloop.py. Boxes are x, y, width, height in body units; limbs hang down from their joint at 0, 0, one picture for every bend of the elbow or knee.",
+ "parts": {
+  "jelly": {
+   "box": [
+    -8.0,
+    -6.8235,
+    16.0,
+    12.3235
+   ]
+  },
+  "head": {
+   "box": [
+    -5.2309,
+    -2.3202,
+    10.4706,
+    4.1176
+   ]
+  },
+  "head-shut": {
+   "box": [
+    -5.2309,
+    -1.5849,
+    10.4706,
+    3.3824
+   ]
+  }
+ },
+ "limbs": {}
+}

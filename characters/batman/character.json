@@ -1,7 +1,7 @@
 {
   "id": "batman",
   "name": "Batman",
-  "version": 2,
+  "version": 5,
   "collection": "Superheroes",
   "role": "Night watch detective",
   "routine": "Cape glide",
@@ -72,5 +72,6 @@
       ".NNNNNN.",
       "..NNNN.."
     ]
-  }
+  },
+  "parts": "parts"
 }

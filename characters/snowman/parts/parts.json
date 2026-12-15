@@ -1,0 +1,71 @@
+{
+ "note": "Rendered by build/real/snowman.py. Boxes are x, y, width, height in body units; limbs hang down from their joint at 0, 0, one picture for every bend of the elbow or knee.",
+ "parts": {
+  "head": {
+   "box": [
+    -5.34,
+    -7.3574,
+    10.7059,
+    11.7059
+   ]
+  },
+  "head-shut": {
+   "box": [
+    -5.34,
+    -7.3574,
+    10.7059,
+    11.7059
+   ]
+  },
+  "head-bare": {
+   "box": [
+    -4.6971,
+    -3.2074,
+    9.4118,
+    7.2059
+   ]
+  },
+  "head-bare-shut": {
+   "box": [
+    -4.6971,
+    -3.2074,
+    9.4118,
+    7.2059
+   ]
+  },
+  "twig": {
+   "box": [
+    -1.4774,
+    -0.6303,
+    2.9706,
+    10.0294
+   ],
+   "length": 7.5
+  },
+  "nose": {
+   "box": [
+    -1.2464,
+    -1.465,
+    6.6765,
+    2.9118
+   ]
+  },
+  "base": {
+   "box": [
+    -7.2966,
+    -7.5264,
+    14.6765,
+    14.8235
+   ]
+  },
+  "middle": {
+   "box": [
+    -5.7908,
+    -14.7957,
+    11.5882,
+    11.5882
+   ]
+  }
+ },
+ "limbs": {}
+}

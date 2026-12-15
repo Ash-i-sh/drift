@@ -1,0 +1,38 @@
+{
+ "note": "Rendered by build/real/wisp.py. Boxes are x, y, width, height in body units; limbs hang down from their joint at 0, 0, one picture for every bend of the elbow or knee.",
+ "parts": {
+  "head": {
+   "box": [
+    -4.8314,
+    -4.4958,
+    9.6765,
+    4.8824
+   ]
+  },
+  "head-shut": {
+   "box": [
+    -4.8314,
+    -3.4958,
+    9.6765,
+    3.8824
+   ]
+  },
+  "hand": {
+   "box": [
+    -2.044,
+    -2.2558,
+    4.0882,
+    4.5
+   ]
+  },
+  "sheet": {
+   "box": [
+    -7.9469,
+    -7.7113,
+    15.9118,
+    17.0
+   ]
+  }
+ },
+ "limbs": {}
+}

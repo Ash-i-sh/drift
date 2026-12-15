@@ -4,6 +4,7 @@
  "version": 1,
  "body": "bat",
  "scale": 3,
+ "parts": "parts",
  "colors": {
   "V": "#7a67a8",
   "L": "#a592d4",

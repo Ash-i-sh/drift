@@ -6,25 +6,27 @@ from art import *
 from motion import *
 import time
 # Distance from the middle of a body to the ground, and the point that holds the line.
-FOOT=dict(astromech=7.8,climber=9.4,snowman=7.,spider=5.8,bat=6.,ghost=8.5,slime=5.2,cone=9.,scoop=5.2,bud=6.6,crab=5.2)
-GRIP=dict(astromech=(0,-15),snowman=(0,-22.5),spider=(0,-4.6),ghost=(0,-8.4),slime=(0,-5.4),cone=(0,-13.5),scoop=(0,-5),bud=(0,-4.8),crab=(0,-4))
+FOOT=dict(sprite=10.,astromech=7.8,climber=9.4,snowman=7.,spider=5.8,bat=6.,ghost=8.5,slime=5.2,cone=9.,scoop=5.2,bud=6.6,crab=5.2)
+GRIP=dict(sprite=(0,-14),astromech=(0,-15),snowman=(0,-22.5),spider=(0,-4.6),ghost=(0,-8.4),slime=(0,-5.4),cone=(0,-13.5),scoop=(0,-5),bud=(0,-4.8),crab=(0,-4))
 HOPS=('snowman','slime','scoop','cone','bud')
 def limb(p,x,y,a,b,l1,l2,c1,c2,wide):
     a,b=math.radians(a),math.radians(b);ex,ey=x+l1*math.sin(a),y+l1*math.cos(a);hx,hy=ex+l2*math.sin(b),ey+l2*math.cos(b)
     p.setPen(QPen(QColor(c1),wide,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin));p.drawPolyline(QPolygonF([QPointF(x,y),QPointF(ex,ey),QPointF(hx,hy)]))
     p.setPen(Qt.NoPen);p.setBrush(QColor(c2));p.drawEllipse(QPointF(hx,hy),wide*.78,wide*.78)
-def tail(b,p):
+def tail(b,p,real=None):
     """Straight up the rope while hanging, a lazy curl on the ground."""
     up=smooth((b.turn.v-60)/100) if b.mode=='rope' else 0;sway=b.lag.v/b.u+math.sin(time.perf_counter()*2.1)*.8*(1-up)
     a=[(-1,1),(lerp(-7,-2.4,up),lerp(5,4,up)),(lerp(-10+sway,1.8,up),lerp(3,7,up)),(lerp(-9+sway*1.4,0,up),lerp(-4,b.foot+1.6,up))]
     path=QPainterPath(QPointF(*a[0]));path.cubicTo(*(QPointF(*v) for v in a[1:]));p.setBrush(Qt.NoBrush)
+    if real and real.can('tail'):real.tail(p,path);return
     for k,wide in ((1.,1.5),(.72,2.2),(.4,2.9)):
         part=QPainterPath(QPointF(*a[0]))
         for n in range(1,13):part.lineTo(path.pointAtPercent(n/12*k))
         p.setPen(QPen(QColor(b.limbs['tail']),wide,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin));p.drawPath(part)
     p.setPen(Qt.NoPen)
 def climber(b,p):
-    j=[s.v for s in b.joints];l=b.limbs;dark=lambda k:QColor(l[k]).darker(120);r=b.reach
+    j=[s.v for s in b.joints];l=b.limbs;dark=lambda k:QColor(l[k]).darker(120);r=b.reach;real=None if b.foe else b.c.parts
+    if real and not real.can('torso','arm','leg'):real=None
     if b.c.cape and not b.foe:
         # The heavy hem trails the body and drifts closed as it comes to rest.
         bend=clamp(b.lag.v*.37,-4.8,4.8)
@@ -41,12 +43,22 @@ def climber(b,p):
     if b.jet>.02:
         for x in (-4.2,-2.2):
             z=b.jet*(5+1.8*math.sin(time.perf_counter()*60+x));f=QPainterPath(QPointF(x-1,-1));f.quadTo(QPointF(x-1.2,z*.6),QPointF(x,z));f.quadTo(QPointF(x+1.2,z*.6),QPointF(x+1,-1));p.setBrush(QColor('#ff9a3d'));p.drawPath(f);p.setBrush(QColor('#fff1b8'));p.drawEllipse(QPointF(x,0),.8,1.6*b.jet)
-    if b.pack:p.setBrush(QColor(b.pack));p.drawRoundedRect(QRectF(-5.6,-7,4,7),1.2,1.2)
-    if not b.foe and l.get('tail'):tail(b,p)
-    limb(p,-2.6,-5.6,j[2],j[3],4.2*r,4.6*r,dark('arm'),dark('hand'),1.9);limb(p,-1.5,.2,j[6],j[7],4.4,4.6,dark('leg'),dark('foot'),2.2);limb(p,1.5,.2,j[4],j[5],4.4,4.6,l['leg'],l['foot'],2.2)
-    if b.torso:b.torso.draw(p)
-    else:p.setBrush(QColor(l['arm']));p.drawRoundedRect(QRectF(-3.8,-7,7.6,8),2.6,2.6)
-    p.save();p.translate(b.look.v*.5,-11.6);b.skull(p);p.restore();limb(p,2.7,-5.6,j[0],j[1],4.2*r,4.6*r,l['arm'],l['hand'],1.9)
+    if real:p.setRenderHint(QPainter.SmoothPixmapTransform)
+    if b.pack and real and real.can('pack'):real.draw(p,'pack')
+    elif b.pack:p.setBrush(QColor(b.pack));p.drawRoundedRect(QRectF(-5.6,-7,4,7),1.2,1.2)
+    if not b.foe and l.get('tail'):tail(b,p,real)
+    if real:
+        real.limb(p,-2.6,-5.6,j[2],j[3],4.2*r,'arm',True);real.limb(p,-1.5,.2,j[6],j[7],4.4,'leg',True)
+        front=lambda:real.limb(p,1.5,.2,j[4],j[5],4.4,'leg');real.cast(p,front);front();real.draw(p,'torso')
+        p.save();p.translate(b.look.v*.5,-11.6);real.cast(p,lambda:real.draw(p,'head'));p.restore()
+    else:
+        limb(p,-2.6,-5.6,j[2],j[3],4.2*r,4.6*r,dark('arm'),dark('hand'),1.9);limb(p,-1.5,.2,j[6],j[7],4.4,4.6,dark('leg'),dark('foot'),2.2);limb(p,1.5,.2,j[4],j[5],4.4,4.6,l['leg'],l['foot'],2.2)
+        if b.torso:b.torso.draw(p)
+        else:p.setBrush(QColor(l['arm']));p.drawRoundedRect(QRectF(-3.8,-7,7.6,8),2.6,2.6)
+    p.save();p.translate(b.look.v*.5,-11.6);b.skull(p);p.restore()
+    if real:
+        front=lambda:real.limb(p,2.7,-5.6,j[0],j[1],4.2*r,'arm');real.cast(p,front);front()
+    else:limb(p,2.7,-5.6,j[0],j[1],4.2*r,4.6*r,l['arm'],l['hand'],1.9)
 def heap(r):
     """A ball of snow as pixel rows, at half the usual pixel size."""
     out=[];w=math.ceil(r)*2
@@ -55,16 +67,22 @@ def heap(r):
     return out
 HEAPS={r:(heap(r),{}) for r in (7,5.5)}
 def snowman(b,p):
-    bend=b.lag.v/b.u;j=[s.v for s in b.joints]
-    def ball(cy,r):rows,store=HEAPS[r];p.save();p.translate(0,cy);p.scale(.5,.5);acts.stamp(p,rows,dict(w='#f7fbff',s='#d5e4f2',S='#c2d5e8').get,-len(rows[0])/2,-len(rows)/2,store);p.restore()
+    bend=b.lag.v/b.u;j=[s.v for s in b.joints];real=None if b.foe else b.c.parts
+    if real and not real.can('base','middle','twig'):real=None
+    if real:p.setRenderHint(QPainter.SmoothPixmapTransform)
+    def ball(cy,r):
+        if real:real.draw(p,'base' if r==7 else 'middle');return
+        rows,store=HEAPS[r];p.save();p.translate(0,cy);p.scale(.5,.5);acts.stamp(p,rows,dict(w='#f7fbff',s='#d5e4f2',S='#c2d5e8').get,-len(rows[0])/2,-len(rows)/2,store);p.restore()
     def twig(x,a):
+        if real:real.bone(p,x,-9,a,7.5,'twig');return
         r=math.radians(a);ex,ey=x+7.5*math.sin(r),-9+7.5*math.cos(r);p.setPen(QPen(QColor('#7a5136'),1.1,Qt.SolidLine,Qt.SquareCap));p.drawLine(QPointF(x,-9),QPointF(ex,ey))
         for t in (-.6,.6):p.drawLine(QPointF(ex,ey),QPointF(ex+2*math.sin(r+t),ey+2*math.cos(r+t)))
         p.setPen(Qt.NoPen)
     p.save();p.translate(bend*.5,0);twig(-4.5,j[2]);p.restore();ball(0,7);p.translate(bend*.5,0);ball(-9,5.5)
-    for y in (-11,-8,-5):p.fillRect(QRectF(.6,y,1.2,1.2),QColor('#2c3240'))
+    if not real:
+        for y in (-11,-8,-5):p.fillRect(QRectF(.6,y,1.2,1.2),QColor('#2c3240'))
     p.save();p.translate(bend*.6,-16.6);b.skull(p)
-    if b.nose and b.c.nose:p.translate(1.4+b.look.v*.6,.6);b.c.nose.draw(p)
+    if b.nose and b.c.nose:p.translate(1.4+b.look.v*.6,.6);(b.c.picture('nose') if not b.foe else b.c.nose).draw(p)
     p.restore();twig(4.5,j[0])
 def knee(a,c,bend,l):
     """Middle joint of a leg of two equal parts between two points."""
@@ -78,6 +96,11 @@ def spider(b,p):
             elif air:end=(side*(6.4+k*1.2+.6*math.sin(t*3.1+k)),-2.5+k*3.2+.7*math.sin(t*2.3+k*2))
             else:step=math.sin(ph)*b.running;end=(side*(5.2+k*1.9)+1.5*step,b.foot-max(0,math.cos(ph))*1.8*b.running)
             feet.append((hip,knee(hip,end,side,5.2),end,k))
+    real=None if b.foe else b.c.parts
+    if real and real.can('leg-upper','leg-lower'):
+        # Every other pair a shade darker, so the legs behind read as further back.
+        for a,m,e,k in feet:real.segment(p,a,m,'leg-upper',k%2==1);real.segment(p,m,e,'leg-lower',k%2==1)
+        b.skull(p);return
     p.setBrush(Qt.NoBrush)
     for c,w in ((QColor(b.limbs['leg']).darker(135),1.7),(QColor(b.limbs['leg']),1.1)):
         p.setPen(QPen(c,w,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
@@ -86,18 +109,37 @@ def spider(b,p):
     for _,_,e,_ in feet:p.drawEllipse(QPointF(*e),.8,.8)
     b.skull(p)
 def crab(b,p):
-    t=time.perf_counter();j=[s.v for s in b.joints];p.setBrush(Qt.NoBrush)
+    t=time.perf_counter();j=[s.v for s in b.joints];p.setBrush(Qt.NoBrush);real=None if b.foe else b.c.parts
+    if real and not real.can('leg-upper','leg-lower','arm','claw','finger'):real=None
     for side in (-1,1):
         for k in range(3):
             ph=b.phase*2.1+k*2.1+(side>0)*1.2;hip=(side*(3.4+k*.6),1.6);end=(side*(6.6+k*1.5)+1.1*math.sin(ph)*b.running,b.foot-max(0,math.cos(ph))*1.6*b.running) if b.mode=='floor' else (side*(6+k*1.4),4+k*.9+.6*math.sin(t*4+k))
+            if real:m=knee(hip,end,side,3.4);real.segment(p,hip,m,'leg-upper',k==1);real.segment(p,m,end,'leg-lower',k==1);continue
             p.setPen(QPen(QColor(b.limbs['leg']),1.3,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin));p.drawPolyline(QPolygonF([QPointF(*hip),QPointF(*knee(hip,end,side,3.4)),QPointF(*end)]))
     for n,side in ((0,1),(2,-1)):
-        a=math.radians(j[n]);x,y=side*5.4,-.4;ex,ey=x+side*4.6*abs(math.sin(a)),y-4.4*max(-.3,-math.cos(a));p.setPen(QPen(QColor(b.limbs['arm']),1.7,Qt.SolidLine,Qt.RoundCap));p.drawLine(QPointF(x,y),QPointF(ex,ey));p.setPen(Qt.NoPen);gap=18+16*max(0,math.sin(t*9+n)) if b.snap else 20
+        a=math.radians(j[n]);x,y=side*5.4,-.4;ex,ey=x+side*4.6*abs(math.sin(a)),y-4.4*max(-.3,-math.cos(a));gap=18+16*max(0,math.sin(t*9+n)) if b.snap else 20
+        if real:
+            # The claw's finger turns on its hinge as it opens and snaps.
+            real.segment(p,(x,y),(ex,ey),'arm');p.save();p.translate(ex,ey-1.2);p.scale(side,1);real.draw(p,'claw');h=real.extra.get('finger',{});hx,hy=h.get('hx',0),h.get('hy',0)
+            p.translate(hx,hy);p.rotate(gap-20);p.translate(-hx,-hy);real.draw(p,'finger');p.restore();continue
+        p.setPen(QPen(QColor(b.limbs['arm']),1.7,Qt.SolidLine,Qt.RoundCap));p.drawLine(QPointF(x,y),QPointF(ex,ey));p.setPen(Qt.NoPen)
         p.setBrush(QColor(b.limbs['hand']));p.drawPie(QRectF(ex-2.7,ey-3.9,5.4,5.4),round((90+gap)*16),round((360-2*gap)*16))
     p.setPen(Qt.NoPen);b.skull(p)
+WING=((2,-2.4),(4.6,-4.2),(8,-5.4),(16,-3.5),(12,2.6),(7.6,4.4),(1.2,4.6));WING_TRIS=((2,0,1),(2,3,4),(2,4,5),(2,5,6),(2,6,0))
 def bat(b,p):
     """Wrapped in its wings while it hangs, wide open in the air."""
-    k=clamp(b.open.v);beat=math.sin(b.phase)*k;arm,skin=QColor(b.limbs['arm']),QColor(b.limbs['hand'])
+    k=clamp(b.open.v);beat=math.sin(b.phase)*k;arm,skin=QColor(b.limbs['arm']),QColor(b.limbs['hand']);real=None if b.foe else b.c.parts
+    if real and real.can('wing','foot'):
+        # The rendered open wing, stretched onto the same seven points the drawn wing uses, so it folds round the body
+        # as it closes and beats in the air.
+        now=[QPointF(*q) for q in ((2,-2.4),(lerp(4,4.6,k),-4.2-1.6*beat*k),(lerp(5.4,8,k),lerp(-1.4,-5.4-3.4*beat,k)),(lerp(2.6,16,k),lerp(5,-3.5-7*beat,k)),
+            (lerp(3.6,12,k),lerp(5.6,2.6-3.2*beat,k)),(lerp(2.2,7.6,k),lerp(6,4.4-1.2*beat,k)),(1.2,lerp(5.2,4.6,k)))]
+        for side in (-1,1):
+            if side>0 and k<.5:b.skull(p)
+            p.save();p.scale(side,1);real.warp(p,'wing',WING,now,WING_TRIS,side<0 and k<=.5);p.restore()
+        for x in (-1.4,1.4):p.save();p.translate(x,b.foot-.6);real.draw(p,'foot');p.restore()
+        if k>=.5:b.skull(p)
+        return
     for side in (-1,1):
         if side>0 and k<.5:b.skull(p)
         tip=(side*lerp(2.6,16,k),lerp(5,-3.5-7*beat,k));el=(side*lerp(5.4,8,k),lerp(-1.4,-5.4-3.4*beat,k));low=[(side*lerp(3.6,12,k),lerp(5.6,2.6-3.2*beat,k)),(side*lerp(2.2,7.6,k),lerp(6,4.4-1.2*beat,k)),(side*1.2,lerp(5.2,4.6,k))]
@@ -109,7 +151,15 @@ def bat(b,p):
     for x in (-1.4,1.4):p.setBrush(arm);p.drawEllipse(QPointF(x,b.foot-.6),.8,1.3)
     if k>=.5:b.skull(p)
 def ghost(b,p):
-    t=time.perf_counter();lag=b.lag.v/b.u;w,h=7.4,8.;f=QPainterPath(QPointF(-w,1.));f.cubicTo(-w,-h*1.28,w,-h*1.28,w,1.);hem=b.foot
+    t=time.perf_counter();lag=b.lag.v/b.u;w,h=7.4,8.;real=None if b.foe else b.c.parts
+    if real and real.can('sheet','hand'):
+        # The sheet sways from its top: the hem trails the way it moves and ripples a little.
+        s=real.box['sheet'];n=12;pts=[QPointF(lag*.85*(j/n)**1.6+.35*math.sin(t*3.2+j*.8)*(j/n)**2,s.top()+s.height()*j/n) for j in range(n+1)]
+        p.setOpacity(p.opacity()*(.97-.5*clamp(b.shy.v)));real.bend(p,'sheet',pts);b.skull(p)
+        for n,side in ((0,1),(2,-1)):
+            a=math.radians(b.joints[n].v);p.save();p.translate(side*(6.6+2.2*abs(math.sin(a))),1.4+2.2*math.cos(a));p.scale(side,1);real.draw(p,'hand');p.restore()
+        return
+    f=QPainterPath(QPointF(-w,1.));f.cubicTo(-w,-h*1.28,w,-h*1.28,w,1.);hem=b.foot
     xs=[w-2*w*n/6 for n in range(7)];f.lineTo(xs[0]+lag*.8,hem-1.4+.8*math.sin(t*3.2))
     for n in range(1,7):f.quadTo(QPointF((xs[n]+xs[n-1])/2+lag,hem+(1.9 if n%2 else -2.4)+.7*math.sin(t*3.2+n)),QPointF(xs[n]+lag*.8,hem-.8+.8*math.sin(t*3.2+n*.9)))
     f.closeSubpath();c=QColor(b.limbs['arm']);g=QLinearGradient(-w,-h,w,hem);g.setColorAt(0,c);g.setColorAt(1,QColor(b.limbs['leg']));p.setPen(QPen(col('#20304a',.22),.7));p.setBrush(QBrush(g));p.setOpacity(p.opacity()*(.95-.5*clamp(b.shy.v)));p.drawPath(f);p.setPen(Qt.NoPen)
@@ -123,7 +173,11 @@ def ghost(b,p):
         a=math.radians(b.joints[n].v);x,y=side*(6.6+2.2*abs(math.sin(a))),1.4+2.2*math.cos(a);p.setPen(QPen(col('#20304a',.2),.5));p.setBrush(c);p.drawEllipse(QPointF(x,y),1.7,1.9);p.setPen(Qt.NoPen)
 def slime(b,p):
     """Elastic drop. The stretch comes from the squash spring, the wobble from the way it moves."""
-    t=time.perf_counter();lag=b.lag.v/b.u;w,h,d=7.2,5.4,b.foot;wob=.35*math.sin(t*3.1)
+    t=time.perf_counter();lag=b.lag.v/b.u;w,h,d=7.2,5.4,b.foot;wob=.35*math.sin(t*3.1);real=None if b.foe else b.c.parts
+    if real and real.can('jelly'):
+        # The rendered drop leans the way it moves: its top swings out, its bottom stays put, and it wobbles.
+        s=real.box['jelly'];n=12;pts=[QPointF(lerp(lag*.9,-lag*.3,j/n)+wob*.6*math.sin(math.pi*j/n),s.top()+s.height()*j/n) for j in range(n+1)]
+        p.setOpacity(p.opacity()*.97);real.bend(p,'jelly',pts);p.save();p.translate(lag*.5,0);b.skull(p);p.restore();return
     f=QPainterPath(QPointF(-w*.98-lag*.3,d-1.6));f.cubicTo(-w*1.16-lag*.5,-h*.5,-w*.66+lag,-h-1.2+wob,lag*.9,-h-1.1-wob);f.cubicTo(w*.66+lag,-h-1.2+wob,w*1.16-lag*.5,-h*.5,w*.98-lag*.3,d-1.6);f.cubicTo(w*.9,d+.5,-w*.9,d+.5,-w*.98-lag*.3,d-1.6)
     c=QColor(b.limbs['arm']);g=QLinearGradient(0,-h,0,d);g.setColorAt(0,QColor(b.limbs['hand']));g.setColorAt(1,c);p.setPen(QPen(QColor(b.limbs['foot']),.7));p.setBrush(QBrush(g));p.setOpacity(p.opacity()*.94);p.drawPath(f);p.setPen(Qt.NoPen)
     p.setBrush(col('#ffffff',.55));p.drawEllipse(QPointF(-3.4+lag*.6,-3.5+wob),1.5,.9);p.setBrush(col('#ffffff',.22))
@@ -133,7 +187,7 @@ class Still:
     """Stands in for a body where only a portrait is drawn."""
     class At:
         def __init__(self,v=0.):self.v=v
-    def __init__(self,look):self.c=look;self.limbs=look.limbs;self.foot=FOOT[look.body];self.u=1;self.lag=self.shy=self.At();self.joints=[self.At(a) for a in (30,0,-30,0)]
+    def __init__(self,look):self.c=look;self.foe=False;self.limbs=look.limbs;self.foot=FOOT[look.body];self.u=1;self.lag=self.shy=self.At();self.joints=[self.At(a) for a in (30,0,-30,0)]
     def skull(self,p):pass
 # Bodies that are all face: what a portrait has to show around it.
 ROUND=dict(ghost=(-8.2,-7.,16.4,15.8),slime=(-7.6,-6.4,15.2,12.))
@@ -144,14 +198,26 @@ def cone(b,p):
     for x in (-5,5):p.drawLine(top,QPointF(x,-1))
     p.setPen(Qt.NoPen)
     if b.full:p.save();p.translate(b.lag.v/b.u*.35,-4.6);b.skull(p);p.restore()
-    if b.torso:b.torso.draw(p)
+    real=None if b.foe else b.c.parts
+    if real and real.can('torso'):p.setRenderHint(QPainter.SmoothPixmapTransform);real.draw(p,'torso')
+    elif b.torso:b.torso.draw(p)
 def bud(b,p):
     """A sprout at the end of its vine. Two leaves work as hands."""
     for n,side in ((2,-1),(0,1)):
-        p.save();p.translate(side*3.6,1.4);a=b.joints[n].v;p.rotate(-side*a if n==0 else a);f=QPainterPath(QPointF(0,0));f.cubicTo(-2.6,2.4,-1.8,6,0,7.6);f.cubicTo(1.8,6,2.6,2.4,0,0);c=QColor(b.limbs['leg' if n else 'arm']);p.setBrush(c);p.drawPath(f);p.setPen(QPen(c.darker(125),.5));p.drawLine(QPointF(0,.6),QPointF(0,6.4));p.setPen(Qt.NoPen);p.restore()
+        p.save();p.translate(side*3.6,1.4);a=b.joints[n].v;p.rotate(-side*a if n==0 else a);real=None if b.foe else b.c.parts
+        if real and real.can('leaf'):p.setRenderHint(QPainter.SmoothPixmapTransform);real.bone(p,0,0,0,7.6,'leaf',n==2);p.restore();continue
+        f=QPainterPath(QPointF(0,0));f.cubicTo(-2.6,2.4,-1.8,6,0,7.6);f.cubicTo(1.8,6,2.6,2.4,0,0);c=QColor(b.limbs['leg' if n else 'arm']);p.setBrush(c);p.drawPath(f);p.setPen(QPen(c.darker(125),.5));p.drawLine(QPointF(0,.6),QPointF(0,6.4));p.setPen(Qt.NoPen);p.restore()
     b.skull(p)
 def astromech(b,p):
     """A barrel-shaped droid on three rollers, with a swivelling camera dome."""
+    real=b.c.parts
+    if real and real.can('wheel','torso'):
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        for x,y in ((-5.7,4.3),(0,5.25),(5.7,4.3)):
+            p.save();p.translate(x,y);p.rotate(math.degrees(b.phase));real.draw(p,'wheel');p.restore()
+        real.draw(p,'torso')
+        p.save();p.translate(b.look.v*.78,-9.3);b.skull(p);p.restore()
+        return
     p.setPen(Qt.NoPen)
     for x,y in ((-5.7,4.3),(0,5.25),(5.7,4.3)):
         p.setBrush(QColor('#25324a'))
@@ -171,7 +237,45 @@ def astromech(b,p):
     b.skull(p)
     p.restore()
 
-DRAW=dict(astromech=astromech,climber=climber,snowman=snowman,spider=spider,crab=crab,bat=bat,ghost=ghost,slime=slime,scoop=scoop,cone=cone,bud=bud)
+SPRITE_FRAMES=dict(idle=(1,),hang=(4,),climb=(12,13,12,14),drag=(4,5,4,6),
+                   air=(9,),walk=(1,2,1,3),sit=(11,))
+def sprite_frame(b):
+    """Pick the sprite for the same movement and clock as the rope and props."""
+    parts=b.c.parts
+    if parts is None:return
+    if parts.motion and getattr(b,'sprite_action',None):
+        action,progress=b.sprite_action
+        if frames:=parts.motion.get(action):
+            return frames[min(len(frames)-1,int(clamp(progress)*len(frames)))]
+    if getattr(b.s,'grab',None) is b:action,step='drag',b.s.clock*8
+    elif b.mode=='rope':
+        moving=getattr(getattr(b.s,'len',None),'moving',False)
+        action,step=('climb' if moving else 'hang'),b.s.clock*10
+    elif b.mode in ('air','drift','fly'):
+        action,step=('flight' if b.mode=='fly' and 'flight' in parts.motion else 'air'),0
+    elif b.mode=='floor' and b.running:action,step='walk',b.phase*3
+    elif b.mode=='floor' and b.low:action,step='sit',0
+    else:action,step='idle',0
+    if parts.motion:
+        if (action in ('hang','idle') or b.mode=='fly' and getattr(b,'stance','')=='ride') and (frames:=parts.motion.get('pose-'+getattr(b,'stance','stand'))):
+            return frames[int(b.s.clock*8)%len(frames)]
+        if frames:=parts.motion.get(action):
+            if action=='walk':step=b.phase*len(frames)/4.65
+            return frames[int(step)%len(frames)]
+        if idle:=parts.motion.get('idle'):return idle[0]
+    frames=SPRITE_FRAMES[action]
+    key=f'frame-{frames[int(step)%len(frames)]:02}'
+    if parts.can(key):return key
+    if parts.can('frame-01'):return 'frame-01'
+
+def sprite_character(b,p):
+    """Display the authored or imported art for the current Drift movement."""
+    if key:=sprite_frame(b):
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        b.c.parts.draw(p,key)
+    else:b.skull(p)
+
+DRAW=dict(sprite=sprite_character,astromech=astromech,climber=climber,snowman=snowman,spider=spider,crab=crab,bat=bat,ghost=ghost,slime=slime,scoop=scoop,cone=cone,bud=bud)
 # Lines
 def strand(p,path,style,color,alpha=1.,seed=0.):
     """A length of cord, ice, silk, vine, jelly and so on, readable on light and dark backgrounds."""

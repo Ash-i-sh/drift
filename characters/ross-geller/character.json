@@ -1,7 +1,7 @@
 {
   "id": "ross-geller",
   "name": "Ross Geller",
-  "version": 2,
+  "version": 3,
   "collection": "Friends",
   "role": "Paleontologist",
   "routine": "Dust off a fossil",
@@ -74,5 +74,6 @@
   },
   "prop": "fossil",
   "style": "dig",
-  "partner": "phoebe-buffay"
+  "partner": "phoebe-buffay",
+  "parts": "parts"
 }

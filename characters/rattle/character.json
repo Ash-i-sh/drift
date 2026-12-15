@@ -4,6 +4,7 @@
  "version": 1,
  "body": "climber",
  "scale": 3,
+ "parts": "parts",
  "colors": {
   "W": "#f5f1e4",
   "S": "#d8d1bb",

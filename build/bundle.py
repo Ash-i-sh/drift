@@ -8,9 +8,25 @@ def code():
     """The app's own files, with the path each gets in the package."""
     for p in sorted(Path('app').iterdir()):
         if p.suffix in ('.py','.wav','.json','.png') and not p.name.startswith('test_') or p.name=='Phosphor-license.txt':yield p.name,p
+    selection=Path('build/starter-characters.json')
+    starters=None
+    if selection.is_file():
+        starters=json.loads(selection.read_text('utf-8-sig'))
+        if (not isinstance(starters,list) or not 1<=len(starters)<=64
+            or not all(isinstance(k,str) and re.fullmatch(r'[a-z0-9-]{1,40}',k) for k in starters)
+            or len(set(starters))!=len(starters)
+            or not all((Path('characters')/k/'character.json').is_file() for k in starters)):
+            raise ValueError('List distinct, known character IDs in build/starter-characters.json.')
+        yield 'characters/starter.json',selection
+    catalog=Path('characters/library.json')
+    if catalog.is_file():yield 'characters/library.json',catalog
     for kind in ('themes','characters'):
-        for p in sorted(Path(kind).glob('*/*')):
-            if p.is_file() and p.parent.name!='packs':yield f'{kind}/{p.parent.name}/{p.name}',p
+        for p in sorted(Path(kind).glob('*/**/*')):
+            # Each pack's own files, including folders inside it such as a character's rendered parts.
+            path=p.relative_to(kind)
+            if not p.is_file() or path.parts[0] in ('packs','library'):continue
+            if kind=='characters' and starters is not None and path.parts[0] not in starters:continue
+            yield f'{kind}/{path.as_posix()}',p
 def papers():
     for n in ('NOTICE.txt','GPL-3.0-only.txt','LGPL-3.0-only.txt'):yield n,Path('build')/n
 def win():

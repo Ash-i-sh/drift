@@ -1,7 +1,7 @@
 {
   "id": "c-3po",
   "name": "C-3PO",
-  "version": 1,
+  "version": 5,
   "collection": "Star Wars",
   "role": "Protocol droid",
   "routine": "Calibrate an arm servo",
@@ -71,5 +71,6 @@
     "servo_check",
     "character_bit"
   ],
-  "partner": "r2-d2"
+  "partner": "r2-d2",
+  "parts": "parts"
 }

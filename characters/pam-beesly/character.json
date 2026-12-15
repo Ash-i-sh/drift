@@ -1,7 +1,7 @@
 {
   "id": "pam-beesly",
   "name": "Pam Beesly",
-  "version": 1,
+  "version": 3,
   "collection": "The Office",
   "role": "Receptionist and illustrator",
   "routine": "Paint a tiny landscape",
@@ -71,5 +71,6 @@
     "tiny_landscape",
     "character_bit"
   ],
-  "partner": "jim-halpert"
+  "partner": "jim-halpert",
+  "parts": "parts"
 }

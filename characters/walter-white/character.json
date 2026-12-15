@@ -1,7 +1,7 @@
 {
   "id": "walter-white",
   "name": "Walter White",
-  "version": 1,
+  "version": 3,
   "collection": "Breaking Bad",
   "role": "Chemistry teacher",
   "routine": "Make blue rock candy",
@@ -73,5 +73,6 @@
   ],
   "prop": "lab-glass",
   "style": "circuit",
-  "partner": "jesse-pinkman"
+  "partner": "jesse-pinkman",
+  "parts": "parts"
 }

@@ -1,7 +1,7 @@
 {
   "id": "iron-man",
   "name": "Iron Man",
-  "version": 2,
+  "version": 5,
   "collection": "Superheroes",
   "role": "Flight systems engineer",
   "routine": "Repulsor test",
@@ -77,5 +77,6 @@
       "..NNNN.."
     ]
   },
-  "pack": "#672331"
+  "pack": "#672331",
+  "parts": "parts"
 }

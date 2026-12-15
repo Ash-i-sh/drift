@@ -36,14 +36,50 @@ smoke() {
         export QT_QPA_PLATFORM=cocoa
         export QT_PLUGIN_PATH="$resources/python/lib/python3.12/site-packages/PySide6/Qt/plugins"
         "$python" -I -B -c '
+import json
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 sys.path.insert(0, str(Path.cwd()))
 import drift
 import updates
 from PySide6.QtWidgets import QApplication
 app = QApplication([])
 assert updates.channel()[0] == sys.argv[1]
+starter = Path("characters/starter.json")
+if starter.exists():
+    from cast import Character
+    from character_library import catalog, install, refresh
+    from packs import CAST
+
+    bundled = json.loads(starter.read_bytes())
+    assert len(bundled) == 16
+    assert {p.parent.name for p in CAST.glob("*/character.json")} == set(bundled)
+    assert all(Character(CAST / key).parts is not None for key in bundled)
+
+    local = catalog(Path("characters/library.json").read_bytes())
+    repo = updates.channel()[1]
+    live = refresh(repo)
+    assert len(local) == 56
+    assert {key for key, item in local.items() if item["collection"] == "Pixel originals"} == {
+        key + "-pixel" for key in bundled
+    }
+    refreshed = (
+        "batman", "c-3po", "chandler-bing", "darth-vader", "iron-man",
+        "princess-leia", "rachel-green", "spider-man", "yoda",
+    )
+    with TemporaryDirectory() as folder:
+        root = Path(folder)
+        for key in (*refreshed, "moko-pixel"):
+            assert live[key]["digest"] == local[key]["digest"], key
+            install(repo, live[key], root)
+            actor = Character(root / key)
+            assert actor.id == key
+            if key == "moko-pixel":
+                assert actor.parts is None and actor.collection == "Pixel originals"
+            else:
+                assert actor.version >= 3 and actor.parts.motion.get("idle"), key
+    print("Verified 16 rendered originals and downloaded and loaded 10 live optional packs")
 print("Drift", sys.argv[1], "loaded from the prepared app bundle")
     ' "$version"
     )

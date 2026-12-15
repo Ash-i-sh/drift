@@ -1,7 +1,7 @@
 {
   "id": "chandler-bing",
   "name": "Chandler Bing",
-  "version": 2,
+  "version": 5,
   "collection": "Friends",
   "role": "Office wit",
   "routine": "Try a one-liner",
@@ -72,5 +72,6 @@
   },
   "prop": "note-card",
   "style": "quip",
-  "partner": "joey-tribbiani"
+  "partner": "joey-tribbiani",
+  "parts": "parts"
 }

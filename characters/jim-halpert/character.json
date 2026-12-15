@@ -1,7 +1,7 @@
 {
   "id": "jim-halpert",
   "name": "Jim Halpert",
-  "version": 1,
+  "version": 3,
   "collection": "The Office",
   "role": "Sales representative",
   "routine": "Launch a paper plane",
@@ -71,5 +71,6 @@
     "fold_glider",
     "character_bit"
   ],
-  "partner": "dwight-schrute"
+  "partner": "dwight-schrute",
+  "parts": "parts"
 }

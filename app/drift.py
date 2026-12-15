@@ -71,6 +71,7 @@ class Hub(QObject):
         from studio import Studio,extras
         import handy
         self.o=json.loads(json.dumps({**defaults,**extras,**handy.extras}))
+        saved={}
         try:
             saved=json.loads(path.read_text())
             if saved.get('look')!=2:saved.update(style='Docked',opacity=100,look=2)
@@ -113,6 +114,8 @@ class Hub(QObject):
         from packs import Packs
         from updater import Updater
         self.packs=Packs(self);self.updater=Updater(self)
+        if 'character' not in saved and self.packs.starters:
+            self.o['character']=self.packs.starters[0]
         from cast import Cast
         self.cast=Cast(self);self.packs.changed.connect(self.cast.sync)
         self.handy=handy.Handy(self)
@@ -370,6 +373,7 @@ class Hub(QObject):
         elif k=='update':self.updater.found(v,err)
         elif k=='package':self.updater.loaded(v,err)
         elif k=='packs':self.packs.synced(v,err)
+        elif k in ('character-catalog','character-install','character-import'):self.packs.library_result(k,v,err)
         elif k=='stats' and v and self.o['system']:self.stats=v
         elif k=='sensors' and v and self.o['sensors']:
             for app,was,label,symbol in zip(v,self.sensors,('Microphone in use','Camera in use'),('Mic','Camera')):

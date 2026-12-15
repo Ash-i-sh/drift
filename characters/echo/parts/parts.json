@@ -1,0 +1,38 @@
+{
+ "note": "Rendered by build/real/echo.py. Boxes are x, y, width, height in body units; limbs hang down from their joint at 0, 0, one picture for every bend of the elbow or knee.",
+ "parts": {
+  "head": {
+   "box": [
+    -5.8961,
+    -5.9902,
+    11.7941,
+    11.5882
+   ]
+  },
+  "head-shut": {
+   "box": [
+    -5.8961,
+    -5.9902,
+    11.7941,
+    11.5882
+   ]
+  },
+  "wing": {
+   "box": [
+    0.9,
+    -6.7471,
+    15.5588,
+    11.6471
+   ]
+  },
+  "foot": {
+   "box": [
+    -1.0495,
+    -1.4232,
+    2.1176,
+    3.1765
+   ]
+  }
+ },
+ "limbs": {}
+}

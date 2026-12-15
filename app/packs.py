@@ -8,6 +8,7 @@ from art import *
 from motion import *
 from core import *
 import art,updates,re,random,hashlib,io,zipfile,shutil
+import character_library,community_sprites
 from PySide6.QtGui import QPixmap,QImageReader,QRadialGradient
 from kinds import PARTS
 from plays import TOYS
@@ -118,11 +119,26 @@ def plan(packs,year,home=''):
     one=dt.date(year,1,1);return [(one+dt.timedelta(7*w),one+dt.timedelta(7*w+6) if w<51 else dt.date(year,12,31),a) for w,a in enumerate(slots)]
 class Packs(QObject):
     changed=Event()
+    library_changed=Event()
     def __init__(self,hub):
         super().__init__(hub);self.h=hub;self.o=hub.o;self.folder=hub.path.parent/'themes';self.actors=hub.path.parent/'characters';self.cast={};self.now=self.layer=None;self.all={};self.status='';self.plans={};self.trial=None;self.trialend=0;self.hour=-1
         self.wardrobe={str(a['id']):(str(a['name']),clothes(a['outfit'])) for a in json.loads((Path(__file__).resolve().parent/'wardrobe.json').read_text('utf8'))};self.load();self.refresh(True)
+        self.library={};self.library_status='';self.library_job='';self.sprite_status=''
+        try:self.library=character_library.catalog((CAST/'library.json').read_bytes())
+        except (OSError,ValueError):pass
+        self.starters=[]
+        try:self.starters=[key for key in json.loads((CAST/'starter.json').read_bytes()) if key in self.cast]
+        except (OSError,ValueError,TypeError):pass
     def load(self):
-        self.all={};self.cast={};self.plans={}
+        self.all={};self.plans={}
+        self.load_cast()
+        for root,built in ((HERE,True),(self.folder,False)):
+            for f in sorted(root.glob('*/theme.json')) if root.is_dir() else []:
+                try:a=Pack(f.parent,built)
+                except (OSError,ValueError,KeyError,TypeError):continue
+                if a.id not in self.all or a.version>=self.all[a.id].version:self.all[a.id]=a
+    def load_cast(self):
+        self.cast={}
         from cast import Character
         for root,built in ((CAST,True),(self.actors,False)):
             for f in sorted(root.glob('*/character.json')) if root.is_dir() else []:
@@ -133,11 +149,6 @@ class Packs(QObject):
             members=self.castmates(actor)
             if not any(a.id==actor.partner for a in members):
                 actor.partner=members[0].id if members else ''
-        for root,built in ((HERE,True),(self.folder,False)):
-            for f in sorted(root.glob('*/theme.json')) if root.is_dir() else []:
-                try:a=Pack(f.parent,built)
-                except (OSError,ValueError,KeyError,TypeError):continue
-                if a.id not in self.all or a.version>=self.all[a.id].version:self.all[a.id]=a
     def castmates(self,look):
         if look.guest:
             return []
@@ -253,11 +264,61 @@ class Packs(QObject):
             if i.isVisible():i.deco.celebrate()
     # downloads
     def sync(self,repo):
-        have={k:a.version for k,a in self.all.items()};cast={k:a.version for k,a in self.cast.items()};self.h.job('packs',lambda:gather(repo,have,self.folder)+gather(repo,cast,self.actors,'characters'))
+        have={k:a.version for k,a in self.all.items()}
+        self.h.job('packs',lambda:gather(repo,have,self.folder))
     def synced(self,got,err):
         self.status='Themes could not be checked' if err else ''
         if got:self.load();self.now=None if self.now and self.now.id in got else self.now;self.refresh()
         self.changed.emit()
+    def more_characters(self):
+        return sorted((row for key,row in self.library.items()
+                       if key not in self.cast or self.cast[key].version<row['version']),
+                      key=lambda row:row['name'])
+    def refresh_library(self):
+        if self.library_job:return
+        self.library_job='character-catalog'
+        self.library_status='Checking GitHub for characters…'
+        self.library_changed.emit()
+        self.h.job(self.library_job,lambda:character_library.refresh(updates.channel()[1]))
+    def install_characters(self,keys):
+        if self.library_job:return
+        available={row['id']:row for row in self.more_characters()}
+        rows=[available[key] for key in dict.fromkeys(keys) if key in available]
+        if not rows:return
+        self.library_job='character-install'
+        names=', '.join(row['name'] for row in rows)
+        self.library_status=f'Downloading {names}…'
+        self.library_changed.emit()
+        def fetch():
+            for row in rows:
+                character_library.install(updates.channel()[1],row,self.actors)
+            return names
+        self.h.job(self.library_job,fetch)
+    def import_sprites(self,source):
+        if self.library_job:return
+        self.library_job='character-import'
+        self.sprite_status='Importing sprite artwork…'
+        self.library_changed.emit()
+        self.h.job(self.library_job,lambda:community_sprites.install(source,self.actors))
+    def library_result(self,job,value,error):
+        self.library_job=''
+        if job=='character-catalog':
+            if not error:self.library=value
+            self.library_status='Could not check GitHub. Try again.' if error else 'Character catalog updated.'
+        elif job=='character-import':
+            if error:
+                self.sprite_status=(str(error) if isinstance(error,ValueError)
+                                    else 'Could not read this sprite folder or ZIP.')
+            else:
+                self.load_cast()
+                self.changed.emit()
+                names=', '.join(value.values()) if len(value)<=3 else f'{len(value)} characters'
+                self.sprite_status=f'{names} ready under Imported sprites.'
+        else:
+            self.load_cast()
+            self.changed.emit()
+            self.library_status='A download failed. Try again to finish.' if error else f'{value} ready to use.'
+        self.library_changed.emit()
 def gather(repo,have,folder,kind='themes'):
     """Bring the local themes in line with the repository. Returns the ids that changed."""
     base=f'https://raw.githubusercontent.com/{repo}/HEAD/{kind}/'
