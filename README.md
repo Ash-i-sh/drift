@@ -6,9 +6,19 @@
 
 Everything you see here was recorded from the app itself.
 
+## Character downloads
+
+Open **Settings → Companion → Character library** to browse the packs. Drift 1.3.0 ships with 16 rendered originals and offers 40 optional downloads. The **Pixel originals** tab has a pixel version of every starter character. Download the characters you want, then choose one under **Hanging character**.
+
+Use **Import ZIP** or **Import folder** to bring in a Shimeji-ee sprite set. Drift reads its numbered PNG artwork and supplies the movement and rope physics.
+
+Nine characters have refreshed artwork and routines, including Spider-Man’s web patrol, Batman’s cape glide, and Yoda’s stone balance. Princess Leia, C-3PO, and R2-D2 can perform the Rebel Relay together.
+
+![R2-D2 rolling and projecting a map in Drift](media/r2-d2-routine.webp)
+
 ## Download
 
-Get the newest version from [Releases](../../releases/latest).
+Get [Drift 1.3.0](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.3.0) or browse [all releases](https://github.com/Vijay-Janarthanan/drift/releases).
 
 | Computer | File |
 | --- | --- |
