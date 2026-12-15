@@ -4,37 +4,37 @@
       "id": "batman",
       "name": "Batman",
       "collection": "Superheroes",
-      "version": 2,
-      "size": 631,
-      "sha256": "51f18e03eb5439242c7419291b37751087584c261d32d3adcd3846fc07319c4f",
-      "file": "library/batman-2-51f18e03eb54.zip"
+      "version": 5,
+      "size": 572383,
+      "sha256": "26543de07359635d2fafcf1569fea551b515f308f5231647bd7803d8c951a678",
+      "file": "library/batman-5-26543de07359.zip"
     },
     {
       "id": "c-3po",
       "name": "C-3PO",
       "collection": "Star Wars",
-      "version": 1,
-      "size": 651,
-      "sha256": "7310e1b95ead00967f7f1b57a769ad63ef878765b241442be911711417e18d72",
-      "file": "library/c-3po-1-7310e1b95ead.zip"
+      "version": 5,
+      "size": 540771,
+      "sha256": "9597712b1a87216a92353c25121b7b1f2405c1f7f79c4a8e51718e859f914c65",
+      "file": "library/c-3po-5-9597712b1a87.zip"
     },
     {
       "id": "chandler-bing",
       "name": "Chandler Bing",
       "collection": "Friends",
-      "version": 2,
-      "size": 662,
-      "sha256": "0bbefd8c338d0fae5b85368d80078a7d70c1b32c20c072a0a94d9774ecf49ae8",
-      "file": "library/chandler-bing-2-0bbefd8c338d.zip"
+      "version": 5,
+      "size": 464087,
+      "sha256": "8795b1a4f2f77bcb60b51c377a50e17ca330ab15969a28ff64ce248e93330904",
+      "file": "library/chandler-bing-5-8795b1a4f2f7.zip"
     },
     {
       "id": "darth-vader",
       "name": "Darth Vader",
       "collection": "Star Wars",
-      "version": 1,
-      "size": 703,
-      "sha256": "0cd073768d6a1d410c5f49f05a92341d59bd2e3e13968012e26f14132b6b249c",
-      "file": "library/darth-vader-1-0cd073768d6a.zip"
+      "version": 5,
+      "size": 571927,
+      "sha256": "74848a2c2544a635f59050ac759728b4592af00a7d081b707140e421c07bf894",
+      "file": "library/darth-vader-5-74848a2c2544.zip"
     },
     {
       "id": "doc-brown",
@@ -130,10 +130,10 @@
       "id": "iron-man",
       "name": "Iron Man",
       "collection": "Superheroes",
-      "version": 2,
-      "size": 702,
-      "sha256": "067046840372ea3a61d3ebafcc3740d97441f400026b358d2fb31a757ed4725f",
-      "file": "library/iron-man-2-067046840372.zip"
+      "version": 5,
+      "size": 550339,
+      "sha256": "079b9ea4f292e54940881e45378e45ec9bf64c71ddc4dc23a0a1ac4a4558d8cd",
+      "file": "library/iron-man-5-079b9ea4f292.zip"
     },
     {
       "id": "jesse-pinkman",
@@ -328,10 +328,10 @@
       "id": "princess-leia",
       "name": "Leia Organa",
       "collection": "Star Wars",
-      "version": 1,
-      "size": 658,
-      "sha256": "929c318213e5b616cdc9b05dc659860af16f06d325f968c453cf8936eed123c1",
-      "file": "library/princess-leia-1-929c318213e5.zip"
+      "version": 5,
+      "size": 467876,
+      "sha256": "72a4854d9d5cb46154dfdc1deb6708f8190e124360d319c234f4e2f77acfaf82",
+      "file": "library/princess-leia-5-72a4854d9d5c.zip"
     },
     {
       "id": "r2-d2",
@@ -346,10 +346,10 @@
       "id": "rachel-green",
       "name": "Rachel Green",
       "collection": "Friends",
-      "version": 2,
-      "size": 671,
-      "sha256": "5dd8caa373e7cde7b13703a87de32d6cf5d8e093c2bdb50c2e8a2719f7c00ed9",
-      "file": "library/rachel-green-2-5dd8caa373e7.zip"
+      "version": 5,
+      "size": 463699,
+      "sha256": "13addc19244735476a7f49ed22d16c33af910334d41a903412a0310a7ea27855",
+      "file": "library/rachel-green-5-13addc192447.zip"
     },
     {
       "id": "rattle",
@@ -427,10 +427,10 @@
       "id": "spider-man",
       "name": "Spider-Man",
       "collection": "Superheroes",
-      "version": 2,
-      "size": 682,
-      "sha256": "7920fea6c25390fdb6743caacfbd06d692c6da734a78364affb4b23d475b6de7",
-      "file": "library/spider-man-2-7920fea6c253.zip"
+      "version": 5,
+      "size": 518312,
+      "sha256": "331adb578e3bdbc05fe20b42a6b613d6cc94a1b1a2ec45181c9fabaa6c07a173",
+      "file": "library/spider-man-5-331adb578e3b.zip"
     },
     {
       "id": "sundae",
@@ -499,10 +499,10 @@
       "id": "yoda",
       "name": "Yoda",
       "collection": "Star Wars",
-      "version": 1,
-      "size": 662,
-      "sha256": "a5d29f823ab4f5c2e857a1aa39a7ce22c329ef2b3b8d0a497f173fd3506cda46",
-      "file": "library/yoda-1-a5d29f823ab4.zip"
+      "version": 5,
+      "size": 656357,
+      "sha256": "dae230aef04330bd65fcbb6417af58231bfa8d40bad5eb64c2dffb7fabd7d06c",
+      "file": "library/yoda-5-dae230aef043.zip"
     }
   ]
 }
