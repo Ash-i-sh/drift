@@ -13,13 +13,13 @@ Get the newest version from [Releases](../../releases/latest).
 | Computer | File |
 | --- | --- |
 | Windows 10 or 11, 64-bit | `Drift-Windows-x64.zip` |
-| Mac with Apple silicon | `Drift-Apple-Silicon.zip` (preview) |
-| Mac with Intel | `Drift-Intel.zip` (preview) |
+| Mac with Apple silicon | `Drift-Apple-Silicon.dmg` or `Drift-Apple-Silicon.zip` (unsigned previews) |
+| Mac with Intel | `Drift-Intel.dmg` or `Drift-Intel.zip` (unsigned previews) |
 | Chrome or Edge, for download progress and live video | `Drift-Browser.zip` |
 
 **Windows:** unzip the whole folder and open `Drift.exe`. Windows may show a blue notice because the app is not signed. Choose More info, then Run anyway.
 
-**Mac:** unzip, then Control-click Drift and choose Open. The Mac versions are put together on Windows. They have not been tested on a real Mac and are not signed by Apple.
+**Mac:** open the DMG and drag Drift into Applications. The Mac builds are unsigned previews and macOS may show a Gatekeeper warning. The ZIPs are still available in the release. See [installer packaging](build/INSTALLER_PACKAGING.md) for Windows MSIX and Mac DMG build instructions.
 
 ## What it does
 

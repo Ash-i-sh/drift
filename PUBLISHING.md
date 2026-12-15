@@ -47,6 +47,10 @@ No release needed. See [themes](themes/README.md) and [characters](characters/RE
 | `python build/dial_test.py` | Connecting when one of GitHub's addresses does not answer |
 | `python build/perf.py` | How evenly frames arrive on this screen |
 
+## Installers
+
+See [installer packaging](build/INSTALLER_PACKAGING.md) for the Microsoft Store MSIX and macOS DMGs. Keep the ZIP archives for portable installs and the GitHub updater.
+
 ## Signing
 
 Unsigned builds can trigger warnings. For Windows, sign the release executable with a trusted code signing identity and verify the signature before packaging it. Microsoft SmartScreen also uses reputation. For Mac, sign with Developer ID and submit the app for notarization. Publish the SHA-256 checksums alongside the downloads so users can verify they received the same files.

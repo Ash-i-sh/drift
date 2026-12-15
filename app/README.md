@@ -4,7 +4,7 @@
 
 **Windows:** unzip the whole folder and open `Drift.exe`. Keep the `runtime` folder next to it.
 
-**Mac:** unzip and open Drift.app. These versions are untested and unsigned, so macOS may ask you to Control-click and choose Open.
+**Mac:** mount the DMG and drag Drift to Applications. The ZIP is an alternate download. Both are unsigned previews.
 
 ## Everyday
 

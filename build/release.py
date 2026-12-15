@@ -13,7 +13,7 @@ def repo(name):
     if name and not re.fullmatch(r'[\w.-]+/[\w.-]+',name):raise SystemExit('Write it as owner/name')
     put(repo=name);base=f'https://github.com/{name}/releases/latest/download/' if name else 'downloads/'
     site='https://{}.github.io/{}/'.format(*name.lower().split('/')) if name else '';text=re.sub(r'(og:image" content=")[^"]*',lambda m:m[1]+site+'assets/share.jpg',PAGE.read_text('utf8'))
-    PAGE.write_text(re.sub(r'href="(?:downloads/|https://github\.com/[^"]+/releases/latest/download/)(Drift-[\w-]+\.zip)"',lambda m:f'href="{base}{m[1]}"',text),'utf8',newline='\n')
+    PAGE.write_text(re.sub(r'href="(?:downloads/|https://github\.com/[^"]+/releases/latest/download/)(Drift-[\w-]+\.(?:zip|dmg))"',lambda m:f'href="{base}{m[1]}"',text),'utf8',newline='\n')
 def check():
     """The packages hold exactly the files of this folder, and every link in the documents leads somewhere."""
     from bundle import code,papers,VERSION
