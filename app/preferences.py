@@ -214,31 +214,44 @@ class Preferences(MorePages,QWidget):
     def page_companion(self,title):
         o=self.o;n=min(6,1+o['xp']//10)
         self.page(title,f"Level {1+o['xp']//10}. {(d:=int((time.time()-o['born'])/86400)+1)} day{'s'*(d>1)} old, {o['meals']} meal{'s'*(o['meals']!=1)}. Every ten friendship points unlock a new colour and hat.")
-        index=lambda k,names:[(j,a) for j,a in enumerate(names)]
-        self.card();self.switch('Show companion','pet');self.segments('Pet','animal',animals,stack=True)
-        self.pick('Colour','fur',index('fur',furs[:n]));self.pick('Hat','hat',hats[:n],'Worn when the outfit has none.');self.pick('Scene','scene',['Plain','Christmas','Autumn','Gaming'])
-        self.scene_controls()
         self.card('Hanging character');packs=self.h.packs
         from plays import SMALL
         from cast_routines import CAST_BITS
         def current():return packs.cast.get(o['character'])
         def members(group):
             return [('', 'Choose a character…'),('None','None')]+[(a.id,a.name) for a in sorted(packs.cast.values(),key=lambda look:look.name)
-                                       if (group=='Seasonal visitors' and a.guest) or (not a.guest and a.collection==group)]
-        def explain(text=''):
+                                       if group=='All characters' or (group=='Seasonal visitors' and a.guest)
+                                       or (not a.guest and a.collection==group)]
+        def tricks(look):
+            return sorted(look.tricks,key=lambda trick:trick in SMALL) or ['wave']
+        def moment(look):
+            primary,*others=tricks(look)
+            return 'character_bit' if 'character_bit' in others else next((t for t in others if t!=primary),None)
+        def explain():
             look=current()
-            role=look.role if look and look.role else 'Hanging companion'
-            if not look:role='Choose a character'
-            status.title.setText(role)
-            status.note.setText(text or (look.routine if look and look.routine else
-                                       'Drag the idle character, drop it, or tap it for a wave.'))
+            status.title.setText((look.role or look.name) if look else 'Choose a character')
+            status.note.setText((look.routine or 'Drag the idle character, drop it, or tap it for a wave.')
+                                if look else 'Pick a character to play a routine.')
+            partner=packs.cast.get(look.partner) if look else None
+            mates=packs.castmates(look) if look else []
+            can_gather=len(mates)>=2 and any(trick not in SMALL for trick in look.tricks)
+            second=moment(look) if look else None
+            bit=CAST_BITS.get(look.id) if second=='character_bit' else None
             routine.setEnabled(look is not None)
-            visit.setEnabled(bool(look and look.partner in packs.cast))
-            can_gather=bool(look and look.partner and sum(a.collection==look.collection for a in packs.cast.values())>2)
+            surprise.setEnabled(look is not None)
+            visit.setEnabled(partner is not None)
             ensemble.setEnabled(can_gather)
-            bit=CAST_BITS.get(look.id) if look and 'character_bit' in look.tricks else None
-            extra.setEnabled(bool(bit))
+            extra.setEnabled(second is not None)
             extra.row.title.setText(bit[2] if bit else 'Character moment')
+            routine.row.note.setText('Play the character’s main routine.')
+            extra.row.note.setText('A short routine with its own prop and line.' if bit else
+                                   'Play another of this character’s tricks.' if second else
+                                   'Choose a character with more than one trick.')
+            visit.row.note.setText(f'Invite {partner.name}.' if partner else
+                                   'Choose a character with a collection partner.')
+            ensemble.row.note.setText(f'Bring in {min(len(mates),5)} more from {look.collection}.' if can_gather else
+                                      'Choose a character with a group routine in a collection of at least three.')
+            surprise.row.note.setText('Try a different trick or the current theme’s toy.')
         def choose(value):
             if not value:return
             self.set('character',value)
@@ -247,51 +260,55 @@ class Preferences(MorePages,QWidget):
             look=current()
             # Browsing a collection leaves the active character in place.
             characters.replace_choices(members(group),look.id if look else 'None')
-        def perform(scene=None):
+        def perform(button,action):
             look=current()
+            if not look:return
+            explain()
             stage=self.h.cast.stage
-            if not stage or not look:
-                explain('Use a visible top notch with Animate enabled.')
+            if not stage:
+                button.row.note.setText('Turn on Animate to play an adventure.' if not o['motion']
+                                        else 'Show a notch at the top of a display to play an adventure.')
                 return
-            if self.h.cast.scenes.window and not stage.isVisible():
-                explain('Let the conversation finish first.')
-                return
-            trick=scene or next((t for t in look.tricks if t not in SMALL),'wave')
-            if not stage.perform(trick):
-                explain('Let the current adventure finish.')
+            trick=action
+            if action=='routine':
+                trick=tricks(look)[0]
+            elif action=='moment':
+                trick=moment(look)
+            elif action=='surprise':
+                previous=stage.pending_trick or stage.lasttrick
+                choices=[t for t in tricks(look) if t!=previous]
+                adventures=[t for t in choices if t not in SMALL]
+                if stage.toy and previous!='theme':adventures.append('theme')
+                trick=random.choice(adventures or choices or tricks(look))
+            if not trick:return
+            started=stage.request_trick(trick)
+            if started:
+                button.row.note.setText('Playing on '+stage.i.name+'.')
             else:
-                guest=packs.cast.get(look.partner) if scene=='cast_visit' else None
-                describe={'cast_visit':'Visiting with '+guest.name if guest else 'A visitor is on the way',
-                          'cast_ensemble':look.collection+' are on their way',
-                          'character_bit':CAST_BITS.get(look.id,('','','Character moment'))[2]}
-                explain(describe.get(scene,look.routine or 'Playing an adventure'))
-        look=current()
-        group='Seasonal visitors' if look and look.guest else look.collection if look else 'Drift originals'
-        other=sorted({a.collection for a in packs.cast.values() if not a.guest}-{ 'Drift originals' })
-        groups=['Drift originals',*other,'Seasonal visitors']
-        collections=Choice([(a,a) for a in groups],group)
+                button.row.note.setText('Up next when the notch is free.')
+        groups=['All characters',*sorted({a.collection for a in packs.cast.values() if not a.guest})]
+        if any(a.guest for a in packs.cast.values()):groups.append('Seasonal visitors')
+        collections=Choice(groups,'All characters')
+        collections.setAccessibleName('Collection')
         collections.picked.connect(swap)
-        self.group.add('Collection',collections,'Browse character packs and pick who hangs from the notch.')
-        characters=Choice(members(group),o['character'],width=190)
+        self.group.add('Collection',collections,'Filter the character list by pack.')
+        characters=Choice(members('All characters'),o['character'],width=250)
+        characters.setAccessibleName('Character')
         characters.picked.connect(choose)
         self.group.add('Character',characters)
         status=self.group.add('Hanging companion',None,'Pick a character to see their role and routine.')
-        routine=self.button('Signature routine','Play routine',lambda:perform(),prime=True)
-        extra=self.button('Character moment','Play moment',lambda:perform('character_bit'),'A second short routine with its own prop and line.')
-        visit=self.button('Collection partner','Invite',lambda:perform('cast_visit'),'Play a short scene with another character from this pack.')
-        ensemble=self.button('Group scene','Gather the cast',lambda:perform('cast_ensemble'),'Available in collections with at least three characters.')
+        routine=self.button('Signature routine','Play routine',lambda:perform(routine,'routine'),' ',prime=True)
+        extra=self.button('Character moment','Play moment',lambda:perform(extra,'moment'),' ')
+        visit=self.button('Collection partner','Invite',lambda:perform(visit,'cast_visit'),' ')
+        ensemble=self.button('Group scene','Gather the cast',lambda:perform(ensemble,'cast_ensemble'),' ')
+        surprise=self.button('More adventures','Surprise me',lambda:perform(surprise,'surprise'),' ')
         self.switch('Collection visits','castVisits','Sometimes a partner drops by between adventures.')
-        def random_adventure():
-            stage=self.h.cast.stage
-            if not stage:
-                explain('Use a visible top notch with Animate enabled.')
-                return
-            choices=[trick for trick in stage.c.tricks if trick not in SMALL]
-            if stage.toy:choices.extend(['theme','theme'])
-            if not stage.perform(random.choice(choices or ['swing'])):
-                explain('Let the current adventure finish.')
-        self.button('More adventures','Surprise me',random_adventure,'Try another trick or the current theme’s toy.')
         explain()
+        self.scene_controls()
+        self.card('Pet')
+        self.switch('Show companion','pet');self.segments('Pet','animal',animals,stack=True)
+        self.pick('Colour','fur',list(enumerate(furs[:n])));self.pick('Hat','hat',hats[:n],'Worn when the outfit has none.');self.pick('Scene','scene',['Plain','Christmas','Autumn','Gaming'])
+        self.card('Outfit and behaviour')
         self.pick('Outfit','outfit',['With the theme','None']+[(k,n) for k,(n,_) in packs.wardrobe.items()]+[(a.id,a.name) for a in sorted(packs.all.values(),key=lambda a:a.name) if a.outfit],'For the character and the pet.',lambda v:(self.set('outfit',v),packs.refresh(True)))
         self.segments('Adventures','adventure',['Calm','Normal','Lively'],'How often something happens.',True)
         self.segments('Chill Mode','chill',['Automatic','Always','Never'],'Conversations pause. Automatic applies during a focus timer or in fullscreen apps.',True)
@@ -331,14 +348,19 @@ class Preferences(MorePages,QWidget):
         def preview():
             key=manual.choices[manual.currentIndex()][0]
             error=director.start(key)
-            info.note.setText(error or ('Playing '+SCENES[key].title+'.'))
+            play.row.note.setText(error or ('Playing '+SCENES[key].title+'.'))
+            stop_scene.row.note.setText('End the visit and bring the hanging character back.')
         manual.picked.connect(describe)
         describe(first)
-        self.button('Play the selected visit','Play scene',preview,prime=True)
+        play=self.button('Play the selected visit','Play scene',preview,'Play on the selected Visit display.',prime=True)
         def stop():
+            if not director.window:
+                stop_scene.row.note.setText('There’s no scene playing.')
+                return
             director.stop()
-            info.note.setText('Scene ended.')
-        self.button('End the current scene','Stop',stop)
+            stop_scene.row.note.setText('Scene ended.')
+            play.row.note.setText('Play on the selected Visit display.')
+        stop_scene=self.button('End the current scene','Stop',stop,'End the visit and bring the hanging character back.')
     def page_wellbeing(self,title):
         self.page(title)
         self.card('Water');self.number('Remind me every','drink',0,240,5,' min','Off');self.number('Daily glasses','goal',1,24)

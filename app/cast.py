@@ -264,7 +264,7 @@ class Stage(QWidget,Plays):
         super().__init__(None,Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.Tool|Qt.WindowDoesNotAcceptFocus|Qt.NoDropShadowWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating);self.setWindowTitle('Drift character');self.setMouseTracking(True)
         self.h=hub;self.i=island;self.c=look;self.setScreen(island.scr);g=island.scr.availableGeometry();self.setGeometry(g);self.left,self.right,self.floor=0,g.width(),g.height()-2
-        self.pivot=None;self.visitors=[];self.speech=None;self.performing=False
+        self.pivot=None;self.visitors=[];self.speech=None;self.performing=False;self.pending_trick=None
         self.guest=guest;self.marks=[];self.strings=[];self.mouse=(0.,0.);self.mousestill=0.;self.checked=0.
         self.things=[];self.shots=[];self.loose=[];self.bits=[];self.foes=[];self.dirty=QRegion();self.grab=None;self.at=self.throw=self.grab_offset=(0.,0.);self.pressed=(0,0,0);self.moved=0;self.still=0.
         self.top=not look.upright;self.hero=h=Body(self,look,look.limbs,look.unit,look.body,look.head,look.torso);self.want=look.length;self.len=Spring(12,.2);self.gx,self.gy=self.anchor();self.gx+=3;self.gvx=self.gvy=0.;self.rope=None
@@ -302,6 +302,8 @@ class Stage(QWidget,Plays):
         if self.timer.interval()!=pace:self.timer.setInterval(pace)
     def advance(self,dt):
         self.clock+=dt;self.dt=dt;h=self.hero;self.notice(dt)
+        if self.pending_trick and self.perform(self.pending_trick):
+            self.pending_trick=None
         if not self.grab or self.grab is not h:self.think()
         self.len.step(dt,'soft',.8*h.tempo)
         for _ in range(4):self.swing(dt/4)
@@ -401,14 +403,22 @@ class Stage(QWidget,Plays):
             elif small and random.random()<.34:yield from getattr(self,'do_'+random.choice(small))()
     def perform(self,trick):
         """Play one trick now."""
-        if self.hero.mode!='rope' or self.grab is self.hero or self.performing or self.foes or self.things:return False
+        if self.hero.mode!='rope' or self.grab or self.performing or self.foes or self.things:return False
         if trick not in (*self.c.tricks,'wave','swing','theme','cast_visit','cast_ensemble'):return False
         def story():
             yield from getattr(self,'do_'+trick)()
             self.next=self.clock+20
         self.begin(story())
         self.performing=True
+        self.lasttrick=trick
         return True
+    def request_trick(self,trick):
+        """Play a settings action or keep the most recent request until the stage is free."""
+        if self.isVisible() and self.perform(trick):
+            self.pending_trick=None
+            return True
+        self.pending_trick=trick
+        return False
     def do_climb(self):
         self.len.to=self.want*wish(.55,.75);yield .8
         self.hero.look.to=1;yield .7;self.len.to=self.want*wish(1.15,1.45);yield 1.;self.len.to=self.want;yield .5
@@ -637,7 +647,11 @@ class Cast:
     @property
     def look(self):return self.h.packs.cast.get(self.h.o['character'])
     def place(self):
-        h=self.h;main=h.app.primaryScreen();i=next((a for a in h.windows.values() if a.scr==main),None) or next(iter(h.windows.values()),None);return i if i and i.isVisible() and i.placement()[0]=='Top' and h.o['motion'] else None
+        if not self.h.o['motion']:
+            return None
+        primary=self.h.app.primaryScreen()
+        visible=[i for i in self.h.windows.values() if i.isVisible() and i.placement()[0]=='Top']
+        return next((i for i in visible if i.scr==primary),visible[0] if visible else None)
     def sync(self):
         h=self.h;look=self.look;i=self.place();s=self.stage;ok=bool(look and i)
         if s and (not ok or s.c is not look or s.i is not i or s.geometry()!=i.scr.availableGeometry()):self.stop_host();s=None

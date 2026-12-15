@@ -129,11 +129,21 @@ class Packs(QObject):
                 try:a=Character(f.parent,built)
                 except (OSError,ValueError,KeyError,TypeError):continue
                 if a.id not in self.cast or a.version>=self.cast[a.id].version:self.cast[a.id]=a
+        for actor in self.cast.values():
+            members=self.castmates(actor)
+            if not any(a.id==actor.partner for a in members):
+                actor.partner=members[0].id if members else ''
         for root,built in ((HERE,True),(self.folder,False)):
             for f in sorted(root.glob('*/theme.json')) if root.is_dir() else []:
                 try:a=Pack(f.parent,built)
                 except (OSError,ValueError,KeyError,TypeError):continue
                 if a.id not in self.all or a.version>=self.all[a.id].version:self.all[a.id]=a
+    def castmates(self,look):
+        if look.guest:
+            return []
+        return sorted((a for a in self.cast.values()
+                       if a.id!=look.id and a.collection==look.collection and not a.guest),
+                      key=lambda a:a.name)
     @property
     def home(self):
         """Two letters of the country whose festivals come first."""

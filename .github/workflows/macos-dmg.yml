@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Published Drift release whose Mac ZIPs should be packaged
+        description: Draft or published Drift release whose Mac ZIPs should be packaged
         required: true
         default: v1.2.0
 

@@ -271,7 +271,9 @@ class Press(Moving):
         p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);w=self.width();k=1-.05*self.springs[0].v
         p.translate(w/2,16);p.scale(k,k);p.translate(-w/2,-16)
         fill=mix(Look.accent,'#ffffff',.18*self.over) if self.prime else '#34343a' if self.over else RAISED
-        rect(p,1,0,w-2,32,11,col(fill));label(p,0,0,w,32,self.text,12,col(Look.ink() if self.prime else '#ff9c96' if self.danger else TEXT),True,True)
+        ink=Look.ink() if self.prime else '#ff9c96' if self.danger else TEXT
+        if not self.isEnabled():fill,ink=RAISED,MUTED
+        rect(p,1,0,w-2,32,11,col(fill));label(p,0,0,w,32,self.text,12,col(ink),True,True)
         self.ring(p,11);p.end()
 class Year(Moving):
     """The themes of a year as a wall of small tiles, one for each week. A frame slides to the chosen one."""
