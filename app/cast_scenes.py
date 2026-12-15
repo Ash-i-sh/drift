@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QWidget
 
 from cast import Body, Chain, Sprite, Thing
 from cast_dialogue import SpeechBubble
+from cast_sets import SceneSet
 from kinds import GRIP
 from motion import clamp, lerp, smooth
 
@@ -31,6 +32,7 @@ class Script:
     color: str
     beats: tuple[Beat, ...]
     crossover: bool = False
+    setting: str = ''
 
 
 SCENES = {
@@ -60,6 +62,31 @@ SCENES = {
             Beat('michael-scott','Take the agenda, Pam. Draw an exit in the bottom right.','pour','agenda','pass','pam-beesly'),
             Beat('pam-beesly','Right here. It leads straight to lunch.','cheer','paper-art'),
         )),
+    'coffeehouse-reunion': Script(
+        'One more coffee','Friends',('ross-geller','rachel-green','monica-geller','chandler-bing',
+           'phoebe-buffay','joey-tribbiani'),'#ffcfa8',(
+            Beat('monica-geller','Six mugs. Everybody remembers what they ordered, right?','reach'),
+            Beat('rachel-green','I remember the mug. It is the one that goes with my jacket.','pour','mug'),
+            Beat('ross-geller','You know, there is a proper way to organize a coffee order.','reach'),
+            Beat('phoebe-buffay','I organized mine into a song. The bridge is for decaf.','pour','guitar','notes'),
+            Beat('chandler-bing','Finally, a coffee order with a running time.','flail'),
+            Beat('joey-tribbiani','I ordered a slice of pizza. Is that why this took so long?','cheer','pizza'),
+        )),
+    'office-drill': Script(
+        'One very routine drill','The Office',('dwight-schrute','michael-scott','jim-halpert','pam-beesly'),'#b6d3ff',(
+            Beat('dwight-schrute','This is a drill. I have timed every possible route to the door.','punch','clipboard','drill'),
+            Beat('michael-scott','As regional manager, I volunteer to supervise from outside.','flail','agenda'),
+            Beat('jim-halpert','Pam, should I take the shortcut or finish this expense report?','pour','paper-plane','pass','pam-beesly'),
+            Beat('pam-beesly','Take the shortcut. I will file your report under emergency landing.','cheer','paper-art'),
+            Beat('dwight-schrute','Thirty-one seconds. We lose a point for paperwork in the air.','reach','clipboard'),
+        ),setting='office'),
+    'rooftop-takeout': Script(
+        'Takeout after patrol','Superheroes',('iron-man','spider-man'),'#ffae79',(
+            Beat('spider-man','A whole night of patrol and the toughest catch is dinner.','reach','case'),
+            Beat('iron-man','I have the cart. Give the wheels something to hold on to.','punch','','stabilize'),
+            Beat('spider-man','One web on the handle. Do you want the paper bag too?','reach','','web'),
+            Beat('iron-man','Definitely. It is the first mission all day that comes with fries.','cheer','case'),
+        ),setting='rooftop'),
     'rebel-relay': Script(
         'The relay is blinking','Star Wars',('r2-d2','princess-leia','c-3po'),'#8ce4ff',(
             Beat('princess-leia','R2, bring up the route. We need one quiet landing spot.','reach','holodisk','hologram'),
@@ -107,7 +134,7 @@ TARGET_POINTER = 'pointer'
 
 
 class SceneWindow(QWidget):
-    """Draws three actors only while their visit is active."""
+    """Draws a scene only while its visit is active."""
     def __init__(self, hub, island, script):
         super().__init__(None, Qt.Tool|Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|
                          Qt.WindowDoesNotAcceptFocus|Qt.WindowTransparentForInput|Qt.NoDropShadowWindowHint)
@@ -135,6 +162,7 @@ class SceneWindow(QWidget):
         self.item = None
         self.hologram = None
         self.last_effect = -1
+        self.scenery = SceneSet(script.setting) if script.setting else None
         for slug in script.actors:
             look = hub.packs.cast[slug]
             body = Body(self,look,look.limbs,look.unit,look.body,look.head,look.torso)
@@ -173,7 +201,9 @@ class SceneWindow(QWidget):
             self.next_beat()
         elif self.end_at is None and self.beat_index>=0 and self.clock-self.beat_started>=self.beat_length:
             self.next_beat()
-        span = min(342, max(65,(self.right-128)*.46))
+        count = len(self.actors)
+        available=max(65,self.right-128)
+        span=min(171*(count-1), max(available*.46,min(100*(count-1),available)))
         base_x,base_y = self.anchor()
         margin = span/2+54
         mix = clamp(base_x,margin,max(margin,self.right-margin))
@@ -183,6 +213,11 @@ class SceneWindow(QWidget):
             self.done = True
         if self.bubble:
             self.bubble.age = self.clock-self.beat_started
+            # Leave every listener's feet clear, including those on the lower tier.
+            self.bubble.clear_below=max(a.y+a.foot*a.u*a.scale.v for a in self.actors.values())+17
+            if self.scenery:
+                _,base,scale=self.scenery.location(self)
+                self.bubble.clear_below=max(self.bubble.clear_below,base+10*scale+14)
         for item in self.props:
             item.step(dt)
         self.props = [p for p in self.props if not p.gone]
@@ -192,14 +227,21 @@ class SceneWindow(QWidget):
     def advance_actor(self, n, slug, center, base_x, base_y, span):
         body,line = self.actors[slug],self.lines[slug]
         incoming = smooth((self.clock-n*.18)/.9)
-        leaving = 1. if self.end_at is None else 1-smooth((self.clock-self.end_at-(2-n)*.13)/.76)
+        count = len(self.actors)
+        edges = max(1,count-1)
+        leaving = 1. if self.end_at is None else 1-smooth((self.clock-self.end_at-.26*(count-1-n)/edges)/.76)
         appear = incoming*leaving
-        seat = n-1
-        target_x = center+seat*span/2
-        target_y = min(base_y+151+17*(abs(seat)),self.floor-119)
+        seat = n-edges/2
+        target_x = center+seat*span/edges
+        tier = 40*(n%2) if count>4 and span/edges<84 else 0
+        target_y = min(base_y+151+17*abs(seat)+tier,self.floor-100)
+        if self.scenery:
+            dx,dy = self.scenery.actor_offset(self,n)
+            target_x += dx
+            target_y += dy
         anchor = (base_x+seat*28,base_y)
         speaking = self.beat_index>=0 and self.end_at is None and self.script.beats[self.beat_index].actor==slug
-        body.scale.to = appear
+        body.scale.to = appear*(1.17 if self.scenery and count<=4 else 1)
         body.x = lerp(anchor[0],target_x,appear)+math.sin(self.clock*3+n)*2.4*appear
         hover=3.5 if body.c.gravity<.7 else 1.5/body.c.damping
         body.y = lerp(base_y+12,target_y,appear)+math.sin(self.clock*(8 if speaking else 2.4)+n)*(2 if speaking else hover)
@@ -207,10 +249,10 @@ class SceneWindow(QWidget):
             body.phase += self.dt*(4 if appear<.99 else .5)
         if speaking:
             listener = self.script.beats[self.beat_index].receiver
-            other = self.actors[listener] if listener else self.actors[self.script.actors[(n+1)%3]]
+            other = self.actors[listener] if listener else self.actors[self.script.actors[(n+1)%count]]
             body.face = 1 if other.x>body.x else -1
         else:
-            actor = self.script.beats[self.beat_index].actor if self.beat_index>=0 and self.end_at is None else self.script.actors[1]
+            actor = self.script.beats[self.beat_index].actor if self.beat_index>=0 and self.end_at is None else self.script.actors[count//2]
             body.face = 1 if body.x<self.actors[actor].x else -1
         body.look.to = .7 if speaking else .15
         body.outfit = self.h.packs.outfit
@@ -240,7 +282,10 @@ class SceneWindow(QWidget):
         beat = self.script.beats[self.beat_index]
         body = self.actors[beat.actor]
         for member in self.actors.values():
-            member.stand(beat.pose if member is body else 'drift')
+            pose=beat.pose if member is body else 'drift'
+            if member is body and beat.prop and member.c.parts and 'collectible' in member.c.parts.motion:
+                pose='reach'
+            member.stand(pose)
         if beat.receiver:
             self.actors[beat.receiver].stand('reach')
         self.bubble = SpeechBubble(body,beat.line,self.script.color,self.right,self.floor)
@@ -300,6 +345,8 @@ class SceneWindow(QWidget):
 
     def redraw(self):
         region = QRegion()
+        if self.scenery:
+            region += self.scenery.bounds(self).toAlignedRect()
         for slug,body in self.actors.items():
             region += body.rect().toAlignedRect()
             region += self.lines[slug].rect().toAlignedRect()
@@ -317,6 +364,8 @@ class SceneWindow(QWidget):
 
     def paint_scene(self, painter):
         painter.setRenderHint(QPainter.Antialiasing)
+        if self.scenery:
+            self.scenery.paint(painter,self)
         for slug,body in self.actors.items():
             if body.scale.v>.035:
                 self.lines[slug].draw(painter)
@@ -369,9 +418,15 @@ class SceneDirector:
             return primary
         return next((i for i in windows.values() if self.eligible(i)),None)
 
+    def available(self):
+        packs=self.h.packs
+        known=packs.cast.keys() | packs.library.keys()
+        return {k:s for k,s in SCENES.items() if set(s.actors)<=known}
+
     def choose(self):
         preferred = self.h.o['scenePack']
-        if preferred in SCENES:
+        scenes=self.available()
+        if preferred in scenes:
             return preferred
         theme = self.h.packs.now
         if preferred=='Match the theme' and theme and theme.id in SCENE_THEMES:
@@ -379,11 +434,13 @@ class SceneDirector:
         if preferred==SCENE_POOL_CLASSIC:
             keys=['blue-candy','breakfast']
         elif preferred==SCENE_POOL_CROSSOVERS:
-            keys=[key for key,scene in SCENES.items() if scene.crossover]
+            keys=[key for key,scene in scenes.items() if scene.crossover]
         elif preferred==SCENE_POOL_ALL:
-            keys=list(SCENES)
+            keys=list(scenes)
         else:
-            keys=[key for key,scene in SCENES.items() if not scene.crossover]
+            keys=[key for key,scene in scenes.items() if not scene.crossover]
+        keys=[k for k in keys if k in scenes] or list(scenes)
+        if not keys:return None
         previous=keys.index(self.last) if self.last in keys else -1
         return keys[(previous+1)%len(keys)]
 
@@ -401,6 +458,7 @@ class SceneDirector:
         if automatic and (island.panel or island.hud or island.inside or h.live.source or h.idle>180):
             return 'Waiting for a quiet moment on that display.'
         key = key if key in SCENES else self.choose()
+        if key is None:return 'No visits are available yet.'
         script = SCENES[key]
         if not all(slug in h.packs.cast for slug in script.actors):
             return 'This scene needs its character pack.'

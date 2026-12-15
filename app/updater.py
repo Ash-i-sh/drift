@@ -32,6 +32,10 @@ class Updater(QObject):
     def tick(self,now):
         o=self.o
         if not self.repo or now<self.start:return
+        packs=self.h.packs
+        if o['themeSync'] and not getattr(packs,'catalogue_checked',False):
+            # Once a session: check the character catalogue, which then replaces outdated downloads.
+            packs.catalogue_checked=True;packs.refresh_library()
         if now-o['checkedAt']>=hours.get(o['checkEvery'],24)*3600 or o['checkedAt']>now+60:
             if o['themeSync'] or not self.managed and o['updates']!='Off':self.check()
         if self.release and self.state=='found' and now>self.later and not self.card and o['updates']=='Ask me':self.offer()

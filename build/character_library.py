@@ -1,4 +1,4 @@
-"""Build the downloadable character catalog from Drift's own data and art."""
+"""Build the downloadable character catalog from Drift's own data and art, with a picture of each look."""
 import hashlib
 import io
 import json
@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0,'app')
-from character_library import ID, allowed, MAX_FILES, MAX_UNPACKED, MAX_ZIP
+from character_library import ID, allowed, FORMAT, MAX_FILES, MAX_UNPACKED, MAX_ZIP
 
 
 def read_actor(folder):
@@ -18,7 +18,7 @@ def read_actor(folder):
     return actor
 
 
-def write_pack(library, actor, files):
+def write_pack(library, actor, files, starters):
     key,version=actor['id'],actor['version']
     if len(files)>MAX_FILES or sum(len(data) for _,data in files)>MAX_UNPACKED:
         raise ValueError(f'{key}: character artwork exceeds the download limit')
@@ -36,43 +36,51 @@ def write_pack(library, actor, files):
     sha=hashlib.sha256(payload).hexdigest()
     filename=f'{key}-{version}-{sha[:12]}.zip'
     (library/filename).write_bytes(payload)
-    return dict(id=key,name=actor['name'],collection=actor.get('collection','Drift originals'),
+    return dict(id=key,name=actor['name'],collection=actor.get('collection','Seasonal visitors' if actor.get('guest') and actor['id'] not in starters else 'Drift originals'),
                 version=version,size=len(payload),sha256=sha,file='library/'+filename)
 
 
-def build(root,originals=None):
+def pictures(root, key, source):
+    """Name each catalogue picture of a character by its checksum and describe it for catalogue.json."""
+    shots={}
+    for look in ('pixel','real'):
+        picture=source/f'{key}-{look}.webp'
+        if not picture.is_file():continue
+        data=picture.read_bytes()
+        sha=hashlib.sha256(data).hexdigest()
+        name=f'previews/{key}-{look}-{sha[:12]}.webp'
+        target=root/'library'/name
+        target.parent.mkdir(exist_ok=True)
+        if not target.is_file():target.write_bytes(data)
+        shots[look]=dict(file='library/'+name,size=len(data),sha256=sha)
+    return shots
+
+
+def build(root,previews=Path('build/previews')):
     library=root/'library'
     library.mkdir(exist_ok=True)
-    actors={folder.name:read_actor(folder) for folder in sorted(root.iterdir())
-            if (folder/'character.json').is_file()}
     rows=[]
-    for key,actor in actors.items():
-        folder=root/key
+    starters=set(json.loads(Path('build/starter-characters.json').read_bytes()))
+    expected=starters|set(json.loads(Path("build/miniatures.json").read_bytes()))
+    for folder in sorted(root.iterdir()):
+        if not (folder/'character.json').is_file():continue
+        if folder.name not in expected:continue
+        actor=read_actor(folder)
         files=[('character.json',(folder/'character.json').read_bytes())]
         if actor.get('parts')=='parts':
             files.extend((file.relative_to(folder).as_posix(),file.read_bytes())
                          for file in sorted((folder/'parts').iterdir()) if file.is_file())
-        rows.append(write_pack(library,actor,files))
-    for key in originals or ():
-        actor=actors.get(key)
-        if not actor or actor.get('parts')!='parts':
-            raise ValueError(f'{key}: a pixel alternate needs an original with rendered parts')
-        pixel=dict(actor,id=key+'-pixel',collection='Pixel originals')
-        if pixel['id'] in actors or not ID.fullmatch(pixel['id']):
-            raise ValueError(f"{pixel['id']}: invalid or occupied variant ID")
-        pixel.pop('parts')
-        pixel.pop('partner',None)
-        # The seasonal theme points to the original ID. A downloaded sprite is selectable at any time.
-        pixel['guest']=False
-        manifest=(json.dumps(pixel,indent=2,ensure_ascii=False)+'\n').encode('utf-8')
-        rows.append(write_pack(library,pixel,[('character.json',manifest)]))
+        row=write_pack(library,actor,files,starters)
+        row['look']='real' if actor.get('parts')=='parts' else 'pixel'
+        row['previews']=pictures(root,actor['id'],previews)
+        if 'real' not in row['previews']:raise ValueError(f"Rebuild catalogue previews for {folder.name}")
+        rows.append(row)
+    if expected!={r["id"] for r in rows}:raise ValueError("Missing characters")
     rows.sort(key=lambda row:row['id'])
-    (root/'library.json').write_text(json.dumps({'characters':rows},indent=2)+'\n',
+    (root/'catalogue.json').write_text(json.dumps({'format':FORMAT,'characters':rows},indent=2)+'\n',
                                      encoding='utf-8',newline='\n')
     return rows
 
 
 if __name__=='__main__':
-    starter=Path('build/starter-characters.json')
-    originals=json.loads(starter.read_bytes()) if starter.is_file() else ()
-    print('Packed',len(build(Path('characters'),originals)),'downloadable characters')
+    print('Packed',len(build(Path('characters'))),'downloadable characters. Run build/catalogue_previews.py first for their pictures.')

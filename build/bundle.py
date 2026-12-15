@@ -18,14 +18,22 @@ def code():
             or not all((Path('characters')/k/'character.json').is_file() for k in starters)):
             raise ValueError('List distinct, known character IDs in build/starter-characters.json.')
         yield 'characters/starter.json',selection
-    catalog=Path('characters/library.json')
-    if catalog.is_file():yield 'characters/library.json',catalog
+    catalog=Path('characters/catalogue.json')
+    if catalog.is_file():
+        yield 'characters/catalogue.json',catalog
+        # The catalogue pictures ship with the app, so the Characters page shows every card offline.
+        for row in json.loads(catalog.read_text('utf-8-sig')).get('characters',[]):
+            for shot in (row.get('previews') or {}).values():
+                picture=Path('characters')/shot['file']
+                if picture.is_file():yield f"characters/{shot['file']}",picture
     for kind in ('themes','characters'):
         for p in sorted(Path(kind).glob('*/**/*')):
             # Each pack's own files, including folders inside it such as a character's rendered parts.
             path=p.relative_to(kind)
             if not p.is_file() or path.parts[0] in ('packs','library'):continue
             if kind=='characters' and starters is not None and path.parts[0] not in starters:continue
+            # Originals ship as pixel art; their realistic look is a download.
+            if kind=='characters' and len(path.parts)>2 and path.parts[1]=='parts':continue
             yield f'{kind}/{path.as_posix()}',p
 def papers():
     for n in ('NOTICE.txt','GPL-3.0-only.txt','LGPL-3.0-only.txt'):yield n,Path('build')/n

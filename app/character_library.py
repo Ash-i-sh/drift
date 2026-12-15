@@ -15,6 +15,10 @@ ID = re.compile(r'[a-z0-9-]{1,40}')
 MAX_ZIP = 20_000_000
 MAX_FILES = 164
 MAX_UNPACKED = 36_000_000
+MAX_PICTURE = 400_000
+LOOKS = ('pixel', 'real')
+# Catalogues before the Characters page (Drift 1.3.0) have no format and list pixel originals as separate rows.
+FORMAT = 2
 
 
 def catalog(data):
@@ -22,6 +26,8 @@ def catalog(data):
     document = json.loads(data)
     if not isinstance(document,dict) or not isinstance(document.get('characters'),list):
         raise ValueError('Invalid character catalog.')
+    if type(document.get('format')) is not int or document['format'] < FORMAT:
+        raise ValueError('The character catalogue is from an older Drift.')
     for row in document['characters'][:200]:
         if not isinstance(row,dict):
             continue
@@ -38,8 +44,58 @@ def catalog(data):
             continue
         out[key] = dict(id=key, name=str(row.get('name') or key)[:40],
                         collection=str(row.get('collection') or 'Drift originals')[:40],
-                        version=version, size=size, digest=digest, file=file)
+                        version=version, size=size, digest=digest, file=file,
+                        look='real' if row.get('look')=='real' else 'pixel',
+                        previews=pictures(key, row.get('previews')))
     return out
+
+
+def pictures(key, shots):
+    """The catalogue pictures of a row, one per look. Any malformed entry drops them all."""
+    out = {}
+    if not isinstance(shots, dict):
+        return out
+    for look, shot in shots.items():
+        if look not in LOOKS or not isinstance(shot, dict):
+            return {}
+        file, size, digest = shot.get('file'), shot.get('size'), shot.get('sha256')
+        if (not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)
+                or type(size) is not int or not 0 < size <= MAX_PICTURE
+                or file != f'library/previews/{key}-{look}-{digest[:12]}.webp'):
+            return {}
+        out[look] = dict(file=file, size=size, digest=digest)
+    return out
+
+
+def preview(repo, row, look, bundled, cache, online=True):
+    """The verified bytes of a catalogue picture: from the app, else the cache, else GitHub. None when it cannot be had.
+    With online off only the app and the cache are read, so it is safe on the window's thread."""
+    shot = row.get('previews', {}).get(look)
+    if not shot:
+        return None
+    good = lambda data: data is not None and len(data) == shot['size'] and hashlib.sha256(data).hexdigest() == shot['digest']
+    for folder in (bundled, cache):
+        try:
+            data = (Path(folder) / shot['file']).read_bytes()
+        except OSError:
+            continue
+        if good(data):
+            return data
+    if not online:
+        return None
+    try:
+        data = updates.fetch(address(repo) + shot['file'], shot['size'])
+    except Exception:
+        return None
+    if not good(data):
+        return None
+    try:
+        target = Path(cache) / shot['file']
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    except OSError:
+        pass
+    return data
 
 
 def address(repo):
@@ -49,13 +105,24 @@ def address(repo):
 
 
 def refresh(repo):
-    return catalog(updates.fetch(address(repo) + 'library.json', 400_000))
+    return catalog(updates.fetch(address(repo) + 'catalogue.json', 400_000))
 
 
 def allowed(filename):
     return (filename in {'character.json', 'parts/parts.json'} or
             re.fullmatch(r'parts/[a-z0-9-]{1,40}\.png', filename) and
             Path(filename).stem not in {'con','aux','prn','nul',*(f'com{i}' for i in range(1,10)),*(f'lpt{i}' for i in range(1,10))})
+
+
+def remove(root, key):
+    """Delete a downloaded character folder. Only a real folder directly inside the library is touched."""
+    if not ID.fullmatch(key):
+        return False
+    folder = Path(root) / key
+    if not folder.is_dir() or folder.is_symlink() or folder.resolve().parent != Path(root).resolve():
+        return False
+    shutil.rmtree(folder)
+    return True
 
 
 def install(repo, row, root):

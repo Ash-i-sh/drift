@@ -11,7 +11,7 @@ from plays import Plays,TRICKS,SMALL
 from cast_routines import PROPS,JOB_STYLES
 import random,re,time,acts,real
 from PySide6.QtCore import QTimer,QRect,QPoint
-from PySide6.QtGui import QRegion,QCursor
+from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
 G=1900.                       # gravity, pixels per second squared
 wish=lambda a,b:random.uniform(a,b)
@@ -21,6 +21,8 @@ poses=dict(
  hang=(150,168,18,-8,64,-30,-64,30),cling=(150,168,18,-8,13,-17,-13,17),stand=(16,30,-16,4,9,-3,-9,-5),crouch=(60,92,-42,10,72,-42,-28,-88),air=(128,152,-128,-150,48,-34,-26,-74),
  reach=(176,180,-18,6,16,-18,-12,-22),punch=(92,90,-46,48,52,8,-48,-66),wind=(-70,28,60,96,44,-16,-34,-60),cheer=(150,178,-150,-178,14,-4,-14,-8),
  flail=(120,60,-95,-150,60,-10,-60,-30),drift=(62,96,-54,-84,24,-12,-30,-48),up=(172,178,-172,-178,16,-18,-12,-22),sneak=(96,104,88,98,30,-30,-20,-50),pour=(84,70,-20,10,10,-4,-10,-8),ride=(100,96,-100,-96,44,-30,-40,-74))
+poses['invert']=(22,45,-35,-57,11,2,-31,-3)
+
 class Chain:
     """Verlet rope. Pinned at the top, and at the bottom while somebody holds it."""
     def __init__(self,a,b,length,style,color):
@@ -76,6 +78,7 @@ class Character:
             # Rendered pictures for each body part. If any is missing or broken, the pixel drawing stays.
             try:self.parts=real.Parts(folder/d['parts'])
             except (OSError,ValueError,KeyError,TypeError):self.parts=None
+        self.rendered=self.parts
         self.collection=str(d.get('collection') or 'Drift originals')[:40]
         self.role=str(d.get('role') or '')[:65]
         self.routine=str(d.get('routine') or '')[:70]
@@ -143,7 +146,8 @@ class Body:
             return parts.point(sprite_frame(self),name)
     def hand(self,n=0):
         if n==0 and (hand:=self.art_point('carry')):
-            return self.spot(*hand)
+            point=self.picture_transform().map(QPointF(*hand))
+            return point.x(),point.y()
         a,b=(math.radians(self.joints[2*n+k].v) for k in (0,1))
         if self.kind=='astromech':return self.spot(4.9,-4.7)
         if self.kind=='snowman':return self.spot(4.5+7.5*math.sin(a),-9+7.5*math.cos(a))
@@ -192,12 +196,27 @@ class Body:
         self.look.step(dt,'settle');self.scale.step(dt,'pop');self.open.step(dt,'soft');self.shy.step(dt,'settle');self.blink=max(0,self.blink-dt);self.dazed=max(0,self.dazed-dt)
         if not self.blink and random.random()<dt/3.3:self.blink=.14
     def rect(self):r=30*self.u*max(.4,self.scale.v);return QRectF(self.x-r,self.y-r,2*r,2*r)
+    def picture_transform(self):
+        """Map sprite coordinates through the current squash, rotation and scale."""
+        transform=QTransform()
+        squash=clamp(self.squash.v*.5,-.3,.34)
+        unit=self.u*self.scale.v
+        transform.translate(self.x,self.y-self.hop*15)
+        if self.mode=='floor' and math.cos(math.radians(self.turn.v))>.5:
+            foot=self.foot*unit
+            transform.translate(0,foot)
+            transform.scale(1+squash,1-squash)
+            transform.translate(0,-foot)
+        else:
+            transform.scale(1-squash*.5,1+squash*.5)
+        transform.rotate(self.turn.v+self.tilt.v)
+        transform.scale(unit*self.face,unit)
+        return transform
     def draw(self,p):
         if self.scale.v<=.02 or self.hidden:return
-        p.save();p.setRenderHint(QPainter.Antialiasing);sq=clamp(self.squash.v*.5,-.3,.34);foot=self.foot*self.u*self.scale.v;p.translate(self.x,self.y-self.hop*15)
-        if self.mode=='floor' and math.cos(math.radians(self.turn.v))>.5:p.translate(0,foot);p.scale(1+sq,1-sq);p.translate(0,-foot)
-        else:p.scale(1-sq*.5,1+sq*.5)
-        p.rotate(self.turn.v+self.tilt.v);p.scale(self.u*self.face*self.scale.v,self.u*self.scale.v);p.setPen(Qt.NoPen)
+        p.save();p.setRenderHint(QPainter.Antialiasing)
+        p.setWorldTransform(self.picture_transform(),True)
+        p.setPen(Qt.NoPen)
         draw=sprite_character if not self.foe and self.c.parts and self.c.parts.motion.get('idle') else DRAW[self.kind]
         draw(self,p)
         if self.wrap>0:self.bound(p)
@@ -316,6 +335,12 @@ class Stage(QWidget,Plays):
     def rest(self):return ('hang' if self.hero.limbs.get('tail') or self.c.body!='climber' else 'cling') if self.top else 'drift' if self.c.body=='climber' else 'stand'
     def grip(self):
         """Where the body holds the rope: the tail when upside down, a hand otherwise, the hat for a snowman."""
+        if self.hero.stance=='invert':
+            hero=self.hero
+            hands=hero.art_point('grip') or (-2,-8)
+            ankle=hero.art_point('ankle') or (.8,hero.foot-.5)
+            roll=smooth((hero.turn.v-30)/122)
+            return tuple(lerp(a,b,roll) for a,b in zip(hands,ankle))
         if grip:=self.hero.art_point('grip'):return grip
         if self.c.body in GRIP:return GRIP[self.c.body]
         if not self.top:return -2,-8
@@ -386,7 +411,16 @@ class Stage(QWidget,Plays):
         drag=math.exp(-dt*.75*self.c.damping);self.gvx=(self.gvx+fx*dt)*drag;self.gvy=(self.gvy+fy*dt)*drag;self.gx+=self.gvx*dt;self.gy+=self.gvy*dt
     def hang(self):
         """Place the body at the end of the rope, turned along it."""
-        h=self.hero;ax,ay=self.rope_anchor();h.tilt.snap(clamp(math.degrees(math.atan2(ax-self.gx,max(8,self.gy-ay)))*.8,-70,70));h.x=h.y=0.;x,y=h.spot(*self.grip());h.x,h.y=self.gx-x,self.gy-y
+        h=self.hero;ax,ay=self.rope_anchor()
+        tilt_limit=24 if h.stance=='invert' else 70
+        h.tilt.snap(clamp(math.degrees(math.atan2(ax-self.gx,max(8,self.gy-ay)))*.8,-tilt_limit,tilt_limit))
+        h.x=h.y=0.
+        if h.stance=='invert' or h.art_point('grip') is not None:
+            point=h.picture_transform().map(QPointF(*self.grip()))
+            x,y=point.x(),point.y()
+        else:
+            x,y=h.spot(*self.grip())
+        h.x,h.y=self.gx-x,self.gy-y
     # Stories. Each yields seconds to wait, or a condition to wait for.
     def think(self):
         if self.clock<self.until or self.cond and not self.cond() and self.clock<self.limit:return
@@ -465,6 +499,20 @@ class Stage(QWidget,Plays):
         for _ in range(4):self.gvx+=math.copysign(150*self.c.swing_force,self.gvx or wish(-1,1));yield .38
     def do_wave(self):
         h=self.hero
+        if h.c.parts and 'greeting' in h.c.parts.motion:
+            for fraction in (0.,.25,.5,.75):
+                h.sprite_action=('greeting',fraction)
+                yield .23
+            self.idle()
+            yield .3
+            return
+        if h.c.parts and 'collectible' in h.c.parts.motion:
+            # Single-grip sheets keep both feet and the supporting fist intact.
+            self.gvx+=h.face*94
+            yield .39
+            self.gvx-=h.face*65
+            yield .55
+            return
         for _ in range(3):h.joints[0].to=150.;h.joints[1].to=168.;yield .17;h.joints[0].to=114.;h.joints[1].to=98.;yield .17
         self.idle();yield .3
     def do_grab(self):

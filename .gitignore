@@ -5,3 +5,4 @@ website/downloads/
 __pycache__/
 *.pyc
 DriftData/
+build/previews/

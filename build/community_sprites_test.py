@@ -10,6 +10,7 @@ from PySide6.QtGui import QColor,QImage,QPainter
 from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'app'))
+sys.path.insert(1,str(Path(__file__).resolve().parent))
 import community_sprites
 from cast import Character
 from kinds import sprite_character
@@ -109,7 +110,8 @@ class ImportTest(unittest.TestCase):
         from unittest.mock import patch
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
-        from controls import Press,Choice
+        from controls import Press
+        from catalogue import CharacterCard
         from film import Film
 
         sample=self.archive([('img/Cloud Cat/shime1.png',self.red),
@@ -132,8 +134,9 @@ class ImportTest(unittest.TestCase):
         self.assertTrue(hub.packs.sprite_status.endswith('ready under Imported sprites.'),
                         hub.packs.sprite_status)
         actor=next(a for a in hub.packs.cast.values() if a.collection=='Imported sprites')
-        picker=next(w for w in panel.findChildren(Choice) if w.accessibleName()=='Character')
-        picker.setCurrentIndex(next(i for i,(key,_) in enumerate(picker.choices) if key==actor.id))
+        cards={card.accessibleName():card for card in panel.findChildren(CharacterCard)}
+        self.assertEqual(cards[actor.name].entry['collection'],'Imported sprites')
+        hub.packs.use(actor.id)
         self.assertEqual(hub.o['character'],actor.id)
         self.assertIsNotNone(hub.cast.stage)
         self.assertEqual(hub.cast.stage.c.id,actor.id)

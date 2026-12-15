@@ -8,6 +8,7 @@ from motion import clamp, smooth
 class SpeechBubble:
     def __init__(self, actor, text, accent, width, height):
         self.actor = actor
+        self.clear_below = 0.
         self.name = actor.c.name.split()[0]
         self.text = text
         self.accent = accent
@@ -23,7 +24,7 @@ class SpeechBubble:
 
     def box(self):
         x = clamp(self.actor.x-self.width/2,10,max(10,self.screen_width-self.width-10))
-        y = min(self.actor.y+40,max(16,self.screen_height-self.height-16))
+        y = min(max(self.actor.y+40,self.clear_below),max(16,self.screen_height-self.height-16))
         return QRectF(x,y,self.width,self.height)
 
     def dirty(self):

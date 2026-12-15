@@ -1,6 +1,6 @@
 from art import *
 from core import *
-import native,calendar,panels
+import native,calendar,panels,clips
 from motion import *
 from PySide6.QtCore import QTimer,QPoint,QMimeData,QUrl,QEvent,QRect
 from PySide6.QtGui import QCursor,QDrag,QDesktopServices,QRadialGradient
@@ -549,6 +549,10 @@ class Island(Overlay):
             _,n,choice=k.split(':');s=next((a for a in h.relay.items if a.id==int(n)),None)
             if s and choice!='peek':h.relay.answer(s,choice)
             return
+        if k.startswith('alert:'):
+            j=int(k[6:])
+            if j<len(h.feed):e=h.feed[j];native.show_app(e[1],e[3] if len(e)>3 else '')
+            return
         if h.handy.action(self,k,x) or h.studio.action(self,k,x):return
         if k=='Displays':h.settings('Displays')
         elif k=='Pet settings':h.settings('Companion')
@@ -595,7 +599,7 @@ class Island(Overlay):
         elif k.startswith('remove:') and k[7:] in h.files:h.files.remove(k[7:])
         elif k=='Clear history':h.clips.clear()
         elif k.startswith('copy:') and int(k[5:])<len(h.clips):
-            QApplication.clipboard().setText(h.clips[int(k[5:])][0]);self.card('Copied',seconds=1)
+            clips.put(h.clips[int(k[5:])]);self.card('Copied',seconds=1)
         elif k.startswith('pin:') and int(k[4:])<len(h.clips):
             item=h.clips[int(k[4:])];item[2]=not item[2]
             h.clips.sort(key=lambda i:not i[2])
@@ -1024,7 +1028,7 @@ class Island(Overlay):
         if v in ('Home','Media','Lyrics'):
             if not o['media']:off('Media controls are off',96);return
             cover(22,56,122);hit('Find cover' if s.picture() is None and not o['covers'] and not song.get('local') else 'Source',22,56,122,122)
-            flow(164,54,246,28,song['title'] or 'Untitled',19,fg,True)
+            flow(164,54,246,28,song['title'] or song.get('app') or 'Untitled',19,fg,True)
             txt(164,81,246,20,song.get('artist') or 'System media',13,mut)
             if song.get('playing'):wave(420,71,tint)
             liked=song['title']+' · '+song.get('artist','') in o['favorites']
@@ -1132,11 +1136,15 @@ class Island(Overlay):
                 else:
                     ib(key('done' if task else 'pin'),36,y,('Done' if row[2] else 'Todo') if task else 'Pin',19 if task else 17,acc if row[2] else mut,n=14)
                     tile(key('copy' if clip else 'edit'),54,y-16,332,33,False,r=10)
-                    due=task and row[1]
-                    txt(62,y-15,252 if due else 314,30,row[0],13,mut if task and row[2] else fg)
+                    due=task and row[1];pic=clip and clips.picture(row)
+                    if pic:
+                        t=row[3].thumb;box=QRectF(62,y-12,40,24);cw,ch=min(t.width(),t.height()*5/3),min(t.height(),t.width()*.6)
+                        p.save();frame=QPainterPath();frame.addRoundedRect(box,5,5);p.setClipPath(frame,Qt.IntersectClip)
+                        p.drawImage(box,t,QRectF((t.width()-cw)/2,(t.height()-ch)/2,cw,ch));p.restore()
+                    txt(112 if pic else 62,y-15,264 if pic else 252 if due else 314,30,row[0],13,mut if task and row[2] else fg)
                     if due:right(318,y-15,60,30,clocktext(o,dt.datetime.fromtimestamp(row[1]),False),12,acc,True)
-                    for a,(act,ic) in enumerate(([('focus','Timer'),('edit','Edit')] if task else [('copy','Copy'),('note','Notes') if clip else ('edit','Edit')])+[('remove','Close')]):
-                        ib(key(act),402+a*30,y,ic,15,mut,n=13)
+                    for a,act in enumerate(([('focus','Timer'),('edit','Edit')] if task else [('copy','Copy'),None if pic else ('note','Notes') if clip else ('edit','Edit')])+[('remove','Close')]):
+                        if act:ib(key(act[0]),402+a*30,y,act[1],15,mut,n=13)
                 if j<len(shown)-1:rect(p,24,y+18,452,1,0,col(fg,.06))
             if self.pages>1:
                 n=min(9,self.pages)
@@ -1211,8 +1219,8 @@ class Island(Overlay):
             if h.feed:btn('Clear alerts',410,53,66,28,'Clear')
             else:
                 badge(w/2-23,96,46,'Alerts');txt(22,154,456,24,h.alert[0],15,fg,True,True);txt(22,177,456,20,h.alert[1],12,mut,False,True)
-            for j,(stamp,app,text) in enumerate(h.feed[:4]):
-                y=106+j*37;txt(24,y-15,110,30,app,12,fg,True);txt(142,y-15,274,30,text,12,mut);right(420,y-15,56,30,clocktext(o,dt.datetime.fromtimestamp(stamp),False),11,mut)
+            for j,(stamp,app,text,*_) in enumerate(h.feed[:4]):
+                y=106+j*37;hit(f'alert:{j}',22,y-17,456,34);txt(24,y-15,110,30,app,12,fg,True);txt(142,y-15,274,30,text,12,mut);right(420,y-15,56,30,clocktext(o,dt.datetime.fromtimestamp(stamp),False),11,mut)
                 if j<min(4,len(h.feed))-1:rect(p,24,y+18,452,1,0,col(fg,.06))
             return
         if v=='Calendar':

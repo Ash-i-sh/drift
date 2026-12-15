@@ -70,10 +70,11 @@ def connect(on=True,path=None):
 
 class Signal:
     count=0
-    def __init__(self,kind,source,title,body='',project='',code='',seconds=9,pid=0,session=''):
+    def __init__(self,kind,source,title,body='',project='',code='',seconds=9,pid=0,session='',app=None):
         Signal.count+=1;self.id=Signal.count
         self.kind,self.source,self.title,self.body,self.project,self.code=kind,source,title,body,project,code
-        self.pid,self.session=pid,session
+        # app is set only for notifications from other apps: the id Windows gives the sender, '' when unknown.
+        self.pid,self.session,self.app=pid,session,app
         self.born=time.time();self.expire=self.born+seconds if seconds else 0
         self.socket=None;self.reply=None;self.buttons=();self.act=self.gone=self.progress=None;self.icon=''
 class Relay(QObject):
@@ -160,7 +161,9 @@ class Relay(QObject):
         if s.socket and choice in ('allow','deny'):
             s.socket.write((json.dumps({'decision':choice})+'\n').encode());s.socket.flush();s.socket.disconnectFromServer();s.socket=None
         elif s.act and s.act(choice):return
-        elif choice=='open' and not s.act:native.focus(s.pid,s.source)
+        elif choice=='open' and not s.act:
+            if s.app is not None:native.show_app(s.source,s.app)
+            else:native.focus(s.pid,s.source)
         self.drop(s)
     def tick(self,now,held):
         for s in self.items[:]:

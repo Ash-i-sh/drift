@@ -132,6 +132,9 @@ class Plays(CharacterRoutines):
         yield from getattr(self,'toy_'+t['do'])(t);yield from self.finish();self.extra={}
     def do_catch(self):yield from self.toy_catch(self.toy if self.toy and self.toy['do']=='catch' else dict(item=self.c.treat if self.c.treat in ART or self.h.packs.now and self.c.treat in self.h.packs.now.art else 'leaf',count=3));yield from self.finish()
     def do_dance(self):
+        if self.c.parts and 'collectible' in self.c.parts.motion:
+            yield from self.miniature_moment()
+            return
         yield from self.toy_dance(dict(count=8));yield from self.finish()
     def do_laser(self):
         """A red dot runs along the window tops. It has to be caught."""

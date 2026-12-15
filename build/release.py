@@ -43,10 +43,12 @@ def build():
     for t in ('app/test_core.py','app/test_meet.py','app/test_handy.py','build/downloads_test.py','build/phone_test.py','build/handy_test.py','build/drag_test.py','build/companion_test.py','build/update_test.py','build/sync_test.py','build/dial_test.py','build/alerts.py'):
         print('Testing',t);subprocess.run([sys.executable,t],check=True)
     subprocess.run([sys.executable,'build/themes.py'],check=True,stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable,'build/catalogue_previews.py'],check=True)
     subprocess.run([sys.executable,'build/character_library.py'],check=True)
     subprocess.run([sys.executable,'build/character_library_test.py'],check=True)
     if Path('build/starter-characters.json').is_file():
-        subprocess.run([sys.executable,'build/download_tabs_test.py'],check=True)
+        subprocess.run([sys.executable,'build/catalogue_test.py'],check=True)
+        subprocess.run([sys.executable,'build/catalogue_page_test.py'],check=True)
     subprocess.run([sys.executable,'build/bundle.py'],check=True)
     if not check():raise SystemExit(1)
     to=Path('website/downloads');to.mkdir(exist_ok=True)

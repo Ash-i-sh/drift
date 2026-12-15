@@ -1,0 +1,136 @@
+"""Drive the Characters page: chips filter the grid, a card click downloads and uses, the look switch works."""
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+sys.path[:0]=['app','build']
+from PySide6.QtCore import Qt,QPoint
+from PySide6.QtGui import QFont,QFontDatabase,QFontMetricsF,QImage
+from PySide6.QtTest import QTest
+import catalogue
+import character_library
+import packs
+from controls import Choice,Press
+from film import Film,app,finish
+
+source=Path('characters').resolve()
+rows=character_library.catalog((source/'catalogue.json').read_bytes())
+starters=json.loads(Path('build/starter-characters.json').read_bytes())
+for name in ('segoeui.ttf','seguisb.ttf','segoeuib.ttf'):
+    QFontDatabase.addApplicationFont('C:/Windows/Fonts/'+name)
+app.setFont(QFont('Segoe UI',10))
+
+with TemporaryDirectory() as temp:
+    root=Path(temp)/'app';root.mkdir()
+    for key in starters:
+        shutil.copytree(source/key,root/key,ignore=shutil.ignore_patterns('parts'))
+    shutil.copy2(source/'catalogue.json',root/'catalogue.json')
+    shutil.copytree(source/'library'/'previews',root/'library'/'previews')
+    (root/'starter.json').write_text(json.dumps(starters),encoding='utf-8')
+    packs.CAST=root
+    prefix=character_library.address('Vijay-Janarthanan/drift')
+    requests=[]
+    def local(url,limit):
+        name=url.removeprefix(prefix);requests.append(name)
+        data=(source/name).read_bytes();assert len(data)<=limit;return data
+    character_library.updates.fetch=local
+    film=Film(season='Off',themeSync=False,updates='Off',claude=False)
+    h=film.h
+    def wait_idle():
+        for _ in range(3000):
+            if not h.packs.library_job and not h.packs.queue:return
+            QTest.qWait(20)
+        raise AssertionError(('still busy',h.packs.library_status,h.packs.queue))
+    h.settings('Characters')
+    pref=h.pref
+    pref.resize(980,720)
+    QTest.qWait(80)
+    def click(widget,pos=None):
+        """Scroll the widget into view first: test clicks land on whatever is under that spot in the window."""
+        pref.stack.currentWidget().ensureWidgetVisible(widget,0,0);QTest.qWait(40)
+        pos=pos or widget.rect().center()
+        assert pref.childAt(widget.mapTo(pref,pos)) is widget,(widget.accessibleName(),pref.childAt(widget.mapTo(pref,pos)))
+        QTest.mouseClick(widget,Qt.LeftButton,pos=pos);QTest.qWait(20)
+    cards={card.accessibleName():card for card in pref.findChildren(catalogue.CharacterCard)}
+    assert len(cards)==len(rows),sorted(set(row['name'] for row in rows.values())-set(cards))
+    chips={chip.accessibleName():chip for chip in pref.findChildren(catalogue.Chip)}
+    names=list(chips)
+    assert names[:2]==['All','Drift originals'] and 'Star Wars' in chips,names
+    assert 'catalogue.json' in requests
+    # Messages sit above the grid, where a failed download can be seen.
+    assert pref.catalogue_note.y()<pref.catalogue_flow.parentWidget().y()
+    # Names fit their card; an original shows what its realistic look costs.
+    for card in cards.values():
+        assert QFontMetricsF(card.name_font()).horizontalAdvance(card.accessibleName())<=card.W-24,card.accessibleName()
+    assert cards['Moko'].caption()==f"Realistic {rows['moko']['size']/1e6:.1f} MB",cards['Moko'].caption()
+
+    # A chip filters the grid.
+    click(chips['Star Wars'])
+    shown=[card for card in cards.values() if card.isVisibleTo(pref)]
+    assert shown and all(card.entry['collection']=='Star Wars' for card in shown),[c.accessibleName() for c in shown]
+    click(chips['All'])
+    assert all(card.isVisibleTo(pref) for card in cards.values())
+
+    if shot:=os.environ.get('DRIFT_CATALOGUE_SCREENSHOT'):
+        pref.stack.currentWidget().verticalScrollBar().setValue(0)
+        QTest.qWait(90)
+        assert pref.grab().save(shot.replace('.png','-fresh.png'))
+    # Clicking a card that is not on the PC downloads it and makes it the companion.
+    batman=cards['Batman']
+    assert batman.entry['state']=='download' and batman.caption().endswith('MB')
+    click(batman,QPoint(75,70))
+    wait_idle()
+    assert h.o['character']=='batman',(h.o['character'],h.packs.library_status)
+    assert batman.entry['state']=='ready' and batman.caption()=='In use'
+
+    # An original switches to its realistic look, downloading it first.
+    moko=cards['Moko']
+    assert moko.entry['looks']==('pixel','real') and moko.entry['look']=='pixel',moko.entry
+    click(moko,moko.segment('real').center().toPoint())
+    wait_idle()
+    assert h.o['character']=='moko' and h.packs.cast['moko'].parts is not None
+    assert moko.entry['state']=='ready' and moko.entry['look']=='real' and moko.caption()=='In use'
+    click(moko,moko.segment('pixel').center().toPoint())
+    assert h.packs.cast['moko'].parts is None and moko.entry['look']=='pixel'
+
+    # Removing the download from the card menu.
+    assert 'Remove download' in moko.actions()
+    moko.remove()
+    assert not (h.packs.actors/'moko').exists() and cards['Moko'].entry['have']==frozenset({'pixel'})
+
+    QTest.qWait(60)
+    if shot:=os.environ.get('DRIFT_CATALOGUE_SCREENSHOT'):
+        pref.stack.currentWidget().verticalScrollBar().setValue(0)
+        QTest.qWait(30)
+        assert pref.grab().save(shot)
+        pref.stack.currentWidget().ensureWidgetVisible(cards['Moko'],0,40);QTest.qWait(30)
+        assert pref.grab().save(shot.replace('.png','-originals.png'))
+
+    # A broken picture still draws something.
+    spare=catalogue.CharacterCard()
+    spare.setEntry(dict(cards['Leia Organa'].entry),QImage.fromData(b'not a picture'))
+    image=spare.grab().toImage()
+    assert image.pixelColor(75,75).alpha()>0 and not spare.failed
+    spare.setEntry(dict(cards['Leia Organa'].entry),None)
+    spare.grab()
+    assert not spare.failed and not any(card.failed for card in cards.values())
+
+    # Companion points to the Characters page instead of its own pickers.
+    h.settings('Companion')
+    panel=h.pref
+    assert not any(c.accessibleName() in ('Downloadable character','Character','Collection') for c in panel.findChildren(Choice))
+    browse=next(b for b in panel.findChildren(Press) if b.text=='Browse characters')
+    browse.clicked.emit()
+    assert panel.nav.at==next(j for j,(k,_) in enumerate(panel.nav.pages) if k=='Characters')
+    # Hiding the character updates the cards at once.
+    in_use=next(c for c in panel.findChildren(catalogue.CharacterCard) if c.entry['in_use'])
+    next(b for b in panel.findChildren(Press) if b.text=='Hide').clicked.emit()
+    assert h.o['character']=='None' and not in_use.entry['in_use']
+    # No text points to the old Character library.
+    assert 'Character library' not in Path('app/preferences.py').read_text('utf-8')
+    film.close()
+print('Characters page filters by collection, downloads on click, switches looks and removes downloads.')
+finish()

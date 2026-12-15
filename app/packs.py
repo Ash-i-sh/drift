@@ -124,11 +124,21 @@ class Packs(QObject):
         super().__init__(hub);self.h=hub;self.o=hub.o;self.folder=hub.path.parent/'themes';self.actors=hub.path.parent/'characters';self.cast={};self.now=self.layer=None;self.all={};self.status='';self.plans={};self.trial=None;self.trialend=0;self.hour=-1
         self.wardrobe={str(a['id']):(str(a['name']),clothes(a['outfit'])) for a in json.loads((Path(__file__).resolve().parent/'wardrobe.json').read_text('utf8'))};self.load();self.refresh(True)
         self.library={};self.library_status='';self.library_job='';self.sprite_status=''
-        try:self.library=character_library.catalog((CAST/'library.json').read_bytes())
+        # Downloads wait their turn; the last character picked is the one put on when its download lands.
+        self.queue=[];self.urgent=set();self.installing=None;self.wanted=None;self.catalogue_checked=False
+        try:self.library=character_library.catalog((CAST/'catalogue.json').read_bytes())
         except (OSError,ValueError):pass
         self.starters=[]
         try:self.starters=[key for key in json.loads((CAST/'starter.json').read_bytes()) if key in self.cast]
         except (OSError,ValueError,TypeError):pass
+        self.migrate_pixel_variants()
+        self.restore=self.upgrade_pick()
+    def upgrade_pick(self):
+        """Drift 1.3.0 had the originals built in as realistic. Someone upgrading from it gets that look back."""
+        key=self.o.get('character')
+        if self.o.get('version')!='1.3.0' or key not in self.starters:return None
+        if (self.o.get('looks') or {}).get(key)=='pixel' or self.library.get(key,{}).get('look')!='real':return None
+        return key
     def load(self):
         self.all={};self.plans={}
         self.load_cast()
@@ -149,6 +159,23 @@ class Packs(QObject):
             members=self.castmates(actor)
             if not any(a.id==actor.partner for a in members):
                 actor.partner=members[0].id if members else ''
+        self.apply_looks()
+    def apply_looks(self):
+        """Each character wears its chosen look: realistic when downloaded, unless Pixel was picked."""
+        looks=self.o.get('looks') or {}
+        for actor in self.cast.values():
+            actor.parts=None if looks.get(actor.id)=='pixel' else actor.rendered
+    def migrate_pixel_variants(self):
+        """Fold the 1.3.0 pixel alternates (moko-pixel and so on) into their original's Pixel look."""
+        changed=False;root=self.actors.resolve()
+        for key in self.starters or [a for a in self.cast if (CAST/a).is_dir()]:
+            folder=self.actors/(key+'-pixel')
+            if folder.is_dir() and not folder.is_symlink() and folder.resolve().parent==root:
+                shutil.rmtree(folder,ignore_errors=True);changed=True
+            if self.o['character']==key+'-pixel':
+                self.o['character']=key;self.o['looks']={**(self.o.get('looks') or {}),key:'pixel'};changed=True
+        if changed:
+            self.load_cast();self.h.save()
     def castmates(self,look):
         if look.guest:
             return []
@@ -280,20 +307,85 @@ class Packs(QObject):
         self.library_status='Checking GitHub for characters…'
         self.library_changed.emit()
         self.h.job(self.library_job,lambda:character_library.refresh(updates.channel()[1]))
-    def install_characters(self,keys):
-        if self.library_job:return
-        available={row['id']:row for row in self.more_characters()}
-        rows=[available[key] for key in dict.fromkeys(keys) if key in available]
-        if not rows:return
-        self.library_job='character-install'
-        names=', '.join(row['name'] for row in rows)
-        self.library_status=f'Downloading {names}…'
+    def entries(self):
+        """One catalogue entry per character: built in, downloaded, imported or offered for download."""
+        out=[];looks=self.o.get('looks') or {}
+        for key in set(self.cast)|set(self.library):
+            row,actor=self.library.get(key),self.cast.get(key)
+            builtin=(CAST/key/'character.json').is_file()
+            if row:kinds=('pixel','real') if row['look']=='real' and builtin else (row['look'],)
+            else:kinds=('real',) if actor.rendered else ('pixel',)
+            have=set()
+            if actor is not None:
+                if actor.rendered is not None:have.add('real')
+                if builtin or actor.rendered is None:have.add('pixel')
+            # The chosen look when it is on the PC, else the best look on the PC, else what a download brings.
+            look=looks.get(key) if looks.get(key) in have else 'real' if 'real' in have else next((k for k in kinds if k in have),kinds[-1])
+            if look not in kinds:look=kinds[-1]
+            outdated=bool(row and actor is not None and (self.actors/key/'character.json').is_file() and actor.version<row['version'])
+            state=('working' if key==self.installing or key in self.queue else 'update' if outdated
+                   else 'ready' if look in have else 'download')
+            collection=row['collection'] if row else 'Seasonal visitors' if actor.guest else actor.collection
+            out.append(dict(id=key,name=actor.name if actor else row['name'],collection=collection,looks=kinds,
+                            have=frozenset(have),look=look,size=row['size'] if row and row['look']=='real' else 0,
+                            state=state,in_use=self.o['character']==key,row=row))
+        return sorted(out,key=lambda entry:entry['name'].lower())
+    def use(self,key,look=None):
+        """Make a character the companion in a look, downloading it first when needed."""
+        entry=next((e for e in self.entries() if e['id']==key),None)
+        if entry is None:return
+        if look not in entry['looks']:look=entry['look']
+        if look in entry['have']:
+            self.wanted=None;self.wear(key,look)
+            if entry['state']=='update':self.install_characters([key],True)
+            return
+        self.wanted=(key,look);self.install_characters([key],True)
+    def wear(self,key,look):
+        actor=self.cast.get(key)
+        if actor is None:return
+        looks={k:v for k,v in (self.o.get('looks') or {}).items() if k!=key}
+        # Pixel is remembered for any original with a realistic look, even one still downloading.
+        if look=='pixel' and (actor.rendered is not None or self.library.get(key,{}).get('look')=='real'):looks[key]='pixel'
+        self.o['looks']=looks;self.apply_looks()
+        self.h.change('character',key)
         self.library_changed.emit()
-        def fetch():
-            for row in rows:
-                character_library.install(updates.channel()[1],row,self.actors)
-            return names
-        self.h.job(self.library_job,fetch)
+    def install_characters(self,keys,first=False):
+        """Queue downloads; a copy that is already current is left alone. A pick by hand goes first."""
+        for key in dict.fromkeys(keys):
+            row=self.library.get(key);actor=self.cast.get(key)
+            if not row or key==self.installing or key in self.queue and not first:continue
+            current=(actor is not None and (self.actors/key/'character.json').is_file() and actor.version>=row['version']
+                     and (row['look']!='real' or actor.rendered is not None))
+            if current and key not in self.queue:continue
+            if not first:self.queue.append(key);continue
+            # Picks by hand keep their click order, ahead of background updates.
+            if key in self.queue:self.queue.remove(key)
+            self.queue.insert(sum(1 for k in self.queue if k in self.urgent),key);self.urgent.add(key)
+        self.library_changed.emit()
+        self.next_install()
+    def next_install(self):
+        if self.library_job or not self.queue:return
+        key=self.queue.pop(0);self.urgent.discard(key);row=self.library[key];self.installing=key
+        self.library_job='character-install';self.library_status=f'Downloading {row["name"]}…'
+        self.library_changed.emit()
+        self.h.job(self.library_job,lambda:character_library.install(updates.channel()[1],row,self.actors))
+    def remove_download(self,key):
+        """Delete a downloaded copy. An original keeps its pixel look; anyone else hands over to Moko."""
+        if key==self.installing or key in self.queue:return
+        if not character_library.remove(self.actors,key):return
+        self.o['looks']={k:v for k,v in (self.o.get('looks') or {}).items() if k!=key}
+        self.load_cast()
+        # Only the character in use needs a stand-in; an empty notch stays empty.
+        if self.o['character']==key and key not in self.cast:
+            self.o['character']='moko' if 'moko' in self.cast else next(iter(self.starters or self.cast),'None')
+        self.h.change('character',self.o['character'])
+        self.changed.emit();self.library_changed.emit()
+    def update_outdated(self):
+        """Replace downloads older than the catalogue, such as the pixel film characters of 1.2."""
+        keys=[key for key,row in sorted(self.library.items())
+              if key in self.cast and (self.actors/key/'character.json').is_file() and self.cast[key].version<row['version']]
+        self.install_characters(keys)
+        return keys
     def import_sprites(self,source):
         if self.library_job:return
         self.library_job='character-import'
@@ -304,7 +396,18 @@ class Packs(QObject):
         self.library_job=''
         if job=='character-catalog':
             if not error:self.library=value
-            self.library_status='Could not check GitHub. Try again.' if error else 'Character catalog updated.'
+            # A failed check may run again on the next visit to the Characters page.
+            if error:self.catalogue_checked=False
+            self.library_status=('Could not reach GitHub. Showing the characters Drift already knows.' if error
+                                 else 'Character catalogue updated.')
+            if not error:
+                # Downloads older than the catalogue, such as the pixel film characters of 1.2, are replaced.
+                self.update_outdated()
+                key,self.restore=getattr(self,'restore',None),None
+                actor=self.cast.get(key)
+                if (actor is not None and actor.rendered is None and self.o['character']==key
+                        and (self.o.get('looks') or {}).get(key)!='pixel'):
+                    self.use(key,'real')
         elif job=='character-import':
             if error:
                 self.sprite_status=(str(error) if isinstance(error,ValueError)
@@ -315,9 +418,17 @@ class Packs(QObject):
                 names=', '.join(value.values()) if len(value)<=3 else f'{len(value)} characters'
                 self.sprite_status=f'{names} ready under Imported sprites.'
         else:
+            key,self.installing=self.installing,None
             self.load_cast()
             self.changed.emit()
-            self.library_status='A download failed. Try again to finish.' if error else f'{value} ready to use.'
+            name=self.library.get(key,{}).get('name',key)
+            pick,self.wanted=(self.wanted,None) if self.wanted and self.wanted[0]==key else (None,self.wanted)
+            if error:self.library_status=f'Could not download {name}. Check the connection and try again.'
+            else:
+                self.library_status=f'{name} is ready.'
+                if pick:self.wear(*pick)
+        # Downloads picked while another job ran start now.
+        self.next_install()
         self.library_changed.emit()
 def gather(repo,have,folder,kind='themes'):
     """Bring the local themes in line with the repository. Returns the ids that changed."""

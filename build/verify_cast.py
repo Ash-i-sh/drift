@@ -71,11 +71,7 @@ hub.settings('Companion')
 from controls import Choice, Press
 panel=hub.pref
 find=lambda text:next(x for x in panel.findChildren(Choice) if any(value==text for value,_ in x.choices))
-chooser=find('Friends')
-chooser.setCurrentIndex(next(j for j,a in enumerate(chooser.choices) if a[0]=='Friends'))
-assert hub.o['character']=='None'
-selector=find('monica-geller')
-selector.setCurrentIndex(next(j for j,a in enumerate(selector.choices) if a[0]=='monica-geller'))
+hub.packs.use('monica-geller')
 assert hub.o['character']=='monica-geller'
 stage=hub.cast.stage
 assert stage is not None

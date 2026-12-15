@@ -257,6 +257,18 @@ def sprite_frame(b):
     elif b.mode=='floor' and b.low:action,step='sit',0
     else:action,step='idle',0
     if parts.motion:
+        if 'collectible' in parts.motion:
+            # Grounded figures use their own planted feet. A raised fist is
+            # reserved for the rope, including when it is being winched.
+            stance=getattr(b,'stance','stand')
+            if action=='idle':
+                if stance=='crouch' and 'pose-crouch' in parts.motion:
+                    return parts.motion['pose-crouch'][0]
+                if stance in ('reach','pour','punch') and 'ground-offer' in parts.motion:
+                    return parts.motion['ground-offer'][0]
+                return parts.motion['idle'][0]
+            if action=='climb' and stance in ('reach','pour','punch'):
+                action='hang'
         if (action in ('hang','idle') or b.mode=='fly' and getattr(b,'stance','')=='ride') and (frames:=parts.motion.get('pose-'+getattr(b,'stance','stand'))):
             return frames[int(b.s.clock*8)%len(frames)]
         if frames:=parts.motion.get(action):

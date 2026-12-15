@@ -1,7 +1,7 @@
 {
   "id": "joey-tribbiani",
   "name": "Joey Tribbiani",
-  "version": 3,
+  "version": 4,
   "collection": "Friends",
   "role": "Actor",
   "routine": "Rehearse with a slice",
@@ -37,7 +37,7 @@
   "physics": {
     "gravity": 1.17,
     "tension": 1.05,
-    "damping": 1.0,
+    "damping": 1,
     "bounce": 0.15
   },
   "tricks": [

@@ -1,6 +1,6 @@
 """Activity models and on-demand integrations for Drift."""
 from core import *
-import re,subprocess,ctypes
+import re,subprocess,ctypes,clips
 from PySide6.QtCore import Qt,QPoint,QUrl,QTimer,QFileInfo
 from PySide6.QtGui import QCursor,QDesktopServices,QPixmap,QIcon,QColor
 from PySide6.QtWidgets import (QApplication,QDialog,QLabel,QLineEdit,QPlainTextEdit,QDialogButtonBox,QVBoxLayout,
@@ -330,8 +330,8 @@ class Studio:
             row=rows[j]
             if action=='done':row[2]=not row[2];self.h.act('cheer' if row[2] else 'tasks',2.5)
             if action=='edit':self.entry(group,j)
-            if action=='copy':QApplication.clipboard().setText(row[0])
-            if action=='note':self.entry('Notes',source=row[0])
+            if action=='copy':clips.put(row) if group=='Clipboard' else QApplication.clipboard().setText(row[0])
+            if action=='note' and not clips.picture(row):self.entry('Notes',source=row[0])
             if action=='pin':row[2]=not row[2];rows.sort(key=lambda r:not r[2])
             if action=='remove':rows.pop(j)
             if action=='focus':self.focusTask=row[0];i.showpanel('Timer')

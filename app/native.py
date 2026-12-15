@@ -1,6 +1,24 @@
 from core import *
-import ctypes as c, subprocess, os
+import ctypes as c, subprocess, os, re
 from ctypes import wintypes as w
+def owner_of(app,name,procs):
+    """Which process shows the app behind a notification, from (pid, program path) pairs of processes with a window.
+    A Store app runs from its own package folder; a desktop app is found by its program, or by a word of its id or name."""
+    app=(app or '').lower();family=app.split('!')[0] if '!' in app else ''
+    words={t for t in re.split(r'[^a-z0-9]+',app+' '+(name or '').lower()) if len(t)>2}
+    def score(path):
+        parts=[q.lower() for q in re.split(r'[\\/]',path)];exe=parts[-1];stem=exe.removesuffix('.exe')
+        if stem=='explorer':return 0
+        if '_' in family:
+            pkg,pub=family.rsplit('_',1)
+            return 3 if any(q.startswith(pkg+'_') and q.endswith('_'+pub) for q in parts[:-1]) else 0
+        if exe.endswith('.exe') and exe in app:return 2
+        return 1 if stem in words else 0
+    best=max(procs,key=lambda q:score(q[1]),default=None)
+    return best[0] if best and score(best[1]) else None
+def start(target):
+    """Open a shell target such as shell:AppsFolder\\<app id>. Explorer is run directly, so no shell reads it."""
+    if WIN:subprocess.Popen(['explorer.exe',target],close_fds=True)
 if WIN:
     u=c.windll.user32
     u.GetForegroundWindow.restype=w.HWND
@@ -37,14 +55,35 @@ if WIN:
                     seen.append((r.left,r.top,r.right,r.bottom))
             return True
         u.EnumWindows(visit,0);return out
+    u.GetClipboardOwner.restype=w.HWND;u.GetClipboardData.restype=w.HANDLE
+    k32=c.windll.kernel32;k32.GlobalLock.argtypes=k32.GlobalUnlock.argtypes=k32.GlobalSize.argtypes=[w.HANDLE]
+    k32.GlobalLock.restype=c.c_void_p;k32.GlobalSize.restype=c.c_size_t
+    def has_format(name):return bool(u.IsClipboardFormatAvailable(u.RegisterClipboardFormatW(name)))
+    def clip_marker(name):
+        """The number an app stored under a clipboard marker, or None when it cannot be read."""
+        for _ in range(3):
+            if u.OpenClipboard(None):break
+            time.sleep(.01)
+        else:return None
+        try:
+            h=u.GetClipboardData(u.RegisterClipboardFormatW(name));p=k32.GlobalLock(h) if h else None
+            try:return c.c_uint32.from_address(p).value if p and k32.GlobalSize(h)>=4 else None
+            finally:
+                if p:k32.GlobalUnlock(h)
+        finally:u.CloseClipboard()
     def private_clip():
-        formats=['ExcludeClipboardContentFromMonitorProcessing','Clipboard Viewer Ignore','Password','CanIncludeInClipboardHistory']
-        if any(u.IsClipboardFormatAvailable(u.RegisterClipboardFormatW(k)) for k in formats):return True
-        pid=w.DWORD()
-        u.GetClipboardOwner.restype=w.HWND
-        u.GetWindowThreadProcessId(w.HWND(u.GetClipboardOwner()),c.byref(pid))
-        try:return any(x in psutil.Process(pid.value).name().lower() for x in ('keepass','bitwarden','1password','dashlane','lastpass'))
-        except psutil.Error:return False
+        if any(map(has_format,('ExcludeClipboardContentFromMonitorProcessing','Clipboard Viewer Ignore','Password'))):return True
+        # Apps answer 1 (keep it in the history) or 0 (leave it out) here. Only a 0, or an answer that cannot be read, keeps the copy out.
+        if has_format('CanIncludeInClipboardHistory') and clip_marker('CanIncludeInClipboardHistory')!=1:return True
+        return any(x in clip_source().lower() for x in ('keepass','bitwarden','1password','dashlane','lastpass'))
+    def clip_source():
+        """Name of the program that put the current item on the clipboard, or nothing."""
+        pid=w.DWORD();u.GetWindowThreadProcessId(w.HWND(u.GetClipboardOwner()),c.byref(pid))
+        try:return psutil.Process(pid.value).name() if pid.value else ''
+        except psutil.Error:return ''
+    def clip_seq():
+        """A number that changes whenever anything is copied."""
+        return u.GetClipboardSequenceNumber()
     def volume(delta):
         from pycaw.pycaw import AudioUtilities
         endpoint=AudioUtilities.GetSpeakers().EndpointVolume
@@ -62,6 +101,17 @@ if WIN:
     manager=None
     artkey=None
     artwork=None
+    def worth(s):
+        """Whether a player has anything to show: it is playing, or holds a track. Apps left open with nothing loaded still sign up an empty one."""
+        try:
+            if int(s.get_playback_info().playback_status)==4:return True
+            p=s.try_get_media_properties_async().get();return bool(p.title or p.artist)
+        except Exception:return False
+    def app_name(aumid):
+        """A readable name for the app behind a player: Spotify for Spotify.exe, ZuneMusic for a Store app."""
+        n=(aumid or '').split('!')[-1].split('\\')[-1]
+        if n.lower().endswith('.exe'):n=n[:-4]
+        return n.split('.')[-1]
     def media(action=None,value=0):
         global manager,artkey,artwork,sources
         import winrt.windows.media, winrt.windows.foundation, winrt.windows.storage.streams
@@ -70,9 +120,12 @@ if WIN:
             if manager is None:manager=Manager.request_async().get()
             session=manager.get_current_session()
             if hasattr(manager,'get_sessions'):
-                pool=list(manager.get_sessions())
+                # Only players with something in them, the playing ones first.
+                pool=sorted((a for a in manager.get_sessions() if worth(a)),key=lambda a:int(a.get_playback_info().playback_status)!=4)
                 sources=list(dict.fromkeys(a.source_app_user_model_id for a in pool))
+                if session is not None and session.source_app_user_model_id not in sources:session=pool[0] if pool else None
                 if preferred:session=next((a for a in pool if a.source_app_user_model_id==preferred),session)
+            elif session is not None and not worth(session):session=None
         except Exception:
             manager=None
             if not action:raise
@@ -104,7 +157,7 @@ if WIN:
                         reader.close()
                     stream.close()
                 except Exception:pass
-        return dict(title=p.title,artist=p.artist,art=artwork,playing=int(state.playback_status)==4,
+        return dict(title=p.title,artist=p.artist,art=artwork,playing=int(state.playback_status)==4,app=app_name(session.source_app_user_model_id),
                     pos=tl.position.total_seconds(),duration=tl.end_time.total_seconds(),seek=state.controls.is_playback_position_enabled)
     def listen():
         from winrt.windows.ui.notifications.management import UserNotificationListener
@@ -120,7 +173,7 @@ if WIN:
             binding=n.notification.visual.get_binding('ToastGeneric')
             if binding:
                 lines=[t.text for t in binding.get_text_elements()]
-                return (n.creation_time.timestamp(),n.app_info.display_info.display_name,'  '.join(lines),(lines or [''])[0],'  '.join(lines[1:]))
+                return (n.creation_time.timestamp(),n.app_info.display_info.display_name,'  '.join(lines),(lines or [''])[0],'  '.join(lines[1:]),n.app_info.app_user_model_id)
     def sensors():
         """Apps using the microphone and camera right now, from the same record Windows Settings shows."""
         import winreg as r
@@ -155,8 +208,8 @@ if WIN:
                 msg=w.MSG.from_address(int(message))
                 if msg.message==0x312 and msg.wParam==self.id:self.fn();return True,0
             return False,0
-    def focus(pid,source=''):
-        """Bring the window that owns this process to the front, walking up from the hook's parent."""
+    def windows():
+        """The first visible, titled, unowned window of each process."""
         wins={}
         @c.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
         def visit(hwnd,_):
@@ -164,6 +217,26 @@ if WIN:
                 owner=w.DWORD();u.GetWindowThreadProcessId(w.HWND(hwnd),c.byref(owner));wins.setdefault(owner.value,hwnd)
             return True
         u.GetWindow.restype=w.HWND;u.EnumWindows(visit,0)
+        return wins
+    def show_app(name,app=''):
+        """Bring the app behind a notification forward, or start it from its Start menu entry when none of its windows is open."""
+        app=app or ''
+        if len(app)>300 or any(ord(ch)<32 for ch in app):return False
+        wins=windows();procs=[]
+        for pid in wins:
+            if pid==os.getpid():continue
+            try:procs.append((pid,psutil.Process(pid).exe()))
+            except psutil.Error:pass
+        pid=owner_of(app,name,procs)
+        if pid:
+            h=w.HWND(wins[pid])
+            if u.IsIconic(h):u.ShowWindow(h,9)
+            if u.SetForegroundWindow(h):return True
+        if not app:return False
+        start('shell:AppsFolder\\'+app);return True
+    def focus(pid,source=''):
+        """Bring the window that owns this process to the front, walking up from the hook's parent."""
+        wins=windows()
         chain=[]
         try:
             p=psutil.Process(pid) if pid else None
@@ -232,6 +305,10 @@ else:
     def private_clip():
         items=AppKit.NSPasteboard.generalPasteboard().types()
         return any('concealed' in t or 'transient' in t or 'AutoGenerated' in t for t in items)
+    def clip_source():
+        app=AppKit.NSWorkspace.sharedWorkspace().frontmostApplication()
+        return str(app.localizedName() or '') if app else ''
+    def clip_seq():return AppKit.NSPasteboard.generalPasteboard().changeCount()
     def osa(code):
         return subprocess.check_output(['/usr/bin/osascript','-e',code],timeout=5,stderr=subprocess.DEVNULL,text=True).strip()
     def volume(delta):
@@ -296,6 +373,12 @@ end tell''').splitlines()
             if a.processIdentifier() in chain or a.bundleIdentifier()==names.get(source):
                 a.activateWithOptions_(2);return True
         return False
+    def show_app(name,app=''):
+        """Bring the app behind a notification forward, or open it."""
+        space=AppKit.NSWorkspace.sharedWorkspace()
+        for a in space.runningApplications():
+            if name and a.localizedName()==name:a.activateWithOptions_(2);return True
+        return bool(name) and bool(space.launchApplication_(name))
     def keypress():
         return ([27] if Q.CGEventSourceKeyState(0,53) else [])+([1] if Q.CGEventSourceButtonState(0,0) else [])
     def notifications():

@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QSystemTrayIcon,QFileDialog
 from PySide6.QtCore import QObject,Signal,QLockFile,QStandardPaths,Slot
 from PySide6.QtGui import QIcon
 from concurrent.futures import ThreadPoolExecutor
-import random,traceback
+import random,traceback,clips
 
 class Walker(Overlay):
     def __init__(self,h,island,point=None):
@@ -121,7 +121,7 @@ class Hub(QObject):
         self.handy=handy.Handy(self)
         self.sync()
         app.screenAdded.connect(self.sync);app.screenRemoved.connect(self.sync);app.primaryScreenChanged.connect(self.sync)
-        app.clipboard().dataChanged.connect(self.clip)
+        app.clipboard().dataChanged.connect(self.clip);self.seen=native.clip_seq()
         self.pulse=QTimer(self);self.pulse.timeout.connect(self.loop)
         self.relay.listen(self.o['claude'])
         self.loop();self.pulse.start(200)
@@ -262,11 +262,20 @@ class Hub(QObject):
         for i in self.windows.values():
             if not i.dragging:i.refresh()
     def clip(self):
+        self.seen=native.clip_seq()
         if not self.o['clipboard'] or native.private_clip():return
-        text=self.app.clipboard().text()
-        if not text.strip() or len(text)>65536:return
-        pin=any(i[2] for i in self.clips if i[0]==text)
-        self.clips=[[text,time.time(),pin]]+[i for i in self.clips if i[0]!=text]
+        board=self.app.clipboard();text=board.text()
+        if text.strip():
+            if len(text)>65536:return
+            row=[text,time.time(),False]
+        else:
+            pic=clips.take(board.image(),native.clip_source(),self.clips)
+            if not pic:return
+            row=[pic.label,time.time(),False,pic]
+        k=clips.key(row)
+        if self.clips and clips.key(max(self.clips,key=lambda i:i[1]))==k:return
+        row[2]=any(i[2] for i in self.clips if clips.key(i)==k)
+        self.clips=[row]+[i for i in self.clips if clips.key(i)!=k]
         self.clips.sort(key=lambda x:not x[2]);self.clips=self.clips[:self.o['limit']];self.act('clip',2.2)
         self.refresh()
     def pet_on(self):return self.o['pet'] and self.o['pause']<=time.time()
@@ -417,9 +426,10 @@ class Hub(QObject):
                 fresh=not self.o['quietFeed'] or self.alert!=v[1:] or time.time()>self.alert_expire
                 self.alert=v[1:];self.alert_expire=time.time()+10
                 # Agent apps also raise a system toast. The richer signal wins when that is connected.
+                sender=v[5] if len(v)>5 else ''
                 if fresh and not (v[1].lower().startswith('claude') and self.o['claude'] and self.relay.seen):
-                    self.relay.push(self.Signal('note',v[1],v[3] or 'New notification',v[4],seconds=self.o['signalSecs']))
-                self.feed.insert(0,(time.time(),v[1],v[2]));del self.feed[20:]
+                    self.relay.push(self.Signal('note',v[1],v[3] or 'New notification',v[4],seconds=self.o['signalSecs'],app=sender))
+                self.feed.insert(0,(time.time(),v[1],v[2],sender));del self.feed[20:]
             if not err:self.lastalert=v[0] if v else 0
         self.refresh()
 
@@ -434,6 +444,8 @@ class Hub(QObject):
         if 'AI usage' in panels and self.o['ai'] and self.ready('usage',20):self.job('usage',usage)
     def loop(self):
         now=time.time();o=self.o
+        # The system does not always announce a copy (macOS never does while another app is in front), so check the counter too.
+        if self.ready('copied',1) and native.clip_seq()!=self.seen:self.clip()
         if self.ready('focus',.8):
             (l,t,r,b),name,normal,self.idle,dnd=native.foreground(o['notice'])
             self.full.clear()

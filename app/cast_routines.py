@@ -2,7 +2,7 @@
 import math
 
 from PySide6.QtCore import QPointF, QRectF
-from PySide6.QtGui import QPainterPath, QPen
+from PySide6.QtGui import QLinearGradient, QPainterPath, QPen
 from art import col
 from cast_specials import SpecialRoutines,ART as SPECIAL_PROPS,BITS as SPECIAL_BITS
 from motion import clamp, lerp, smooth
@@ -61,17 +61,44 @@ CAST_BITS.update(SPECIAL_BITS)
 JOB_STYLES = frozenset(('style','toss','music','snack','quip','dig','circuit'))
 
 
+def paint_exhaust(painter, origin, direction, length, width):
+    """Paint a soft orange plume with a white-hot center."""
+    painter.save()
+    painter.translate(*origin)
+    painter.rotate(math.degrees(math.atan2(-direction[0], direction[1])))
+    glow = QLinearGradient(0, 0, 0, length)
+    for stop, color, opacity in (
+        (0, '#fff3cd', .96), (.20, '#ffc673', .90),
+        (.60, '#ff742b', .61), (1, '#ff4724', 0),
+    ):
+        glow.setColorAt(stop, col(color, opacity))
+    plume = QPainterPath(QPointF(-width, 0))
+    plume.cubicTo(-width * 1.1, length * .31, -width, length * .82, 0, length)
+    plume.cubicTo(width * .75, length * .76, width, length * .27, width, 0)
+    plume.closeSubpath()
+    painter.fillPath(plume, glow)
+
+    core = QPainterPath(QPointF(-width * .47, 0))
+    core.quadTo(-width * .48, length * .20, 0, length * .49)
+    core.quadTo(width * .48, length * .16, width * .47, 0)
+    core.closeSubpath()
+    painter.fillPath(core, col('#fff4d7', .88))
+    painter.restore()
+
+
 class CharacterRoutines(SpecialRoutines):
     def route(self, distance):
         """Turn inward near either side of the display."""
         side = 1 if self.hero.x < (self.left+self.right)/2 else -1
         return side, clamp(self.hero.x+side*distance,self.left+64,self.right-64)
 
-    def fly_to(self, x, y, duration, trail=()):
+    def fly_to(self, x, y, duration, trail=(), *, pose=None):
         hero = self.hero
         start = self.clock
         hero.goal = (x, clamp(y,self.anchor()[1]+46,max(self.anchor()[1]+46,self.floor-44)))
         while self.clock-start < duration:
+            if pose:
+                hero.sprite_action = (pose, (self.clock-start)/duration)
             if trail and self.clock % .048 < self.dt:
                 self.spark(*hero.spot(-3,5),2,trail,95)
             yield 0
@@ -96,36 +123,90 @@ class CharacterRoutines(SpecialRoutines):
             self.gvy -= 120
             hero.stand('reach')
             yield .72
-        self.pivot = None
+        yield from self.inverted_web(side)
+
+    def inverted_web(self, side):
+        """Shift the line to one ankle, hang head-down and release into a recovery."""
+        hero=self.hero
+        hero.stand('invert')
+        hero.turn.to=180
+        self.len.to=self.want+min(30,self.want*.25)
+        start=self.clock
+        while self.clock-start<1.65:
+            hero.sprite_action=('web-invert',clamp((self.clock-start)/1.65))
+            yield 0
         self.release((side*55,-70))
         hero.stand('air')
+        self.len.to=self.want
         yield from self.comeback()
 
     def do_repulsor(self):
-        """Charge the boots, brake in midair and test a light pulse."""
+        """Ignite the suit, climb, cruise, brake in a hover and return to the rope."""
+        from plays import Scenery
+
         hero = self.hero
-        side,end = self.route(250)
+        side, end = self.route(300)
+        start = hero.x
+        anchor_y = self.anchor()[1]
         hero.face = side
+
+        def exhaust(painter, layer):
+            power = hero.jet * clamp(layer.k.v)
+            if power < .025:
+                return
+            transform = hero.picture_transform()
+            for index, (name, socket, axis, boot) in enumerate((
+                ('boot-left', (-2.2, 9.4), (0, 1), True),
+                ('boot-right', (2.2, 9.4), (0, 1), True),
+                ('palm-left', (-5.1, 1.5), (-.8, .5), False),
+                ('palm-right', (5.1, 1.5), (.8, .5), False),
+            )):
+                x, y = hero.art_point(name) or socket
+                point = transform.map(QPointF(x, y))
+                tip = transform.map(QPointF(*(hero.art_point(name+'-tip') or (x+axis[0], y+axis[1]))))
+                direction = (tip.x()-point.x(), tip.y()-point.y())
+                if math.hypot(*direction)<.01:
+                    continue
+                shimmer = 1 + .12 * math.sin(layer.t * 43 + index * 1.9)
+                length = (51 if boot else 29) * power * shimmer
+                paint_exhaust(painter, (point.x(), point.y()), direction, length, (4.7 if boot else 3.1) * power)
+
+        layer = Scenery(self, lambda: QRectF(hero.x - 135, hero.y - 95, 270, 240), exhaust)
         hero.stand('reach')
-        for power in (.28,.6,1.):
+        ignition = hero.c.parts and 'jet-start' in hero.c.parts.motion
+        if ignition:
+            # The preflight artwork has both hands free. Let go first.
+            self.release()
+            hero.mode = 'fly'
+            hero.goal = (hero.x,hero.y)
+            hero.sprite_action = ('jet-start',0)
+        for power in (.32, .64, 1.):
             hero.jet = power
-            self.spark(*hero.spot(-3,5),5,['#f6ce7a','#fff7df'],80)
-            yield .12
-        self.release((side*160,-200))
+            yield .14
+
+        if ignition:
+            hero.vx,hero.vy=side*72,-225
+        else:
+            self.release((side*72, -225))
         hero.mode = 'fly'
-        hero.pull = 24
+        hero.pull = 21
         hero.stand('air')
-        yield from self.fly_to(end,self.anchor()[1]+73,.93,('#ffb85b','#fff1d4'))
-        target = (clamp(end+side*115,32,self.right-32),hero.y+40)
+        yield from self.fly_to(lerp(start, end, .20), anchor_y + 101, .54, pose='jet-lift')
+        yield from self.fly_to(end, anchor_y + 66, 1.02, pose='jet-cruise')
+
+        hero.jet = .76
+        yield from self.fly_to(end, anchor_y + 101, .57, pose='jet-brake')
+        target = (clamp(end+side*115, 32, self.right-32), hero.y+40)
         hero.aim(target)
-        yield .42
+        yield .32
         pulse = self.shoot(target,1200,False)
         yield lambda: pulse.done
         self.firework(*target,['#85ecff','#ffffff','#d2c7ff'],16)
-        hero.vx -= side*175
-        yield .30
-        hero.stand('drift')
+
+        hero.jet = .62
+        hero.sprite_action = ('jet-lift', 0)
         yield from self.perch()
+        layer.k.to = 0
 
     def do_cape_glide(self):
         """A spring opens the cape and velocity bends its trailing edge."""
@@ -150,18 +231,19 @@ class CharacterRoutines(SpecialRoutines):
             painter.setBrush(col('#252d49',.96))
             painter.drawPath(path)
 
-        layer = Scenery(self,lambda:QRectF(hero.x-165,hero.y-60,330,151),cape)
+        drawn_cape = hero.c.parts and 'collectible' in hero.c.parts.motion and 'flight' in hero.c.parts.motion
+        layer = None if drawn_cape else Scenery(self,lambda:QRectF(hero.x-165,hero.y-60,330,151),cape)
         yield .27
         self.release((side*228,-112))
         hero.mode = 'fly'
         hero.pull = 11
         yield from self.fly_to(end,self.floor-82,1.72)
-        layer.k.to = 0
+        if layer:layer.k.to = 0
         hero.mode = 'air'
         hero.vx *= .27
         yield lambda: hero.mode == 'floor'
         hero.stand('crouch')
-        yield .22
+        yield .48 if drawn_cape else .22
         yield from self.comeback()
 
     def job_prop(self, key, *position, **options):
@@ -182,7 +264,8 @@ class CharacterRoutines(SpecialRoutines):
         hero = self.hero
         side,end = self.route(280)
         x,y = hero.x,hero.y
-        board = self.job_prop('hoverboard',x,y+25,z=1.35,fixed=True)
+        with_board = hero.c.parts and 'board-ride' in hero.c.parts.motion
+        board = None if with_board else self.job_prop('hoverboard',x,y+25,z=1.35,fixed=True)
         hero.face = side
         hero.stand('ride')
         yield .3
@@ -192,15 +275,19 @@ class CharacterRoutines(SpecialRoutines):
         start = self.clock
         while (elapsed := (self.clock-start)/2.2) < 1:
             hero.goal = (lerp(x,end,smooth(elapsed)),y-54*math.sin(elapsed*math.pi*2.1))
-            board.x,board.y = hero.x,hero.y+24
-            board.turn = clamp(hero.vx*.065+math.sin(elapsed*12)*8,-30,30)
+            if board:
+                board.x,board.y = hero.x,hero.y+24
+                board.turn = clamp(hero.vx*.065+math.sin(elapsed*12)*8,-30,30)
+            else:
+                hero.sprite_action=('board-ride',elapsed)
             if self.clock % .045 < self.dt:
-                self.spark(board.x-side*18,board.y,1,['#f384ba','#90f0bd'],100)
+                self.spark(hero.x-side*18,hero.y+24,1,['#f384ba','#90f0bd'],100)
             yield 0
-        board.fixed = False
-        board.vx = side*220
-        board.spin = side*240
-        board.life = .55
+        if board:
+            board.fixed = False
+            board.vx = side*220
+            board.spin = side*240
+            board.life = .55
         hero.stand('reach')
         yield from self.perch()
 
@@ -276,6 +363,8 @@ class CharacterRoutines(SpecialRoutines):
         duration = speech.life
         self.speech = speech
         hero.stand(pose)
+        miniature = hero.c.parts and 'collectible' in hero.c.parts.motion
+        if miniature:hero.stand('reach')
         start = self.clock
         pulsed = False
         while (elapsed := self.clock-start) < duration:
@@ -284,7 +373,7 @@ class CharacterRoutines(SpecialRoutines):
             prop.turn = 9*math.sin(elapsed*7)
             if elapsed>.78 and not pulsed:
                 hero.squash.vel += 3
-                hero.stand('reach' if pose!='reach' else 'cheer')
+                if not miniature:hero.stand('reach' if pose!='reach' else 'cheer')
                 self.spark(prop.x,prop.y,7,[hero.c.line,'#ffffff'],70)
                 pulsed = True
             yield 0
@@ -292,6 +381,24 @@ class CharacterRoutines(SpecialRoutines):
         prop.life = .2
         self.idle()
         yield .26
+        if miniature:
+            yield from self.miniature_moment()
+
+    def miniature_moment(self):
+        """Show the pack's three floor poses, then run back and take the rope."""
+        h=self.hero
+        side,_=self.route(120)
+        h.face=side
+        yield from self.land((side*180,-62))
+        h.vx=0
+        frames=h.c.parts.motion['collectible']
+        for i in range(len(frames)):
+            h.sprite_action=('collectible',(i+.5)/len(frames))
+            h.squash.vel+=.55
+            yield .85 if i==1 else .58
+        h.stand('stand')
+        yield .18
+        yield from self.comeback()
 
     def do_cast_visit(self):
         """Bring a partner from the same collection down on a second rope."""

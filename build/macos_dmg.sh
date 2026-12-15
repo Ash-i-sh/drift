@@ -68,31 +68,27 @@ if starter.exists():
     bundled = json.loads(starter.read_bytes())
     assert len(bundled) == 16
     assert {p.parent.name for p in CAST.glob("*/character.json")} == set(bundled)
-    assert all(Character(CAST / key).parts is not None for key in bundled)
-
-    local = catalog(Path("characters/library.json").read_bytes())
+    assert all(Character(CAST / key).parts is None for key in bundled)
+    local = catalog(Path("characters/catalogue.json").read_bytes())
     repo = updates.channel()[1]
     live = refresh(repo)
-    assert len(local) == 56
-    assert {key for key, item in local.items() if item["collection"] == "Pixel originals"} == {
-        key + "-pixel" for key in bundled
-    }
-    refreshed = (
-        "batman", "c-3po", "chandler-bing", "darth-vader", "iron-man",
-        "princess-leia", "rachel-green", "spider-man", "yoda",
-    )
+    assert len(local) == 34
+    from PySide6.QtGui import QImage
+    from character_library import preview
     with TemporaryDirectory() as folder:
         root = Path(folder)
-        for key in (*refreshed, "moko-pixel"):
-            assert live[key]["digest"] == local[key]["digest"], key
+        for key, row in local.items():
+            assert live[key]["digest"] == row["digest"], key
+            for kind in (["pixel","real"] if key in bundled else ["real"]):
+                data = preview(repo, row, kind, CAST, root, online=False)
+                assert data and not QImage.fromData(data).isNull(), key
+        for key in ("iron-man", "batman", "moko", "joey-tribbiani"):
             install(repo, live[key], root)
             actor = Character(root / key)
-            assert actor.id == key
-            if key == "moko-pixel":
-                assert actor.parts is None and actor.collection == "Pixel originals"
-            else:
-                assert actor.version >= 3 and actor.parts.motion.get("idle"), key
-    print("Verified 16 rendered originals and downloaded and loaded 10 live optional packs")
+            assert actor.id == key and actor.parts is not None
+            if key not in bundled:
+                assert actor.parts.motion.get("collectible"), key
+    print("Verified 16 pixel originals, 50 offline pictures and four live downloads")
 print("Drift", sys.argv[1], "loaded from the prepared app bundle")
     ' "$version"
     )

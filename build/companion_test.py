@@ -44,19 +44,10 @@ def advance_until(condition, limit=2400):
     raise AssertionError((stage.c.id, stage.lasttrick, stage.pending_trick, stage.hero.mode))
 
 
-characters = picker('Character')
-collections = picker('Collection')
-assert {key for key, _ in characters.choices} - {'', 'None'} == set(hub.packs.cast)
-for group, key in (
-    ('Breaking Bad', 'walter-white'), ('Friends', 'monica-geller'),
-    ('The Office', 'dwight-schrute'), ('Star Wars', 'darth-vader'),
-    ('Superheroes', 'spider-man'), ('Back to the Future', 'doc-brown'),
-):
-    select(collections, group)
-    assert key in {value for value, _ in characters.choices}
-    assert hub.o['character'] == 'wisp'
-select(collections, 'All characters')
-assert characters.currentText() == 'Wisp the Shy Ghost'
+# Characters are picked on the Characters page; Companion shows the current one and links there.
+assert not any(c.accessibleName() in ('Character', 'Collection') for c in panel.findChildren(Choice))
+browse = next(control for control in panel.findChildren(Press) if control.text == 'Browse characters')
+assert browse.row.note.text().startswith('Wisp the Shy Ghost'), browse.row.note.text()
 
 click('Play routine')
 assert stage.performing and stage.lasttrick == 'haunt'
@@ -86,7 +77,8 @@ stage.timer.stop()
 advance_until(lambda: len(stage.visitors) == 1)
 advance_until(lambda: not stage.performing)
 
-select(characters, 'dwight-schrute')
+hub.packs.use('dwight-schrute')
+assert browse.row.note.text().startswith('Dwight Schrute'), browse.row.note.text()
 stage = hub.cast.stage
 stage.timer.stop()
 click('Play moment')
@@ -97,11 +89,11 @@ advance_until(lambda: len(stage.visitors) == 1)
 assert stage.visitors[0][0].c.id == stage.c.partner
 advance_until(lambda: not stage.performing)
 
-select(characters, 'None')
-assert hub.cast.stage is None
+click('Hide')
+assert hub.o['character'] == 'None' and hub.cast.stage is None
 assert all(not control.isEnabled() for control in panel.findChildren(Press)
            if control.text in {'Play routine', 'Play moment', 'Invite', 'Gather the cast', 'Surprise me'})
-select(characters, 'wisp')
+hub.packs.use('wisp')
 hub.change('motion', False)
 assert 'Turn on Animate' in click('Surprise me').text()
 hub.change('motion', True)
