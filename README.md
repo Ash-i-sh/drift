@@ -76,7 +76,7 @@ Eleven characters hang from the notch and six more visit on their festivals. You
 - **Back to the Future** pairs Doc Brown’s time circuit with Marty McFly’s hoverboard.
 - **Friends** gives Rachel a lookbook, Monica a pancake pan, Phoebe a guitar, Joey a slice of pizza, Chandler a cue card and Ross a fossil. Invite a partner or gather all six.
 
-Open **Settings → Companion** and pick a collection and character. **Play routine** starts their signature scene. **Invite** brings down a partner. **Gather the cast** starts the Friends scene. The characters are unofficial fan interpretations drawn for Drift.
+Open **Settings → Companion** to browse all 40 characters, or use **Collection** to filter the list. **Play routine** starts a character’s signature routine and **Play moment** starts a second trick. **Invite** brings down a collection partner, and **Gather the cast** works with eligible collections of at least three characters. **Surprise me** queues a different trick if another routine is already playing. The characters are unofficial fan interpretations drawn for Drift.
 
 #### Visits and conversations in Drift 1.2
 

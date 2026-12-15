@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drift, a notch for your desktop</title>
-<meta name="description" content="Drift puts a notch at the top of your screen for music, timers, files and Claude alerts. For Windows and macOS.">
-<meta property="og:title" content="Drift, a notch for your desktop"><meta property="og:description" content="Music, timers, files and Claude alerts at the top edge of your screen."><meta property="og:image" content="https://vijay-janarthanan.github.io/drift/assets/share.jpg"><meta property="og:type" content="website">
+<meta name="description" content="Drift puts music, timers, files, Claude alerts and 40 animated companions at the top of your Windows or Mac desktop.">
+<meta property="og:title" content="Drift, a notch for your desktop"><meta property="og:description" content="Music, timers, files, alerts and animated companions at the top edge of your screen."><meta property="og:image" content="https://vijay-janarthanan.github.io/drift/assets/share.jpg"><meta property="og:type" content="website">
 <meta name="theme-color" content="#eceff2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17191c" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/icon.png">
 <link rel="preload" href="assets/sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -94,9 +94,18 @@
  <div class="pick" id="cast" role="group" aria-label="Choose a character"></div>
  <div class="stage"><video id="actor" data-play muted loop playsinline preload="none" poster="assets/cast/moko.jpg" src="assets/cast/moko.mp4" aria-label="Moko the gecko ties up an intruder, drops down, knocks it out and climbs back."></video></div>
  <p id="plot" aria-live="polite">Moko is a gecko with a climbing line. It grabs at things, sometimes misses, and deals with intruders.</p>
+ <div class="companion-update">
+  <div>
+   <h3>All 40 characters are a click away.</h3>
+   <p>In Drift 1.2.1, open Settings → Companion to browse the full cast or filter by collection. Play Wisp’s second routine, invite a partner, or gather a group under the notch.</p>
+   <p>Use <strong>Surprise me</strong> to queue a different trick while the current one plays. If your main screen has no visible top notch, the hanging character can use another display.</p>
+   <a href="https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.2.1">Read the Companion update</a>
+  </div>
+  <img src="assets/companion-settings.webp" width="868" height="676" loading="lazy" alt="Drift Companion settings showing Wisp, the collection filter and buttons for routines, visitors and group scenes">
+ </div>
  <div class="collections">
   <h3>Character collections</h3>
-  <p>Watch Spider-Man swing, Iron Man test his jets, Marty carve on a hoverboard, and the six Friends drop in together. Find all 11 in Drift 1.1 under Settings → Companion.</p>
+  <p>Watch Spider-Man swing, Iron Man test his jets, Marty carve on a hoverboard, and the six Friends drop in together. Choose Superheroes, Back to the Future, or Friends in the Collection filter.</p>
   <video controls muted playsinline preload="none" width="900" height="560" poster="assets/cast/collections.jpg" aria-label="Four animated routines from the Drift desktop app">
    <source src="assets/cast/collections.mp4" type="video/mp4">
   </video>
@@ -111,7 +120,7 @@
  </div>
  <div class="collections" id="crossovers">
   <h3>New cast and crossover visits</h3>
-  <p>The Office and Star Wars join Drift 1.2. Watch R2-D2 project a route, Dwight ticket Vader’s shuttle, and Yoda catch breakfast.</p>
+  <p>Watch R2-D2 project a route, Dwight ticket Vader’s shuttle, and Yoda catch breakfast. Find all seven scenes under Visits and conversations.</p>
   <video controls muted playsinline preload="none" width="900" height="560" poster="assets/cast/crossovers.jpg" aria-label="The Office, Star Wars, and crossover scenes recorded from Drift">
    <source src="assets/cast/crossovers.mp4" type="video/mp4">
   </video>
@@ -143,12 +152,12 @@
   <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest/download/Drift-Apple-Silicon.dmg" download data-os="mac"><i data-icon="apple-logo"></i><span><b>Mac with Apple silicon</b>Preview</span><i data-icon="download-simple"></i></a>
   <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest/download/Drift-Intel.dmg" download data-os="intel"><i data-icon="apple-logo"></i><span><b>Mac with Intel</b>Preview</span><i data-icon="download-simple"></i></a>
  </div>
- <p class="fine">Mac disk images are unsigned previews. <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest">All downloads, including the ZIPs</a>.</p>
+ <p class="fine">Mac disk images are unsigned previews. <a href="https://github.com/Vijay-Janarthanan/drift/releases/latest">All downloads and release notes</a>.</p>
 </section>
 </main>
 <footer>
  <p class="heart">Made with <i data-icon="heart-fill" aria-label="love" role="img"></i> by Vijay</p>
- <p><a href="assets/Phosphor-license.txt">Icon licence</a><a href="assets/DM-Sans-license.txt">Font licence</a></p>
+ <p><a href="https://www.shutterisland.in/#projects">Shutter Island projects</a><a href="assets/Phosphor-license.txt">Icon licence</a><a href="assets/DM-Sans-license.txt">Font licence</a></p>
 </footer>
 </body>
 </html>

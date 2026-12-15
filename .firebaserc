@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "portfolio-c4394"
+  },
+  "targets": {
+    "portfolio-c4394": {
+      "hosting": {
+        "drift": ["drift-vj-c4394"]
+      }
+    }
+  }
+}

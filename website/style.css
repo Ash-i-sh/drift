@@ -112,6 +112,12 @@ footer{max-width:1440px;margin:auto;padding:30px var(--side) 44px;display:flex;j
  .grid{gap:14px}.grid figure,.grid .wide{grid-column:1/-1}.more,.more ul,.files{grid-template-columns:minmax(0,1fr)}.looks{grid-template:"words" "wear" "year"/minmax(0,1fr);gap:20px}.weeks{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.wear figcaption{min-height:0;padding-bottom:6px}.files .best{grid-row:auto;order:-1;padding-block:28px}footer p:last-child a:first-child{margin-left:0}
  .stage video{aspect-ratio:1/1;object-position:62% 0}.sheet img{width:620px;max-width:none}.feel .inner{padding-top:210px}}
 
+.companion-update{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);align-items:center;gap:clamp(24px,4vw,56px);max-width:1080px;margin:clamp(48px,7vw,88px) auto 0;text-align:left}
+.companion-update h3{margin:0 0 16px;font-weight:650;font-size:clamp(26px,3.4vw,42px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
+.companion-update p{margin:0 0 14px;color:var(--soft)}
+.companion-update a{text-underline-offset:.23em}
+.companion-update img{display:block;width:100%;height:auto;border-radius:14px}
+@media (max-width:767px){.companion-update{grid-template-columns:minmax(0,1fr)}}
 .collections{margin:clamp(50px,8vw,100px) auto 0;max-width:900px}
 .collections h3{margin:0 0 .45em;font-weight:650;font-size:clamp(26px,4vw,42px);letter-spacing:-.04em}
 .collections p{max-width:62ch;margin:0 auto 20px;text-wrap:balance}
