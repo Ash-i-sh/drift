@@ -12,6 +12,11 @@
 .cast-title>p{max-width:43ch}
 .lib-screen{margin:36px auto 0;background:#14151c;border-radius:var(--r);overflow:hidden;color:#faf9ff}
 .lib-screen video{display:block;width:100%;height:auto;aspect-ratio:1456/820;background:#211b2c}
+.reel-choice:not([hidden])~.lib-screen{margin-top:16px}
+.lib-screen{scroll-margin-top:9rem}
+#story-film{aspect-ratio:1100/684}
+#usage summary{font-size:.93rem;cursor:pointer;font-weight:600;padding-top:5px}
+#usage details p{font-size:.93rem;margin-top:8px}
 .lib-screen figcaption{padding:14px 24px;gap:4px 20px;font-size:.9rem}
 .lib-screen figcaption>span{color:#b8b7c6}
 .lib-screen button,.lib-filters button,.how button,#style-choice button,.more-art{font:inherit;font-weight:550;cursor:pointer;color:inherit;border:0;transition:background .2s,color .2s,transform .2s}
@@ -33,6 +38,10 @@
 #artwork li{display:flex;flex-direction:column;align-items:start;padding:0 14px 15px;background:var(--panel);border-radius:16px;font-size:1rem;line-height:1.25}
 #artwork img{width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;margin-block:10px 12px;transition:transform .4s var(--out)}
 #artwork small{color:var(--soft);display:block;margin:5px 0 15px}
+#artwork details{font-size:.86rem;line-height:1.35;margin:auto 0 15px;width:100%;overflow-wrap:anywhere}
+#artwork li>details+span{margin-top:0}
+#artwork summary{font-weight:600;cursor:pointer;padding-block:4px}
+#artwork details div{padding-block:6px;border-top:1px solid var(--line);color:var(--soft)}
 #artwork li>span{margin-top:auto;color:var(--accent);font-size:.83rem;font-weight:620;font-variant-numeric:tabular-nums}
 #artwork li:hover img{transform:translateY(-4px) scale(1.04)}
 #artwork strong,.instructions strong,.system strong{font-weight:650}

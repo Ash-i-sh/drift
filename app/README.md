@@ -52,7 +52,11 @@ Drift stores the address encrypted for your user account and asks your calendar 
 
 ## Claude and Codex limits
 
-Tools, AI usage shows how much of each limit is used and when it starts again. Codex writes this to its own log, so there is nothing to set up. Claude Code shows it only in the terminal: press Connect next to Claude limits in Settings, Activity, and Drift adds a status line that passes the numbers on. If you already have a status line of your own, Drift leaves it alone.
+Enable **Show limits and tokens** in **Settings → Activity**, then open **Tools → AI usage**. Select Claude Code or Codex for a breakdown by model. Switch between **Today**, **7 days** and **30 days**.
+
+Drift reads local session logs on your computer. When you open the panel, Drift can refresh public model prices from LiteLLM on GitHub. The dollar estimate excludes models without a known rate. Your actual bill may differ.
+
+Codex records available limits and reset times in its own log. To see Claude Code limits, press **Connect** next to **Claude limits** in **Settings → Activity**. Drift adds a status line to receive the numbers and leaves any existing status line alone.
 
 ## Alerts from Claude Code
 
@@ -70,6 +74,8 @@ You then see when a session finishes, waits for you, or asks to use a tool. Requ
 - **Upgrades** — Existing 1.3.0 pixel selections move to the Pixel switch on the same character. The app checks GitHub on the first visit to Characters and at startup when theme sync is enabled. It updates installed packs with newer versions. An interrupted download leaves your last working copy in place.
 - **Offline** — The catalog pictures, original pixel looks and previous downloads stay available. Reopen Characters when connected to retry a failed catalog check.
 - **Import artwork** — Choose **Import ZIP** or **Import folder** on Characters and select a Shimeji set with numbered PNGs such as `shime1.png`. Look under Imported sprites. Drift supplies its own movement and rope physics.
+- **Stories** — In **Settings → Companion**, choose a scene under **Try an adventure** and press **Play**. Each of the 28 catalog companions has its own selection. With a top notch on two displays, try a flight between them.
+- **Personality** — Choose **Calm**, **Playful**, **Mischievous** or **Cinematic**. Drift remembers recent adventures and friendship for each companion. New adventures join the automatic rotation as friendship grows. You can play them manually from the start.
 - **Companion** — Set an outfit and adventure frequency. Choose **Play routine** for the signature action, **Play moment** for the second one, or **Surprise me** to mix things up. If a routine is playing, the newest request waits its turn. **Invite** needs a partner and **Gather the cast** needs at least three available characters in a supported collection.
 
 ## Character visits

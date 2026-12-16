@@ -39,7 +39,9 @@ test('snapshot, release links, app version and gallery match',()=>{
     assert.ok(readme.includes(size+'](https://github.com/Vijay-Janarthanan/drift'+path+')'),name)
     if(html.includes('data-file="'+name+'"')){
       const card=html.split('data-file="'+name+'"')[1].split('</a>')[0]
-      assert.ok(card.includes('<small>'+size+'</small>'),name)
+      const platform=name.includes('Intel')?'Intel processor':name.includes('Apple')?'Apple silicon · M series':'10 or 11 · x64'
+      assert.ok(card.includes('<small>'+platform+'</small>'),name)
+      assert.ok(card.split('class="lib-format"')[1].includes('<small>'+size+'</small>'),name)
     }
   }
   assert.ok(html.includes('data-platform="windows" data-file="Drift-Setup-x64.exe"'))
