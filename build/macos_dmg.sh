@@ -7,6 +7,7 @@ fi
 archive="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 output="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
 architecture="$3"
+manifest_dir="$(cd "$(dirname "$0")" && pwd)"
 case "$architecture" in arm64|x86_64) ;; *) exit 2 ;; esac
 [[ "$(uname -m)" == "$architecture" ]] || { echo "Use a matching Mac to verify the bundled runtime." >&2; exit 2; }
 
@@ -66,13 +67,15 @@ if starter.exists():
     from packs import CAST
 
     bundled = json.loads(starter.read_bytes())
-    assert len(bundled) == 16
+    manifests = Path(sys.argv[2])
+    assert bundled == json.loads((manifests / "starter-characters.json").read_bytes())
     assert {p.parent.name for p in CAST.glob("*/character.json")} == set(bundled)
     assert all(Character(CAST / key).parts is None for key in bundled)
     local = catalog(Path("characters/catalogue.json").read_bytes())
     repo = updates.channel()[1]
     live = refresh(repo)
-    assert len(local) == 34
+    assert set(local) == set(bundled) | set(json.loads((manifests / "miniatures.json").read_bytes()))
+    assert set(live) == set(local)
     from PySide6.QtGui import QImage
     from character_library import preview
     with TemporaryDirectory() as folder:
@@ -88,9 +91,9 @@ if starter.exists():
             assert actor.id == key and actor.parts is not None
             if key not in bundled:
                 assert actor.parts.motion.get("collectible"), key
-    print("Verified 16 pixel originals, 50 offline pictures and four live downloads")
+    print("Verified", len(bundled), "pixel originals,", len(local)+len(bundled), "offline pictures and four live downloads")
 print("Drift", sys.argv[1], "loaded from the prepared app bundle")
-    ' "$version"
+    ' "$version" "$manifest_dir"
     )
 }
 

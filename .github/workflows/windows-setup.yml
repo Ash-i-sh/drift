@@ -8,7 +8,8 @@ on:
         default: v1.4.1
 
 permissions:
-  contents: read
+  # GitHub only exposes unpublished drafts to collaborators with push access.
+  contents: write
 
 jobs:
   setup:
@@ -16,6 +17,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Get the Windows ZIP and release checksums
         env:
           GH_TOKEN: ${{ github.token }}
