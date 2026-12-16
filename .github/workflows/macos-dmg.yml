@@ -12,6 +12,10 @@ on:
         description: Draft or published Drift release whose Mac ZIPs should be packaged
         required: true
         default: v1.5.0
+      use_macos_15:
+        description: Use the macOS 15 Apple silicon runner when macOS 26 is busy
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -22,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-26
+          - runner: ${{ inputs.use_macos_15 && 'macos-15' || 'macos-26' }}
             arch: arm64
             label: Apple-Silicon
           - runner: macos-15-intel
