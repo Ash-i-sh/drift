@@ -75,6 +75,8 @@ Function un.onInit
   SetRegView 64
   SetShellVarContext current
   !insertmacro previous
+  GetFullPathName $previous "$previous"
+  GetFullPathName $INSTDIR "$INSTDIR"
   StrCmp $previous $INSTDIR +3
   MessageBox MB_ICONSTOP "Please uninstall the registered copy of Drift from Windows Settings." /SD IDOK
   Abort
@@ -107,6 +109,7 @@ Section "Drift"
   WriteUninstaller "$PLUGINSDIR\Uninstall.exe"
   DetailPrint "Verifying and installing Drift"
   !insertmacro runHelper 'install "$INSTDIR" "$PLUGINSDIR\Drift.zip" "${SHA}" "$PLUGINSDIR\Uninstall.exe"'
+  GetFullPathName $INSTDIR "$INSTDIR"
   SetOutPath "$INSTDIR"
   ClearErrors
   !insertmacro save "DisplayName" "Drift"
@@ -124,7 +127,7 @@ Section "Drift"
   CreateShortCut "${LINK}" "$INSTDIR\Drift.exe"
   IfErrors 0 +4
   MessageBox MB_ICONSTOP "Drift is installed but Windows could not register it. Run Setup again to repair the shortcuts." /SD IDOK
-  SetErrorLevel 1
+  SetErrorLevel 2
   Abort
 SectionEnd
 

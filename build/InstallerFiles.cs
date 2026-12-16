@@ -38,9 +38,12 @@ static class InstallerFiles {
     static void Apply(string target, string zip, string expected, string uninstaller) {
         bool install = zip != null;
         var dest = new DirectoryInfo(target);
-        Require(dest.Parent != null && dest.FullName.Length <= 120 && Path.IsPathRooted(target)
-                && !target.StartsWith(@"\\") && dest.FullName == target,
+        Require(dest.Parent != null && dest.FullName.Length <= 120
+                && Regex.IsMatch(target, @"^[A-Za-z]:\\") && !target.Substring(2).Contains(":")
+                && !Regex.IsMatch(target, @"(^|\\)\.{1,2}(\\|$)"),
                 "Choose a shorter, local app folder.");
+        // Windows can supply an 8.3 spelling for a parent. Use one path for every comparison.
+        target = dest.FullName;
         for (var p = dest; p != null; p = p.Parent) {
             Require(!p.Exists || (p.Attributes & FileAttributes.ReparsePoint) == 0,
                     "Choose a folder without directory links.");

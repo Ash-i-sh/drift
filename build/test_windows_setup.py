@@ -47,6 +47,8 @@ def test(compiler, production):
             return ini.get("Uninstall", field, fallback=None)
 
         def install(path=None, success=True):
+            if production:
+                print("Install target", path or registration("InstallLocation") or target, flush=True)
             command = f'"{setup}" /S' + (f' /D={path}' if path else '')
             code = subprocess.run(command, timeout=90).returncode
             check((code == 0) == success, f"Setup exit code {code}, expected success={success}")
@@ -114,7 +116,7 @@ def test(compiler, production):
         custom = root / "Custom app folder"
         install(custom)
         install()
-        check(registration("InstallLocation") == str(custom) and (custom / "Drift.exe").is_file(),
+        check(Path(registration("InstallLocation")).samefile(custom) and (custom / "Drift.exe").is_file(),
               "Custom location remembered")
         remove(custom)
         check(not custom.exists(), "Clean uninstall of a default set of files")
