@@ -1,0 +1,263 @@
+"""One short-lived choreography per stage. World paths and local poses run on Drift's clock."""
+from math import sin, cos, pi, radians, hypot, atan2, degrees
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QPen, QPainter, QPainterPath
+from armour import local, offset, pin, glow, plume, interval
+from motion import clamp, lerp, smooth
+
+SIGNATURE = dict(assembly='Suit assembly', landing='Three-point landing', workshop='Holographic workshop',
+                 misfire='Thruster trouble', service='Taskbar tune-up', escape='Meteor dodge', loop='Barrel roll')
+BOT = dict(tools='Tool delivery', heist='Helmet thief', foam='Foam mishap', repair='Repair crew',
+           catch_ball='Play catch', guard='Night watch')
+DESKTOP = dict(charging='Plug in', low_power='Low battery', cooling='Cooling fan', delivery='Package drop',
+               dance_music='Dance break', terminal='Code console', focus_mode='Focus visor', wake_up='Welcome back',
+               transfer='Display flight')
+PHYSICS = dict(ledge='Window walk', perch_edge='Window seat', invert_suit='Upside down',
+               boundary='Screen push', cursor='Cursor grab')
+RARE = dict(shower='Meteor shower', invasion='Drone visitors', blackout='Power rescue',
+            portal='Portal crossing', orrery='Midnight workshop', fireworks='Fireworks')
+SCENES = {**SIGNATURE, **BOT, **DESKTOP, **PHYSICS, **RARE}
+
+
+class Scene:
+    def __init__(self,stage,key,module):
+        self.stage = stage
+        self.body = stage.hero
+        self.key = key
+        self.module = module
+        self.duration = module.DURATIONS[key]
+        self.ground = key in module.GROUND
+        self.hover = key in getattr(module,'HOVER',())
+        self.t = 0.
+        self.trail = []
+        self.extra = {}
+        self.surface = stage.floor
+        self.base = self.body.x,self.body.y
+        self.reset()
+
+    def reset(self):
+        self.right = (15,22,26)
+        self.left = (-15,-22,-26)
+        self.yaw = self.nod = self.lean = self.sit = self.bob = self.dx = 0.
+        self.dim = self.fold = self.light = self.kneel = self.duck = self.roll = self.thrust = 0.
+        self.alpha = self.helmet = self.glove = self.size = 1.
+        self.stride = self.legs = self.fingers = self.assembly = None
+        self.eyes_closed = False
+        self.jets = None
+        self.wrist = self.toe = 0.
+        self.edge_walk = False
+        self.hold = 0. if self.hover or self.ground else 1.
+
+    def matrix(self):
+        tr = self.body.picture_transform()
+        tr.scale(1/self.body.u,1/self.body.u)
+        return tr
+
+    def to_local(self,x,y):
+        pt = self.matrix().inverted()[0].map(QPointF(x,y))
+        return pt.x(),pt.y()
+
+    def world(self,point):
+        pt = self.matrix().map(QPointF(*point))
+        return pt.x(),pt.y()
+
+    def pixels(self,point):
+        x,y = local(point)
+        return x*self.body.u,y*self.body.u
+
+    def head(self):
+        r = self.body.armour.pose()
+        return self.pixels(offset(r.neck,-40,-r.head))
+
+    def chest(self):
+        return self.pixels(pin((84,107),self.body.armour.pose().lean))
+
+    def hand(self,side=1):
+        return self.pixels(self.body.armour.pose().arms[side][-1])
+
+    def boot(self,side=1):
+        key = 'boot-left' if side<0 else 'boot-right'
+        x,y = self.body.armour.pose().points[key]
+        return x*self.body.u,y*self.body.u
+
+    def set_pose(self):
+        b = self.body
+        b.armour.stamp = None
+        if b.mode=='show':
+            b.x = self.base[0]+b.face*self.dx
+            b.y = self.base[1]+self.bob+15*self.sit+9*self.duck+16*self.kneel
+            b.turn.snap(b.face*self.roll)
+            b.scale.snap(max(.01,self.size))
+        if self.thrust>.12 and (not self.trail or self.t-self.trail[-1][0]>.024):
+            for side in (-1,1):
+                if self.jets is None or self.jets[side]>0:
+                    self.trail.append((self.t,*self.world(self.boot(side)),side))
+        while self.trail and self.t-self.trail[0][0]>.34:
+            self.trail.pop(0)
+
+    def effects(self,p,front):
+        p.save()
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(Qt.NoPen)
+        if not front:
+            for at,x,y,side in self.trail:
+                k = clamp((self.t-at)/.34)
+                p.setBrush(QColor(135,222,255,int(175*(1-k)**2)))
+                p.drawEllipse(QPointF(x+side*k*6,y+k*15),2.4-k*2,2.4-k*2)
+        p.setWorldTransform(self.matrix(),True)
+        if front:
+            if self.t>=0:self.module.paint(p,self,self.t)
+        else:
+            if self.t>=0 and hasattr(self.module,'behind'):
+                self.module.behind(p,self,self.t)
+            for side,key in ((-1,'left'),(1,'right')):
+                strength = self.thrust if self.jets is None else self.jets[side]
+                if strength<.025:continue
+                origin = self.boot(side)
+                x,y = self.body.armour.pose().points['boot-'+key+'-tip']
+                direction = x*self.body.u-origin[0],y*self.body.u-origin[1]
+                plume(p,QPointF(*origin),direction,(40+6*sin(self.t*39+side))*strength,
+                      4.4*strength,self.t,side+1)
+        p.restore()
+
+    def bounds(self):
+        r = QRectF(self.body.x-242,self.body.y-206,484,398)
+        if 'gate' in self.extra:
+            x,y=self.extra['gate']
+            r=r.united(QRectF(x-75,y-114,150,228))
+        for _,x,y,_ in self.trail:
+            r = r.united(QRectF(x-14,y-14,28,52))
+        return r
+
+
+def module_for(key):
+    if key in BOT:
+        import suit_bot as module
+    elif key in SIGNATURE or key in PHYSICS or key in ('portal','transfer'):
+        import suit_actions as module
+    else:
+        import suit_events as module
+    return module
+
+
+def attach(stage,scene):
+    stage.suit_scene = scene
+    if stage.hero.armour:
+        stage.hero.armour.scene = scene
+        stage.hero.armour.stamp = None
+
+
+def take_off(stage):
+    h=stage.hero
+    if h.mode=='rope':
+        stage.release()
+    h.vx=h.vy=0.
+    h.goal=None
+    h.mode='show'
+    h.turn.snap(0)
+    h.tilt.snap(0)
+    h.squash.snap(0)
+    h.lag.snap(0)
+    h.stand('air',True)
+
+
+def home(stage,scene):
+    """Fly back to the grip point and blend the supporting arm onto the line."""
+    b = stage.hero
+    if b.mode=='rope':
+        stage.idle()
+        return
+    x,y = b.x,b.y
+    b.armour.walk.control = False
+    scene.base = x,y
+    scene.ground = False
+    scene.hover = True
+    scene.trail.clear()
+    scene.t = -1.
+    b.scale.snap(1.)
+    start = stage.clock
+    length = clamp(hypot(x-stage.gx,y-stage.gy)/800,.68,1.45)
+    while (k:=(stage.clock-start)/length)<1:
+        goal = b.armour.catch_goal()
+        scene.reset()
+        scene.base = lerp(x,goal[0],smooth(k)),lerp(y,goal[1],smooth(k))-24*sin(k*pi)
+        scene.hold = interval(k,.56,.97)
+        scene.thrust = .72*sin(k*pi)
+        scene.lean = clamp((goal[0]-x)*b.face*.04,-19,19)*sin(k*pi)
+        scene.t = -1.+k*.99
+        scene.set_pose()
+        yield 0
+    b.x,b.y = b.armour.catch_goal()
+    stage.gx,stage.gy = stage.anchor()
+    stage.gy+=stage.want
+    stage.gvx=stage.gvy=0.
+    stage.len.snap(stage.want)
+    stage.join()
+    stage.idle()
+
+
+def play(stage,key):
+    b = stage.hero
+    if not b.armour:
+        yield from stage.do_wave()
+        return
+    module = module_for(key)
+    scene = Scene(stage,key,module)
+    if key in ('transfer','portal'):
+        from suit_travel import travel
+        return (yield from travel(scene))
+    # Face the open side. Keep the active grip for hanging actions unless
+    # there is no room there for a visitor.
+    if (stage.right-b.x if b.face>0 else b.x-stage.left)<152 and key!='cursor':
+        b.face *= -1
+        stage.hang()
+    if scene.ground or scene.hover:
+        take_off(stage)
+    scene.base = b.x,b.y
+    attach(stage,scene)
+    try:
+        if hasattr(module,'prepare'):
+            module.prepare(scene)
+        if scene.ground:
+            yield from descend(scene)
+        start = stage.clock
+        while stage.clock-start<scene.duration:
+            scene.t = stage.clock-start
+            scene.reset()
+            module.animate(scene,scene.t)
+            scene.set_pose()
+            yield 0
+        yield from home(stage,scene)
+    finally:
+        attach(stage,None)
+        b.armour.walk.control = False
+        b.armour.walk.steps=b.armour.walk.strength=0.
+        b.armour.walk.gaze=b.armour.walk.yaw=0.
+        b.scale.snap(1.)
+        b.turn.snap(0)
+        b.tilt.snap(0)
+        stage.idle()
+    yield .35
+
+
+def descend(scene):
+    s,b = scene.stage,scene.body
+    x,y = scene.base
+    end = scene.surface-b.foot*b.u
+    dst = scene.extra.get('land_x',x)
+    length = clamp((abs(end-y)/940)**.5,.31,1.34)
+    start = s.clock
+    while (k:=(s.clock-start)/length)<1.:
+        scene.t = -1.5+k*.45
+        scene.reset()
+        scene.base = lerp(x,dst,smooth(k)),lerp(y,end,k*k)
+        scene.right = (35+44*k,51+42*k,40)
+        scene.left = tuple(-a for a in scene.right)
+        scene.hold = 1-interval(k,0,.42)
+        scene.set_pose()
+        yield 0
+    scene.base = dst,end
+    scene.t = 0
+    scene.reset()
+    scene.set_pose()
+    s.dust(dst,scene.surface,6)

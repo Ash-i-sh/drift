@@ -12,6 +12,7 @@ from PySide6.QtGui import QImage
 from PySide6.QtTest import QTest
 import character_library
 import packs
+import stories
 from controls import Choice, Press
 from catalogue import CharacterCard
 from film import Film, finish
@@ -24,6 +25,7 @@ rows=catalog(catalog_path.read_bytes())
 config=Path('build/starter-characters.json')
 originals=set(json.loads(config.read_bytes())) if config.is_file() else set()
 assert set(rows)==originals|set(json.loads(Path('build/miniatures.json').read_bytes()))
+assert set(stories.PACKS)<=set(rows),sorted(set(stories.PACKS)-set(rows))
 assert not any(key.endswith('-pixel') for key in rows)
 assert all((source/row['file']).stat().st_size==row['size'] for row in rows.values())
 for key in originals:

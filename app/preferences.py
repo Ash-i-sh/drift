@@ -219,9 +219,16 @@ class Preferences(CataloguePage,MorePages,QWidget):
         self.card('Hanging character');packs=self.h.packs
         from plays import SMALL
         from cast_routines import CAST_BITS
+        from armour import layers
+        from suit_director import BEHAVIOURS, UNLOCKS, CAST_UNLOCKS, profile, remember
+        import stories
+        from suit_show import SCENES
         def current():return packs.cast.get(o['character'])
         def tricks(look):
-            return sorted(look.tricks,key=lambda trick:trick in SMALL) or ['wave']
+            choices=look.tricks
+            if look.id=='iron-man' and not layers(look):
+                choices=[k for k in choices if k not in SCENES and k not in ('patrol','meteor')]
+            return sorted(choices,key=lambda trick:trick in SMALL) or ['wave']
         def moment(look):
             primary,*others=tricks(look)
             return 'character_bit' if 'character_bit' in others else next((t for t in others if t!=primary),None)
@@ -254,6 +261,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
             ensemble.row.note.setText(f'Bring in {min(len(mates),5)} more from {look.collection}.' if can_gather else
                                       'Choose a character with a group routine in a collection of at least three.')
             surprise.row.note.setText('Try a different trick or the current theme’s toy.')
+            self.refresh_suit()
         def perform(button,action):
             look=current()
             if not look:return
@@ -270,14 +278,16 @@ class Preferences(CataloguePage,MorePages,QWidget):
                 trick=moment(look)
             elif action=='surprise':
                 previous=stage.pending_trick or stage.lasttrick
-                choices=[t for t in tricks(look) if t!=previous]
+                choices=[t for t in (*tricks(look),*getattr(stage,'stories',())) if t!=previous]
                 adventures=[t for t in choices if t not in SMALL]
                 if stage.toy and previous!='theme':adventures.append('theme')
-                trick=random.choice(adventures or choices or tricks(look))
+                pool=adventures or choices or tricks(look)
+                director=getattr(stage,'director',None)
+                trick=director.choose(pool) if director and (layers(look) or stories.available(look)) else random.choice(pool)
             if not trick:return
             started=stage.request_trick(trick)
             if started:
-                button.row.note.setText('Playing on '+stage.i.name+'.')
+                button.row.note.setText('Playing on '+(stage.i.name or 'this display')+'.')
             else:
                 button.row.note.setText('Up next when the notch is free.')
         browse=self.button('Character','Browse characters',lambda:self.nav.select(self.catalogue_index),' ')
@@ -291,6 +301,60 @@ class Preferences(CataloguePage,MorePages,QWidget):
         ensemble=self.button('Group scene','Gather the cast',lambda:perform(ensemble,'cast_ensemble'),' ')
         surprise=self.button('More adventures','Surprise me',lambda:perform(surprise,'surprise'),' ')
         self.switch('Collection visits','castVisits','Sometimes a partner drops by between adventures.')
+        suit_card=self.card()
+        modes=Segments(BEHAVIOURS,'Playful')
+        personality=suit_card.add('Personality',modes,'Saved separately for each character. Adventures sets the frequency.',True)
+        def change_style(style):
+            look=current()
+            if not look:return
+            remember(o,look.id,'suitBehaviour',style)
+            self.h.save()
+            refresh_suit()
+        modes.picked.connect(change_style)
+        meters=suit_card.add('Suit memory',None,' ')
+        suit_names={**SCENES,'repulsor':'Repulsor test','character_bit':'Diagnostics',
+               'patrol':'Walk and turn','meteor':'Meteor watch','wave':'Wave',
+               'climb':'Climb','swing':'Swing'}
+        select=Choice(list(suit_names.items()),'assembly',222)
+        select.setAccessibleName('Iron Man adventure')
+        suit_card.add('Try an adventure',select,'Play any scene, including ones still unlocking.')
+        preview=self.button('Selected adventure','Play',lambda:perform(
+            preview,select.choices[select.currentIndex()][0]),' ',prime=True)
+        def refresh_suit():
+            look=current()
+            show=bool(look and (layers(look) or stories.available(look)))
+            suit_card.setVisible(show)
+            if not show:return
+            iron=look.id=='iron-man'
+            names=suit_names if iron else {**stories.names(look),**{k:k.replace('_',' ').capitalize() for k in look.tricks}}
+            if not iron and look.routine:
+                main=next((k for k in look.tricks if k not in SMALL),None)
+                if main:names[main]=look.routine
+            title=look.name+' personality'
+            personality.title.setText(title)
+            modes.setAccessibleName(title)
+            select.setAccessibleName(look.name+' adventure')
+            choices=list(names.items())
+            if select.choices!=choices:select.replace_choices(choices,choices[0][0])
+            choose_suit()
+            data=profile(o,look.id)
+            modes.select(BEHAVIOURS.index(data['behaviour']),tell=False)
+            if not iron:status.title.setText(stories.profile(look.id)[0])
+            meters.title.setText('  ·  '.join(f'{name.capitalize()} {data[name]}' for name in
+                                  ('energy','curiosity','confidence','friendship')))
+            upcoming=next(((k,n) for k,n in (UNLOCKS if iron else CAST_UNLOCKS).items() if k not in data['unlocked']),None)
+            last=data['recent'][-1] if data['recent'] else None
+            history=f'Last played {names[last]}. ' if last in names else ''
+            meters.note.setText(history+(f'{names[upcoming[0]]} joins automatic adventures at '
+                                        f'friendship {upcoming[1]}.' if upcoming else
+                                        'All automatic adventures unlocked.'))
+        self.refresh_suit=refresh_suit
+        def choose_suit():
+            preview.row.title.setText(select.currentText())
+            preview.row.note.setText('On two visible top notches, fly to the other display.'
+                                     if select.choices[select.currentIndex()][0] in ('portal','transfer')
+                                     else 'Plays on this character’s display.')
+        select.picked.connect(lambda _:choose_suit())
         update_scene=self.scene_controls()
         def refresh():
             explain()

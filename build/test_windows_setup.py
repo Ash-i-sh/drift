@@ -80,7 +80,9 @@ def test(compiler, production):
             check(True, "All installed files match the published ZIP byte for byte")
             z.extractall(root / "incoming")
         python = target / "runtime/python.exe"
-        subprocess.run([python, "-B", "-c", "import sys, updates; from PySide6 import QtCore; "
+        subprocess.run([python, "-B", "-c", "import sys, updates, drift, stories, prices, ledger; from PySide6 import QtCore; "
+                        "assert prices.table()['models']; "
+                        "assert all(stories.module(k) for k in stories.PACKS); "
                         "assert str(updates.home())==sys.argv[1] and updates.package()==sys.argv[2]",
                         target, package.name], check=True)
         check(True, "Installed runtime starts, loads Qt and picks the correct in-place update")

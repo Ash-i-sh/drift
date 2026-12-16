@@ -11,7 +11,7 @@ on:
       tag:
         description: Draft or published Drift release whose Mac ZIPs should be packaged
         required: true
-        default: v1.4.1
+        default: v1.5.0
 
 permissions:
   contents: write

@@ -91,11 +91,16 @@ def prompter(i,p,w,ht,k):
     x=w-pad;k.ib('prompt:close',x-13,y,'Close',15,mut);k.ib('prompt:edit',x-48,y,'Edit',16,mut)
     k.ib('prompt:faster',x-86,y,'Add',13,mut,n=12);k.txt(x-166,y-12,66,24,f"Speed {o['promptRate']}",11,mut,True,True);k.ib('prompt:slower',x-180,y,'Minus',13,mut,n=12)
     if t.playing and not i.still:i.keep(.15)
+TOOLS=(('claude','Claude Code','Claude'),('codex','Codex','Codex'))
+PERIODS=((1,'Today'),(7,'7 days'),(30,'30 days'))
 def usage(i,p,w,ht,k):
+    if i.aiTool:return detail(i,p,w,ht,k)
     h=i.h;o=i.o;fg,mut,acc,bg=k.fg,k.mut,k.acc,k.bg;txt=k.txt;rows=h.handy.limits.rows;now=time.time();tall=ht-114
     txt(24,54,300,24,'Tokens today',16,fg,True);k.right(220,54,256,24,'From logs on this computer',12,mut)
-    for j,(name,key) in enumerate((('Claude Code','Claude'),('Codex','Codex'))):
-        x=24+j*230;rect(p,x,90,222,tall,18,col(fg,.06));txt(x+18,100,180,22,name,12,mut,True)
+    for j,(tool,name,key) in enumerate(TOOLS):
+        x=24+j*230;hot='ai:'+tool;k.hit(hot,x,90,222,tall)
+        rect(p,x,90,222,tall,18,col(fg,.06+.05*k.warm(hot)));txt(x+18,100,150,22,name,12,mut,True)
+        k.right(x+120,100,80,22,'By model',11,mix(mut,fg,k.warm(hot)));icon(p,x+208,111,'Forward',col(mix(mut,fg,k.warm(hot))),12)
         txt(x+18,122,190,40,num(h.tokens[j]) if h.tokens is not None else 'Reading…',29 if h.tokens is not None else 18,fg,True)
         if not any(rows.values()):continue
         for n,a in enumerate(rows.get(key) or []):
@@ -104,8 +109,55 @@ def usage(i,p,w,ht,k):
             if now-a['seen']>5400 and not note:note='older than '+limits_age(now-a['seen'])
             k.right(x+70,y,134,16,note,10,mut);k.bar(x+18,y+19,150,a['used']/100,c,4);k.right(x+164,y+12,40,17,f"{a['used']:.0f}%",11,fg,True)
         if not rows.get(key):txt(x+18,174,190,16,'Limits not known yet',11,mut);txt(x+18,190,190,16,'Settings, Activity' if key=='Claude' else 'They come with the next run',11,mut)
+def models(book,tool,days,table):
+    """The rows of the detail view: up to four models, most costly first. More than four: the top three and Other."""
+    import prices
+    out=[dict(model=r.model,name=prices.name(r.model),tokens=r.tokens,cost=prices.cost(r.model,r,table),row=r) for r in book.rows(tool,days) if r.tokens]
+    for m in out:m['unpriced']=int(m['cost'] is None)
+    out.sort(key=lambda m:(m['cost'] is None,-(m['cost'] or 0),-m['tokens']))
+    if len(out)>4:
+        rest=out[3:];costs=[m['cost'] for m in rest if m['cost'] is not None];row=type(rest[0]['row'])('other')
+        for m in rest:
+            for b,v in m['row'].parts.items():row.add(b,v)
+        out=out[:3]+[dict(model='other',name='Other',tokens=sum(m['tokens'] for m in rest),cost=sum(costs) if costs else None,row=row,
+                          unpriced=sum(m['unpriced'] for m in rest))]
+    return out
+def summary(rows):
+    """The line over the rows: the estimate, and how many models it leaves out."""
+    known=[m['cost'] for m in rows if m['cost'] is not None];missing=sum(m['unpriced'] for m in rows)
+    if not known:return 'No prices for these models',''
+    return '≈ '+money(sum(known))+' at API prices',('' if not missing else f'{missing} model has no price' if missing==1 else f'{missing} models have no price')
+def money(c):return 'no price' if c is None else '<$0.01' if 0<c<.005 else f'${c:,.2f}' if c<1000 else f'${c:,.0f}'
+def detail(i,p,w,ht,k):
+    """One tool's tokens and their worth at API prices, by model, over a chosen period."""
+    h=i.h;o=i.o;fg,mut,acc=k.fg,k.mut,k.acc;txt=k.txt
+    tool,name=next((a,b) for a,b,_ in TOOLS if a==i.aiTool);days=o.get('aiPeriod') if o.get('aiPeriod') in (1,7,30) else 1
+    k.ib('ai:back',36,66,'Back',15,n=13);txt(56,54,170,24,name,16,fg,True)
+    x=476
+    for n,label in reversed(PERIODS):
+        a=k.wide(label,12,True)+22;x-=a;k.btn(f'ai:{n}',x,53,a,26,label,days==n);x-=6
+    book=h.book
+    if book is None or (days>1 and not book.full):
+        txt(24,92,452,60,'Reading the logs on this computer…',13,mut,False,True);return
+    rows=models(book,tool,days,h.prices)
+    if not rows:
+        txt(24,92,452,60,f'No {name} use '+('today' if days==1 else f'in the last {days} days'),13,mut,False,True);return
+    total=sum(m['tokens'] for m in rows);lead,note=summary(rows);a=k.wide(lead,13,True)
+    txt(24,86,a+4,20,lead,13,fg,True);k.right(300,86,176,20,num(total)+' tokens',12,mut)
+    if note:txt(a+36,86,296-a-36,20,note,11,mut)
+    for j,m in enumerate(rows):
+        y=110+j*23;key='ai:row:'+m['model'];k.hit(key,16,y,468,23);over=k.warm(key)
+        if over>.02:rect(p,16,y,468,23,8,col(fg,.06*over))
+        txt(24,y,112,23,m['name'],12,fg,True)
+        r=m['row']
+        if over>.5:
+            split=f"In {num(r.input)}   Out {num(r.output)}   Write {num(r.write)}   Read {num(r.read)}"
+            txt(140,y,262,23,split,10 if k.wide(split,10)<=262 else 9,mut)
+        else:
+            k.bar(140,y+9,170,m['tokens']/total if total else 0,acc,5);k.right(316,y,70,23,num(m['tokens']),12,fg)
+        k.right(392,y,84,23,money(m['cost']),12,fg if m['cost'] is not None else mut,m['cost'] is not None)
 def limits_age(s):return f'{round(s/3600)} h' if s<86400 else f'{round(s/86400)} days'
-def num(n):return f'{n/1e6:.2f}M' if n>999999 else f'{n/1e3:.1f}K' if n>999 else str(n)
+def num(n):return f'{n/1e9:.2f}B' if n>=1e9 else f'{n/1e6:.2f}M' if n>999999 else f'{n/1e3:.1f}K' if n>999 else str(n)
 def upnext(i,p,w,ht,k):
     """Meetings and task reminders of the next hours, in order."""
     h=i.h;o=i.o;m=h.handy.meet;now=time.time();fg,mut,acc=k.fg,k.mut,k.acc;txt=k.txt

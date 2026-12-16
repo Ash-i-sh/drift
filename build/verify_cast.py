@@ -57,7 +57,12 @@ for row,look in enumerate(picks):
                     p.fillRect(QRectF(x+5,y+126,310,56),QColor('#1a202d'))
                     label(p,x+17,y+131,292,25,look.name,16,col('#f5f5fa'),True)
                     label(p,x+17,y+156,292,18,look.routine,12,col('#aac4dc'))
-                if trick=='character_bit' and s.speech and s.things:marked=True
+                if trick=='character_bit' and s.speech:
+                    if s.hero.armour:
+                        # The suit projects a rotating instrument from the moving
+                        # palm in place of the old free-standing meter prop.
+                        if s.hero.armour.pose().holo > .95 and not s.things:marked=True
+                    elif s.things:marked=True
                 if s.script is not story:break
             assert n<1799,(look.id,trick,seed,'timeout')
             assert s.hero.mode=='rope' and not (s.performing or s.pivot or s.visitors), (look.id,trick,seed,s.hero.mode)

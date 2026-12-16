@@ -350,6 +350,23 @@
       }
     },
     {
+      "id": "r2-d2",
+      "name": "R2-D2",
+      "collection": "Star Wars",
+      "version": 4,
+      "size": 999389,
+      "sha256": "02cc6b0e13e7bd4128782952a9a9afbe546ab8a8f2c071911903ccf7920b479f",
+      "file": "library/r2-d2-4-02cc6b0e13e7.zip",
+      "look": "real",
+      "previews": {
+        "real": {
+          "file": "library/previews/r2-d2-real-df85884ef6f4.webp",
+          "size": 14052,
+          "sha256": "df85884ef6f457fe5df8acb202b9469cd1c91791d5342734a549b408a7edcbb4"
+        }
+      }
+    },
+    {
       "id": "rachel-green",
       "name": "Rachel Green",
       "collection": "Friends",

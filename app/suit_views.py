@@ -1,0 +1,393 @@
+"""Additional views of the v6 shell, drawn in the suit's 240-high model space.
+
+The shallow turn is the supplied standing pose. At larger yaws the ear,
+faceplate, cheek and rear shell reveal their own surfaces in depth order.
+"""
+from math import sin, cos, pi
+from PySide6.QtCore import Qt, QRectF, QPointF
+from PySide6.QtGui import (QColor, QLinearGradient, QRadialGradient, QPainterPath,
+                           QPen, QPainter, QImage, QPolygonF)
+from motion import smooth, lerp, clamp
+import acts
+
+
+def metal(centre, radius, colours):
+    grad = QRadialGradient(QPointF(*centre),radius)
+    for i, colour in enumerate(colours):
+        grad.setColorAt(i/(len(colours)-1), QColor(colour))
+    return grad
+
+
+RUBY = ('#ffd5c5','#e3493d','#b51b20','#8a151b','#510d12','#2b0c12')
+GOLD = ('#fffce1','#ffdf93','#d6a552','#936129','#472518')
+EDGE = '#3b1017'
+
+
+def panel(p,colour,*nodes,edge=EDGE,width=.7):
+    path = QPainterPath(QPointF(*nodes[0]))
+    for node in nodes[1:]:
+        if len(node)==2:
+            path.lineTo(*node)
+        elif len(node)==4:
+            path.quadTo(*node)
+        else:
+            path.cubicTo(*node)
+    path.closeSubpath()
+    p.setBrush(colour)
+    p.setPen(QPen(QColor(edge),width) if edge else Qt.NoPen)
+    p.drawPath(path)
+
+
+def disk(p,xy,w,h,colour,edge=None):
+    p.setBrush(colour)
+    p.setPen(QPen(QColor(edge),.8) if edge else Qt.NoPen)
+    p.drawEllipse(QPointF(*xy),w,h)
+
+
+def profile(p,f):
+    # f runs from a deep three-quarter view to an exact side elevation.
+    x = lerp(-12,12,f)
+    ear = lerp(-29,-10,f)
+    red = metal((-23,13),67,RUBY)
+    panel(p,red,(-39,47),(-40,17,-30,2,-4,1),(22,-1,38,10,39,36),
+          (39,53),(33,65),(30,79),(26,86),(8,86),(-13,79),(-31,68),(-39,57),
+          edge='#511b1c')
+    panel(p,metal((-24,9),64,('#ffefe3','#e06a63','#87282b','#490d13')),
+          (-38,37),(-35,10,-22,2,0,1),(21,1,32,9,36,19),
+          (12,6,ear-4,12), (ear-7,29),(-34,44),(-39,44),edge=None)
+    panel(p,metal((-27,52),42,RUBY),(-38,42),(ear,36),(ear+5,62),
+          (-8,78),(-29,69),(-38,55))
+    panel(p,metal((11,64),41,RUBY),(-5,53),(36,46),(31,75),(27,85),
+          (12,86),(-1,80),(-12,64))
+    panel(p,QColor('#260f16'),(x-2,49),(37,52),(32,73),(26,80),(x+9,72))
+    # The gold face wraps around the brow. The far eye vanishes at the tangent.
+    brow = x+5
+    panel(p,metal((30,30),58,GOLD),(x,18),(x+11,10),(brow+12,27),
+          (34,27),(34,13),(40,21,41,41),(41,54),(37,59),(32,76),
+          (x+17,75),(x+10,63),(x-2,54),(brow,44),(brow,36),
+          edge='#6e4022')
+    panel(p,metal((28,19),29,RUBY),(x+11,10),(31,7,34,14),(34,27),
+          (brow+12,27),edge='#802323')
+    panel(p,metal((27,69),28,GOLD),(x,54),(x+11,62),(x+17,74),(32,74),
+          (30,78),(x+15,78),(x+8,68),edge='#613623')
+    panel(p,QColor('#4a2021'),(x+15,74),(x+18,71),(34,71),(33,73),(x+18,73),edge=None)
+    disk(p,(ear,51),10+4*f,15,metal((ear-6,43),21,RUBY),EDGE)
+    disk(p,(ear,51),8+4*f,13,metal((ear+7,60),23,('#b04941','#8d2724','#58141b','#f19b82')),'#501019')
+    disk(p,(ear-3,46),1.4,1,QColor('#e18a72'))
+    for y in (50,54,58):
+        panel(p,QColor('#451016'),(-37,y-3),(ear-12,y),(ear-12,y+1.8),(-37,y-1),edge=None)
+    a = x+7
+    z = lerp(28,41,f)
+    panel(p,QColor('#462e25'),(a-1,42),(z,48),(z,55),(a+2,53),(a-3,47),edge=None)
+    panel(p,QColor('#6092aa'),(a,44),(z,48),(z,54),(a+3,53),(a-2,48),edge=None)
+    panel(p,QColor('#e3fcff'),(a+1,46),(z-.6,49),(z-1,53),(a+4,52),(a,50),edge=None)
+    if f < .53:
+        panel(p,QColor('#d8faff'),(32+13*f,48),(40,45),(40,52),(33+13*f,53),edge='#61839a')
+
+
+def cutout(source, vertices):
+    shape = QPolygonF([QPointF(*v) for v in vertices])
+    rect = shape.boundingRect().toAlignedRect()
+    image = QImage(rect.size(), QImage.Format_ARGB32_Premultiplied)
+    image.fill(Qt.transparent)
+    with QPainter(image) as p:
+        p.translate(-rect.x(),-rect.y())
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setBrush(Qt.white)
+        p.setPen(Qt.NoPen)
+        p.drawPolygon(shape)
+        p.setCompositionMode(QPainter.CompositionMode_SourceIn)
+        p.drawImage(0,0,source)
+    return image
+
+
+class Views:
+    def __init__(self,parts):
+        self.faces = {
+            0:cutout(parts.raw['react'],[(43,0),(125,0),(125,74),(110,80),(95,89),(72,89),(57,80),(43,73)]),
+            1:cutout(parts.raw['idle'],[(22,0),(104,0),(104,74),(93,83),(87,91),(58,91),(33,79),(22,67)])
+        }
+        self.torso = cutout(parts.raw['idle'],[(39,85),(93,85),(96,107),(93,132),(99,159),
+                                              (86,158),(72,171),(60,171),(45,157),(33,157),(40,131)])
+        self.boot = cutout(parts.raw['idle'],[(73,211),(101,209),(118,224),(118,236),(76,236)])
+        self.fist = cutout(parts.raw['idle'],[(1,150),(18,151),(31,160),(31,177),(1,177)])
+
+    def face(self,p,yaw,shut=False):
+        a = abs(yaw)
+        frame = 0 if a<.19 else 1 if a<.49 else 2+round((min(a,1)-.49)*16)
+        if frame not in self.faces:
+            image = QImage(164,178,QImage.Format_ARGB32_Premultiplied)
+            image.fill(Qt.transparent)
+            with QPainter(image) as q:
+                q.setRenderHint(QPainter.Antialiasing)
+                q.scale(2,2)
+                q.translate(41,0)
+                profile(q,(frame-2)/8)
+            self.faces[frame] = image
+        p.save()
+        p.scale(-1 if yaw<0 else 1,1)
+        p.drawImage(QRectF(-41,-84,82,89),self.faces[frame])
+        if shut:
+            # Narrow the visor lights while sleeping or blinking.
+            p.translate(0,-84)
+            for x,y,w in (((-16,48,19),(16,48,19)) if frame==0 else
+                          ((-5,50,22),(27,50,15)) if frame==1 else
+                          ((12+3*(frame-2),49,16),)):
+                p.save()
+                p.translate(x,y)
+                p.rotate(6 if x<0 else -6)
+                panel(p,metal((0,-5),13,GOLD),(-w*.64,-6),(-w*.4,-7,w*.62,-5),
+                      (w*.54,4),(0,7,-w*.6,5),edge='#85532b')
+                p.setPen(QPen(QColor('#47291e'),2.8,Qt.SolidLine,Qt.RoundCap))
+                p.drawLine(QPointF(-w*.43,1),QPointF(w*.43,1))
+                p.setPen(QPen(QColor('#a3d9f8'),1.15))
+                p.drawLine(QPointF(-w*.38,1),QPointF(w*.38,1))
+                p.restore()
+        p.restore()
+
+
+def views(parts):
+    if not hasattr(parts,'suit_views'):
+        parts.suit_views = Views(parts)
+    return parts.suit_views
+
+
+
+def headphones(p,face,t,call=False):
+    light = '#64ffd9' if call else '#9ba8ff'
+    band = QPainterPath(QPointF(-8,face.eye))
+    band.cubicTo(-9,face.top-2,9,face.top-2,8,face.eye)
+    for width,c in ((1.8,'#10172d'),(.9,light)):
+        p.setPen(QPen(QColor(c),width))
+        p.setBrush(Qt.NoBrush)
+        p.drawPath(band)
+    for side in (-1,1):
+        x = side*7.8
+        disk(p,(x,face.eye),2,3.5,metal((x-.5,face.eye-1.7),5,(light,'#41476c','#151b32')))
+        disk(p,(x,face.eye),1.15,2.55,QColor(light))
+        disk(p,(x,face.eye),.68,1.9,QColor('#303655'))
+    if call:
+        p.setPen(QPen(QColor('#93eedd'),.7))
+        p.drawLine(QPointF(-8,face.eye+2),QPointF(-4,face.my))
+        disk(p,(-3.4,face.my),1.2,.85,QColor('#24344b'))
+    else:
+        props = acts.Props(p,face,t)
+        props.float(3,1.65,lambda k,i,a:props.g('pair' if i%2 else 'note',
+                    (6+5*k)*(-1 if i%2 else 1),face.eye-2-9*k,
+                    ('#97efff','#ff9fc5','#ffdc76')[i%3],.76,a,12*sin(k*7)))
+
+
+def _visor(p,atlas,lift,t):
+    """Pivot the supplied gold shell about its brow, revealing a rotating servo."""
+    if lift < .005:
+        return
+    if not hasattr(atlas,'visor'):
+        atlas.visor = cutout(atlas.faces[0],[(12,18),(27,10),(55,10),(70,18),
+                              (70,42),(74,54),(60,69),(56,77),(26,77),
+                              (22,69),(8,54),(12,42)])
+    p.save()
+    p.scale(.204,.204)
+    p.translate(-41,-84+7.8/.204)
+    panel(p,metal((40,48),43,('#325565','#142837','#080f15')),
+          (12,18),(27,10),(55,10),(70,18),(70,42),(74,54),(56,77),
+          (26,77),(8,54),(12,42),edge='#562022',width=2)
+    for s in (-1,1):
+        x = 41+s*21
+        for j in range(4):
+            p.setPen(QPen(QColor('#778c98' if j%2 else '#506476'),2.5))
+            p.drawLine(QPointF(x-4,37+4*j),QPointF(x+4,37+4*j))
+        disk(p,(x,54),4.2,4.2,QColor('#080c14'),'#92aabd')
+        disk(p,(x,54),2.5,2.5,QColor('#faba52'))
+    disk(p,(41,51),18,18,metal((37,42),24,('#cbeaff','#7397b4','#122e40')))
+    disk(p,(41,51),15,15,QColor('#0c152b'))
+    p.setPen(QPen(QColor('#7cfcff'),2.5))
+    p.setBrush(Qt.NoBrush)
+    for j in range(3):
+        p.drawArc(QRectF(29,39,24,24),int(((120*j+t*185)%360)*16),72*16)
+    disk(p,(41,51),8,8,metal((40,49),10,('#ffffff','#84faff','#1393e6')))
+    for i in range(5):
+        disk(p,(33+4*i,72),1.4,1.4,QColor('#6de8ff' if i<int(3+2*sin(t*9)) else '#3f616a'))
+    # The front plate tilts up while the upper hinge retracts slightly.
+    p.translate(0,10-7*lift)
+    p.scale(1,cos(1.25*lift))
+    p.drawImage(8,0,atlas.visor)
+    p.restore()
+
+
+def _scanner(p,face,t,focus):
+    p.save()
+    p.translate(face.mx,.8)
+    path = QPainterPath()
+    path.addRoundedRect(QRectF(-6.6,-1.65,13.2,3.3),1.35,1.35)
+    if focus:
+        p.setBrush(QColor(20,91,190,175))
+        p.setPen(QPen(QColor('#8fecff'),.42))
+        p.drawPath(path)
+    p.setClipPath(path,Qt.IntersectClip)
+    x = 7.5*sin(t*3.4)
+    beam = QLinearGradient(x-3,0,x+2,0)
+    beam.setColorAt(0,QColor(11,136,255,0))
+    beam.setColorAt(.6,QColor('#ecffff'))
+    beam.setColorAt(1,QColor(88,247,255,0))
+    p.fillRect(QRectF(-7,-2,14,4),beam)
+    p.restore()
+
+
+def _lenses(p,face,t,weld):
+    """Cut-glass shades for sunny weather, or flip-down shop goggles."""
+    p.save()
+    p.translate(face.mx,face.eye)
+    p.setPen(QPen(QColor('#112438'),1.2))
+    p.drawLine(QPointF(-7.8,-.4),QPointF(7.8,-.4))
+    for side in (-1,1):
+        p.save()
+        p.translate(3.38*side,0)
+        if weld:
+            disk(p,(0,0),3.44,3.44,metal((-1.2,-2.5),6,GOLD),'#46231e')
+            disk(p,(0,0),2.54,2.54,metal((1,1),4,('#28dbc1','#025f67','#082035')),'#092035')
+            p.setPen(QPen(QColor('#acfff9'),.45))
+        else:
+            p.rotate(-7*side)
+            panel(p,metal((.2,-3),6,('#50506c','#1d263b','#0b1027')),
+                  (-3.1,-2),(3.1,-2),(3,1),(2.3,2.8,-1.7,2.5,-2.8,1.1),
+                  edge='#080f1b',width=.65)
+            p.setPen(QPen(QColor('#d7e8ff'),.45))
+        offset = .8*sin(t*4)
+        p.drawLine(QPointF(offset,-1.2),QPointF(offset-1.3,.4))
+        p.restore()
+    p.restore()
+
+
+def _breath(p,t):
+    # Fog forms along the cool lower edge of the visor and clears on inhale.
+    k = .5+.5*sin(t*2.55)
+    p.save()
+    p.setOpacity(p.opacity()*(.32+.68*k))
+    for j in (-1,1):
+        centre = j*3,2.25
+        disk(p,centre,3.85,2.1,metal(centre,3.4,('#c1ecfaff','#549edeff','#00b5f7ff')))
+    for i in range(4):
+        x = -4.5+3*i
+        y = 2.3+.51*sin(i*3)+.9*k
+        disk(p,(x,y),.39,.55,QColor('#94d7f5'))
+        disk(p,(x-.1,y-.23),.17,.18,QColor('white'))
+    p.restore()
+
+
+def portrait(p,parts,x,base,unit,phase,turn,kinds,t,side,outfit,options):
+    from kinds import wear
+    if not phase:
+        t,turn = 1.4,0.
+    hat = outfit and outfit.get('hat')
+    choice = options.get('hat') if options else None
+    if not hat and (options or 'holiday' in kinds):
+        options = options or {}
+        choice = {'Crown':'crown','Wizard':'wizard','Beanie':'knit-scarf'}.get(choice,choice)
+        if options.get('scene')=='Christmas' or 'holiday' in kinds:
+            choice = 'knit-scarf'
+        if choice in ('wizard','crown','knit-scarf'):
+            if not hasattr(portrait,'hats'):
+                import json
+                from pathlib import Path
+                portrait.hats = {a['id']:a['outfit']['hat']
+                    for a in json.loads(Path(__file__).with_name('wardrobe.json').read_text('utf8'))
+                    if 'hat' in a['outfit']}
+            hat = portrait.hats.get(choice)
+            outfit = {**(outfit or {}),'hat':hat}
+    dx,dy,tilt = acts.bob(kinds,t) if phase else (0,0,0)
+    gaze = acts.gaze(kinds,t) if phase else None
+    yaw = clamp(gaze if gaze is not None else turn,-1,1)
+    pitch = clamp((options or {}).get('suit_pitch',0),-1,1) if phase else 0.
+    lift = clamp((options or {}).get('suit_mask',0)) if phase else 0.
+    if phase and 'faceplate' in kinds:
+        q = t%3.4
+        lift = smooth(q/.52)*smooth((3.1-q)/.55)
+    if phase and 'peek' in kinds:
+        pitch = .93
+        dy += .4+.25*sin(t*4)
+    if phase and 'pull' in kinds:
+        dx += sin(36*t)*.59
+        tilt += 6*sin(19*t)
+    if phase and 'throw' in kinds:
+        tilt += 12*sin(12*t)
+        dy -= 1.5*abs(sin(5*t))
+    if lift:
+        yaw = 0.
+    if 'nap' in kinds:
+        yaw = 0
+        if phase:
+            pitch = .48+.31*sin(t*2.55)
+            dy += .35*sin(t*2.55)
+    # The head and props live on the same grid as the wardrobe, with extra
+    # space reserved at the crown so tall hats stay inside the closed notch.
+    pad = max(0,len(hat['rows'])-2) if hat else 0
+    z = unit*(13/(18+pad))
+    p.save()
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setRenderHint(QPainter.SmoothPixmapTransform)
+    p.translate(x+unit*(dx+.75*yaw),base+unit*(dy+.84*pitch+(.24*sin(3*t) if phase else 0)))
+    p.scale(z,z)
+    p.translate(0,-9)
+    p.rotate(tilt+(3+5*pitch)*yaw)
+    p.save()
+    p.translate(0,7.8)
+    p.scale(.204,.204)
+    shut = 'nap' in kinds or (phase and (t%5.2<.12 or 'yawn' in kinds))
+    atlas = views(parts)
+    atlas.face(p,.42*yaw,shut)
+    p.restore()
+    face = acts.Face(-8,8,-9,.7,1.6*yaw,5,9)
+    _visor(p,atlas,lift,t)
+    # Retract lens attachments as the faceplate opens to expose the servos.
+    if lift<.2:
+        if 'nap' in kinds:
+            _breath(p,t)
+        elif 'weld' in kinds or 'shades' in kinds or 'sun' in kinds:
+            _lenses(p,face,t,'weld' in kinds)
+        elif 'scan' in kinds or 'focus' in kinds:
+            _scanner(p,face,t,'focus' in kinds)
+        elif pitch and not shut:
+            # The two source views have different lens centres. Keep the
+            # moving glints inside the illuminated slits as the head turns.
+            angled = abs(.42*yaw)>=.19
+            for ex in ((-1.02,5.45) if angled else (-3.26,3.26)):
+                px=ex*(-1 if yaw<0 else 1)+.36*yaw
+                py=(.86 if angled else .46)+.22*pitch
+                disk(p,(px,py),.6,.21,QColor('#efffff'))
+    if 'pull' in kinds:
+        acts.Props(p,face,t).sweat()
+    if 'throw' in kinds:
+        marks = acts.Props(p,face,t)
+        for j in (-1,1):
+            marks.g('star',j*8,-6+2*sin(6*t+j),'#ffdd73',.72,1,(180*t)%360)
+    sound = 'music' in kinds or 'calls' in kinds
+    if sound or options and options.get('scene')=='Gaming':
+        headphones(p,face,t,'calls' in kinds)
+    if lift<.2 and acts.glasses(kinds) and not {'weld','shades','sun'}&set(kinds) and not (outfit and outfit.get('face')):
+        p.setPen(QPen(QColor('#14192b'),.82))
+        p.setBrush(QColor(86,213,249,80))
+        for j in (-1,1):
+            p.drawRoundedRect(QRectF(1.4*yaw+j*3.4-2.75,-1.1,5.5,3.9),1,1)
+        p.drawLine(QPointF(1.4*yaw-.8,.5),QPointF(1.4*yaw+.8,.5))
+    if outfit:
+        if hat:
+            # The wardrobe's ears sit higher than this rounded helmet. Seat
+            # the hem on the shell instead of leaving air above the forehead.
+            outfit = {**outfit,'hat':{**hat,'y':5-len(hat['rows'])}}
+        wear(p,outfit,face)
+    if not hat and choice=='Sprout':
+        p.setPen(QPen(QColor('#41b98e'),.9))
+        p.drawLine(QPointF(0,-8),QPointF(0,-11))
+        for j in (-1,1):
+            disk(p,(j*1.6,-11),1.9,1.05,QColor('#9ff197'))
+    elif not hat and choice=='Bow':
+        for j in (-1,1):
+            disk(p,(4+1.5*j,-7),1.6,1.9,QColor('#ff4773'))
+        disk(p,(4,-7),1,1,QColor('#ffccb8'))
+    if 'sun' in kinds:
+        disk(p,(9,-7.5),1.65,1.65,QColor('#ffd35c'))
+        for j in range(8):
+            a = pi*j/4+.7*t
+            disk(p,(9+2.75*cos(a),-7.5+2.75*sin(a)),.4,.4,QColor('#ffd35c'))
+    acts.Props(p,face,t,side=side).draw(k for k in kinds if k not in ('music','calls','sun'))
+    p.restore()

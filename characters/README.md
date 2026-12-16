@@ -9,7 +9,7 @@ A character folder contains `character.json` with its pixel drawing, palette, ro
 3. Draw the head and change the colours.
 4. Look at it: `python build/cast_look.py dist/preview/look.png my-friend:wave my-friend:swing`.
 5. For a downloadable miniature, add its ID and gallery pose to `build/miniatures.json`. The current gallery needs rendered parts and a valid pose. A local pixel character can stay in its folder without a gallery entry.
-6. From the repository root run `python build/catalogue_previews.py` and then `python build/character_library.py`. Verify with `python build/character_library_test.py` and `python build/catalogue_page_test.py` before publishing the matching previews, packs and `characters/catalogue.json` together.
+6. From the repository root run `python build/catalogue_previews.py` and then `python build/character_library.py`. Verify with `python build/character_library_test.py`, `python build/catalogue_test.py` and `python build/catalogue_page_test.py` before publishing the matching previews, packs and `characters/catalogue.json` together.
 7. Increment the manifest version when artwork changes. Keep `characters/library.json` and its archives available for 1.3.0 clients.
 
 Raise `"version"` whenever you change it.

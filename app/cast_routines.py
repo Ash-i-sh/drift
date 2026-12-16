@@ -138,6 +138,27 @@ class CharacterRoutines(SpecialRoutines):
         self.len.to=self.want
         yield from self.comeback()
 
+    def suit_action(self, action, duration):
+        start = self.clock
+        while self.clock-start < duration:
+            self.hero.sprite_action = (action,(self.clock-start)/duration)
+            yield 0
+        self.idle()
+
+    def do_patrol(self):
+        if self.hero.armour:
+            from suit_walk import patrol
+            yield from patrol(self)
+        else:
+            yield from self.do_wave()
+
+    def do_meteor(self):
+        if self.hero.armour:
+            from suit_meteor import encounter
+            yield from encounter(self)
+        else:
+            yield from self.do_wave()
+
     def do_repulsor(self):
         """Ignite the suit, climb, cruise, brake in a hover and return to the rope."""
         from plays import Scenery
@@ -146,7 +167,12 @@ class CharacterRoutines(SpecialRoutines):
         side, end = self.route(300)
         start = hero.x
         anchor_y = self.anchor()[1]
-        hero.face = side
+        rig = hero.armour if hero.armour and hero.armour.active() else None
+        if rig:
+            # Turning the entire sprite here would move the grip across the rope.
+            rig.side = side * hero.face
+        else:
+            hero.face = side
 
         def exhaust(painter, layer):
             power = hero.jet * clamp(layer.k.v)
@@ -159,6 +185,15 @@ class CharacterRoutines(SpecialRoutines):
                 ('palm-left', (-5.1, 1.5), (-.8, .5), False),
                 ('palm-right', (5.1, 1.5), (.8, .5), False),
             )):
+                thrust = power
+                if rig and rig.active():
+                    pose = rig.pose()
+                    if not boot:
+                        thrust *= smooth((pose.air-.72)/.28)
+                        if name == ('palm-right' if pose.side > 0 else 'palm-left'):
+                            thrust *= 1-pose.aim
+                    if thrust < .025:
+                        continue
                 x, y = hero.art_point(name) or socket
                 point = transform.map(QPointF(x, y))
                 tip = transform.map(QPointF(*(hero.art_point(name+'-tip') or (x+axis[0], y+axis[1]))))
@@ -166,8 +201,12 @@ class CharacterRoutines(SpecialRoutines):
                 if math.hypot(*direction)<.01:
                     continue
                 shimmer = 1 + .12 * math.sin(layer.t * 43 + index * 1.9)
-                length = (51 if boot else 29) * power * shimmer
-                paint_exhaust(painter, (point.x(), point.y()), direction, length, (4.7 if boot else 3.1) * power)
+                length = (51 if boot else 29) * thrust * shimmer
+                if rig:
+                    from armour import plume
+                    plume(painter, point, direction, length, (4.1 if boot else 2.8)*thrust, layer.t, index)
+                else:
+                    paint_exhaust(painter, (point.x(), point.y()), direction, length, (4.7 if boot else 3.1) * thrust)
 
         layer = Scenery(self, lambda: QRectF(hero.x - 135, hero.y - 95, 270, 240), exhaust)
         hero.stand('reach')
@@ -178,9 +217,17 @@ class CharacterRoutines(SpecialRoutines):
             hero.mode = 'fly'
             hero.goal = (hero.x,hero.y)
             hero.sprite_action = ('jet-start',0)
-        for power in (.32, .64, 1.):
-            hero.jet = power
-            yield .14
+        if rig:
+            ignition_start = self.clock
+            while (progress := (self.clock-ignition_start)/.54) < 1:
+                hero.sprite_action = ('jet-start',progress)
+                hero.jet = smooth((progress-.35)/.65)
+                yield 0
+            hero.jet = 1.
+        else:
+            for power in (.32, .64, 1.):
+                hero.jet = power
+                yield .14
 
         if ignition:
             hero.vx,hero.vy=side*72,-225
@@ -194,6 +241,8 @@ class CharacterRoutines(SpecialRoutines):
 
         hero.jet = .76
         yield from self.fly_to(end, anchor_y + 101, .57, pose='jet-brake')
+        if rig:
+            hero.sprite_action = ('jet-brake',1.)
         target = (clamp(end+side*115, 32, self.right-32), hero.y+40)
         hero.aim(target)
         yield .32
@@ -202,7 +251,7 @@ class CharacterRoutines(SpecialRoutines):
         self.firework(*target,['#85ecff','#ffffff','#d2c7ff'],16)
 
         hero.jet = .62
-        hero.sprite_action = ('jet-lift', 0)
+        hero.sprite_action = ('jet-home' if rig else 'jet-lift', 0)
         yield from self.perch()
         layer.k.to = 0
 
@@ -353,6 +402,16 @@ class CharacterRoutines(SpecialRoutines):
             yield from self.do_wave()
             return
         key,pose,_,line = CAST_BITS[hero.c.id]
+        if hero.armour and hero.armour.active():
+            speech = SpeechBubble(hero,line,hero.c.line,self.right,self.floor)
+            speech.name = hero.c.name
+            self.speech = speech
+            start = self.clock
+            for wait in self.suit_action('scan',max(3.,speech.life)):
+                speech.age = self.clock-start
+                yield wait
+            self.speech = None
+            return
         if key in PROPS:
             prop = self.job_prop(key,*hero.hand(),z=.92,fixed=True,front=True)
         else:

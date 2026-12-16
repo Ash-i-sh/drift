@@ -44,7 +44,7 @@ class Island(Overlay):
         self.setAcceptDrops(True)
         self.selection=None
         self.video_rect=QRectF()
-        self.panel=self.hud=self.hot=self.pressed=''
+        self.panel=self.hud=self.hot=self.pressed=self.aiTool=''
         self.text=self.sub=self.action=self.symbol=''
         self.until=self.hoverAt=self.leaveAt=self.pressAt=0
         self.sw_,self.sh_=Spring(196),Spring(36)
@@ -61,6 +61,12 @@ class Island(Overlay):
         self.goal=(196,36)
         self.off=QPointF(12,10)
         self.zoom=1
+        self.suit_gaze=Spring(0,.012)
+        self.suit_pitch=Spring(0,.012)
+        self.suit_mask=Spring(0,.012)
+        self.suit_prompt=''
+        self.suit_held=False
+        self.suit_toss=0.
         self.heat={}
         self.old=self.new=None
         self.changed=0
@@ -195,7 +201,7 @@ class Island(Overlay):
         self.locate()
         self.repaint_area()
     @property
-    def springs(self):return self.sw_,self.sh_,self.tabl_,self.tabr_,self.gap_,self.bw_,self.tall_,self.hero_,self.level_,self.glow_,self.load_
+    def springs(self):return self.sw_,self.sh_,self.tabl_,self.tabr_,self.gap_,self.bw_,self.tall_,self.hero_,self.level_,self.glow_,self.load_,self.suit_gaze,self.suit_pitch,self.suit_mask
     def fire(self,k,seconds=.7):
         """Start a short effect, such as the pop after a press."""
         if self.o['motion']:self.fx[k]=time.perf_counter();self.keep(seconds)
@@ -326,6 +332,9 @@ class Island(Overlay):
         # Width leads and height follows, so the shape flows instead of scaling.
         self.sw_.step(dt,kind,pace*1.07,feel);self.sh_.step(dt,kind,pace*.97,feel)
         self.hero_.step(dt,'soft',pace,'None' if feel=='None' else 'Subtle')
+        self.suit_gaze.step(dt,'trail',pace,feel)
+        self.suit_pitch.step(dt,'trail',pace,feel)
+        self.suit_mask.step(dt,'soft',pace,feel)
         self.tabl_.step(dt,'trail' if self.dir>0 else 'lead',pace,feel);self.tabr_.step(dt,'lead' if self.dir>0 else 'trail',pace,feel)
         self.stage()
         # Surface tension holds the drop back for a moment before it lets go.
@@ -349,6 +358,7 @@ class Island(Overlay):
         self.repaint_area()
     def showpanel(self,k):
         if k!=self.panel and k in ('Notes','Clipboard'):self.h.studio.search=''
+        if k!=self.panel:self.aiTool=''
         if k=='Weather' and self.o['city'] and not self.h.studio.weather:self.h.studio.fetch_weather()
         self.panel=k
         self.hud=''
@@ -372,11 +382,69 @@ class Island(Overlay):
         if self.panel and self.panel not in panels.sticky:self.leaveAt=time.time()+self.o['delay']/1000
         self.refresh()
         if self.o['motion']:self.wake()
+    def follow_suit(self,pos,t):
+        """Drive the portrait from this display's cursor and its own stage."""
+        centre=self.island().center()
+        if self.view=='Idle':
+            # The closed notch can put its companion in any of three slots.
+            step=round((self.w/2-34)*self.zoom)
+            if self.o['center']!='Companion':
+                if self.o['left']=='Companion':centre.setX(centre.x()-step)
+                elif self.o['right']=='Companion':centre.setX(centre.x()+step)
+                else:return
+        elif self.view in headed:
+            centre=self.island().topLeft()+QPoint(round(34*self.zoom),round(25*self.zoom))
+        dx=(pos.x()-centre.x())/self.zoom
+        dy=(pos.y()-centre.y())/self.zoom
+        gaze=clamp(dx/110,-1.,1.)
+        pitch=clamp(dy/240,-1.,1.)
+        hover=(self.view in ('Idle','Tuck') and abs(dx)<17 and abs(dy)<14) or self.hot in ('Pet','Companion')
+        stage=getattr(getattr(self.h,'cast',None),'stage',None)
+        mask=float(hover)
+        prompt=''
+        if stage and stage.i is self and getattr(stage,'director',None) and self.o['react']:
+            body=stage.hero
+            held=stage.grab is body
+            if self.suit_held and not held:
+                self.suit_toss=t+.85
+            self.suit_held=held
+            scene=getattr(stage,'suit_scene',None)
+            if held:
+                prompt='pull'
+            elif t<self.suit_toss:
+                prompt='throw'
+            elif scene:
+                prompt={'service':'weld','repair':'weld','workshop':'weld','escape':'scan',
+                        'shower':'scan','invasion':'scan','guard':'nap','fireworks':'shades',
+                        'terminal':'code','focus_mode':'focus','dance_music':'music'}.get(scene.key,'peek')
+                if scene.key in ('craft','encounter','playtime','festival'):prompt=scene.key
+                if scene.key in ('assembly','heist') and scene.helmet<.65:
+                    mask=1.
+            elif stage.performing or t%17<2.2:
+                prompt='peek'
+            if prompt and not hover:
+                # Stage positions are logical pixels relative to availableGeometry.
+                gaze=clamp((stage.x()+body.x-centre.x())/(98*self.zoom),-1.,1.)
+                pitch=clamp((stage.y()+body.y-centre.y())/(160*self.zoom),0.,1.)
+        elif self.suit_held:
+            self.suit_held=False
+        if prompt!=self.suit_prompt:
+            self.suit_prompt=prompt
+            self.wake()
+        for spring,target in ((self.suit_gaze,gaze),(self.suit_pitch,pitch),(self.suit_mask,mask)):
+            if abs(target-spring.to)>.035:
+                spring.to=target
+                self.wake()
+        if prompt in ('pull','throw','scan','weld') or hover:
+            self.keep(.18)
+
     def tick(self,t):
         if QApplication.activeModalWidget() or QApplication.activePopupWidget():
             if self.leaveAt:self.leaveAt=t+1
             return
         pos=QCursor.pos();main=self.island().adjusted(-8,-8,8,8).contains(pos);self.near=self.onsignal(pos)
+        if self.o['character']!='None' and self.o['motion'] and self.h.pet_on():
+            self.follow_suit(pos,t)
         if self.sig and self.sigOn:
             if self.unfolded()!=self.peek:self.wake()
             elif self.sig.kind=='ask' and not self.peek and t-self.ping>4:self.ping=t;self.fire('ping',.95)
@@ -557,6 +625,12 @@ class Island(Overlay):
         if k.startswith('signal:'):
             _,n,choice=k.split(':');s=next((a for a in h.relay.items if a.id==int(n)),None)
             if s and choice!='peek':h.relay.answer(s,choice)
+            return
+        if k.startswith('ai:'):
+            part=k[3:]
+            if part in ('claude','codex'):self.aiTool=part
+            elif part=='back':self.aiTool=''
+            elif part in ('1','7','30'):o['aiPeriod']=int(part);h.save()
             return
         if k.startswith('alert:'):
             j=int(k[6:])
@@ -942,10 +1016,23 @@ class Island(Overlay):
             lift=abs(math.sin((h.emote-now)*7))*4 if o['motion'] and h.emote>now else 0
             look=(QCursor.pos().x()-self.island().center().x())/self.zoom
             who=h.cast.look if hasattr(h,'cast') else None;act=h.expression(v if self.panel or v=='Drop' else '');side=-1 if x>w*.6 else 1
-            t=now if v not in ('Idle','Tuck') or now<max(h.deed[1],h.emote) or song.get('playing') else acts.pace(now)
+            t=now
             if who:
                 from cast import portrait
-                portrait(p,who,x,y-lift,u,now*4 if o['motion'] else 0,max(-1,min(1,round((look+w/2-x)/55))),act.split(),t,side,h.packs.outfit);return
+                turn=self.suit_gaze.v if o['motion'] else 0.
+                styles=act.split()
+                options=o
+                if o['motion']:
+                    options=dict(hat=o.get('hat'),scene=o.get('scene'),suit_pitch=self.suit_pitch.v,
+                                 suit_mask=self.suit_mask.v)
+                    if self.suit_prompt:
+                        if self.suit_prompt=='peek':
+                            styles.append('peek')
+                        else:
+                            styles=[self.suit_prompt]
+                    if self.suit_mask.v>.02 or self.suit_prompt:
+                        t=now
+                portrait(p,who,x,y-lift,u,now*4 if o['motion'] else 0,turn,styles,t,side,h.packs.outfit,options);return
             pet(p,x,y-lift,u,o,now*4 if o['motion'] else 0,act,head,max(-1,min(1,round((look+w/2-x)/55))),t=t,side=side)
         def cover(x,y,a):
             if self.skip!='cover':self.artwork(p,x,y,a)
@@ -1112,7 +1199,7 @@ class Island(Overlay):
                 for j,n in enumerate((5,15,25,50)):btn(str(n)+' min',24+j*84,204,77,30,prime=o['minutes']==n)
                 ib('−',398,219,'Minus',14,fg,True);roll('minutes',413,204,32,30,o['minutes'],13,fg,True,'center');ib('+',460,219,'Add',14,fg,True)
             return
-        kit=SimpleNamespace(**{n:a for n,a in locals().items() if n in ('fg','mut','acc','bg','txt','btn','tile','ib','bar','badge','right','circle')})
+        kit=SimpleNamespace(**{n:a for n,a in locals().items() if n in ('fg','mut','acc','bg','txt','btn','tile','ib','bar','badge','right','circle','hit','warm','wide')})
         if v in panels.views and v!='AI usage':panels.draw(self,p,v,w,ht,kit);return
         if v in ('Tasks','Clipboard','Notes','Shelf','Inbox'):
             files=v=='Shelf';clip=v=='Clipboard';task=v=='Tasks';mail=v=='Inbox'

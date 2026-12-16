@@ -128,6 +128,8 @@ class Downloads(QObject):
         now=time.time();key=os.path.normcase(path)
         if now-self.told.get(key,0)<12 or now-self.own.get(key,0)<30:return
         self.told={k:t for k,t in self.told.items() if now-t<60};self.told[key]=now
+        # The companion only needs the completion edge, never a filename.
+        self.h.suit_delivery=getattr(self.h,'suit_delivery',0)+1
         name=os.path.basename(path)
         s=self.h.Signal('done','Downloads',name,size(weigh(path)),seconds=max(8,self.o['signalSecs']));s.icon='Download';s.buttons=(('shelf','Add to Shelf'),('show','Show in folder'))
         def act(choice):

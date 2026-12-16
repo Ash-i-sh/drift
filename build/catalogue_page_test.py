@@ -71,6 +71,7 @@ with TemporaryDirectory() as temp:
     click(chips['Star Wars'])
     shown=[card for card in cards.values() if card.isVisibleTo(pref)]
     assert shown and all(card.entry['collection']=='Star Wars' for card in shown),[c.accessibleName() for c in shown]
+    assert {'Leia Organa','R2-D2'}<={card.accessibleName() for card in shown}
     click(chips['All'])
     assert all(card.isVisibleTo(pref) for card in cards.values())
 
@@ -79,6 +80,15 @@ with TemporaryDirectory() as temp:
         QTest.qWait(90)
         assert pref.grab().save(shot.replace('.png','-fresh.png'))
     # Clicking a card that is not on the PC downloads it and makes it the companion.
+    droid=cards['R2-D2']
+    assert droid.entry['state']=='download'
+    click(droid,QPoint(75,70))
+    wait_idle()
+    assert h.o['character']=='r2-d2',(h.o['character'],h.packs.library_status)
+    assert droid.entry['state']=='ready' and droid.caption()=='In use'
+    assert h.packs.cast['r2-d2'].parts.motion['scan']
+    assert rows['r2-d2']['file'] in requests
+    droid.remove()
     batman=cards['Batman']
     assert batman.entry['state']=='download' and batman.caption().endswith('MB')
     click(batman,QPoint(75,70))

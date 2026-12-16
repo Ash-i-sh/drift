@@ -64,7 +64,7 @@ class Plays(CharacterRoutines):
             if near(m,self.mouse)>3:self.mousestill=0.
             self.mouse=m;act=self.h.expression();h.kinds=tuple(k for k in act.split() if k!='rain' or h.turn.v<90) if h.mode=='rope' and not (self.things or self.foes or self.shots) else ()
             o=self.h.packs.outfit;h.outfit={**(o or {}),**self.extra} if self.extra else o
-        h.now=acts.pace(time.time(),8,16)
+        h.now=time.time()
         for a in self.things:
             c=getattr(a,'splat',None)
             if c and a.landed:a.gone=True;self.splash(a.x,self.floor-3,c)
@@ -112,7 +112,18 @@ class Plays(CharacterRoutines):
     def perch(self):
         """Fly home and take hold of the line again."""
         h=self.hero;h.running=False;h.mode='fly';h.spin=0.;h.pull=30.;h.turn.snap((h.turn.v+180)%360-180);h.turn.to=0.;home=lambda:(self.anchor()[0],self.anchor()[1]+self.want*.8+10);h.goal=home
-        yield lambda:near((h.x,h.y),home())<16
+        if h.armour and h.sprite_action == ('jet-home',0):
+            h.goal = home = h.armour.catch_goal
+            start = self.clock
+            while self.clock-start < 7:
+                progress = clamp((self.clock-start)/.94)
+                h.sprite_action = ('jet-home',progress)
+                h.jet = .62*(1-smooth((progress-.66)/.34))
+                if progress == 1 and near((h.x,h.y),home())<16:
+                    break
+                yield 0
+        else:
+            yield lambda:near((h.x,h.y),home())<16
         if self.top:h.turn.to=180.;yield .3
         a=self.anchor();self.gx,self.gy=h.spot(*self.grip());self.gvx,self.gvy=h.vx*.4,h.vy*.4;self.len.snap(max(12,near(a,(self.gx,self.gy))));h.goal=None;h.tilt.to=0;self.join();self.len.to=self.want;h.open.to=h.shy.to=0.;h.jet=0.;self.idle();yield .7
     def finish(self):
@@ -120,8 +131,8 @@ class Plays(CharacterRoutines):
         for a in self.strings:a.k.to=0.
     # A guest comes and goes.
     def appear(self):
-        yield 1.1;big=[t for t in self.c.tricks if t not in SMALL] or ['dance']
-        yield from getattr(self,'do_'+random.choice(big))();yield .8
+        yield 1.1;big=[t for t in (*self.c.tricks,*self.stories) if t not in SMALL and t not in ('portal','transfer')] or ['dance']
+        yield from self.play_trick(self.director.choose(big) if self.director else random.choice(big));yield .8
         if random.random()<.5:yield from self.do_wave()
         yield from self.leave()
     def leave(self):self.len.to=6.;yield 1.1;self.hero.scale.to=0.;yield .5;self.over='left';yield 99

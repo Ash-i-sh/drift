@@ -56,7 +56,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 sys.path.insert(0, str(Path.cwd()))
 import drift
-import updates
+import updates, stories, prices, ledger
+assert prices.table()["models"]
 from PySide6.QtWidgets import QApplication
 app = QApplication([])
 assert updates.channel()[0] == sys.argv[1]
@@ -76,6 +77,9 @@ if starter.exists():
     live = refresh(repo)
     assert set(local) == set(bundled) | set(json.loads((manifests / "miniatures.json").read_bytes()))
     assert set(live) == set(local)
+    assert set(stories.PACKS) | {"iron-man"} == set(local)
+    for key in stories.PACKS:
+        stories.module(key)
     from PySide6.QtGui import QImage
     from character_library import preview
     with TemporaryDirectory() as folder:
@@ -85,13 +89,15 @@ if starter.exists():
             for kind in (["pixel","real"] if key in bundled else ["real"]):
                 data = preview(repo, row, kind, CAST, root, online=False)
                 assert data and not QImage.fromData(data).isNull(), key
-        for key in ("iron-man", "batman", "moko", "joey-tribbiani"):
+        for key in ("iron-man", "batman", "moko", "joey-tribbiani", "r2-d2"):
             install(repo, live[key], root)
             actor = Character(root / key)
             assert actor.id == key and actor.parts is not None
-            if key not in bundled:
+            if key == "r2-d2":
+                assert actor.parts.motion.get("scan"), key
+            elif key not in bundled:
                 assert actor.parts.motion.get("collectible"), key
-    print("Verified", len(bundled), "pixel originals,", len(local)+len(bundled), "offline pictures and four live downloads")
+    print("Verified", len(bundled), "pixel originals,", len(local)+len(bundled), "offline pictures and five live downloads")
 print("Drift", sys.argv[1], "loaded from the prepared app bundle")
     ' "$version" "$manifest_dir"
     )

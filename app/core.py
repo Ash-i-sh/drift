@@ -6,7 +6,8 @@ WIN=sys.platform=='win32'
 defaults=dict(mode="All displays",selected=[],positions={},theme="Dark",scale=100,opacity=100,style="Docked",
               motion=True,hover=True,delay=700,fullscreen=True,pet=True,animal="Cat",xp=0,fur=0,hat="None",
               calm=False,scene="Plain",roam=False,notice=False,react=True,media=True,power=True,system=True,
-              clipboard=False,ai=False,alerts=False,limit=10,water=0,goal=8,date="",drink=0,rest=0,eyes=0,
+              suitBehaviour='Playful',suitMemory={},castMemories={},
+              clipboard=False,ai=False,aiPeriod=1,alerts=False,limit=10,water=0,goal=8,date="",drink=0,rest=0,eyes=0,
               start=8,end=22,minutes=25,breaklen=5,born=time.time(),meals=0,smart=True,interval=30,
               pause=0,clock24=True,quiet=False,sensors=True,hotkey=True,look=2,
               seconds=False,ampm=True,datefmt='Mon 14',weekstart='Monday',unit='Celsius',
@@ -87,38 +88,9 @@ def stats():
     return psutil.virtual_memory().percent,psutil.cpu_percent(),sorted(rows.items(),key=lambda x:-x[1])[:5]
 
 def usage(root=None):
-    root=root or Path.home()
-    today=dt.date.today()
-    start=dt.datetime.combine(today,dt.time()).timestamp()
-    totals=[0,0]
-    seen=set()
-    for i,base in enumerate([root/'.claude/projects',Path(os.environ.get('CODEX_HOME',root/'.codex'))/'sessions']):
-        for f in base.rglob('*.jsonl'):
-            try:
-                if f.stat().st_mtime<start:continue
-                with f.open(encoding='utf8',errors='replace') as stream:
-                    for line in stream:
-                        if ('"token_count"' if i else '"usage"') not in line: continue
-                        try:
-                            obj=json.loads(line)
-                            if dt.datetime.fromisoformat(obj['timestamp']).astimezone().date()!=today:continue
-                            if i:
-                                p=obj['payload']
-                                if p.get('type')=='token_count':
-                                    info=p['info']
-                                    key=(f,info.get('total_token_usage',{}).get('total_tokens',obj['timestamp']))
-                                    if key not in seen:
-                                        totals[i]+=int(info['last_token_usage']['total_tokens'])
-                                        seen.add(key)
-                            else:
-                                msg=obj['message']
-                                key=(msg.get('id',obj['timestamp']),obj.get('requestId'))
-                                if key in seen:continue
-                                totals[i]+=sum(int(msg['usage'].get(k) or 0) for k in ('input_tokens','output_tokens','cache_read_input_tokens','cache_creation_input_tokens'))
-                                seen.add(key)
-                        except (KeyError,ValueError,TypeError,AttributeError):continue
-            except OSError:continue
-    return totals
+    """Today's tokens from the logs on this computer: Claude Code, then Codex."""
+    import ledger
+    return ledger.Ledger(root,1).update().today()
 
 def archive(paths,target):
     target=Path(target).resolve()

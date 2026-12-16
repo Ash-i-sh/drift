@@ -32,10 +32,6 @@ art=dict(
  note=['..xx.','..x.x','..x..','xxx..','xxx..'],pair=['.xxxx','.x..x','.x..x','xx.xx','xx.xx'],heart=['.x.x.','xxxxx','xxxxx','.xxx.','..x..'],
  bolt=['..xx','.xx.','xxxx','..xx','.xx.','.x..'],zed=['xxxx','..x.','.x..','xxxx'],tick=['....x','...xx','x.xx.','xxx..','.x...'],drop=['..x..','.xxx.','xxxxx','xxxxx','.xxx.'],
  bang=['xx','xx','xx','..','xx'],star=['..x..','.xxx.','xxxxx','.xxx.','..x..'],moon=['.xxx.','xx...','xx...','xx..x','.xxx.'],open=['..x','.x.','x..','.x.','..x'],shut=['x..','.x.','..x','.x.','x..'],flake=['x.x','.x.','x.x'])
-def pace(now,on=5,every=15):
-    """Clock of a resting companion: it acts for a few seconds, then holds still, so it costs next to nothing."""
-    n=now//every;return n*on+min(now-n*every,on)
-def lively(now,on=5,every=15):return now%every<on
 def bob(kinds,t):
     """Small movement of the whole head: sideways, down, degrees."""
     x=y=a=0.
@@ -58,7 +54,8 @@ def gaze(kinds,t):
     if 'game' in kinds:return .6*math.sin(t*5)
     return None
 def closed(kinds,t):
-    return 'nap' in kinds or 'happy' in kinds or 'cheer' in kinds or 'yawn' in kinds or 'music' in kinds and t%9<3.4 or t%6<.22
+    # Singing keeps the eyes shut, with a short look up now and then.
+    return 'nap' in kinds or 'happy' in kinds or 'cheer' in kinds or 'yawn' in kinds or 'music' in kinds and t%9<7.6 or t%6<.22
 def glasses(kinds):return 'code' in kinds or 'design' in kinds or 'writing' in kinds
 def mouthed(kinds):return any(k in kinds for k in ('music','calls','eat','yawn','cheer','worried','water','nap','battery'))
 class Props:

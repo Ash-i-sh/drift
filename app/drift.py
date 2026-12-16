@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QSystemTrayIcon,QFileDialog
 from PySide6.QtCore import QObject,Signal,QLockFile,QStandardPaths,Slot
 from PySide6.QtGui import QIcon
 from concurrent.futures import ThreadPoolExecutor
-import random,traceback,clips
+import random,traceback,clips,ledger,prices,updates
 
 class Walker(Overlay):
     def __init__(self,h,island,point=None):
@@ -85,6 +85,7 @@ class Hub(QObject):
         self.files=[];self.clips=[];self.track={}
         self.art=QPixmap();self.timer=Timer()
         self.tokens=self.battery=self.walk=self.pref=None
+        self.ledger=self.book=None;self.prices={'models':{}}
         self.stats=(0,0,[])
         self.media_status='Play music in a supported app'
         self.alert=('Waiting for an alert','Previews disappear automatically')
@@ -153,6 +154,7 @@ class Hub(QObject):
         pet(p,32,52,3,self.o,head=True);p.end()
         return QIcon(pm)
     def cleanup(self):
+        if self.ledger:self.ledger.halt()
         self.cast.stop()
         if self.hotkey:self.hotkey.set(False)
         self.handy.close()
@@ -169,7 +171,9 @@ class Hub(QObject):
     def change(self,k,v):
         self.o[k]=v
         if k=='clipboard' and not v:self.clips.clear()
-        if k=='ai' and not v:self.tokens=None
+        if k=='ai' and not v:
+            if self.ledger:self.ledger.halt()
+            self.tokens=self.book=self.ledger=None
         if k=='system' and not v:self.stats=(0,0,[])
         if k=='covers' and v:self.studio.fetch_cover()
         if k=='media' and not v:self.track={};self.art=QPixmap();self.studio.ambient.close()
@@ -313,8 +317,8 @@ class Hub(QObject):
         if b and not b.power_plugged and b.percent<=12:return 'battery'
         return (self.context if self.context!='music' else '') or ('night' if dt.datetime.now().hour<5 else sky if sky in ('rain','snow') else '')
     def acting(self,now=None):
-        """True while the companion moves. Long activities come in short bouts, so a closed notch stays cheap."""
-        now=now or time.time();return self.o['motion'] and self.pet_on() and (now<self.deed[1] or now<self.emote or bool(self.expression()) and acts.lively(now))
+        """Keep a reaction moving throughout an activity."""
+        now=now or time.time();return self.o['motion'] and self.pet_on() and (now<self.deed[1] or now<self.emote or bool(self.expression()))
     def care(self,k):
         now=time.time();o=self.o
         if now<self.cool:return
@@ -388,7 +392,14 @@ class Hub(QObject):
             for app,was,label,symbol in zip(v,self.sensors,('Microphone in use','Camera in use'),('Mic','Camera')):
                 if app and not was and i and not i.panel and not self.quiet:i.card(app[:1].upper()+app[1:],label,seconds=2.6,symbol=symbol)
             self.sensors=v
-        elif k=='usage' and self.o['ai']:self.tokens=v
+        elif k=='usage' and self.o['ai'] and not err:
+            if v and v[0] is self.ledger:
+                reader,self.book,self.prices=v;self.tokens=self.book.today()
+                if not self.book.full:self.job('usage',lambda:self.tally(reader))
+            else:
+                # A previous reading finished after a disable / re-enable.
+                self.next.pop('usage',None)
+        elif k=='prices' and self.o['ai'] and v:self.next['usage']=0
         elif k in ('media','control') and self.o['media']:
             if err:
                 self.media_status='System media session unavailable'
@@ -441,7 +452,21 @@ class Hub(QObject):
     def read_panel(self):
         panels=[i.panel for i in self.windows.values() if i.isVisible()]
         if self.o['system'] and 'System' in panels and self.ready('stats',2):self.job('stats',stats)
-        if 'AI usage' in panels and self.o['ai'] and self.ready('usage',20):self.job('usage',usage)
+        if 'AI usage' in panels and self.o['ai']:
+            # Bind queued work to this opt-in. A delayed task cannot restart a
+            # stopped reader or begin a download after AI usage is turned off.
+            if self.ledger is None:self.ledger=ledger.Ledger()
+            reader=self.ledger
+            if self.ready('usage',20):self.job('usage',lambda:self.tally(reader))
+            cache=self.path.parent/'prices.json'
+            if self.ready('prices',3600) and prices.stale(cache):
+                self.job('prices',lambda:not reader.stopped and prices.refresh(cache,updates.fetch))
+    def tally(self,reader):
+        """In the background: new lines of the Claude Code and Codex logs, and the prices to show them with."""
+        if reader.stopped:return
+        book=reader.update(recent=not reader.reads)
+        if reader.stopped:return
+        return reader,book,prices.table(self.path.parent/'prices.json')
     def loop(self):
         now=time.time();o=self.o
         # The system does not always announce a copy (macOS never does while another app is in front), so check the counter too.
@@ -493,7 +518,12 @@ class Hub(QObject):
         if self.ready('season',30):self.packs.refresh()
         self.relay.tick(now,any(a.near for a in self.windows.values()))
         if o['codex'] and self.ready('codex',4):self.job('codex',self.relay.codex)
-        if {'Processor','Memory'}&{o['left'],o['center'],o['right']} and self.ready('load',3):self.load=(psutil.cpu_percent(),psutil.virtual_memory().percent)
+        # Reuse this inexpensive sample for the suit. The System panel's full
+        # process list is unnecessary when the only event is a busy processor.
+        director=getattr(self.cast.stage,'director',None)
+        suit_cpu=o['system'] and director and director.enabled
+        if (suit_cpu or {'Processor','Memory'}&{o['left'],o['center'],o['right']}) and self.ready('load',3):
+            self.load=(psutil.cpu_percent(),psutil.virtual_memory().percent)
         if o['alerts'] and self.ready('alerts',2):self.job('alerts',native.notifications)
         if o['media'] and self.ready('media',1.5 if self.track else 4):self.job('media',native.media)
         if WIN and o['sensors'] and self.ready('sensors',2):self.job('sensors',native.sensors)

@@ -1,0 +1,471 @@
+"""Articulate the supplied v6 armour in the same coordinate space as Drift's rope.
+
+Angles are measured from down towards screen right. All pivots are in source
+pixels until the last transform. No timer, new pack files or external renderer.
+"""
+from math import acos, atan2, cos, degrees, hypot, radians, sin, pi
+from PySide6.QtCore import Qt, QPointF, QRectF
+from PySide6.QtGui import (QColor, QImage, QLinearGradient, QPainter, QPainterPath,
+                          QPen, QPolygonF, QRadialGradient)
+from motion import clamp, lerp, smooth
+
+UNIT = 32.6938 / 240
+ORIGIN = (84, 168)
+LEFT, RIGHT = -1, 1
+GRIP = (17, 51)
+
+
+def offset(point, length, angle):
+    t = radians(angle)
+    return point[0] + length*sin(t), point[1] + length*cos(t)
+
+
+def hinge(root, goal, upper, lower, bend):
+    """Two rigid links. Keep the elbow on the chosen side of the reach arc."""
+    dx, dy = goal[0]-root[0], goal[1]-root[1]
+    d = clamp(hypot(dx, dy), abs(upper-lower)+.001, upper+lower-.001)
+    base = atan2(dx, dy)
+    def angle(a, b):
+        return acos(clamp((a*a+d*d-b*b)/(2*a*d), -1., 1.))
+    return degrees(base+bend*angle(upper, lower)), degrees(base-bend*angle(lower, upper))
+
+
+def local(point):
+    return (point[0]-ORIGIN[0])*UNIT, (point[1]-ORIGIN[1])*UNIT
+
+
+def pin(point, angle):
+    x, y = point
+    a = radians(angle)
+    return 84+(x-84)*cos(a)-(y-144)*sin(a), 144+(x-84)*sin(a)+(y-144)*cos(a)
+
+
+def interval(t, start, end):
+    return smooth((t-start)/(end-start))
+
+
+# Boundaries follow the actual overlapping armour plates in react.png.
+# Each layer uses its original light direction and its own joint as the pivot.
+PLATES = {
+    'helmet': ((84,84), [(43,0),(125,0),(125,74),(110,80),(95,89),(72,89),(57,80),(43,73)]),
+    'chest': ((84,144), [(56,81),(112,81),(113,103),(119,126),(110,130),(120,147),
+                         (118,159),(107,150),(99,151),(86,168),(81,168),(70,152),(60,150),
+                         (50,159),(49,145),(58,131),(51,124),(55,104)]),
+    'cap': ((45,98), [(31,77),(56,82),(56,94),(53,105),(44,103),(34,109),(28,101)]),
+    'bicep': ((45,98), [(38,97),(53,100),(53,115),(46,127),(31,120),(32,110)]),
+    'gauntlet': ((39,121), [(29,111),(34,118),(42,122),(50,121),(49,135),(34,148),(20,137),(20,116)]),
+    'palm': ((27,140), [(0,133),(19,133),(32,138),(36,147),(34,171),(0,171)]),
+    'fist': ((17,64), [(0,35),(34,35),(34,58),(25,64),(13,70),(0,68)]),
+    'thigh': ((67,155), [(52,141),(80,151),(82,177),(75,186),(49,183),(48,156)]),
+    'shin': ((65,185), [(50,172),(64,174),(73,183),(80,179),(84,214),(56,214),(48,191)]),
+    'boot': ((69,210), [(53,207),(70,206),(81,206),(83,238),(52,238)]),
+    'thigh-r': ((101,155), [(89,150),(115,144),(118,181),(92,188),(86,169)]),
+    'shin-r': ((100,185), [(87,183),(95,183),(103,176),(113,174),(114,213),(85,214)]),
+    'boot-r': ((99,210), [(85,208),(102,206),(114,208),(114,240),(85,240)]),
+}
+
+
+class Plates:
+    """Cache the rigid texture regions on the pack. Keep the original images intact."""
+    def __init__(self, parts):
+        self.layers = {}
+        for name, (pivot, vertices) in PLATES.items():
+            source = parts.raw['hang' if name == 'fist' else 'react']
+            shape = QPolygonF([QPointF(x,y) for x,y in vertices])
+            rect = shape.boundingRect().toAlignedRect().adjusted(-1,-1,1,1)
+            image = QImage(rect.size(), QImage.Format_ARGB32_Premultiplied)
+            image.fill(Qt.transparent)
+            with QPainter(image) as p:
+                p.translate(-rect.x(),-rect.y())
+                p.setRenderHint(QPainter.Antialiasing)
+                p.setPen(Qt.NoPen)
+                p.setBrush(Qt.white)
+                p.drawPolygon(shape)
+                p.setCompositionMode(QPainter.CompositionMode_SourceIn)
+                p.drawImage(0,0,source)
+            self.layers[name] = (rect.x()-pivot[0], rect.y()-pivot[1], image)
+
+    def place(self, p, name, pivot, angle, mirror=False):
+        x,y,image = self.layers[name]
+        p.save()
+        p.translate(*pivot)
+        p.rotate(angle)
+        if mirror:
+            p.scale(-1,1)
+        p.drawImage(x,y,image)
+        p.restore()
+
+
+def layers(c):
+    if c.id != 'iron-man' or c.version != 6 or not c.parts:
+        return
+    # A locally imported namesake or a future re-export needs its own pivots.
+    parts = c.parts
+    if not hasattr(parts,'armour_layers'):
+        from hashlib import sha256
+        try:
+            matches = 'jet-start' in parts.motion and all(
+                k in parts.raw and sha256((c.folder/'parts'/f'{k}.png').read_bytes()).hexdigest().startswith(prefix)
+                for k,prefix in [('hang','2e7ffc70a1041ce7'),('react','a3571df595013067'),
+                                 ('idle','09ba52fc22adee08')])
+        except OSError:
+            matches = False
+        parts.armour_layers = Plates(parts) if matches else None
+    return parts.armour_layers
+
+
+def for_body(body):
+    if not body.foe and (plates := layers(body.c)):
+        return Armour(body, plates)
+
+
+
+class Armour:
+    """One pose is shared by the rope, held props, the suit and all four jets."""
+    def __init__(self, body, plates):
+        from suit_walk import Walk
+        self.body = body
+        self.walk = Walk(self)
+        self.scene = None
+        self.recovery = -10.
+        self.parts = body.c.parts
+        self.plates = plates
+        self.stamp = None
+        self.side = 1
+
+    def active(self):
+        b = self.body
+        action = b.sprite_action[0] if b.sprite_action else ''
+        return (b.c.parts is self.parts and (self.scene is not None or
+            (b.mode == 'rope' and action in ('','wave','scan','meteor')) or
+            (b.mode == 'air' and b.stance=='flail') or
+            (b.mode == 'floor' and action == 'catch') or
+            (b.mode == 'fly' and action.startswith('jet-'))))
+
+    def pose(self):
+        b = self.body
+        stamp = b.s.clock, b.mode, b.sprite_action, b.face, b.lag.v, b.tilt.v, b.look.v, b.s.gvy, self.side
+        if stamp == self.stamp:
+            return self
+        self.stamp = stamp
+        t = b.s.clock
+        action, f = b.sprite_action or ('',0.)
+        breath = sin(2.7*t)
+        scene = self.scene
+        sway = clamp(b.lag.v*b.face/4,-1.,1.)
+        wave = interval(f,0,.23)*interval(f,1,.76) if action == 'wave' else 0.
+        scan = interval(f,0,.20)*interval(f,1,.81) if action == 'scan' else 0.
+        self.holo = interval(f,.19,.33)*interval(f,.82,.68) if scan else 0.
+        # All flight transitions share their boundary poses, including the catch.
+        air = float(b.mode == 'fly')
+        tuck = cruise = aim = 0.
+        if action == 'jet-start':
+            air = interval(f,0,.85)
+            tuck = interval(f,.28,1)
+        elif action == 'jet-lift':
+            tuck = interval(f,.58,0)
+            cruise = interval(f,.45,1)
+        elif action == 'jet-cruise':
+            cruise = 1
+        elif action == 'jet-brake':
+            cruise = interval(f,.64,0)
+            tuck = .7*sin(pi*clamp(f))**2
+            aim = interval(f,.45,1)
+        elif action == 'jet-home':
+            aim = interval(f,.28,0)
+            cruise = -interval(f,0,.41)*interval(f,.97,.41)
+            air = interval(f,1,.68)
+        self.air = air
+        self.aim = aim
+        tracking = interval(f,.25,.88)*interval(f,5.12,4.72) if action=='meteor' else 0.
+        brace = interval(f,.56,1.25)*interval(f,2.75,2.12) if tracking else 0.
+        catch = interval(f,2.1,2.85)*interval(f,5,4.57) if tracking else 0.
+        recoil = interval(f,1.69,1.84)*interval(f,2.21,1.84) if tracking else 0.
+        self.visor = tracking*(.78-.45*catch)
+        self.charge = interval(f,1.04,1.55)*interval(f,2.14,1.79) if tracking else 0.
+        self.seal = air < .16
+        # The helmet leads the wave, then settles while the forearm is still moving.
+        hello = interval(f,0,.12)*interval(f,.85,.60) if wave else 0.
+        bank = self.side*cruise
+        self.lean = 2*breath - sway*4 - 5*wave + 6*scan + 20*bank - self.side*8*aim
+        self.lean += -5*brace-9*recoil+7*catch
+        self.head = (self.lean*.38 + 2.5*sin(t*2.7-.65) + 3*b.look.v + 9*hello
+                     + 12*scan + 4*sin(f*6*pi)*self.holo - b.tilt.v*b.face*.24)
+        self.head += -14*brace + (11+4*sin(f*7))*catch
+        pulling = b.s.grab is b and b.mode=='rope'
+        falling = b.mode=='air' and b.stance=='flail'
+        if falling:
+            self.seal=False
+            self.head=clamp(b.vx*.03,-13,13)*b.face+5*sin(t*12)
+        if scene:
+            self.lean = scene.lean + 1.35*breath
+            self.head = scene.nod + self.lean*.27 + 1.8*sin(2.7*t-.6)
+            self.visor = scene.yaw
+            self.charge = scene.light
+            self.seal = scene.hold>.62
+        if pulling:
+            self.lean += clamp(b.s.gvx*.026,-11,11)*b.face
+            self.head -= 14+6*sin(t*12)
+        self.neck = pin((84+2*b.look.v+scan*3,84+2*breath+5*tuck+3*scan),self.lean)
+        self.points = {}
+        self.arms, self.legs = {}, {}
+        climb = clamp(-b.s.gvy/155,-1.,1.)*(1-air)
+        for side, name in ((LEFT,'left'),(RIGHT,'right')):
+            root = pin((84+39*side,98),self.lean)
+            upper = side*(14+breath*3) + 12*sway
+            lower = side*(21+3*sin(t*2.7-.46)) + 19*sway
+            hand = lower+4*side
+            if side == LEFT:
+                # Solve to the wrist, leaving 13 px from the cuff to the fist.
+                # A shortening line pulls the chest up, keeping the knuckles fixed.
+                knuckles = (GRIP[0],GRIP[1]+max(-5,climb*15)+2*breath)
+                hand = -165
+                wrist = offset(knuckles,-13,hand)
+                upper,lower = hinge(root,wrist,24,25,1)
+                if upper > 0:
+                    upper -= 360
+                if lower > 0:
+                    lower -= 360
+                if action == 'catch':
+                    grip = smooth(f)
+                    upper = lerp(-14,upper,grip)
+                    lower = lerp(-23,lower,grip)
+                    hand = lerp(-22,hand,grip)
+            else:
+                cycle = f*5*pi
+                upper = lerp(upper,104+5*sin(cycle),wave)
+                lower = lerp(lower,157+26*sin(cycle-.35),wave)
+                hand = lerp(hand,166+38*sin(cycle-.73),wave)
+                upper = lerp(upper,46+2*breath,scan)
+                lower = lerp(lower,107+5*sin(t*3),scan)
+                hand = lerp(hand,80+4*breath,scan)
+                counter = max(0,climb)*(1-scan)*(1-wave)
+                upper += counter*24
+                lower += counter*49
+                hand += counter*55
+                upper = lerp(upper,100-38*recoil,brace)
+                lower = lerp(lower,128-10*f+22*recoil,brace)
+                hand = lerp(hand,125-10*f,brace)
+                upper = lerp(upper,40+3*breath,catch)
+                lower = lerp(lower,113+6*sin(f*5),catch)
+                hand = lerp(hand,75+5*breath,catch)
+            # Rear arm trails the torso. The forward palm tracks the pulse.
+            reach = aim if side == self.side else 0
+            upper = lerp(upper,side*(29+27*tuck+4*breath)-25*bank,air)
+            lower = lerp(lower,side*(38+17*tuck-4*breath)-33*bank,air)
+            hand = lerp(hand,side*(31+16*tuck)-27*bank,air)
+            upper = lerp(upper,side*79,reach)
+            lower = lerp(lower,side*73,reach)
+            hand = lerp(hand,side*86,reach)
+            if scene:
+                goal = scene.right if side==RIGHT else scene.left
+                k = 1-scene.hold if side==LEFT else 1.
+                upper,lower,hand = (lerp(a,d,k) for a,d in zip((upper,lower,hand),goal))
+            elif falling:
+                upper=side*(85+21*sin(t*12+side))
+                lower=side*(116+28*sin(t*12+side-.49))
+                hand=lower+9*side
+            elif pulling and side==RIGHT:
+                upper,lower,hand = 84+30*sin(t*16),141+29*sin(t*16-.5),152+20*sin(t*14)
+            elbow = offset(root,24,upper)
+            wrist = offset(elbow,25,lower)
+            palm = offset(wrist,13 if side == LEFT and self.seal else 9,hand)
+            self.arms[side] = root,upper,elbow,lower,wrist,hand,palm
+            self.points['palm-'+name] = local(palm)
+            self.points['palm-'+name+'-tip'] = local(offset(palm,10,hand))
+            self.points['grip' if side == LEFT else 'carry'] = local(palm)
+
+            # Knees lead the boots, with the raised knee changing on the return.
+            hip = (84+side*17,155)
+            step = sin(3.6*t+side*pi/2)
+            knee_up = max(0,side*bank)
+            thigh = side*(6+4*step+32*tuck+22*knee_up+12*abs(climb)) + 13*sway-14*bank
+            shin = side*(2-7*sin(3.6*t+side*pi/2-.7)-12*tuck)-26*bank+22*sway-6*climb
+            toe = .55*shin + 3*side + 5*sin(3.6*t+side*pi/2-1.1)
+            if scene:
+                if scene.ground:
+                    thigh,shin,toe = 9*side,-6*side,0.
+                if scene.legs is not None:
+                    thigh,shin,toe = scene.legs[side]
+                if scene.stride is not None:
+                    beat = pi*scene.stride
+                    thigh = 12+side*38*cos(beat)
+                    shin = -16+side*31*cos(beat-.58)-22*(1+side*sin(beat))
+                    toe = .55*shin
+                if scene.kneel:
+                    crouch = (83,-11,0) if side==RIGHT else (-29,-86,-45)
+                    thigh,shin,toe = (lerp(a,d,scene.kneel) for a,d in zip((thigh,shin,toe),crouch))
+                thigh = lerp(thigh,side*60,scene.duck)
+                shin = lerp(shin,-side*42,scene.duck)
+                if scene.sit:
+                    thigh = lerp(thigh,side*84,scene.sit)
+                    # Rest the thighs on the edge, with a delayed boot swing below each knee.
+                    shin = lerp(shin,-side*17+13*sin(t*3+side),scene.sit)
+                    toe = lerp(toe,side*8+12*sin(t*3+side-.65),scene.sit)
+            elif pulling:
+                thigh += side*22*sin(t*13)
+                shin += side*28*sin(t*13-.8)
+            knee = offset(hip,30,thigh)
+            ankle = offset(knee,25,shin)
+            # The toe of the left boot ends four pixels above the right one.
+            # Start inside each nozzle so no background leaks through at an angle.
+            sole = offset(ankle,20 if side == LEFT else 23,toe)
+            self.legs[side] = hip,thigh,knee,shin,ankle,toe
+            self.points['boot-'+name] = local(sole)
+            self.points['boot-'+name+'-tip'] = local(offset(sole,10,toe))
+        if aim:
+            self.points['carry'] = self.points['palm-left' if self.side < 0 else 'palm-right']
+        if scene and scene.key=='invert_suit':
+            catch = scene.extra.get('invert',0.)
+            self.points['grip'] = tuple(lerp(a,b,catch) for a,b in
+                                        zip(self.points['grip'],self.points['boot-left']))
+        return self
+
+
+    def draw(self,p):
+        self.pose()
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        p.scale(UNIT,UNIT)
+        p.translate(-ORIGIN[0],-ORIGIN[1])
+        if self.scene:
+            from suit_detail import render
+            render(p,self,self.scene)
+            return
+        place = self.plates.place
+        for side,(hip,thigh,knee,shin,ankle,toe) in self.legs.items():
+            right = side == RIGHT
+            suffix = '-r' if right else ''
+            joint(p,hip,13)
+            place(p,'thigh'+suffix,hip,(-2 if right else -4)-thigh)
+            joint(p,knee,11)
+            place(p,'shin'+suffix,knee,(-2 if right else 9)-shin)
+            joint(p,ankle,9)
+            place(p,'boot'+suffix,ankle,-toe)
+        place(p,'chest',(84,144),self.lean)
+        for side,(root,upper,elbow,lower,wrist,hand,palm) in self.arms.items():
+            right = side == RIGHT
+            joint(p,root,12)
+            joint(p,elbow,10)
+            place(p,'bicep',root,side*15-upper,right)
+            place(p,'cap',root,self.lean*.6-upper*.21,right)
+            place(p,'gauntlet',elbow,side*31-lower,right)
+            joint(p,wrist,8)
+            if self.seal and not right:
+                place(p,'fist',wrist,-165-hand)
+            else:
+                place(p,'palm',wrist,side*27-hand,right)
+        if self.visor:
+            from suit_views import views
+            p.save()
+            p.translate(*self.neck)
+            p.rotate(self.head)
+            views(self.parts).face(p,self.visor)
+            p.restore()
+        else:
+            place(p,'helmet',self.neck,self.head)
+        if self.charge:
+            glow(p,self.arms[RIGHT][-1],27,self.charge)
+        if self.holo:
+            hologram(p,self.arms[RIGHT][-1],self.holo,self.body.s.clock)
+        if self.aim:
+            glow(p,self.arms[self.side][-1],21,self.aim*(.88+.12*sin(self.body.s.clock*29)))
+
+    def catch_goal(self):
+        b = self.body
+        x,y = b.s.anchor()
+        dx,dy = local(GRIP)
+        return x-dx*b.face*b.u, y+b.s.want-dy*b.u
+
+
+def joint(p,point,radius):
+    # Dark recessed bearings cover the slivers exposed when a plate turns.
+    p.setBrush(QColor('#46131a'))
+    p.drawEllipse(QPointF(*point),radius,radius)
+
+
+def hologram(p,palm,power,t):
+    """A rotating instrument projected from the gauntlet during diagnostics."""
+    p.save()
+    p.translate(*palm)
+    p.setOpacity(p.opacity()*power)
+    light = QRadialGradient(0,-38,45)
+    light.setColorAt(0,QColor(68,225,255,130))
+    light.setColorAt(1,QColor(38,151,255,0))
+    p.setBrush(light)
+    p.drawEllipse(QPointF(0,-38),45,45)
+    p.setBrush(QColor(67,210,255,42))
+    p.drawPolygon(QPolygonF([QPointF(0,0),QPointF(-20,-36),QPointF(20,-36)]))
+    p.translate(0,-43+sin(t*5)*2)
+    p.scale(power,power)
+    p.rotate(20)
+    p.setPen(QPen(QColor(126,238,255),1.8))
+    p.drawEllipse(QPointF(),19,19)
+    p.setBrush(Qt.NoBrush)
+    p.drawEllipse(QPointF(),19,6)
+    for i in (0,1):
+        p.drawEllipse(QPointF(),19*abs(sin(t*3+i*pi/2)),19)
+    p.rotate(-t*110)
+    p.setPen(QPen(QColor('#daffff'),2.5))
+    p.drawArc(QRectF(-25,-25,50,50),0,115*16)
+    p.drawArc(QRectF(-25,-25,50,50),180*16,115*16)
+    p.restore()
+
+
+
+def glow(p,point,radius,strength):
+    p.save()
+    p.setOpacity(p.opacity()*strength)
+    halo = QRadialGradient(QPointF(*point),radius)
+    halo.setColorAt(0,QColor(238,255,255,255))
+    halo.setColorAt(.28,QColor(110,228,255,185))
+    halo.setColorAt(1,QColor(65,162,255,0))
+    p.setBrush(halo)
+    p.setPen(Qt.NoPen)
+    p.drawEllipse(QPointF(*point),radius,radius)
+    p.restore()
+
+
+def pulse(p,start,end):
+    """A short luminous trail stretching from the charging palm."""
+    p.save()
+    x,y = start
+    dx,dy = end[0]-x,end[1]-y
+    length = hypot(dx,dy)
+    if length > .1:
+        p.translate(*end)
+        p.rotate(degrees(atan2(dy,dx)))
+        trail = QLinearGradient(-length,0,0,0)
+        trail.setColorAt(0,QColor(44,179,255,0))
+        trail.setColorAt(.84,QColor(108,221,255))
+        trail.setColorAt(1,QColor('#ffffff'))
+        p.setPen(Qt.NoPen)
+        p.setBrush(trail)
+        p.drawPolygon(QPolygonF([QPointF(-length,0),QPointF(0,-2.5),QPointF(0,2.5)]))
+        glow(p,(0,0),12,1)
+    p.restore()
+
+
+def plume(p,point,direction,length,width,t,index):
+    """Socket-local flame, with a pulsing blue core and a turbulent outer edge."""
+    p.save()
+    p.translate(point)
+    p.rotate(degrees(atan2(-direction[0],direction[1])))
+    p.setPen(Qt.NoPen)
+    glow(p,(0,width),width*4,.94)
+    phase = t*31+index*1.9
+    p.scale(width,length)
+    for j in range(3):
+        path = QPainterPath(QPointF(-1,0))
+        drift = .61*sin(phase+j*2)
+        tip = (.86+.13*sin(phase*1.35+j*3))*(1-j*.18)
+        path.cubicTo(-1.22,.18,-.49+drift,.32,drift,tip)
+        path.cubicTo(.43+drift,.34,1.19,.18,1,0)
+        path.closeSubpath()
+        colour = QLinearGradient(0,0,0,tip)
+        colour.setColorAt(0,QColor('#ecffff'))
+        colour.setColorAt(.2,QColor('#a0efff') if j == 2 else QColor('#fffaca'))
+        colour.setColorAt(.55,QColor('#ffffff') if j == 2 else QColor(255,151,54,167))
+        colour.setColorAt(1,QColor(255,93,24,0))
+        p.fillPath(path,colour)
+        p.scale(.69,1)
+    p.restore()
