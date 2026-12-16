@@ -6,15 +6,15 @@
 
 <p align="center"><a href="https://drift.shutterisland.in/">Website</a> · <a href="https://drift.shutterisland.in/#characters">Watch the miniatures</a> · <a href="https://drift.shutterisland.in/#download">Download counts</a> · <a href="app/README.md">User guide</a></p>
 
-## Download Drift 1.4.0
+## Download Drift 1.4.1
 
 | Computer | Download | Also available |
 | --- | --- | --- |
-| Windows 10 or 11 · x64 | [Setup EXE · 39.3 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Setup-x64.exe) | [Portable ZIP · 39.0 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Windows-x64.zip) |
-| Mac · Apple silicon | [DMG · 83.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.dmg) | [ZIP · 80.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.zip) |
-| Mac · Intel | [DMG · 83.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.dmg) | [ZIP · 80.3 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.zip) |
+| Windows 10 or 11 · x64 | [Setup EXE · 39.2 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.1/Drift-Setup-x64.exe) | [Portable ZIP · 38.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.1/Drift-Windows-x64.zip) |
+| Mac · Apple silicon | [DMG · 83.7 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.1/Drift-Apple-Silicon.dmg) | [ZIP · 80.5 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.1/Drift-Apple-Silicon.zip) |
+| Mac · Intel | [DMG · 83.4 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.1/Drift-Intel.dmg) | [ZIP · 80.1 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.1/Drift-Intel.zip) |
 
-[Release notes](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.4.0) · [SHA-256 checksums](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/SHA256SUMS.txt) · [All versions](https://github.com/Vijay-Janarthanan/drift/releases) · [Optional Chrome and Edge extension](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Browser.zip)
+[Release notes](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.4.1) · [SHA-256 checksums](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.1/SHA256SUMS.txt) · [All versions](https://github.com/Vijay-Janarthanan/drift/releases) · [Optional Chrome and Edge extension](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.1/Drift-Browser.zip)
 
 **Windows Setup** — Quit Drift from the tray, run `Drift-Setup-x64.exe`, then open Drift from Start. Setup installs for your account in `%LOCALAPPDATA%\Programs\Drift` by default. You can choose another empty folder on the first install.
 
@@ -24,12 +24,12 @@
 
 **Mac** — Use About This Mac to check your chip. Open the matching DMG, drag Drift into Applications, eject the disk image and open Drift.
 
-The builds are unsigned. Your system may show a warning. Check the source and [verify your download](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/SHA256SUMS.txt) before opening it.
+The builds are unsigned. Your system may show a warning. Check the source and [verify your download](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.1/SHA256SUMS.txt) before opening it.
 
 Hover at the top of the screen to open Drift. Right-click the notch for **Settings** or use the tray or menu bar. Under **Displays**, choose one monitor or several. Companions need a visible notch on the top edge.
 
 <!-- download-counts -->
-**71 desktop downloads** across 6 stable releases as of 16 Dec 2026 UTC. Windows accounts for 17, Apple silicon 26 and Intel Macs 28.
+**75 desktop downloads** across 7 stable releases as of 16 Dec 2026 UTC. Windows accounts for 21, Apple silicon 26 and Intel Macs 28.
 <!-- /download-counts -->
 
 [See live counts by platform](https://drift.shutterisland.in/#download). GitHub counts each download of a desktop EXE, ZIP or DMG, including repeats. The totals exclude the browser extension and checksum files.
@@ -40,16 +40,16 @@ Hover at the top of the screen to open Drift. Right-click the notch for **Settin
 
 [Watch all 18 miniatures](https://drift.shutterisland.in/#visits) · [Search the character gallery](https://drift.shutterisland.in/#characters)
 
-The **Characters** page has 34 cards. The 16 original pixel companions work offline, and each has a downloadable **Realistic** look. The other 18 are miniatures with 264 poses between them. Their artwork downloads only when you choose them or request a scene cast.
+The **Characters** page has 27 cards. The nine original pixel companions work offline, and each has a downloadable **Realistic** look. The other 18 are miniatures with 264 poses between them. Their artwork downloads only when you choose them or request a scene cast.
 
-<img src="website/assets/characters-page.webp" width="820" alt="The Characters page in Drift 1.4.0 with collection filters, preview pictures, download sizes and switches for the originals">
+<img src="website/assets/characters-page.webp" width="820" alt="The Characters page in Drift 1.4.1 with collection filters, preview pictures, download sizes and switches for the originals">
 
 1. Open **Settings → Characters**. Pick a collection, then select a card. A size on the card tells you how much artwork Drift will fetch. The card changes to **In use** when the character is ready.
 2. Open **Companion** and choose **Play routine**, **Play moment** or **Surprise me**. Drag and release your companion to swing it from the notch.
 3. Under **Visits and conversations**, choose a scene. Use **Download cast** if anyone is missing, then **Play scene**. Pick a display, a repeat interval and whether to show dialogue.
 4. To free space, open a card’s menu and choose **Remove download**. Original characters keep their pixel look. For custom Shimeji artwork, use **Import ZIP** or **Import folder** on the Characters page.
 
-Already using 1.3.0? Install 1.4.0 and open **Characters**. Drift checks the catalog, updates older downloads and folds each original’s separate pixel entry into its card. [More on upgrades and offline use](app/README.md#themes-and-characters).
+Already using 1.3.0? Install 1.4.1 and open **Characters**. Drift checks the catalog, updates older downloads and folds each original’s separate pixel entry into its card. [More on upgrades and offline use](app/README.md#themes-and-characters).
 
 ## What it does
 

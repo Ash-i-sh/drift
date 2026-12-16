@@ -82,7 +82,7 @@ figcaption{padding:24px 28px 30px}figcaption p{color:var(--soft);margin-top:6px;
 .dials{display:flex;flex-wrap:wrap;gap:16px 22px;justify-content:center;align-items:flex-end;pointer-events:auto}fieldset{border:0;display:flex;background:var(--page);border-radius:99px;padding:4px;position:relative;margin-top:24px}legend{position:absolute;top:-26px;left:0;right:0;font-size:.88rem;color:var(--soft)}
 fieldset label{position:relative;padding:8px 15px;border-radius:99px;font-size:.95rem;font-weight:540;cursor:pointer;transition:background .25s,color .25s}fieldset input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}fieldset label:has(:checked){background:var(--ink);color:var(--page)}fieldset label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
 
-.pick{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:8px;margin:34px 0 20px}.pick button{display:grid;justify-items:center;gap:8px;padding:16px 4px 14px;border:0;border-radius:var(--r);background:var(--panel);color:inherit;font:580 .95rem/1.1 Sans,sans-serif;cursor:pointer;transition:background .25s,color .25s,transform .45s var(--out)}
+.pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:34px 0 20px}.pick button{display:grid;justify-items:center;gap:8px;padding:16px 4px 14px;border:0;border-radius:var(--r);background:var(--panel);color:inherit;font:580 .95rem/1.1 Sans,sans-serif;cursor:pointer;transition:background .25s,color .25s,transform .45s var(--out)}
 .pick img{width:52px;height:52px;image-rendering:pixelated;transition:transform .5s cubic-bezier(.3,1.8,.5,1)}.pick button:hover img{transform:translateY(-4px) rotate(-5deg) scale(1.1)}.pick button:active{transform:scale(.96)}.pick [aria-pressed=true]{background:var(--ink);color:var(--page)}
 .stage{border-radius:var(--r);overflow:hidden;background:#3a3369}.stage video{width:100%;aspect-ratio:5/3;object-fit:cover}#plot{margin-top:20px;max-width:62ch;color:var(--soft);font-size:1.08rem;min-height:3.1em}
 
@@ -104,11 +104,11 @@ footer{max-width:1440px;margin:auto;padding:30px var(--side) 44px;display:flex;j
 @media (prefers-reduced-motion:no-preference){.heart i{animation:beat 1.6s infinite}@keyframes beat{0%,36%,100%{transform:none}12%{transform:scale(1.24)}22%{transform:scale(.96)}29%{transform:scale(1.12)}}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important}.rise{opacity:1;transform:none}.alerts{height:auto}.pin{position:static}#story li{--on:1}}
 @media (min-width:900px) and (max-width:1200px){.pick{gap:6px}.pick button{font-size:.8rem;padding:13px 2px 12px}.pick img{width:42px;height:42px}.bar nav{gap:20px}.bar nav a:first-child{display:none}}
-@media (max-width:899px){.pick{grid-template-columns:repeat(11,92px);overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--side)*-1);padding-inline:var(--side);scrollbar-width:none}.pick button{scroll-snap-align:center}}
+@media (max-width:899px){.pick{grid-template-columns:repeat(8,92px);overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--side)*-1);padding-inline:var(--side);scrollbar-width:none}.pick button{scroll-snap-align:center}}
 @media (max-width:1000px){.bar nav{display:none}.bar{grid-template-columns:1fr auto}}
 @media (max-width:767px){
  .bar{height:54px}.hero p{font-size:1.06rem}
- .pin{grid-template-columns:minmax(0,1fr);align-content:center;gap:30px;padding-top:64px}.screen{aspect-ratio:1/.82}.screen canvas{width:672px;max-width:none;left:-268px}
+ .pin{grid-template-columns:minmax(0,1fr);align-content:center;gap:30px;padding-top:64px}.screen{aspect-ratio:1/.82}.screen canvas{width:122%;max-width:none;left:-11%}
  .grid{gap:14px}.grid figure,.grid .wide{grid-column:1/-1}.more,.more ul,.files{grid-template-columns:minmax(0,1fr)}.looks{grid-template:"words" "wear" "year"/minmax(0,1fr);gap:20px}.weeks{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.wear figcaption{min-height:0;padding-bottom:6px}.files .best{grid-row:auto;order:-1;padding-block:28px}footer p:last-child a:first-child{margin-left:0}
  .stage video{aspect-ratio:1/1;object-position:62% 0}.sheet img{width:620px;max-width:none}.feel .inner{padding-top:210px}}
 

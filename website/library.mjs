@@ -85,6 +85,6 @@ async function load(){
 load().catch(()=>{
   q('#found').textContent='Pictures are unavailable. Open Settings → Characters in Drift to browse the full catalog.'
   q('#cast-search').disabled=true
-  const image=new Image();image.src='assets/characters-page.webp';image.alt='Characters in Drift'
+  const image=new Image();image.src='assets/characters-page.webp?v=141';image.alt='Characters in Drift'
   q('#artwork').replaceWith(image)
 })
