@@ -10,13 +10,17 @@
 
 | Computer | Download | Also available |
 | --- | --- | --- |
-| Windows 10 or 11 · x64 | [ZIP · 39.0 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Windows-x64.zip) | Portable |
+| Windows 10 or 11 · x64 | [Setup EXE · 39.3 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Setup-x64.exe) | [Portable ZIP · 39.0 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Windows-x64.zip) |
 | Mac · Apple silicon | [DMG · 83.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.dmg) | [ZIP · 80.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.zip) |
 | Mac · Intel | [DMG · 83.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.dmg) | [ZIP · 80.3 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.zip) |
 
 [Release notes](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.4.0) · [SHA-256 checksums](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/SHA256SUMS.txt) · [All versions](https://github.com/Vijay-Janarthanan/drift/releases) · [Optional Chrome and Edge extension](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Browser.zip)
 
-**Windows** — Extract the entire ZIP. Open `Drift.exe` and keep its `runtime` folder alongside it.
+**Windows Setup** — Quit Drift from the tray, run `Drift-Setup-x64.exe`, then open Drift from Start. Setup installs for your account in `%LOCALAPPDATA%\Programs\Drift` by default. You can choose another empty folder on the first install.
+
+**Windows portable** — Extract the entire ZIP to a writable folder and open `Drift.exe`. Keep the `runtime` folder beside it. If you switch to Setup, quit the portable copy first and install in a separate folder.
+
+**Updates** — Accept the update in the notch. Drift verifies the download and reopens in the same folder with your settings and characters. Manage updates under **Settings → About**. To remove a Setup installation, use Windows **Settings → Apps**.
 
 **Mac** — Use About This Mac to check your chip. Open the matching DMG, drag Drift into Applications, eject the disk image and open Drift.
 
@@ -25,14 +29,14 @@ The builds are unsigned. Your system may show a warning. Check the source and [v
 Hover at the top of the screen to open Drift. Right-click the notch for **Settings** or use the tray or menu bar. Under **Displays**, choose one monitor or several. Companions need a visible notch on the top edge.
 
 <!-- download-counts -->
-**66 desktop downloads** across 6 stable releases as of 15 Dec 2026 UTC. Windows accounts for 14, Apple silicon 25 and Intel Macs 27.
+**71 desktop downloads** across 6 stable releases as of 16 Dec 2026 UTC. Windows accounts for 17, Apple silicon 26 and Intel Macs 28.
 <!-- /download-counts -->
 
-[See live counts by platform](https://drift.shutterisland.in/#download). GitHub counts each download of a desktop ZIP or DMG, including repeats. The totals exclude the browser extension and checksum files.
+[See live counts by platform](https://drift.shutterisland.in/#download). GitHub counts each download of a desktop EXE, ZIP or DMG, including repeats. The totals exclude the browser extension and checksum files.
 
 ## Meet the miniatures
 
-<img src="media/miniatures.webp" width="820" alt="Iron Man releases the rope and flies with directional jets, followed by Batman gliding under the notch">
+<img src="media/miniatures-hd.webp" width="820" alt="Iron Man takes off with directional jets, followed by Batman gliding under the notch">
 
 [Watch all 18 miniatures](https://drift.shutterisland.in/#visits) · [Search the character gallery](https://drift.shutterisland.in/#characters)
 

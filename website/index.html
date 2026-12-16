@@ -36,7 +36,7 @@
   <h1>Give your desktop a notch.</h1>
   <p>Music, timers, files and Claude alerts live at the top edge. Hover to open it, move away and it folds.</p>
   <div class="acts"><a class="button light" href="#download">Download Drift <span aria-hidden="true">↓</span></a><button class="button glass" data-notch type="button">Open the notch</button></div>
-  <div class="byline"><a href="#download">Drift 1.4.0</a><span><b data-stat="total">66</b> desktop downloads</span><a href="#characters">Meet the miniatures <span aria-hidden="true">↘</span></a></div>
+  <div class="byline"><a href="#download">Drift 1.4.0</a><span><b data-stat="total">71</b> desktop downloads</span><a href="#characters">Meet the miniatures <span aria-hidden="true">↘</span></a></div>
  </div>
 </section>
 
@@ -154,21 +154,21 @@
  <div class="download-board">
   <div class="builds">
    <p>Includes 16 pixel originals and the new Characters page. Download extra artwork in the app.</p>
-   <a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Windows-x64.zip" data-platform="windows" data-file="Drift-Windows-x64.zip">
-   <i data-icon="windows-logo"></i><span><strong>Windows</strong><small>10 or 11 · x64</small></span>
-   <span class="lib-format"><b>ZIP</b><small>39.0 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.dmg" data-platform="apple" data-file="Drift-Apple-Silicon.dmg">
+   <a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Setup-x64.exe" data-platform="windows" data-file="Drift-Setup-x64.exe">
+   <i data-icon="windows-logo"></i><span><strong>Windows Setup</strong><small>10 or 11 · x64</small></span>
+   <span class="lib-format"><b>EXE</b><small>39.3 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.dmg" data-platform="apple" data-file="Drift-Apple-Silicon.dmg">
    <i data-icon="apple-logo"></i><span><strong>Mac</strong><small>Apple silicon · M series</small></span>
    <span class="lib-format"><b>DMG</b><small>83.9 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.dmg" data-platform="intel" data-file="Drift-Intel.dmg">
    <i data-icon="apple-logo"></i><span><strong>Mac</strong><small>Intel processor</small></span>
    <span class="lib-format"><b>DMG</b><small>83.6 MB</small></span><i data-icon="download-simple"></i></a>
-   <div class="alt-links"><span>Mac ZIP</span><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.zip">Apple silicon</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.zip">Intel</a></div>
+   <div class="alt-links"><span>ZIP files</span><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Windows-x64.zip">Windows portable</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Apple-Silicon.zip">Mac · Apple silicon</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.4.0/Drift-Intel.zip">Mac · Intel</a></div>
   </div>
   <aside class="receipt" aria-label="GitHub download activity">
     <div class="data-title"><i data-icon="download-simple"></i> Desktop downloads</div>
-    <strong data-stat="total">66</strong>
+    <strong data-stat="total">71</strong>
     <div class="lib-bars" aria-hidden="true"><i></i><i></i><i></i></div>
-    <dl><div><dt>Windows</dt><dd data-stat="windows">14</dd></div><div><dt>Mac · Apple silicon</dt><dd data-stat="apple">25</dd></div><div><dt>Mac · Intel</dt><dd data-stat="intel">27</dd></div></dl>
-    <p>ZIP and DMG downloads across <span data-stat="count">6</span> stable releases. Repeat downloads count. Browser files and checksums are excluded.</p>
+    <dl><div><dt>Windows</dt><dd data-stat="windows">17</dd></div><div><dt>Mac · Apple silicon</dt><dd data-stat="apple">26</dd></div><div><dt>Mac · Intel</dt><dd data-stat="intel">28</dd></div></dl>
+    <p>EXE, ZIP and DMG downloads across <span data-stat="count">6</span> stable releases. Repeat downloads count. Browser files and checksums are excluded.</p>
     <a href="https://github.com/Vijay-Janarthanan/drift/releases" id="stats-source">GitHub release snapshot ↗</a>
   </aside>
  </div>
@@ -178,7 +178,11 @@
   <div class="how" role="group" aria-label="Installation guide">
   <button data-guide="win" type="button" aria-pressed="true">Windows</button><button data-guide="mac" type="button" aria-pressed="false">Mac</button><button data-guide="browser" type="button" aria-pressed="false">Browser</button></div></div>
   <div>
-   <ol class="instructions" id="guide-win"><li><strong>Download the x64 ZIP.</strong> Right-click it and choose Extract All. Keep the entire Drift folder together.</li><li><strong>Open Drift.exe.</strong> Hover at the top of your screen. Right-click the notch or tray icon for Settings.</li><li><strong>Choose your companion.</strong> In Settings → Characters, click a card. Drift downloads the selected look if needed. Use Companion to start a routine or a group visit.</li></ol>
+   <ol class="instructions" id="guide-win">
+    <li><strong>Run Windows Setup.</strong> Quit Drift from the tray first. Keep <code>%LOCALAPPDATA%\Programs\Drift</code> or choose an empty folder, then open Drift from Start. For the portable ZIP, extract the entire folder and run <code>Drift.exe</code>.</li>
+    <li><strong>Choose your companion.</strong> Hover at the top of your screen. Right-click the notch and open Settings → Characters. Pick a card to download its artwork.</li>
+    <li><strong>Update from the notch.</strong> Drift checks the download and reopens in the same folder with your settings and characters. Change update preferences under Settings → About.</li>
+   </ol>
    <ol class="instructions" id="guide-mac"><li><strong>Check About This Mac.</strong> Choose Apple silicon for an M-series chip or Intel for an Intel processor.</li><li><strong>Open the DMG.</strong> Drag Drift into Applications, eject the disk image and launch Drift from Applications.</li><li><strong>Look at the top edge.</strong> Control-click the notch to open Settings. In Settings → Characters, click a card. Drift downloads the selected look if needed. Use Companion to start a routine or a group visit.</li></ol>
    <ol class="instructions" id="guide-browser"><li><strong>Start Drift first.</strong> The browser extension is optional. Extract the Drift-Browser ZIP.</li><li><strong>Open your extensions page.</strong> Go to <code>chrome://extensions</code> or <code>edge://extensions</code>, enable Developer mode, select Load unpacked and choose the extracted Drift-Browser folder.</li><li><strong>Pair a tab.</strong> Right-click the notch → Live video → Pair a browser tab. Enter the code under Video in the extension. For download progress, use Settings → Files → Connect.</li></ol>
   </div>

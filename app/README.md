@@ -2,7 +2,9 @@
 
 ## Start
 
-**Windows:** unzip the whole folder and open `Drift.exe`. Keep the `runtime` folder next to it.
+**Windows Setup** — Quit Drift from the tray and run `Drift-Setup-x64.exe`. Accept the default folder, `%LOCALAPPDATA%\Programs\Drift`, or choose an empty folder. Open Drift from Start. Future installs reuse that folder. Remove the app through Windows Settings → Apps. Settings and downloaded characters stay in your account.
+
+**Portable Windows ZIP** — Extract the whole folder and open `Drift.exe`. Keep the `runtime` folder next to it. To switch to Setup, quit this copy first and choose a different folder. If the portable copy starts at sign-in, disable that option there and re-enable it in the installed app.
 
 **Mac:** mount the DMG and drag Drift to Applications. The ZIP is an alternate download. Both are unsigned previews.
 
@@ -99,6 +101,6 @@ Settings, tasks, notes and downloaded themes are in the Drift folder of your use
 
 ## Good to know
 
-- Windows shows notifications of other apps only to packaged apps, so that option may stay unavailable in the ZIP version.
+- Windows shows notifications of other apps only to packaged apps, so that option may stay unavailable in both Setup and ZIP builds.
 - On a Mac, music control works with Music and Spotify, and macOS asks for permission.
 - Changing the brightness depends on the screen and its cable.

@@ -1,4 +1,5 @@
 const files={
+  'Drift-Setup-x64.exe':'windows',
   'Drift-Windows-x64.zip':'windows',
   'Drift-Apple-Silicon.dmg':'apple',
   'Drift-Apple-Silicon.zip':'apple',

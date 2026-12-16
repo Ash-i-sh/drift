@@ -14,7 +14,7 @@ Run every command in this folder. `python` here means `toolchain/py/python.exe`,
 1. Set the version in `app/channel.json`. Run `python build/catalogue_previews.py` and `python build/character_library.py` from the project root. Run the catalogue, character library, companion, cast and desktop test suites.
 2. Publish the checked data and source together. Confirm the public `characters/catalogue.json` matches your checkout. Keep the older `characters/library.json` and its archives for 1.3.0.
 3. Run `python build/bundle.py` with the release toolchain. Check each ZIP, generate `SHA256SUMS.txt` and attach the ZIPs and checksums to a draft GitHub release that targets the tested commit.
-4. Run the macOS disk images workflow for the draft tag. Check both Mac runners. Verify the resulting DMGs and update the checksum file to cover all six downloads before publishing.
+4. Run the **Windows Setup** and **macOS disk images** workflows for the draft tag. Check all three runners. Download the tested Windows workflow artifact, attach `Drift-Setup-x64.exe` to the release, verify the DMGs and regenerate the checksums for all seven downloads before publishing.
 5. Run `node build/downloads-site.mjs` after publication. This refreshes the gallery artwork, metadata and data snapshot. Match the release links, versions, byte sizes and fallback counts in `website/index.html` and the README. Verify the rendered pages, then publish GitHub Pages and the Drift Firebase target.
 
 ## A new theme or character
@@ -28,6 +28,7 @@ For themes, see the [theme guide](themes/README.md). For characters, see the [ch
 | `python build/record.py` | Every clip on the website. Add names such as `player` or `moko` for single ones |
 | `python build/site_art.py` | Pictures of pets, characters and themes, and `website/looks.js` |
 | `python build/media.py` | The pictures in this README, from the clips |
+| `python build/record_miniatures.py` | The 30 fps lossless README animation, recorded directly from Drift with the character packs present |
 | `python build/serve.py` | Shows the website at http://localhost:8737 |
 
 ## Tests
@@ -46,7 +47,7 @@ For themes, see the [theme guide](themes/README.md). For characters, see the [ch
 
 ## Installers
 
-See [installer packaging](build/INSTALLER_PACKAGING.md) for the Microsoft Store MSIX and macOS DMGs. Keep the ZIP archives for portable installs and the GitHub updater.
+See [installer packaging](build/INSTALLER_PACKAGING.md) for Windows Setup, the Microsoft Store MSIX and macOS DMGs. Keep the ZIP archives for portable installs and the GitHub updater.
 
 ## Signing
 

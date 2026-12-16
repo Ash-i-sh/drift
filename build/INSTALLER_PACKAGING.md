@@ -2,6 +2,17 @@
 
 The published ZIPs remain available for portable Windows use and as alternate Mac downloads. These steps create additional installation formats.
 
+## Windows Setup
+
+The **Windows Setup** workflow takes a release tag. It downloads `Drift-Windows-x64.zip` and `SHA256SUMS.txt`, checks the version and SHA-256, and builds an unsigned per-user EXE with NSIS and the .NET Framework compiler. The Windows runner installs the exact EXE, compares every installed file with the ZIP, exercises reinstall, a simulated update, downgrade refusal and uninstall, and checks custom folders and Windows registration. Publish the EXE from the successful run’s **Drift-Windows-Setup** artifact. Add its SHA-256 to the release checksums without dropping the other assets.
+
+For local builds on Windows, place the ZIP and checksums under `dist` and put NSIS 3 on PATH. Both commands accept `--makensis` with a path to `makensis.exe`.
+
+    python build/test_windows_setup.py
+    python build/windows_setup.py
+
+The local test redirects the shortcut and registration to a temporary folder. Only the workflow tests the real Start menu and current-user registry. The production build writes `dist/Drift-Setup-x64.exe`. The default install folder is `%LOCALAPPDATA%\Programs\Drift`. Keep `Drift-Windows-x64.zip` on GitHub for portable installs and in-app updates. The updater runs from the incoming runtime, leaves the installer marker and uninstaller in place, and refreshes the registered version for the matching folder.
+
 ## Microsoft Store MSIX
 
 First reserve the app in Microsoft Partner Center. Open **Product identity** and copy the package identity name, publisher, publisher display name, and your reserved app name. Run this from the repository root using the Python runtime and MakeAppx from the existing toolchain:
