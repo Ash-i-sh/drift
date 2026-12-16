@@ -1,6 +1,6 @@
 """Close-ups of characters and toys, one row each, to judge the drawing.
 
-    python build/cast_look.py out.png nyx:laser moko:theme@diwali ...      (trick, and after @ a theme)
+    python build/cast_look.py out.png fern:berry moko:theme@diwali ...      (trick, and after @ a theme)
 Wide=1 in the environment shows twice the area."""
 import sys;sys.path.insert(0,'app');sys.path.insert(0,'build')
 from film import Film,QImage,QPainter,QColor

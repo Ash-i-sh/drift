@@ -5,7 +5,8 @@ import subprocess,json
 from pathlib import Path
 from PIL import Image,ImageDraw
 A=Path('website/assets');M=Path('media');M.mkdir(exist_ok=True)
-for name,clip,fps,wide,quality in (('notch',Path('dist/notch.mp4'),24,960,72),('second-notch',Path('dist/second-notch.mp4'),24,960,78),('themes',A/'year.mp4',15,720,50),('moko',A/'cast/moko.mp4',20,720,62)):
+# The two alert animations are recorded directly by build/record.py in lossless WebP.
+for name,clip,fps,wide,quality in (('themes',A/'year.mp4',15,720,50),('moko',A/'cast/moko.mp4',20,720,62)):
     if clip.exists():subprocess.run(['ffmpeg','-v','error','-y','-i',str(clip),'-vf',f'fps={fps},scale={wide}:-2:flags=lanczos','-c:v','libwebp','-q:v',str(quality),'-compression_level','6','-loop','0','-an',str(M/f'{name}.webp')],check=True)
 text=Path('website/looks.js').read_text('utf8');cast=json.loads(text[text.index('{'):text.rindex('}')+1])['cast']
 W,H,z=1760,470,.86;wall=Image.open(A/'dusk.jpg').convert('RGB');wall=wall.resize((W,round(wall.height*W/wall.width)));im=wall.crop((0,40,W,40+H)).convert('RGBA');d=ImageDraw.Draw(im)

@@ -1,11 +1,11 @@
 {
  "id": "lunar-new-year",
  "name": "Lunar New Year",
- "version": 1,
- "about": "Red lanterns, and a lion dancer comes by.",
+ "version": 2,
+ "about": "Red lanterns and lucky envelopes for the new year.",
  "week": 5,
  "regions": ["CN", "TW", "HK", "MO", "SG", "MY", "VN", "KR"],
- "guest": "ruyi",
+ "guest": "moko",
  "dates": ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03", "2031-01-23", "2032-02-11", "2033-01-31", "2034-02-19", "2035-02-08", "2036-01-28", "2037-02-15", "2038-02-04", "2039-01-24", "2040-02-12", "2041-02-01", "2042-01-22", "2043-02-10", "2044-01-30", "2045-02-17"],
  "colors": {
   "back": "#150405",

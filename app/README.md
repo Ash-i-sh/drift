@@ -66,7 +66,7 @@ You then see when a session finishes, waits for you, or asks to use a tool. Requ
 - **Keep one:** press a tile, then Keep it. Try it on shows it for a few seconds.
 - **Off:** choose None. Rain and night looks have their own switches.
 - **Characters** — Right-click the notch and choose **Settings → Characters**. Select a collection, then a picture card. Drift fetches the artwork if needed and activates your choice. Cards show the required file size, download status and which character is in use.
-- **Originals** — Pixel is built in for all 16 originals. Click Realistic to get an alternate look. Switching back to Pixel keeps the download for later. A card’s menu offers **Remove download**.
+- **Originals** — Nine pixel companions come with Drift. Click Realistic to download an alternate look. Switching back to Pixel keeps the download for later. Use the card menu to remove a download.
 - **Upgrades** — Existing 1.3.0 pixel selections move to the Pixel switch on the same character. The app checks GitHub on the first visit to Characters and at startup when theme sync is enabled. It updates installed packs with newer versions. An interrupted download leaves your last working copy in place.
 - **Offline** — The catalog pictures, original pixel looks and previous downloads stay available. Reopen Characters when connected to retry a failed catalog check.
 - **Import artwork** — Choose **Import ZIP** or **Import folder** on Characters and select a Shimeji set with numbered PNGs such as `shime1.png`. Look under Imported sprites. Drift supplies its own movement and rope physics.

@@ -42,10 +42,8 @@ PROPS = {
 PROPS.update(SPECIAL_PROPS)
 # A second, shorter action for each character. The line is optional at playback.
 CAST_BITS = {
-    'spider-man': ('camera','reach','Rooftop snapshot','A rooftop selfie. The rope is my tripod.'),
     'iron-man': ('meter','punch','Run diagnostics','Boots, check. Landing software, optimistic.'),
     'batman': ('meter','sneak','Sweep the rooftop','Scanning the skyline. Just one suspicious pigeon.'),
-    'doc-brown': ('meter','wind','Reset the clock','I set the clock five minutes early. Which year, though?'),
     'marty-mcfly': ('guitar','pour','Tune a guitar','This string is definitely from the right decade.'),
     'rachel-green': ('mug','reach','Coffee break','That cup is exactly the color I was looking for.'),
     'monica-geller': ('mug','pour','Serve coffee','I measured the milk. Of course I measured the milk.'),

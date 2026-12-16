@@ -1,11 +1,11 @@
 {
  "id": "halloween",
  "name": "Halloween",
- "version": 1,
- "about": "A skeleton comes by and falls to pieces.",
+ "version": 2,
+ "about": "Wisp floats past the pumpkins and candy.",
  "week": 44,
  "on": "10-31",
- "guest": "rattle",
+ "guest": "wisp",
  "colors": {
   "back": "#0a0612",
   "text": "#f8f7f5",

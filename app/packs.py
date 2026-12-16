@@ -152,9 +152,15 @@ class Packs(QObject):
         from cast import Character
         for root,built in ((CAST,True),(self.actors,False)):
             for f in sorted(root.glob('*/character.json')) if root.is_dir() else []:
+                if character_library.retired(f.parent.name):continue
                 try:a=Character(f.parent,built)
                 except (OSError,ValueError,KeyError,TypeError):continue
+                if character_library.retired(a.id):continue
                 if a.id not in self.cast or a.version>=self.cast[a.id].version:self.cast[a.id]=a
+        if character_library.retired(self.o.get('character')):
+            self.o['character']='moko' if 'moko' in self.cast else 'None'
+        if self.o.get('scenePack') in ('rooftop-takeout','rebel-relay','bench-test'):
+            self.o['scenePack']='Pack visits only'
         for actor in self.cast.values():
             members=self.castmates(actor)
             if not any(a.id==actor.partner for a in members):

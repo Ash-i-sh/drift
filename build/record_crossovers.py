@@ -34,7 +34,7 @@ class CrossoverFilm(Film):
 
 def cast_still(film, path):
     rows=(('The Office', ('michael-scott','dwight-schrute','jim-halpert','pam-beesly')),
-          ('Star Wars', ('r2-d2','c-3po','princess-leia','yoda','darth-vader')))
+          ('Star Wars', ('r2-d2','princess-leia')))
     sheet=QImage(1100,560,QImage.Format_RGB32)
     sheet.fill(QColor('#0b121d'))
     painter=QPainter(sheet)
@@ -42,7 +42,7 @@ def cast_still(film, path):
     for j,(group,actors) in enumerate(rows):
         y=280*j
         accent='#b6cff4' if j==0 else '#9cebe7'
-        subtitle='Paper gliders, patrols and portraits' if j==0 else 'Rolling scans, holo-dispatches and levitation'
+        subtitle='Paper gliders, patrols and portraits' if j==0 else 'Rolling scans and holo-dispatches'
         label(painter,24,y+10,415,36,group,24,col('#edf3fa'),True)
         label(painter,24,y+46,520,25,subtitle,14,col('#a8b9cd'))
         card_width=(1060-10*(len(actors)-1))/len(actors)
@@ -58,7 +58,7 @@ def cast_still(film, path):
                 stage.advance(1/60)
             first=next(t for t in look.tricks if t not in ('wave','climb'))
             assert stage.perform(first)
-            frame={'r2-d2':184,'jim-halpert':51,'darth-vader':67}.get(slug,82)
+            frame={'r2-d2':184,'jim-halpert':51}.get(slug,82)
             for _ in range(frame):
                 stage.advance(1/60)
             left=20+pos*(card_width+10)
@@ -91,10 +91,8 @@ def capture(preview):
     f.record(file,crf=23)
     for key,theme,beat,length in (
         ('staff-meeting','coffeehouse',0,6.0),
-        ('rebel-relay','rainy-rooftops',0,6.5),
         ('parking-citation','desert-night',0,6.2),
-        ('bench-test','rainy-rooftops',2,6.3),
-        ('catering','coffeehouse',2,6.3),
+        ('catering','coffeehouse',0,6.3),
     ):
         f.h.o['season']=theme
         f.h.packs.refresh(True)

@@ -17,13 +17,10 @@ def blank(w,h):im=QImage(w,h,QImage.Format_ARGB32_Premultiplied);im.fill(0);retu
 CAST=dict(
     moko=('villain','Moko is a gecko with a climbing line. It grabs at things, sometimes misses, and deals with intruders.','Moko the gecko ties up an intruder, drops down, knocks it out and climbs back.'),
     snowman=('nose','The snowman drops his carrot and cuts his rope to fetch it. You can pick the carrot up and hide it from him.','The snowman loses his carrot nose, chases it across the screen and freezes a new rope back up.'),
-    nyx=('laser','Nyx is a void cat. A red dot on the screen is all it takes to make it jump.','Nyx the black cat leaps off its rope and chases a red light dot along the ground.'),
     thimble=('bungee','Thimble is a round spider that uses its thread as a bungee cord.','Thimble the spider drops on its thread, bounces and climbs back up.'),
-    mosso=('leaf','Mosso is a sloth. It reaches for a leaf, takes its time and may fall asleep on the way.','Mosso the sloth slowly reaches for a floating leaf and eats it.'),
     echo=('moth','Echo is a bat that sleeps in its wings until a moth flies past.','Echo the bat opens its wings and flies after a glowing moth.'),
     wisp=('haunt','Wisp is a shy ghost. It sneaks up behind things and hides when you look at it.','Wisp the ghost fades away, floats around and covers its face when the pointer comes near.'),
     gloop=('split','Gloop is a slime. It drips, splits into small ones and pulls itself together.','Gloop the slime drops to the ground, splits into three and merges again.'),
-    orbit=('space','Orbit is an astronaut on a tether, steering through your desktop with a tiny jet.','Orbit the astronaut floats off on a jet of air and returns to the tether.'),
     fern=('berry','Fern is a sprout on a vine. Water it and it grows a berry.','Fern the sprout grows a berry on its vine, which falls and bounces.'),
     sundae=('scoop','Sundae is a melting ice cream that keeps losing its scoop.','Sundae the ice cream loses its scoop, hops after it and puts it back on.'))
 def look_at(h,name):return h.packs.cast[name]

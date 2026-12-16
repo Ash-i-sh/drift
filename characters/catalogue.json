@@ -119,28 +119,6 @@
       }
     },
     {
-      "id": "hare",
-      "name": "Hazel the Moon Rabbit",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 4013263,
-      "sha256": "da0aff6c79763b79209faa0c15e805705398b0a3045a5ad240acffc03f3a852f",
-      "file": "library/hare-1-da0aff6c7976.zip",
-      "look": "real",
-      "previews": {
-        "pixel": {
-          "file": "library/previews/hare-pixel-5cae77df3b4b.webp",
-          "size": 6016,
-          "sha256": "5cae77df3b4b1128d49ef6fd952eda2025dbbd00ebba451c2c455bd15a5669f5"
-        },
-        "real": {
-          "file": "library/previews/hare-real-22f818da6962.webp",
-          "size": 10680,
-          "sha256": "22f818da69624aa77483ead3206de147ec86158b5372dcdc1ebeef014320fcb9"
-        }
-      }
-    },
-    {
       "id": "iron-man",
       "name": "Iron Man",
       "collection": "Superheroes",
@@ -205,28 +183,6 @@
           "file": "library/previews/joey-tribbiani-real-2a1b78fd0fa0.webp",
           "size": 12098,
           "sha256": "2a1b78fd0fa0db8cba84667ffe103185258bce32efd8801be28b4fcd42100a9b"
-        }
-      }
-    },
-    {
-      "id": "kinako",
-      "name": "Kinako the Shiba",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 4283054,
-      "sha256": "708c0a1784a3e21c9fb1b046e91109d797bb3893a814339ba3569c535524adbb",
-      "file": "library/kinako-1-708c0a1784a3.zip",
-      "look": "real",
-      "previews": {
-        "pixel": {
-          "file": "library/previews/kinako-pixel-ccb6dbda6c6c.webp",
-          "size": 7614,
-          "sha256": "ccb6dbda6c6c59d7098159da3268814a2872f17dff1dea74ba2619218c1d283f"
-        },
-        "real": {
-          "file": "library/previews/kinako-real-13885d614117.webp",
-          "size": 12664,
-          "sha256": "13885d6141172c59fc5731c3b45e3a2a62f6b677682d2a931de1ea1090665ac8"
         }
       }
     },
@@ -321,72 +277,6 @@
       }
     },
     {
-      "id": "mosso",
-      "name": "Mosso the Sloth",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 5098692,
-      "sha256": "dcaefa7d93fe79fc1221f92bdbbef0a25bcc3047b63fbec305c44f74b51cb985",
-      "file": "library/mosso-1-dcaefa7d93fe.zip",
-      "look": "real",
-      "previews": {
-        "pixel": {
-          "file": "library/previews/mosso-pixel-08fb6c982aa8.webp",
-          "size": 6308,
-          "sha256": "08fb6c982aa83fd644f9acb0893e0af733725b4d185d481bb071496639bdd841"
-        },
-        "real": {
-          "file": "library/previews/mosso-real-a683911d003c.webp",
-          "size": 11218,
-          "sha256": "a683911d003cd4dd106b178f109286c7c1db7e05f96eddb1027cd238e570e9e9"
-        }
-      }
-    },
-    {
-      "id": "nyx",
-      "name": "Nyx the Void Cat",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 3800807,
-      "sha256": "41e7e43c601d2ebcfb3eb97ea44d36cb6a316a9257f35764e094844c42d84de8",
-      "file": "library/nyx-1-41e7e43c601d.zip",
-      "look": "real",
-      "previews": {
-        "pixel": {
-          "file": "library/previews/nyx-pixel-5c7a3b98e404.webp",
-          "size": 7306,
-          "sha256": "5c7a3b98e404d758aa8d98e57cce467701d0db8fdce0b139b72d6d3a109cbf14"
-        },
-        "real": {
-          "file": "library/previews/nyx-real-27372f9490bf.webp",
-          "size": 12556,
-          "sha256": "27372f9490bfa50348f150c4af1c44370951c2cd396ab04254f40492cb7ceccc"
-        }
-      }
-    },
-    {
-      "id": "orbit",
-      "name": "Orbit the Astronaut",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 2052194,
-      "sha256": "1ece80b4246a31500ac0a0483ee83918ceef90c63be616d86cf92d9544df3d4a",
-      "file": "library/orbit-1-1ece80b4246a.zip",
-      "look": "real",
-      "previews": {
-        "pixel": {
-          "file": "library/previews/orbit-pixel-28beba42295e.webp",
-          "size": 7138,
-          "sha256": "28beba42295e9d750a98057d6aba20f230f969c6f6ac6794e0a4c8a57b3e686a"
-        },
-        "real": {
-          "file": "library/previews/orbit-real-9bc911b4a5a2.webp",
-          "size": 10714,
-          "sha256": "9bc911b4a5a2c0e7c2f522f122742db892d1f6fe18b6c3698e4d92d37e0c4198"
-        }
-      }
-    },
-    {
       "id": "pam-beesly",
       "name": "Pam Beesly",
       "collection": "The Office",
@@ -477,28 +367,6 @@
       }
     },
     {
-      "id": "rattle",
-      "name": "Rattle the Skeleton",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 1791517,
-      "sha256": "70b4a0de77024af932865cb26a423c1c0186cd8e0ab5f8f36836831fc450633b",
-      "file": "library/rattle-1-70b4a0de7702.zip",
-      "look": "real",
-      "previews": {
-        "pixel": {
-          "file": "library/previews/rattle-pixel-0dca8fc64662.webp",
-          "size": 5706,
-          "sha256": "0dca8fc64662e22b9a413de8d79aebe50b161365571447783567e123e686a9c1"
-        },
-        "real": {
-          "file": "library/previews/rattle-real-c5319315dd39.webp",
-          "size": 10734,
-          "sha256": "c5319315dd398d9edb7b07e1cc3544354eff16e18416464107ad491c04e5d21a"
-        }
-      }
-    },
-    {
       "id": "ross-geller",
       "name": "Ross Geller",
       "collection": "Friends",
@@ -512,28 +380,6 @@
           "file": "library/previews/ross-geller-real-72471265ab40.webp",
           "size": 11456,
           "sha256": "72471265ab407f654fc399f38b649e9ad26f34ef77ef08037452c9b0127d3b96"
-        }
-      }
-    },
-    {
-      "id": "ruyi",
-      "name": "Ruyi the Lion Dancer",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 4769217,
-      "sha256": "5f3cfecf3afa4007750a65f8d0e3f145bcaf6b213d7b0772cce3302dd04e864f",
-      "file": "library/ruyi-1-5f3cfecf3afa.zip",
-      "look": "real",
-      "previews": {
-        "pixel": {
-          "file": "library/previews/ruyi-pixel-683097e3ea38.webp",
-          "size": 9792,
-          "sha256": "683097e3ea38fbde786b856b550a59e8b2602e442813e2ebb88400d2916182dd"
-        },
-        "real": {
-          "file": "library/previews/ruyi-real-d1248c34be53.webp",
-          "size": 15520,
-          "sha256": "d1248c34be532fe27e5cf3d3c064edc8472bbcfd6facae9239f9d58cb0d34623"
         }
       }
     },

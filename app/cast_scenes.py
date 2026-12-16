@@ -80,44 +80,19 @@ SCENES = {
             Beat('pam-beesly','Take the shortcut. I will file your report under emergency landing.','cheer','paper-art'),
             Beat('dwight-schrute','Thirty-one seconds. We lose a point for paperwork in the air.','reach','clipboard'),
         ),setting='office'),
-    'rooftop-takeout': Script(
-        'Takeout after patrol','Superheroes',('iron-man','spider-man'),'#ffae79',(
-            Beat('spider-man','A whole night of patrol and the toughest catch is dinner.','reach','case'),
-            Beat('iron-man','I have the cart. Give the wheels something to hold on to.','punch','','stabilize'),
-            Beat('spider-man','One web on the handle. Do you want the paper bag too?','reach','','web'),
-            Beat('iron-man','Definitely. It is the first mission all day that comes with fries.','cheer','case'),
-        ),setting='rooftop'),
-    'rebel-relay': Script(
-        'The relay is blinking','Star Wars',('r2-d2','princess-leia','c-3po'),'#8ce4ff',(
-            Beat('princess-leia','R2, bring up the route. We need one quiet landing spot.','reach','holodisk','hologram'),
-            Beat('r2-d2','Beep-bip. Three routes. The scenic one has excellent signal.','up','holodisk','hologram'),
-            Beat('c-3po','The scenic route also has a seventeen-step parking process.','flail','note-card'),
-            Beat('princess-leia','Send the short route to Threepio. Leave the scenic one in his notes.','pour','holodisk','pass','c-3po'),
-            Beat('c-3po','Route received. I filed a polite objection under scenery.','cheer','holodisk'),
-        )),
     'parking-citation': Script(
-        'Visitor parking','Crossovers',('dwight-schrute','darth-vader','saul-goodman'),'#ffb093',(
-            Beat('dwight-schrute','Sir, your shuttle is in the loading zone. I timed it.','punch','clipboard'),
-            Beat('darth-vader','The shuttle was expected. The parking meter was not.','up','badge'),
-            Beat('saul-goodman','Leave the meter to me. Is the loading zone marked on the ticket?','pour','case'),
+        'Visitor parking','Crossovers',('dwight-schrute','saul-goodman'),'#ffb093',(
+            Beat('dwight-schrute','Your car was in the loading zone for eight minutes. I timed it.','punch','clipboard'),
+            Beat('saul-goodman','Is the loading zone marked on the ticket?','pour','case'),
             Beat('dwight-schrute','Read the back. I drew the entire lot to scale.','reach','clipboard','pass','saul-goodman'),
             Beat('saul-goodman','This is the most beautiful evidence I have ever billed for.','cheer','clipboard'),
         ),True),
-    'bench-test': Script(
-        'One spare fuse','Crossovers',('doc-brown','r2-d2','iron-man'),'#9bf4e5',(
-            Beat('doc-brown','The time circuit needs one small part. It has a very particular socket.','pour','circuit'),
-            Beat('iron-man','I have twelve adapters. One of them can probably tell time.','reach','servo'),
-            Beat('r2-d2','Bip-bip. One fuse. Found it before the adapters finished syncing.','up','fuse'),
-            Beat('r2-d2','Beep! Incoming spare.','pour','fuse','pass','doc-brown'),
-            Beat('doc-brown','Perfect. We can finish yesterday and still take lunch today.','cheer','fuse'),
-        ),True),
     'catering': Script(
-        'Catering from another galaxy','Crossovers',('pam-beesly','monica-geller','yoda'),'#ffd891',(
+        'An extra place','Crossovers',('pam-beesly','monica-geller'),'#ffd891',(
             Beat('monica-geller','Six pancakes, six plates. Tell me everyone has a plate.','pour','pan'),
             Beat('pam-beesly','I painted the sign. Someone added a seventh table.','reach','paper-art'),
-            Beat('yoda','An empty seat there is. For another guest, keep it.','drift','mug'),
-            Beat('monica-geller','Take this to the empty seat, then. And tell them syrup is self-serve.','reach','pancake','pass','yoda'),
-            Beat('yoda','On the list for seconds, put me.','cheer','pancake'),
+            Beat('monica-geller','Take this one to the extra table. The syrup is self-serve.','reach','pancake','pass','pam-beesly'),
+            Beat('pam-beesly','I think the extra table just filled up.','cheer','pancake'),
         ),True),
 }
 

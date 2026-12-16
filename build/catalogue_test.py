@@ -53,6 +53,18 @@ with tempfile.TemporaryDirectory() as tmp:
     assert set(h.packs.cast)==set(starters),sorted(set(h.packs.cast)^set(starters))
     assert all(h.packs.cast[key].parts is None for key in starters)
 
+    # Existing app data can contain optional 1.3 packs and alternate pixel downloads.
+    for key in ('nyx','hare-pixel','darth-vader'):
+        path=user/key
+        path.mkdir(parents=True)
+        old=json.loads((source/'moko/character.json').read_bytes())
+        old['id']=key
+        (path/'character.json').write_text(json.dumps(old),encoding='utf-8')
+        h.o.update(character=key,scenePack='rooftop-takeout')
+        h.packs.load_cast()
+        assert key not in h.packs.cast and (path/'character.json').is_file()
+        assert h.o['character']=='moko' and h.o['scenePack']=='Pack visits only'
+
     # Someone who used Moko (Pixel) in 1.3.0 ends up on Moko with the Pixel look.
     old_pixel_pack(user)
     h.packs.load_cast()
@@ -85,7 +97,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert set(e)==set(rows) and not any(key.endswith('-pixel') for key in e)
     assert e['moko']['looks']==('pixel','real') and e['moko']['have']==frozenset({'pixel'})
     assert e['moko']['look']=='pixel' and e['moko']['state']=='ready' and e['moko']['in_use']
-    assert e['moko']['size']==rows['moko']['size'] and e['ruyi']['collection']=='Drift originals'
+    assert e['moko']['size']==rows['moko']['size'] and e['wisp']['collection']=='Drift originals'
     assert e['batman']['looks']==('real',) and e['batman']['state']=='download' and e['batman']['have']==frozenset()
     # An original with nothing downloaded shows its built-in pixel look, ready to use.
     assert e['echo']['look']=='pixel' and e['echo']['state']=='ready',e['echo']

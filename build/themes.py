@@ -1,6 +1,6 @@
 """Pack the seasonal looks for hosting, or preview them.
 
-    python build/themes.py            write the index and packs of themes/ and characters/
+    python build/themes.py            write the theme index and packs
     python build/themes.py preview    render every theme to dist/preview/themes.png"""
 import sys;sys.path.insert(0,'app')
 from pathlib import Path
@@ -25,8 +25,9 @@ def both():
     from PySide6.QtGui import QGuiApplication
     app=QGuiApplication.instance() or QGuiApplication([])
     from packs import Pack,KIND
-    from cast import Character
-    pack('themes','theme.json',Pack,KIND);pack('characters','character.json',Character,KIND)
+    # characters/index.json serves pre-catalogue clients with older pixel-only manifests.
+    # The current character archives are produced by build/character_library.py.
+    pack('themes','theme.json',Pack,KIND)
 def preview():
     sys.path.insert(0,'build')
     from film import Film,QImage,QPainter,QColor,Clock,dt

@@ -46,7 +46,7 @@ with TemporaryDirectory() as temp:
         raise AssertionError(('still busy',h.packs.library_status,h.packs.queue))
     h.settings('Characters')
     pref=h.pref
-    pref.resize(980,720)
+    pref.resize(980,900)
     QTest.qWait(80)
     def click(widget,pos=None):
         """Scroll the widget into view first: test clicks land on whatever is under that spot in the window."""

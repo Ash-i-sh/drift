@@ -5,7 +5,7 @@ on:
       tag:
         description: Release containing the tested Windows ZIP and checksums
         required: true
-        default: v1.4.0
+        default: v1.4.1
 
 permissions:
   contents: read

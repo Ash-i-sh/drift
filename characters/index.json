@@ -9,36 +9,12 @@
    "size": 631
   },
   {
-   "id": "c-3po",
-   "name": "C-3PO",
-   "version": 1,
-   "file": "packs/c-3po-1.zip",
-   "sha256": "7310e1b95ead00967f7f1b57a769ad63ef878765b241442be911711417e18d72",
-   "size": 651
-  },
-  {
    "id": "chandler-bing",
    "name": "Chandler Bing",
    "version": 2,
    "file": "packs/chandler-bing-2.zip",
    "sha256": "0bbefd8c338d0fae5b85368d80078a7d70c1b32c20c072a0a94d9774ecf49ae8",
    "size": 662
-  },
-  {
-   "id": "darth-vader",
-   "name": "Darth Vader",
-   "version": 1,
-   "file": "packs/darth-vader-1.zip",
-   "sha256": "0cd073768d6a1d410c5f49f05a92341d59bd2e3e13968012e26f14132b6b249c",
-   "size": 703
-  },
-  {
-   "id": "doc-brown",
-   "name": "Doc Brown",
-   "version": 2,
-   "file": "packs/doc-brown-2.zip",
-   "sha256": "adf41842621a87acffac6bd375d7116c268deb72320271657092ae7916a2e9e7",
-   "size": 676
   },
   {
    "id": "dwight-schrute",
@@ -73,14 +49,6 @@
    "size": 469
   },
   {
-   "id": "hare",
-   "name": "Hazel the Moon Rabbit",
-   "version": 1,
-   "file": "packs/hare-1.zip",
-   "sha256": "ccec6c53825cac07ee69a47f3bde6382fe4801c507d1c6f1525ac2c430784d7e",
-   "size": 547
-  },
-  {
    "id": "iron-man",
    "name": "Iron Man",
    "version": 2,
@@ -113,14 +81,6 @@
    "size": 678
   },
   {
-   "id": "kinako",
-   "name": "Kinako the Shiba",
-   "version": 1,
-   "file": "packs/kinako-1.zip",
-   "sha256": "945224de5f6d14f4cf47e470994bbf5f2b496f1d5fddd64206876502c4ca010a",
-   "size": 550
-  },
-  {
    "id": "lupe",
    "name": "Lupe the Sugar Skull",
    "version": 1,
@@ -131,10 +91,10 @@
   {
    "id": "marty-mcfly",
    "name": "Marty McFly",
-   "version": 2,
-   "file": "packs/marty-mcfly-2.zip",
-   "sha256": "b3b884a44eabf88e05a5316da556b372e055bb11f4da2b1ac8ed56570a666723",
-   "size": 658
+   "version": 3,
+   "file": "packs/marty-mcfly-3.zip",
+   "sha256": "62c86d299c87ae67e9f973dc662f81b07a73457699c9dc87005663e48b3a8b8b",
+   "size": 645
   },
   {
    "id": "michael-scott",
@@ -159,30 +119,6 @@
    "file": "packs/monica-geller-2.zip",
    "sha256": "6aa7aa17e973f387764410be7c994ada323eff9b3e0ad3c9dd9f3c9bb863b73c",
    "size": 660
-  },
-  {
-   "id": "mosso",
-   "name": "Mosso the Sloth",
-   "version": 1,
-   "file": "packs/mosso-1.zip",
-   "sha256": "ea86175c4c71ddec46ac92e6e8cea0f9e317423787657363e449f308ad141972",
-   "size": 536
-  },
-  {
-   "id": "nyx",
-   "name": "Nyx the Void Cat",
-   "version": 1,
-   "file": "packs/nyx-1.zip",
-   "sha256": "250ee061fb6096e1a30bbc43173ca6c64ff347058f97cb63de1fe70c8434e01c",
-   "size": 548
-  },
-  {
-   "id": "orbit",
-   "name": "Orbit the Astronaut",
-   "version": 1,
-   "file": "packs/orbit-1.zip",
-   "sha256": "0247bf43daa66682c68af493cfb2ac560a8df908a961440d2d72f1a9f3f6de68",
-   "size": 591
   },
   {
    "id": "pam-beesly",
@@ -219,10 +155,10 @@
   {
    "id": "r2-d2",
    "name": "R2-D2",
-   "version": 1,
-   "file": "packs/r2-d2-1.zip",
-   "sha256": "9c32c2f16193ba74cf0dcd4a42b8714c21aa609f4ab4e9f03875c7984f0dba0a",
-   "size": 676
+   "version": 2,
+   "file": "packs/r2-d2-2.zip",
+   "sha256": "4592a926d45cb707223eddb47331b489f2132ea8189c3b5fcfb24220fc3c3d94",
+   "size": 682
   },
   {
    "id": "rachel-green",
@@ -233,28 +169,12 @@
    "size": 671
   },
   {
-   "id": "rattle",
-   "name": "Rattle the Skeleton",
-   "version": 1,
-   "file": "packs/rattle-1.zip",
-   "sha256": "534945a365e61609042b69e366a522e669f0f82103952e5b974f39694161cfbf",
-   "size": 492
-  },
-  {
    "id": "ross-geller",
    "name": "Ross Geller",
    "version": 2,
    "file": "packs/ross-geller-2.zip",
    "sha256": "93d1729609d17b16a0b4f5bc565bcc59b24aeac89700ca49f9912c844b61bca1",
    "size": 670
-  },
-  {
-   "id": "ruyi",
-   "name": "Ruyi the Lion Dancer",
-   "version": 1,
-   "file": "packs/ruyi-1.zip",
-   "sha256": "66b183f469b97d30028e28de7ac28b5eb32c1cae6befddc64f0731622d21aba5",
-   "size": 559
   },
   {
    "id": "saul-goodman",
@@ -271,14 +191,6 @@
    "file": "packs/snowman-1.zip",
    "sha256": "17f265d0ace0f181ac9bce9c513ca2c6034e46a3b23256db6664796e628719b3",
    "size": 439
-  },
-  {
-   "id": "spider-man",
-   "name": "Spider-Man",
-   "version": 2,
-   "file": "packs/spider-man-2.zip",
-   "sha256": "7920fea6c25390fdb6743caacfbd06d692c6da734a78364affb4b23d475b6de7",
-   "size": 682
   },
   {
    "id": "sundae",
@@ -311,14 +223,6 @@
    "file": "packs/wisp-1.zip",
    "sha256": "172d8f5490642e394be643e826a3f40105b9eedf59d63b26b0f75c27b0600cb4",
    "size": 455
-  },
-  {
-   "id": "yoda",
-   "name": "Yoda",
-   "version": 1,
-   "file": "packs/yoda-1.zip",
-   "sha256": "a5d29f823ab4f5c2e857a1aa39a7ce22c329ef2b3b8d0a497f173fd3506cda46",
-   "size": 662
   }
  ]
 }

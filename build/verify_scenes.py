@@ -41,10 +41,11 @@ for key,script in SCENES.items():
             during_pass=beat.receiver and scene.item and scene.clock-scene.beat_started>1.45
         if scene.done:break
     assert spoke==set(script.actors), (key,spoke)
-    assert during_pass and scene.done, (key,tick)
+    assert scene.done and scene.beat_index>=len(script.beats)-1, (key,tick)
+    assert bool(during_pass)==any(b.receiver for b in script.beats), (key,'prop handoff')
     director.sync()
     assert director.window is None
-    print(key,'all speakers, shared prop, finished',round(scene.clock,1))
+    print(key,'all speakers, finished',round(scene.clock,1),'handoff',bool(during_pass))
 
 for pool, expected in (
     (SCENE_POOL_ALL,set(SCENES)),
@@ -112,9 +113,9 @@ stop=next(b for b in panel.findChildren(Press) if b.text=='Stop')
 stop.clicked.emit()
 assert director.window is None
 manual=next(c for c in panel.findChildren(Choice) if c.accessibleName()=='Choose a scene to play')
-manual.setCurrentIndex(next(j for j,a in enumerate(manual.choices) if a[0]=='bench-test'))
+manual.setCurrentIndex(next(j for j,a in enumerate(manual.choices) if a[0]=='parking-citation'))
 play.clicked.emit()
-assert director.window and director.window.script.title=='One spare fuse'
+assert director.window and director.window.script.title=='Visitor parking'
 stop.clicked.emit()
 assert director.window is None
 print('Settings, interrupted visits, theme choices and display routing passed on',len(views),'displays.')

@@ -15,13 +15,18 @@ def scene(fn):
 def poster(path,at):
     """A frame of a clip, shown until it plays."""
     subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',f'{at:.2f}','-i',str(path),'-frames:v','1','-q:v','4',str(Path(path).with_suffix('.jpg'))],check=True)
+def alert_frame(f):
+    """Qt's offscreen display can be narrower than the recording canvas."""
+    i=f.i
+    i.signal_geometry=lambda:(QRect(0,0,*f.size),QRectF(f.focus-i.w/2,0,i.w,i.ht).toAlignedRect(),1.)
 @scene
 def notch():
     """The README introduction, recorded against the desktop wallpaper."""
-    f=Film(size=(960,400),zoom=1,fps=36,focus=480,backdrop=A/'dusk.jpg',
+    f=Film(size=(1060,410),zoom=2,fps=30,focus=423,backdrop=A/'dusk.jpg',
            season='Off',updates='Off',themeSync=False,claude=False)
+    alert_frame(f)
     S=f.h.Signal;music(f);f.run(.9,False)
-    f.record(Path('dist')/'notch.mp4',crf=22)
+    f.record(Path('media')/'notch.webp')
     f.run(2.4)
     f.open('Home');f.run(.9);f.run(4)
     f.open('');f.run(.8)
@@ -30,11 +35,15 @@ def notch():
     f.cut();f.h.studio.ambient.playing=False;f.close()
 def signal_clip(output, *, matte=False):
     backdrop=None if matte else A/'alpine.jpg'
-    f=Film(size=(840,250),zoom=2 if matte else 1,fps=60 if matte else 30,focus=210,
+    f=Film(size=(840,250),zoom=2,fps=60 if matte else 30,focus=200,
            backdrop=backdrop,signalFold='Stay open',season='Off',updates='Off',themeSync=False,claude=False)
+    alert_frame(f)
     S=f.h.Signal;f.run(.6,False)
-    f.record(output,alpha=matte,gop=1 if matte else None,crf=22)
+    f.record(output,alpha=matte,gop=1 if matte else None,crf=17)
     f.run(.15);f.h.relay.push(S('ask','Claude Code','Run a command',code='npm run deploy -- --prod',project='Storefront',seconds=90));f.run(1.5)
+    rect=f.i.sigrect().translated(f.focus-f.i.w/2,0)
+    assert rect.left()>f.focus+f.i.w/2+16 and rect.right()<f.size[0]-14,rect
+    assert rect.bottom()<f.size[1] and rect.contains(QPointF(*f.spot(':allow')))
     f.at=[700,240];f.seen=1;f.glide(':allow',.7);f.run(.12);f.tap(':allow',lambda:f.h.relay.answer(f.h.relay.items[0],'allow'));f.seen=0;f.run(.9);f.cut();f.close()
 
 @scene
@@ -45,7 +54,7 @@ def split():
 @scene
 def second_notch():
     """An opaque recording of the same alert for the README."""
-    signal_clip(Path('dist')/'second-notch.mp4')
+    signal_clip(Path('media')/'second-notch.webp')
 
 @scene
 def player():
@@ -86,19 +95,13 @@ def actor(name,trick,seed,wall,at=.45):
 @scene
 def moko():actor('moko','villain',5,'dusk.jpg',.5)
 @scene
-def nyx():actor('nyx','laser',5,'dusk.jpg')
-@scene
 def thimble():actor('thimble','bungee',5,'alpine.jpg')
-@scene
-def mosso():actor('mosso','leaf',5,'alpine.jpg')
 @scene
 def echo():actor('echo','moth',5,'dusk.jpg')
 @scene
 def wisp():actor('wisp','haunt',5,'dusk.jpg')
 @scene
 def gloop():actor('gloop','split',5,'alpine.jpg')
-@scene
-def orbit():actor('orbit','space',5,'alpine.jpg')
 @scene
 def fern():actor('fern','berry',5,'dusk.jpg')
 @scene

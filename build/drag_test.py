@@ -73,7 +73,7 @@ def test(film,seed):
         send(stage,QEvent.MouseButtonRelease,x,y)
         assert stage.performing,'a short tap should still wave'
 
-    with actor(film,'darth-vader',seed) as stage:
+    with actor(film,'batman',seed) as stage:
         x,y=grab(stage)
         # A far pull reaches near the floor. Holding still must not apply gravity.
         send(stage,QEvent.MouseMove,x+250,y+460)

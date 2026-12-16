@@ -219,8 +219,9 @@ class Island(Overlay):
         if top and top is not self.sig:
             self.sig=top;self.heat={};self.sigNew=time.perf_counter();self.load_.snap(max(0.,top.progress or 0.))
             if not self.sigOn:
-                g=self.scr.availableGeometry();room=(g.right()+1-self.island().right())/self.zoom
-                self.side=1 if room>=BEACON+60 or room>=(self.island().x()-g.x())/self.zoom else -1
+                g,me,z=self.signal_geometry()
+                room=(g.right()-me.right())/z
+                self.side=1 if room>=BEACON+60 or room>=(me.x()-g.x())/z else -1
                 self.sigAt=self.sigNew;self.bw_.snap(84);self.tall_.snap(self.o['idleh']-2);self.gap_.snap(self.hidden())
                 if live:self.sw_.vel+=150;self.sh_.vel+=90
         self.sigOn=bool(top)
@@ -228,10 +229,18 @@ class Island(Overlay):
         if not live:
             if not top:self.sig=None
             else:self.sigAt-=1;self.stage()
+    def signal_geometry(self):
+        """Screen, primary notch and scale in one coordinate system."""
+        return self.scr.availableGeometry(),self.island(),self.zoom
     def beside(self):
-        """On the top edge next to the notch, or below it when that is chosen or the notch floats."""
-        return self.docked() and self.o['signalPlace']=='Beside'
-    def flipped(self):return self.island().bottom()+(self.sigheight(self.sig)+30)*self.zoom>self.scr.availableGeometry().bottom()
+        """Reserve room for the expanded alert, its gap and the screen margin."""
+        if not self.docked() or self.o['signalPlace']!='Beside':return False
+        g,me,z=self.signal_geometry()
+        room=g.right()-me.right() if self.side>0 else me.left()-g.left()
+        return room/z>=BEACON+60
+    def flipped(self):
+        g,me,z=self.signal_geometry()
+        return me.bottom()+(self.sigheight(self.sig)+30)*z>g.bottom()
     def hidden(self):return -self.bw_.to-6 if self.beside() else -self.tall_.to-2
     def unfolded(self):
         """Details are open on arrival and under the pointer. After that only a slim notch stays."""
@@ -268,7 +277,7 @@ class Island(Overlay):
         return 62+17*len(wrap(s.body,font(12),BEACON-104,3)[0]) if s.body else 66
     def sigrect(self):
         """Second notch, relative to the first one."""
-        g=self.scr.availableGeometry();me=self.island();z=self.zoom;w,h,gap=self.bw_.v,self.tall_.v,self.gap_.v
+        g,me,z=self.signal_geometry();w,h,gap=self.bw_.v,self.tall_.v,self.gap_.v
         if self.sig and self.sig.kind=='ask' and self.o['motion']:nudge=shake(time.perf_counter()-self.sigNew-.5)
         else:nudge=0
         low,high=(g.x()-me.x())/z+14,(g.right()+1-me.x())/z-14

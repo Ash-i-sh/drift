@@ -10,15 +10,6 @@
       "file": "library/batman-5-26543de07359.zip"
     },
     {
-      "id": "c-3po",
-      "name": "C-3PO",
-      "collection": "Star Wars",
-      "version": 5,
-      "size": 540771,
-      "sha256": "9597712b1a87216a92353c25121b7b1f2405c1f7f79c4a8e51718e859f914c65",
-      "file": "library/c-3po-5-9597712b1a87.zip"
-    },
-    {
       "id": "chandler-bing",
       "name": "Chandler Bing",
       "collection": "Friends",
@@ -26,24 +17,6 @@
       "size": 464087,
       "sha256": "8795b1a4f2f77bcb60b51c377a50e17ca330ab15969a28ff64ce248e93330904",
       "file": "library/chandler-bing-5-8795b1a4f2f7.zip"
-    },
-    {
-      "id": "darth-vader",
-      "name": "Darth Vader",
-      "collection": "Star Wars",
-      "version": 5,
-      "size": 571927,
-      "sha256": "74848a2c2544a635f59050ac759728b4592af00a7d081b707140e421c07bf894",
-      "file": "library/darth-vader-5-74848a2c2544.zip"
-    },
-    {
-      "id": "doc-brown",
-      "name": "Doc Brown",
-      "collection": "Back to the Future",
-      "version": 3,
-      "size": 385344,
-      "sha256": "bee6e7b3c7284c31d85184e3bc0dea03668c2f6e74605e8e736c6196dd3842b9",
-      "file": "library/doc-brown-3-bee6e7b3c728.zip"
     },
     {
       "id": "dwight-schrute",
@@ -109,24 +82,6 @@
       "file": "library/gloop-pixel-1-efe89961885e.zip"
     },
     {
-      "id": "hare",
-      "name": "Hazel the Moon Rabbit",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 4013263,
-      "sha256": "da0aff6c79763b79209faa0c15e805705398b0a3045a5ad240acffc03f3a852f",
-      "file": "library/hare-1-da0aff6c7976.zip"
-    },
-    {
-      "id": "hare-pixel",
-      "name": "Hazel the Moon Rabbit",
-      "collection": "Pixel originals",
-      "version": 1,
-      "size": 583,
-      "sha256": "3c9cc63700c0e14a72de23437642dc10e1b69160939b0c475efb9901acf99822",
-      "file": "library/hare-pixel-1-3c9cc63700c0.zip"
-    },
-    {
       "id": "iron-man",
       "name": "Iron Man",
       "collection": "Superheroes",
@@ -163,24 +118,6 @@
       "file": "library/joey-tribbiani-3-642bd63ba21f.zip"
     },
     {
-      "id": "kinako",
-      "name": "Kinako the Shiba",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 4283054,
-      "sha256": "708c0a1784a3e21c9fb1b046e91109d797bb3893a814339ba3569c535524adbb",
-      "file": "library/kinako-1-708c0a1784a3.zip"
-    },
-    {
-      "id": "kinako-pixel",
-      "name": "Kinako the Shiba",
-      "collection": "Pixel originals",
-      "version": 1,
-      "size": 586,
-      "sha256": "f0f51e94d1668ab8ed2707fdc5137138c813fa2c9f728f98c8376574a09a566e",
-      "file": "library/kinako-pixel-1-f0f51e94d166.zip"
-    },
-    {
       "id": "lupe",
       "name": "Lupe the Sugar Skull",
       "collection": "Drift originals",
@@ -194,9 +131,9 @@
       "name": "Marty McFly",
       "collection": "Back to the Future",
       "version": 3,
-      "size": 293113,
-      "sha256": "637e8cbda26f415754ead14e6239f676c577fa192961ae3afc700ae989bd1f92",
-      "file": "library/marty-mcfly-3-637e8cbda26f.zip"
+      "size": 293101,
+      "sha256": "b9600737e1087fb64ca468adc9963cdc92243ac2d95c479792628b2621045395",
+      "file": "library/marty-mcfly-3-b9600737e108.zip"
     },
     {
       "id": "michael-scott",
@@ -233,60 +170,6 @@
       "size": 795220,
       "sha256": "5763c6a1e0e5460fe4d63742d9e0652c1b9d1f535013dc887cac00f36a4d18cf",
       "file": "library/monica-geller-3-5763c6a1e0e5.zip"
-    },
-    {
-      "id": "mosso",
-      "name": "Mosso the Sloth",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 5098692,
-      "sha256": "dcaefa7d93fe79fc1221f92bdbbef0a25bcc3047b63fbec305c44f74b51cb985",
-      "file": "library/mosso-1-dcaefa7d93fe.zip"
-    },
-    {
-      "id": "mosso-pixel",
-      "name": "Mosso the Sloth",
-      "collection": "Pixel originals",
-      "version": 1,
-      "size": 581,
-      "sha256": "294ef4a3d72dbfca7d74bee5e06e915e6fde468e694f8f3bca15be8d26ade2e2",
-      "file": "library/mosso-pixel-1-294ef4a3d72d.zip"
-    },
-    {
-      "id": "nyx",
-      "name": "Nyx the Void Cat",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 3800807,
-      "sha256": "41e7e43c601d2ebcfb3eb97ea44d36cb6a316a9257f35764e094844c42d84de8",
-      "file": "library/nyx-1-41e7e43c601d.zip"
-    },
-    {
-      "id": "nyx-pixel",
-      "name": "Nyx the Void Cat",
-      "collection": "Pixel originals",
-      "version": 1,
-      "size": 589,
-      "sha256": "f12cfea5ec395c81b4e36a350f38f39d24b03b73e48b45476bbadd7ee1c077e2",
-      "file": "library/nyx-pixel-1-f12cfea5ec39.zip"
-    },
-    {
-      "id": "orbit",
-      "name": "Orbit the Astronaut",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 2052194,
-      "sha256": "1ece80b4246a31500ac0a0483ee83918ceef90c63be616d86cf92d9544df3d4a",
-      "file": "library/orbit-1-1ece80b4246a.zip"
-    },
-    {
-      "id": "orbit-pixel",
-      "name": "Orbit the Astronaut",
-      "collection": "Pixel originals",
-      "version": 1,
-      "size": 634,
-      "sha256": "25fd098d46beb92e4857399396ae0777083277583930f81fd07a3e1a014ff11e",
-      "file": "library/orbit-pixel-1-25fd098d46be.zip"
     },
     {
       "id": "pam-beesly",
@@ -337,10 +220,10 @@
       "id": "r2-d2",
       "name": "R2-D2",
       "collection": "Star Wars",
-      "version": 3,
-      "size": 999381,
-      "sha256": "f921fc74a06ca074cc639094cd24d02edfb60b4e87c0561178b22f41ea79921c",
-      "file": "library/r2-d2-3-f921fc74a06c.zip"
+      "version": 4,
+      "size": 999389,
+      "sha256": "02cc6b0e13e7bd4128782952a9a9afbe546ab8a8f2c071911903ccf7920b479f",
+      "file": "library/r2-d2-4-02cc6b0e13e7.zip"
     },
     {
       "id": "rachel-green",
@@ -352,24 +235,6 @@
       "file": "library/rachel-green-5-13addc192447.zip"
     },
     {
-      "id": "rattle",
-      "name": "Rattle the Skeleton",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 1791517,
-      "sha256": "70b4a0de77024af932865cb26a423c1c0186cd8e0ab5f8f36836831fc450633b",
-      "file": "library/rattle-1-70b4a0de7702.zip"
-    },
-    {
-      "id": "rattle-pixel",
-      "name": "Rattle the Skeleton",
-      "collection": "Pixel originals",
-      "version": 1,
-      "size": 522,
-      "sha256": "45fa647a2482287ad3b37a752268ba69df32fb9dcbd5406b692218367bd59133",
-      "file": "library/rattle-pixel-1-45fa647a2482.zip"
-    },
-    {
       "id": "ross-geller",
       "name": "Ross Geller",
       "collection": "Friends",
@@ -377,24 +242,6 @@
       "size": 289784,
       "sha256": "981ecf1d5a356284b3beceecb9d5d7094058476abb97b364a9ce1ec9b0d7a81c",
       "file": "library/ross-geller-3-981ecf1d5a35.zip"
-    },
-    {
-      "id": "ruyi",
-      "name": "Ruyi the Lion Dancer",
-      "collection": "Drift originals",
-      "version": 1,
-      "size": 4769217,
-      "sha256": "5f3cfecf3afa4007750a65f8d0e3f145bcaf6b213d7b0772cce3302dd04e864f",
-      "file": "library/ruyi-1-5f3cfecf3afa.zip"
-    },
-    {
-      "id": "ruyi-pixel",
-      "name": "Ruyi the Lion Dancer",
-      "collection": "Pixel originals",
-      "version": 1,
-      "size": 595,
-      "sha256": "3a84c3ce4a6418b5f05e5e519ffd1d63760dcc150fbed7e2e99c80fab9c16e8b",
-      "file": "library/ruyi-pixel-1-3a84c3ce4a64.zip"
     },
     {
       "id": "saul-goodman",
@@ -422,15 +269,6 @@
       "size": 493,
       "sha256": "91afc6e03bf143cce0a1f0536734cd9e3f6a9aa4858eb271a2e1125ab26801e3",
       "file": "library/snowman-pixel-1-91afc6e03bf1.zip"
-    },
-    {
-      "id": "spider-man",
-      "name": "Spider-Man",
-      "collection": "Superheroes",
-      "version": 5,
-      "size": 518312,
-      "sha256": "331adb578e3bdbc05fe20b42a6b613d6cc94a1b1a2ec45181c9fabaa6c07a173",
-      "file": "library/spider-man-5-331adb578e3b.zip"
     },
     {
       "id": "sundae",
@@ -494,15 +332,6 @@
       "size": 496,
       "sha256": "6994bdea7ea6fd2d87b0d2af2e6a28f396a3eaeb2b0d549ed515c1f18eb8ab18",
       "file": "library/wisp-pixel-1-6994bdea7ea6.zip"
-    },
-    {
-      "id": "yoda",
-      "name": "Yoda",
-      "collection": "Star Wars",
-      "version": 5,
-      "size": 656357,
-      "sha256": "dae230aef04330bd65fcbb6417af58231bfa8d40bad5eb64c2dffb7fabd7d06c",
-      "file": "library/yoda-5-dae230aef043.zip"
     }
   ]
 }

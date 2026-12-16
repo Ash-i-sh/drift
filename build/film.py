@@ -67,13 +67,22 @@ class Film:
     def record(self,path,alpha=False,gop=None,crf=20):
         """Start writing frames. With alpha the picture is stacked above its matte, which every browser can play."""
         w,h=(round(v*self.zoom) for v in self.size);Path(path).parent.mkdir(parents=True,exist_ok=True);self.count=0;self.alpha=alpha
+        if Path(path).suffix=='.webp':
+            # Send the original opaque Qt frames directly to WebP. The alpha matte is only for the website.
+            self.path=path
+            self.pipe=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr0',
+                '-s',f'{w}x{h}','-r',str(self.fps),'-i','-','-vf','scale=1272:-2:flags=lanczos,format=bgra',
+                '-c:v','libwebp_anim','-lossless','1','-compression_level','4','-loop','0','-an',str(path)],stdin=subprocess.PIPE)
+            return
         mix='[0:v]split[a][b];[a]format=gbrp[c];[b]alphaextract,format=gbrp[m];[c][m]vstack,' if alpha else '[0:v]'
         self.pipe=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgra' if alpha else 'bgr0','-s',f'{w}x{h}','-r',str(self.fps),'-i','-',
             '-filter_complex',mix+'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','slow','-crf',str(crf),'-g',str(gop or 60),
             '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-movflags','+faststart','-an',str(path)],stdin=subprocess.PIPE)
         self.path=path
     def cut(self):
-        self.pipe.stdin.close();self.pipe.wait();self.pipe=None;print(Path(self.path).name,f'{self.count/self.fps:.2f}s',Path(self.path).stat().st_size//1024,'KB',flush=True)
+        self.pipe.stdin.close()
+        if self.pipe.wait():raise RuntimeError(f'Could not encode {self.path}')
+        self.pipe=None;print(Path(self.path).name,f'{self.count/self.fps:.2f}s',Path(self.path).stat().st_size//1024,'KB',flush=True)
     @property
     def now(self):return round(self.count/self.fps,4)
     def step(self):

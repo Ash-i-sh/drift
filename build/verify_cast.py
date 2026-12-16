@@ -12,7 +12,7 @@ from plays import SMALL
 film=Film(size=(740,460),season='Off',updates='Off',themeSync=False,claude=False)
 hub=film.h
 picks=[look for look in hub.packs.cast.values() if look.collection!='Drift originals']
-assert len(picks)==23
+assert len(picks)==18
 out=Path(sys.argv[1]) if len(sys.argv)>1 else Path("dist/preview")
 out.mkdir(parents=True,exist_ok=True)
 sheet=QImage(960,187*(-(-len(picks)//3)),QImage.Format_RGB32)
@@ -23,7 +23,7 @@ summary={}
 for row,look in enumerate(picks):
     ordered=[trick for trick in look.tricks if trick not in SMALL]
     for seed in range(3):
-        for trick in ordered+(['cast_ensemble'] if look.collection in ('Friends','The Office','Star Wars') else [])+(['cast_visit'] if look.partner else []):
+        for trick in ordered+(['cast_ensemble'] if len(hub.packs.castmates(look))>=2 else [])+(['cast_visit'] if look.partner else []):
             random.seed(seed)
             s=Stage(hub,film.i,look)
             s.setGeometry(0,0,940 if seed<2 else 620,580 if seed<2 else 425)

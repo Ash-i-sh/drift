@@ -43,10 +43,10 @@
   {
    "id": "blossom",
    "name": "Cherry Blossom",
-   "version": 1,
-   "file": "packs/blossom-1.zip",
-   "sha256": "dbea7f23818c7267c0ee6dd22bc81665222262cc148d136a228e052850936f49",
-   "size": 706
+   "version": 2,
+   "file": "packs/blossom-2.zip",
+   "sha256": "c16b441443828aa195246f663a6ceac4f5a766afc61ba7217fbd7aee30f7e6f3",
+   "size": 687
   },
   {
    "id": "books",
@@ -211,10 +211,10 @@
   {
    "id": "halloween",
    "name": "Halloween",
-   "version": 1,
-   "file": "packs/halloween-1.zip",
-   "sha256": "9860708f0cb7092cea3db0274b4e21af020c52dae6caf59288720ee4bfd1bb13",
-   "size": 841
+   "version": 2,
+   "file": "packs/halloween-2.zip",
+   "sha256": "8315ce2fdb11b03a21ba244afbf1d2db386fe2b3eb868933f2bf34d449e344da",
+   "size": 834
   },
   {
    "id": "harvest-fair",
@@ -251,10 +251,10 @@
   {
    "id": "lunar-new-year",
    "name": "Lunar New Year",
-   "version": 1,
-   "file": "packs/lunar-new-year-1.zip",
-   "sha256": "715dc6bd4392a99aaf2478989dfbf43521564237f9f4d5c5b1999dd9c6185ab2",
-   "size": 960
+   "version": 2,
+   "file": "packs/lunar-new-year-2.zip",
+   "sha256": "bf3fb11bf0f0e0d6d77b3c4a421a8271d76decc61c5dd598136370271df9eb60",
+   "size": 965
   },
   {
    "id": "masquerade",
@@ -275,10 +275,10 @@
   {
    "id": "mid-autumn",
    "name": "Mid-Autumn Festival",
-   "version": 1,
-   "file": "packs/mid-autumn-1.zip",
-   "sha256": "22bfc8eba20bb13d17f8b7aa3d324a7752941c861f30ed25c10d217580a25528",
-   "size": 976
+   "version": 2,
+   "file": "packs/mid-autumn-2.zip",
+   "sha256": "5d14fc63832af20612bb7b973f79bf94ba5931d0a14dfe59d1e92b2fa44752a5",
+   "size": 972
   },
   {
    "id": "midsummer",

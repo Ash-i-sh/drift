@@ -41,7 +41,7 @@ for v,full,want in (('Always',False,True),('Automatic',False,False),('Automatic'
 h.full=False;o['chill']='Automatic'
 print('Plan and switching',len(bad),'problems')
 if not quick:
-    toys=[a for a in all_ if a.toy];who=sys.argv[1:] or ['moko','sundae','gloop','nyx','echo','snowman']
+    toys=[a for a in all_ if a.toy];who=sys.argv[1:] or ['moko','sundae','gloop','wisp','echo','snowman']
     for a in toys:
         k.trial=a;k.trialend=1e12;k.refresh(True)
         for name in who:

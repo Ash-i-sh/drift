@@ -47,10 +47,7 @@ BITS = {
     'jim-halpert': ('note-card','drift','Leave a sticky note','I left a note on the rope. It says this rope is reserved.'),
     'pam-beesly': ('marker','reach','Sketch the cast','Hold still. Your rope has a very expressive curve.'),
     'r2-d2': ('fuse','wind','Check a spare fuse','Beep-bip. Spare fuse located.'),
-    'c-3po': ('note-card','flail','Translate a beep','That beep means yes. The longer beep is an editorial comment.'),
     'princess-leia': ('badge','reach','Check a flight pass','The good news is your pass works. The lift is another story.'),
-    'yoda': ('mug','drift','Take a tea break','A noisy desk it is. A quiet tea it can still have.'),
-    'darth-vader': ('badge','up','Inspect a visitor pass','This visitor badge expires at midnight. An efficient precaution.'),
 }
 
 

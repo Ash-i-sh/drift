@@ -1,11 +1,11 @@
 {
  "id": "blossom",
  "name": "Cherry Blossom",
- "version": 1,
- "about": "Petals drift, a small shiba tries to catch them.",
+ "version": 2,
+ "about": "Cherry petals drift past Fern.",
  "week": 13,
  "regions": ["JP", "KR"],
- "guest": "kinako",
+ "guest": "fern",
  "colors": {
   "back": "#150a10",
   "text": "#f8f7f5",

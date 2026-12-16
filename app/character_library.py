@@ -20,6 +20,15 @@ LOOKS = ('pixel', 'real')
 # Catalogues before the Characters page (Drift 1.3.0) have no format and list pixel originals as separate rows.
 FORMAT = 2
 
+# Older installations can have downloaded copies outside the application directory.
+# Hide those IDs even offline and leave the user's files and imports intact.
+RETIRED = frozenset(('c-3po','darth-vader','doc-brown','hare','kinako','mosso',
+                     'nyx','orbit','rattle','ruyi','yoda','spider-man'))
+
+
+def retired(key):
+    return isinstance(key,str) and key.removesuffix('-pixel') in RETIRED
+
 
 def catalog(data):
     out = {}
@@ -32,7 +41,7 @@ def catalog(data):
         if not isinstance(row,dict):
             continue
         key, digest = row.get('id', ''), row.get('sha256', '')
-        if not isinstance(key, str) or not ID.fullmatch(key):
+        if not isinstance(key, str) or not ID.fullmatch(key) or retired(key):
             continue
         version, size = row.get('version'), row.get('size')
         if type(version) is not int or version < 1 or type(size) is not int or not 0 < size <= MAX_ZIP:
