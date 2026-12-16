@@ -157,7 +157,28 @@ def swap(stage,target,tries=40):
         for to in made:shutil.rmtree(to,ignore_errors=True) if to.is_dir() else to.unlink(missing_ok=True)
         for old,to in moved:patient(lambda:old.rename(to),tries)
         return False
-    tidy(target);return True
+    tidy(target)
+    refresh_installed_version(target)
+    return True
+
+def refresh_installed_version(target):
+    """The incoming runtime runs swap. Only update Setup's entry for this exact folder."""
+    if not WIN or not (target/'Drift.install').is_file() or not (target/'Uninstall.exe').is_file():
+        return
+    import winreg
+    key=r'Software\Microsoft\Windows\CurrentVersion\Uninstall\Drift'
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,key,0,
+                            winreg.KEY_QUERY_VALUE|winreg.KEY_SET_VALUE|winreg.KEY_WOW64_64KEY) as entry:
+            if Path(winreg.QueryValueEx(entry,'InstallLocation')[0]).resolve()!=target.resolve():
+                return
+            version=json.loads((target/'runtime/channel.json').read_text('utf-8-sig'))['version']
+            if isinstance(version,str) and re.fullmatch(r'\d+\.\d+\.\d+',version):
+                winreg.SetValueEx(entry,'DisplayVersion',0,winreg.REG_SZ,version)
+    except (OSError,ValueError,KeyError,TypeError):
+        # Registry access is optional. The files have already been swapped successfully.
+        pass
+
 def tidy(target):
     for old in target.glob('*.old'):
         if old.stem in ('runtime','Contents','Drift.exe') or (target/old.stem).exists():shutil.rmtree(old,ignore_errors=True) if old.is_dir() else old.unlink(missing_ok=True)

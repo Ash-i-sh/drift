@@ -1,0 +1,37 @@
+name: Windows Setup
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release containing the tested Windows ZIP and checksums
+        required: true
+        default: v1.4.0
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the Windows ZIP and release checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          $version = (Get-Content -Raw app/channel.json | ConvertFrom-Json).version
+          if ($env:RELEASE_TAG -ne "v$version") { throw 'Wrong release tag for this checkout' }
+          gh release download $env:RELEASE_TAG -p Drift-Windows-x64.zip -p SHA256SUMS.txt -D dist
+      - name: Build, install, upgrade and remove the per-user EXE
+        run: |
+          $compiler = Join-Path ${env:ProgramFiles(x86)} "NSIS\makensis.exe"
+          if (!(Test-Path -LiteralPath $compiler)) { choco install nsis --yes --no-progress }
+          python -B build/test_windows_setup.py --makensis $compiler --production
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Drift-Windows-Setup
+          path: dist/Drift-Setup-x64.exe
+          if-no-files-found: error
+          compression-level: 0
