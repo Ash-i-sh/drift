@@ -361,8 +361,8 @@ class Hub(QObject):
             try:v=fn()
             except Exception as ex:self.done.emit(k,None,ex)
             else:self.done.emit(k,v,None)
-        (self.audio if k in ('volume','media','control') or k.startswith('vol:') else self.pool).submit(task)
-    def media(self,k,val=0):self.job('control',lambda:native.media(k,val))
+        (self.audio if k in ('volume','media','control','switch') or k.startswith('vol:') else self.pool).submit(task)
+    def media(self,k,val=0):self.job('switch' if k=='switch' else 'control',lambda:native.media(k,val))
     def adjust(self,i,light,d):
         if light:
             index=self.app.screens().index(i.scr)
@@ -400,7 +400,11 @@ class Hub(QObject):
                 # A previous reading finished after a disable / re-enable.
                 self.next.pop('usage',None)
         elif k=='prices' and self.o['ai'] and v:self.next['usage']=0
-        elif k in ('media','control') and self.o['media']:
+        elif k=='switch' and err and self.o['media']:
+            # The player closed or refused: keep what is on screen and read again at once.
+            if i:i.card('Player unavailable','It may have closed or does not accept play')
+            self.next['media']=0
+        elif k in ('media','control','switch') and self.o['media']:
             if err:
                 self.media_status='System media session unavailable'
                 self.next['media']=time.time()+15

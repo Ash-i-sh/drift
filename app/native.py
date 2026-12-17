@@ -118,29 +118,78 @@ if WIN:
             if int(s.get_playback_info().playback_status)==4:return True
             p=s.try_get_media_properties_async().get();return bool(p.title or p.artist)
         except Exception:return False
+    def playing(s):
+        try:return int(s.get_playback_info().playback_status)==4
+        except Exception:return False
+    browsers={'308046B0AF4A39CB':'Firefox','MSEdge':'Edge'}
+    known={}
+    def store_name(aumid):
+        """Windows' own name for a Store app, such as Media Player."""
+        try:
+            from winrt.windows.applicationmodel import AppInfo
+            return AppInfo.get_from_app_user_model_id(aumid).display_info.display_name or None
+        except Exception:return None
     def app_name(aumid):
-        """A readable name for the app behind a player: Spotify for Spotify.exe, ZuneMusic for a Store app."""
-        n=(aumid or '').split('!')[-1].split('\\')[-1]
+        """A readable name for the app behind a player: Spotify for Spotify.exe, Media Player for the Store app."""
+        aumid=aumid or ''
+        if aumid in browsers:return browsers[aumid]
+        if '!' in aumid:
+            if aumid not in known:known[aumid]=store_name(aumid)
+            if known[aumid]:return known[aumid]
+            return aumid.split('!')[0].rsplit('_',1)[0].split('.')[-1]
+        n=aumid.split('\\')[-1]
         if n.lower().endswith('.exe'):n=n[:-4]
         return n.split('.')[-1]
     def media(action=None,value=0):
-        global manager,artkey,artwork,sources
+        global manager,artkey,artwork,sources,preferred,last,switched
         import winrt.windows.media, winrt.windows.foundation, winrt.windows.storage.streams
         from winrt.windows.media.control import GlobalSystemMediaTransportControlsSessionManager as Manager
+        ids=lambda a:a.source_app_user_model_id
+        def on(a):
+            """Playing, as far as Drift knows: for a moment after a switch, players have not yet said they started or paused."""
+            if switched and time.monotonic()-switched[1]<2.5:
+                if ids(a)==switched[0]:return True
+                if ids(a) in switched[2]:return False
+            return playing(a)
+        pool=[]
         try:
             if manager is None:manager=Manager.request_async().get()
             session=manager.get_current_session()
             if hasattr(manager,'get_sessions'):
-                # Only players with something in them, the playing ones first.
-                pool=sorted((a for a in manager.get_sessions() if worth(a)),key=lambda a:int(a.get_playback_info().playback_status)!=4)
-                sources=list(dict.fromkeys(a.source_app_user_model_id for a in pool))
-                if session is not None and session.source_app_user_model_id not in sources:session=pool[0] if pool else None
-                if preferred:session=next((a for a in pool if a.source_app_user_model_id==preferred),session)
+                # Only players with something in them. The playing ones first, and of those Windows' current one.
+                current=ids(session) if session is not None else None
+                pool=sorted((a for a in manager.get_sessions() if worth(a)),key=lambda a:(not on(a),ids(a)!=current))
+                sources=list(dict.fromkeys(ids(a) for a in pool))
+                # A pick wins among the playing ones. Otherwise the one playing is shown. With nothing playing: the pick,
+                # then the one shown last (a pause must not flip to another app), then Windows' current one.
+                pick=next((a for a in pool if ids(a)==preferred),None) if preferred else None
+                before=next((a for a in pool if ids(a)==last),None) if last else None
+                if not pool:session=None
+                elif pick is not None and (on(pick) or not on(pool[0])):session=pick
+                elif on(pool[0]):session=pool[0]
+                else:session=before or pool[0]
             elif session is not None and not worth(session):session=None
+            elif session is not None:pool=[session]
         except Exception:
             manager=None
             if not action:raise
             session=None
+        if action=='switch':
+            # Show the chosen player and play it; whichever was playing pauses.
+            target=next((a for a in pool if ids(a)==value),None)
+            if target is None:raise RuntimeError('Player closed')
+            if not on(target):
+                # Play first: if the chosen player refuses, the music already playing keeps going.
+                if not target.try_play_async().get():raise RuntimeError('Control unavailable')
+                others={ids(a) for a in pool if ids(a)!=value and on(a)}
+                for a in pool:
+                    if ids(a) in others:
+                        try:a.try_pause_async().get()
+                        except Exception:pass
+                switched=(value,time.monotonic(),others)
+                pool.sort(key=lambda a:not on(a))
+            preferred=value;session=target;action=None
+        if session is not None:last=ids(session)
         if not session:
             if action in ('play','next','previous'):
                 k={'play':179,'next':176,'previous':177}[action]
@@ -168,8 +217,15 @@ if WIN:
                         reader.close()
                     stream.close()
                 except Exception:pass
-        return dict(title=p.title,artist=p.artist,art=artwork,playing=int(state.playback_status)==4,app=app_name(session.source_app_user_model_id),
-                    pos=tl.position.total_seconds(),duration=tl.end_time.total_seconds(),seek=state.controls.is_playback_position_enabled)
+        shown=ids(session);players=[]
+        row=list({ids(a):a for a in reversed(pool)}.values())[::-1]   # One per app, in order.
+        if shown not in [ids(a) for a in row[:3]]:row=row[:2]+[session]   # The one shown is always in the row.
+        for a in row[:3]:
+            try:q=a.try_get_media_properties_async().get()
+            except Exception:continue
+            players.append(dict(id=ids(a),app=app_name(ids(a)),title=q.title or '',artist=q.artist or '',playing=on(a),shown=ids(a)==shown))
+        return dict(title=p.title,artist=p.artist,art=artwork,playing=on(session),app=app_name(session.source_app_user_model_id),
+                    pos=tl.position.total_seconds(),duration=tl.end_time.total_seconds(),seek=state.controls.is_playback_position_enabled,players=players)
     def listen():
         from winrt.windows.ui.notifications.management import UserNotificationListener
         return UserNotificationListener.current
@@ -340,10 +396,10 @@ else:
         return n
     def power_settings():subprocess.Popen(['open','x-apple.systempreferences:com.apple.preference.battery'])
     def media(action=None,value=0):
-        global sources
+        global sources,preferred,last
         sources=[]
         running={a.bundleIdentifier() for a in AppKit.NSWorkspace.sharedWorkspace().runningApplications()}
-        result={}
+        found=[]
         for name,bid,factor in [('Spotify','com.spotify.client',1000),('Music','com.apple.Music',1)]:
             if bid not in running:continue
             try:
@@ -355,9 +411,23 @@ end tell''').splitlines()
                 if len(lines)<4:continue
                 data=dict(title=lines[3],artist=lines[4] if len(lines)>4 else name,playing=lines[0]=='playing',
                           pos=float(lines[1].replace(',','.')),duration=float(lines[2].replace(',','.'))/factor,seek=True,source=name)
-                sources.append(name)
-                if name==preferred or not result or (data['playing'] and result['source']!=preferred):result=data
+                sources.append(name);found.append(data)
             except (ValueError,subprocess.SubprocessError):continue
+        # The same rule as on Windows: the one playing is shown, a pick wins among the playing ones or when none plays.
+        found.sort(key=lambda d:not d['playing'])
+        pick=next((d for d in found if d['source']==preferred),None) if preferred else None
+        before=next((d for d in found if d['source']==last),None) if last else None
+        result=pick if pick and (pick['playing'] or not found[0]['playing']) else found[0] if found and found[0]['playing'] else before or (found[0] if found else {})
+        if action=='switch':
+            result=next((d for d in found if d['source']==value),None)
+            if not result:raise RuntimeError('Player closed')
+            if not result['playing']:
+                for d in found:
+                    if d is not result and d['playing']:osa('tell application "'+d['source']+'" to pause');d['playing']=False
+                osa('tell application "'+value+'" to play');result['playing']=True
+            preferred=value;action=None
+        if result:last=result['source']
+        if result:result['players']=[dict(id=d['source'],app=d['source'],title=d['title'],artist=d['artist'],playing=d['playing'],shown=d is result) for d in found]
         if action:
             if not result:raise RuntimeError()
             command={'play':'playpause','next':'next track','previous':'previous track','seek':f'set player position to {float(value)}'}[action]
@@ -413,3 +483,5 @@ end tell''').splitlines()
 
 sources=[]
 preferred=''
+last=''          # The player shown last, so a pause does not flip to another app.
+switched=None    # (player, when, the ones paused for it) right after a switch

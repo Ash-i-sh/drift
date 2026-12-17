@@ -140,6 +140,7 @@ class Island(Overlay):
         """Compact activities hug their text. Lists are as tall as their rows."""
         o=self.o;h=self.h
         if panels.size(h,v):return panels.size(h,v)
+        if v in ('Home','Media','Lyrics') and o['media'] and len(h.track.get('players') or [])>1:return sizes[v][0],sizes[v][1]+40
         if v=='Idle':
             side=max(self.slot(o['left'])[0],self.slot(o['right'])[0])
             return max(o['idlew'],math.ceil(2*side+self.slot(o['center'])[0]+60)),o['idleh']
@@ -626,6 +627,7 @@ class Island(Overlay):
             _,n,choice=k.split(':');s=next((a for a in h.relay.items if a.id==int(n)),None)
             if s and choice!='peek':h.relay.answer(s,choice)
             return
+        if k.startswith('player:'):h.studio.switch(k[7:]);return
         if k.startswith('ai:'):
             part=k[3:]
             if part in ('claude','codex'):self.aiTool=part
@@ -1145,15 +1147,28 @@ class Island(Overlay):
             ib('Source',178,162,'Music',19,mut);ib('previous',268,162,'Prev',19)
             circle('play',320,162,21,'Pause' if song.get('playing') else 'Media')
             ib('next',372,162,'Next',19);ib('Live video',463,162,'Video',21,mut)
+            mates=(h.track.get('players') or [])[:3];row=40 if len(mates)>1 else 0
+            if row:
+                # Every player with something in it. A tap shows it and plays it; the one playing pauses.
+                gap=8;a=(452-gap*(len(mates)-1))/len(mates)
+                for j,m in enumerate(mates):
+                    x=24+j*(a+gap);key='player:'+m['id'];here=m['shown'] and not s.forced
+                    tile(key,x,190,a,30,True,False,15)
+                    if here:rect(p,x,190,a,30,15,col(tint,.2))
+                    if m['playing']:wave(x+11,205,tint if here else fg,3,.6)
+                    else:icon(p,x+17,205,'Media',col(mut),11)
+                    name=wide(m['app'],11,True);name=min(name,a*.5)
+                    txt(x+29,190,name+2,30,m['app'],11,fg,True)
+                    txt(x+35+name,190,max(1,a-47-name),30,m['title'] or m['artist'],11,mut)
             if v=='Lyrics':
                 if o['lyrics']:s.fetch_lyrics()
                 lines=s.lines if not song.get('local') and o['lyrics'] else []
-                rect(p,24,194,452,1,0,col(fg,.08))
+                rect(p,24,194+row,452,1,0,col(fg,.08))
                 if lines:
                     n=max([j for j,a in enumerate(lines) if a[0]<=pos] or [0])
                     for j in range(-1,2):
-                        if 0<=n+j<len(lines):txt(24,223+j*25,452,26,lines[n+j][1],16 if not j else 14,fg if not j else mix(mut,bg,.35),True)
-                else:txt(24,223,452,26,'Instrumental' if song.get('local') else s.status or 'No synced lyrics for this track',14,mut,False,True)
+                        if 0<=n+j<len(lines):txt(24,223+row+j*25,452,26,lines[n+j][1],16 if not j else 14,fg if not j else mix(mut,bg,.35),True)
+                else:txt(24,223+row,452,26,'Instrumental' if song.get('local') else s.status or 'No synced lyrics for this track',14,mut,False,True)
             y=ht-26;rect(p,24,y-24,452,1,0,col(fg,.08))
             used=[j for j,a in enumerate(o['shortcuts']) if a];x=38
             for j in used:

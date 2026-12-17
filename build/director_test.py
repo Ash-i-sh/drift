@@ -1,12 +1,19 @@
 """Exercise event edges and persistence, then promote a Qt stage on a second mock notch."""
-import gc, json, sys, random, weakref
+import gc, json, os, sys, random, weakref
 from types import SimpleNamespace
+# One virtual display on every computer, whatever monitors are attached. This also
+# keeps the real pointer position out of the director's flight target.
+os.environ['QT_QPA_PLATFORM']='offscreen'
 sys.path[:0]=['app','build']
 from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QImage, QPainter
 from PySide6.QtTest import QTest
 from controls import Choice, Press, Segments
 from film import Film, finish
+import native
+# The virtual display sits at the desktop's top-left corner, so a maximised window on the real
+# desktop would count as a full-screen app there and hide the island. Use a neutral window.
+native.foreground=lambda notice:((0,0,0,0),'',False,0,False)
 from suit_director import Director, BEHAVIOURS, UNLOCKS, available, profile, preferred
 from suit_show import SCENES
 
@@ -253,6 +260,9 @@ def cast_controls(h,i,clone,choices,style):
 def controls_and_handoff():
     f=Film(character='iron-man',season='Off',updates='Off',themeSync=False,claude=False)
     h=f.h
+    # Every preference change shows the islands of all enabled displays again, so a
+    # second real monitor would compete with the mock island as the flight target.
+    assert len(h.windows)==1,('one display expected',list(h.windows))
     h.o.update(chill='Never',sceneFrequency='Manual only')
     h.quiet=False
     s=h.cast.stage

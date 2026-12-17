@@ -40,7 +40,7 @@ def check():
     for a in bad:print('PROBLEM',a)
     print('Version',VERSION,'is ready' if not bad else 'is not ready');return not bad
 def build():
-    for t in ('app/test_core.py','app/test_meet.py','app/test_handy.py','build/downloads_test.py','build/phone_test.py','build/handy_test.py','build/drag_test.py','build/companion_test.py','build/update_test.py','build/sync_test.py','build/dial_test.py','build/alerts.py','build/notify_test.py','build/activity_test.py','build/usage_test.py','build/armour_test.py','build/suit_test.py','build/director_test.py','build/stories_test.py','build/engineer_test.py','build/bot_head_test.py'):
+    for t in ('app/test_core.py','app/test_meet.py','app/test_handy.py','build/downloads_test.py','build/phone_test.py','build/handy_test.py','build/drag_test.py','build/companion_test.py','build/update_test.py','build/sync_test.py','build/dial_test.py','build/alerts.py','build/notify_test.py','build/activity_test.py','build/usage_test.py','build/media_test.py','build/armour_test.py','build/suit_test.py','build/director_test.py','build/stories_test.py','build/engineer_test.py','build/bot_head_test.py'):
         print('Testing',t);subprocess.run([sys.executable,t],check=True)
     subprocess.run([sys.executable,'build/themes.py'],check=True,stdout=subprocess.DEVNULL)
     subprocess.run([sys.executable,'build/catalogue_previews.py'],check=True)

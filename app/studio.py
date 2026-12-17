@@ -181,16 +181,22 @@ class Studio:
         buttons.accepted.connect(dlg.accept);buttons.rejected.connect(dlg.reject);l.addWidget(buttons)
         if dlg.exec():
             return (field.toPlainText() if multi else field.text()).strip()
-    def sources(self):
+    def switch(self,source):
+        """Show this system player and play it; the one playing pauses. A Drift ambient track stops."""
+        if self.forced:self.ambient.close();self.forced=False
+        native.preferred=source
+        self.h.media('switch',source);self.h.refresh()
+    def source_choices(self):
         choices=[('Follow system player',lambda:self.set_source(''))]
         for src in native.sources:
-            choices.append((src.split('!')[0][:44],lambda s=src:self.set_source(s)))
+            choices.append(((native.app_name(src) if hasattr(native,'app_name') else src)[:44],lambda s=src:self.switch(s)))
         choices.append(('Drift ambient tracks',None))
         choices.extend((s,lambda j=j:self.set_source(j)) for j,s in enumerate(tracks))
         if self.o['favorites']:
             choices.append(('Saved tracks (click to copy)',None))
             choices.extend((a[:60].replace('&','&&'),lambda a=a:QApplication.clipboard().setText(a)) for a in self.o['favorites'][:12])
-        self.popup('Playback source',choices)
+        return choices
+    def sources(self):self.popup('Playback source',self.source_choices())
     def file_icon(self,path):
         if path not in self.icons:self.icons[path]=QFileIconProvider().icon(QFileInfo(path)).pixmap(40,40)
         return self.icons[path]
