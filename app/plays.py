@@ -91,7 +91,13 @@ class Plays(CharacterRoutines):
             h.stand('air')
             if h.kind in ('bat','ghost'):h.slow=260;h.open.to=1.
             self.release(push);yield lambda:h.mode=='floor'
-        h.slow=0.;h.open.to=0.;h.turn.snap(0);h.stand('stand');yield .18
+        h.slow=0.;h.open.to=0.;h.turn.snap(0);h.stand('stand')
+        if getattr(self.c,'clips',None) and (frames:=self.c.parts.motion.get('land')):
+            for i in range(len(frames)):
+                h.sprite_action=('land',i/len(frames))
+                yield .26/len(frames)
+            h.sprite_action=None
+        else:yield .18
     def head(self,x,speed=320):
         """One step of a run that is steered while it goes on."""
         h=self.hero;d=x-h.x;speed*=h.tempo

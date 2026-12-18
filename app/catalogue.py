@@ -239,6 +239,8 @@ class CataloguePage:
         chips=QWidget();self.catalogue_chip_flow=Flow(chips,8,8);self.put(chips)
         # Messages sit above the grid, so a failed download is seen without scrolling.
         self.catalogue_note=self.say('')
+        self.crew_card=self.card()
+        self.crew_download=self.button('One Piece','Download crew',self.download_crew,' ',prime=True)
         grid=QWidget();self.catalogue_flow=Flow(grid,12,14,True);self.put(grid)
         self.card('Import sprite packs')
         def import_zip():
@@ -296,12 +298,28 @@ class CataloguePage:
         middle=sorted(name for name in counts if name not in ('Drift originals',*tail))
         names=['All',*(['Drift originals'] if 'Drift originals' in counts else []),*middle,*tail]
         return [(name,len(entries) if name=='All' else counts[name]) for name in names]
+    def download_crew(self):
+        self.h.packs.install_characters([entry['id'] for entry in self.crew_pending()])
+    def crew_pending(self):
+        return [c.entry for c in self.catalogue_cards.values()
+                if c.entry['collection']=='One Piece' and c.entry['state'] in ('download','update')]
     def catalogue_filter(self,group):
         self.catalogue_group=group
         for name,chip in self.catalogue_chips.items():chip.pick(name==group)
         for card in self.catalogue_cards.values():
             card.setVisible(group=='All' or card.entry['collection']==group)
         self.catalogue_flow.invalidate()
+        self.crew_card.setVisible(group=='One Piece')
+        if group=='One Piece':
+            pending=self.crew_pending()
+            crew=[c.entry for c in self.catalogue_cards.values() if c.entry['collection']==group]
+            count=sum(e['state']=='ready' for e in crew)
+            self.crew_download.row.title.setText(f'Straw Hats  ·  {count} of {len(crew)} ready')
+            self.crew_download.setVisible(bool(pending))
+            self.crew_download.row.note.setText(
+                f"Pick a card or download the remaining {sum(e['size'] for e in pending)/1e6:.1f} MB together."
+                if pending else 'Choose a character, then play a routine in Companion.' if count==len(crew)
+                else 'Downloading the crew. You can keep using Drift.')
     def refresh_catalogue(self):
         packs=self.h.packs
         try:entries=packs.entries()

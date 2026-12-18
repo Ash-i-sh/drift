@@ -79,6 +79,42 @@ with TemporaryDirectory() as temp:
         pref.stack.currentWidget().verticalScrollBar().setValue(0)
         QTest.qWait(90)
         assert pref.grab().save(shot.replace('.png','-fresh.png'))
+    # The crew can be installed in any order, with no manual ZIP import.
+    click(chips['One Piece'])
+    crew=[c for c in cards.values() if c.isVisibleTo(pref)]
+    assert len(crew)==10 and all(c.picture and not c.picture.isNull() for c in crew)
+    assert pref.crew_download.isVisible() and all(c.entry['state']=='download' for c in crew)
+    click(cards['Jinbe'],QPoint(75,70))
+    wait_idle()
+    assert h.o['character']=='jinbe' and len(h.packs.cast['jinbe'].clips)==25
+    click(pref.crew_download)
+    wait_idle()
+    assert all(c.entry['state']=='ready' for c in crew),h.packs.library_status
+    assert h.o['character']=='jinbe' and not pref.crew_download.isVisible()
+    assert all(requests.count(rows[c.entry['id']]['file'])==1 for c in crew)
+    assert sum(len(h.packs.cast[c.entry['id']].clips) for c in crew)==196
+    assert all(len(h.packs.cast[c.entry['id']].parts.raw.frames)<=12 for c in crew)
+    pref.nav.select(next(i for i,(page,_) in enumerate(pref.nav.pages) if page=='Companion'))
+    QTest.qWait(45)
+    p=h.pref
+    picker=next(c for c in p.findChildren(Choice) if c.accessibleName()=='Jinbe action')
+    assert picker.isVisibleTo(p)
+    index=next(i for i,(key,_) in enumerate(picker.choices) if key=='clip-fullsail')
+    picker.setCurrentIndex(index)
+    action=next(b for b in p.findChildren(Press) if b.text=='Play action')
+    assert 'Into the squall' in action.row.title.text()
+    h.cast.stage.timer.stop()
+    action.clicked.emit()
+    assert 'clip-fullsail' in (h.cast.stage.lasttrick,h.cast.stage.pending_trick)
+    pref.nav.select(pref.catalogue_index)
+    QTest.qWait(60)
+    assert h.pref is pref
+    cards['Brook'].remove()
+    assert cards['Brook'].entry['state']=='download' and pref.crew_download.isVisible()
+    assert h.o['character']=='jinbe'
+    click(chips['All'])
+    assert not pref.crew_download.isVisible()
+
     # Clicking a card that is not on the PC downloads it and makes it the companion.
     droid=cards['R2-D2']
     assert droid.entry['state']=='download'

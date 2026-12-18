@@ -243,6 +243,11 @@ def sprite_frame(b):
     """Pick the sprite for the same movement and clock as the rope and props."""
     parts=b.c.parts
     if parts is None:return
+    if key:=getattr(b,'clip_frame',None):return key
+    if b.mode=='air' and getattr(b,'guard_start',None) is not None and b.s.grab is not b:
+        if b.s.clock-b.guard_start<.075:
+            return 'frame-74'
+        return 'frame-76' if b.y+b.u*b.foot > b.s.floor-6 and b.vy<0 else 'frame-75'
     if parts.motion and getattr(b,'sprite_action',None):
         action,progress=b.sprite_action
         if frames:=parts.motion.get(action):
@@ -256,6 +261,15 @@ def sprite_frame(b):
     elif b.mode=='floor' and b.running:action,step='walk',b.phase*3
     elif b.mode=='floor' and b.low:action,step='sit',0
     else:action,step='idle',0
+    imported=bool(getattr(b.c,'clips',None))
+    if imported:
+        # Authored grip points keep the fist pinned through every change of pose.
+        if action=='idle' and getattr(b,'stance','') in ('reach','crouch'):
+            if pose:=parts.motion.get(b.stance):return pose[0]
+        if action=='hang':step=b.s.clock*2.6
+        elif action=='climb':step=b.s.clock*6
+        elif action=='drag':step=b.s.clock*3
+        elif action in ('idle','sit','air'):step=b.s.clock*5
     if parts.motion:
         if 'collectible' in parts.motion:
             # Grounded figures use their own planted feet. A raised fist is
@@ -274,7 +288,7 @@ def sprite_frame(b):
         if frames:=parts.motion.get(action):
             if action=='walk':step=b.phase*len(frames)/4.65
             return frames[int(step)%len(frames)]
-        if idle:=parts.motion.get('idle'):return idle[0]
+        if not imported and (idle:=parts.motion.get('idle')):return idle[0]
     frames=SPRITE_FRAMES[action]
     key=f'frame-{frames[int(step)%len(frames)]:02}'
     if parts.can(key):return key

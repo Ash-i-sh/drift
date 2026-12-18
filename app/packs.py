@@ -147,12 +147,20 @@ class Packs(QObject):
                 try:a=Pack(f.parent,built)
                 except (OSError,ValueError,KeyError,TypeError):continue
                 if a.id not in self.all or a.version>=self.all[a.id].version:self.all[a.id]=a
-    def load_cast(self):
+    def load_cast(self,changed_key=None):
+        # A queued download changes one folder. Reuse the other actors so that
+        # installing a crew does not reload every existing animation each time.
+        before=self.cast
         self.cast={}
         from cast import Character
         for root,built in ((CAST,True),(self.actors,False)):
             for f in sorted(root.glob('*/character.json')) if root.is_dir() else []:
                 if character_library.retired(f.parent.name):continue
+                existing=before.get(f.parent.name)
+                if (changed_key and f.parent.name!=changed_key and existing is not None
+                        and existing.folder==f.parent):
+                    self.cast[existing.id]=existing
+                    continue
                 try:a=Character(f.parent,built)
                 except (OSError,ValueError,KeyError,TypeError):continue
                 if character_library.retired(a.id):continue
@@ -401,7 +409,17 @@ class Packs(QObject):
     def library_result(self,job,value,error):
         self.library_job=''
         if job=='character-catalog':
-            if not error:self.library=value
+            if not error:
+                # During a release a CDN may still serve an older catalogue.
+                # Keep bundled entries until their new downloads are visible.
+                try:base=character_library.catalog((CAST/'catalogue.json').read_bytes())
+                except (OSError,ValueError):base={}
+                self.library={**base,**value}
+                for key,row in base.items():
+                    if self.library[key]['version']<row['version']:self.library[key]=row
+                self.queue=[key for key in self.queue if key in self.library]
+                self.urgent.intersection_update(self.queue)
+                if self.wanted and self.wanted[0] not in self.library:self.wanted=None
             # A failed check may run again on the next visit to the Characters page.
             if error:self.catalogue_checked=False
             self.library_status=('Could not reach GitHub. Showing the characters Drift already knows.' if error
@@ -425,7 +443,7 @@ class Packs(QObject):
                 self.sprite_status=f'{names} ready under Imported sprites.'
         else:
             key,self.installing=self.installing,None
-            self.load_cast()
+            self.load_cast(key)
             self.changed.emit()
             name=self.library.get(key,{}).get('name',key)
             pick,self.wanted=(self.wanted,None) if self.wanted and self.wanted[0]==key else (None,self.wanted)

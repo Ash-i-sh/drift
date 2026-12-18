@@ -15,6 +15,8 @@ import packs
 import stories
 from controls import Choice, Press
 from catalogue import CharacterCard
+from crew_library import crew_rows
+from cast import Character
 from film import Film, finish
 
 
@@ -24,7 +26,39 @@ from character_library import catalog
 rows=catalog(catalog_path.read_bytes())
 config=Path('build/starter-characters.json')
 originals=set(json.loads(config.read_bytes())) if config.is_file() else set()
-assert set(rows)==originals|set(json.loads(Path('build/miniatures.json').read_bytes()))
+crew=crew_rows(source)
+crew_ids={row['id'] for row in crew}
+assert len(crew_ids)==10 and crew==json.loads(catalog_path.read_bytes())['companions']
+old_keys=originals|set(json.loads(Path('build/miniatures.json').read_bytes()))
+assert not old_keys & crew_ids
+assert set(rows)==old_keys|crew_ids
+# Desktop releases before 1.6 read 'characters' only. Avoid offering them unsupported sprites.
+old=json.loads(catalog_path.read_bytes())
+del old['companions']
+assert set(catalog(json.dumps(old).encode()))==old_keys
+with tempfile.TemporaryDirectory() as tmp:
+    def read_asset(url,limit):
+        archive=source/url.split('/characters/',1)[1]
+        data=archive.read_bytes()
+        assert len(data)<=limit
+        return data
+    saved_fetch=character_library.updates.fetch
+    character_library.updates.fetch=read_asset
+    try:
+        clips=frames=0
+        for key in sorted(crew_ids):
+            row=rows[key]
+            assert row['look']=='real' and set(row['previews'])=={'real'},key
+            assert character_library.install('Vijay-Janarthanan/drift',row,Path(tmp))==key
+            actor=Character(Path(tmp)/key)
+            assert actor.id==key and actor.collection=='One Piece' and actor.body=='sprite',key
+            assert actor.parts.motion['idle'] and actor.clips and actor.parts.can('head','head-shut'),key
+            assert actor.role and actor.role!='Imported sprite',key
+            clips+=len(actor.clips)
+            frames+=sum(k.startswith('frame-') for k in actor.parts.box)
+        assert (clips,frames)==(196,930),(clips,frames)
+    finally:
+        character_library.updates.fetch=saved_fetch
 assert set(stories.PACKS)<=set(rows),sorted(set(stories.PACKS)-set(rows))
 assert not any(key.endswith('-pixel') for key in rows)
 assert all((source/row['file']).stat().st_size==row['size'] for row in rows.values())

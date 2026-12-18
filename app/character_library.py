@@ -37,11 +37,15 @@ def catalog(data):
         raise ValueError('Invalid character catalog.')
     if type(document.get('format')) is not int or document['format'] < FORMAT:
         raise ValueError('The character catalogue is from an older Drift.')
-    for row in document['characters'][:200]:
+    # Keep the newer timed sprite format out of the list read by 1.5.x clients.
+    companions = document.get('companions', [])
+    if not isinstance(companions, list):
+        raise ValueError('Invalid companion catalog.')
+    for row in (document['characters'][:200] + companions[:200])[:200]:
         if not isinstance(row,dict):
             continue
         key, digest = row.get('id', ''), row.get('sha256', '')
-        if not isinstance(key, str) or not ID.fullmatch(key) or retired(key):
+        if not isinstance(key, str) or not ID.fullmatch(key) or retired(key) or key in out:
             continue
         version, size = row.get('version'), row.get('size')
         if type(version) is not int or version < 1 or type(size) is not int or not 0 < size <= MAX_ZIP:

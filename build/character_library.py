@@ -6,7 +6,8 @@ import sys
 import zipfile
 from pathlib import Path
 
-sys.path.insert(0,'app')
+sys.path[:0]=['app','build']
+from crew_library import convert, crew_rows
 from character_library import ID, allowed, FORMAT, MAX_FILES, MAX_UNPACKED, MAX_ZIP
 
 
@@ -56,7 +57,7 @@ def pictures(root, key, source):
     return shots
 
 
-def build(root,previews=Path('build/previews')):
+def build(root,previews=Path('build/previews'),crew=None):
     library=root/'library'
     library.mkdir(exist_ok=True)
     rows=[]
@@ -77,10 +78,17 @@ def build(root,previews=Path('build/previews')):
         rows.append(row)
     if expected!={r["id"] for r in rows}:raise ValueError("Missing characters")
     rows.sort(key=lambda row:row['id'])
-    (root/'catalogue.json').write_text(json.dumps({'format':FORMAT,'characters':rows},indent=2)+'\n',
+    if crew is not None:
+        convert(crew, root, previews, write_pack, pictures)
+    # Pre-1.6 clients only read characters and cannot render timed sprite packs.
+    companions=crew_rows(root)
+    (root/'catalogue.json').write_text(json.dumps({'format':FORMAT,'characters':rows,'companions':companions},indent=2)+'\n',
                                      encoding='utf-8',newline='\n')
-    return rows
+    return rows + companions
 
 
 if __name__=='__main__':
-    print('Packed',len(build(Path('characters'))),'downloadable characters. Run build/catalogue_previews.py first for their pictures.')
+    import argparse
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--crew',type=Path,help='Refresh the One Piece packs from a folder of Straw Hats sprite ZIPs')
+    print('Packed',len(build(Path('characters'),crew=cli.parse_args().crew)),'downloadable characters. Run build/catalogue_previews.py first for their pictures.')

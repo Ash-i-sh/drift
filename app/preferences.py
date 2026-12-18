@@ -261,6 +261,23 @@ class Preferences(CataloguePage,MorePages,QWidget):
             ensemble.row.note.setText(f'Bring in {min(len(mates),5)} more from {look.collection}.' if can_gather else
                                       'Choose a character with a group routine in a collection of at least three.')
             surprise.row.note.setText('Try a different trick or the current theme’s toy.')
+            clips=look.clips if look else {}
+            clip_card.setVisible(bool(clips))
+            if clips:
+                is_crew=look.collection=='One Piece'
+                clip_row.title.setText('Character actions' if is_crew else 'Imported actions')
+                clip_row.note.setText('Download more crew members in Characters for shared scenes.'
+                                      if is_crew and len(mates)<9 else 'Choose a routine to play on your desktop.')
+                choices=[(key,clip['title']) for key,clip in clips.items()]
+                if is_crew:
+                    from cast import CREW_CLIPS
+                    if not CREW_CLIPS.isdisjoint(clips) or 'clip-relay' in clips:
+                        choices.append(('climb','Crew rope race'))
+                if clip_picker.choices!=choices:clip_picker.replace_choices(choices,choices[0][0])
+                clip_picker.setAccessibleName(look.name+' action')
+                routine.row.note.setText(choices[0][1])
+                if second in clips:extra.row.title.setText(clips[second]['title'])
+                update_clip()
             self.refresh_suit()
         def perform(button,action):
             look=current()
@@ -301,6 +318,25 @@ class Preferences(CataloguePage,MorePages,QWidget):
         ensemble=self.button('Group scene','Gather the cast',lambda:perform(ensemble,'cast_ensemble'),' ')
         surprise=self.button('More adventures','Surprise me',lambda:perform(surprise,'surprise'),' ')
         self.switch('Collection visits','castVisits','Sometimes a partner drops by between adventures.')
+        clip_card=self.card()
+        clip_picker=Choice([('none','Choose an action')],'none',312)
+        clip_picker.view().setMinimumWidth(390)
+        clip_row=clip_card.add('Imported actions',clip_picker,'Choose an action included with this sprite.')
+        clip_play=self.button('Selected action','Play action',lambda:perform(
+            clip_play,clip_picker.choices[clip_picker.currentIndex()][0]),' ',prime=True)
+        def update_clip():
+            look=current()
+            if not look or clip_picker.currentIndex()<0:return
+            key=clip_picker.choices[clip_picker.currentIndex()][0]
+            if key=='climb':
+                clip_play.row.title.setText('Crew rope race')
+                clip_play.row.note.setText('Race a visiting crewmate or practice solo.')
+                return
+            clip=look.clips.get(key)
+            if not clip:return
+            clip_play.row.title.setText(clip['title'])
+            clip_play.row.note.setText(f"{sum(clip['ms'])/1000:g} seconds · {len(clip['frames'])} frames")
+        clip_picker.picked.connect(lambda _:update_clip())
         suit_card=self.card()
         modes=Segments(BEHAVIOURS,'Playful')
         personality=suit_card.add('Personality',modes,'Saved separately for each character. Adventures sets the frequency.',True)

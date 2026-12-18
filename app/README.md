@@ -66,6 +66,14 @@ You then see when a session finishes, waits for you, or asks to use a tool. Requ
 
 ## Themes and characters
 
+### One Piece
+
+Open **Settings → Characters → One Piece** and pick any of the ten cards to download and use that companion. **Download crew** queues all missing crew members and keeps your current companion selected. You can remove individual downloads from the menu on each card.
+
+In **Settings → Companion → Character actions**, choose a routine and press **Play action**. Try **Jinbe → All ten · Into the squall** after downloading everyone. Crew members who are on your device join visits automatically. You can still play solo with a single download.
+
+### Your library
+
 - **Automatic:** Settings, Appearance, Weekly themes. A new one every week, with festivals on their day.
 - **Keep one:** press a tile, then Keep it. Try it on shows it for a few seconds.
 - **Off:** choose None. Rain and night looks have their own switches.
@@ -73,7 +81,7 @@ You then see when a session finishes, waits for you, or asks to use a tool. Requ
 - **Originals** — Nine pixel companions come with Drift. Click Realistic to download an alternate look. Switching back to Pixel keeps the download for later. Use the card menu to remove a download.
 - **Upgrades** — Existing 1.3.0 pixel selections move to the Pixel switch on the same character. The app checks GitHub on the first visit to Characters and at startup when theme sync is enabled. It updates installed packs with newer versions. An interrupted download leaves your last working copy in place.
 - **Offline** — The catalog pictures, original pixel looks and previous downloads stay available. Reopen Characters when connected to retry a failed catalog check.
-- **Import artwork** — Choose **Import ZIP** or **Import folder** on Characters and select a Shimeji set with numbered PNGs such as `shime1.png`. Look under Imported sprites. Drift supplies its own movement and rope physics.
+- **Import artwork** — Choose **Import ZIP** or **Import folder** on Characters and select a Shimeji set with numbered PNGs such as `shime1.png`. Look under Imported sprites. Drift supplies its own movement and rope physics. Packs with an optional [drift-actions.json](../characters/SPRITE_ACTIONS.md) also appear under **Settings → Companion → Imported actions**. Pick a routine and choose **Play action**. Existing sprite sets still work without this file.
 - **Stories** — In **Settings → Companion**, choose a scene under **Try an adventure** and press **Play**. Each of the 28 catalog companions has its own selection. With a top notch on two displays, try a flight between them.
 - **Personality** — Choose **Calm**, **Playful**, **Mischievous** or **Cinematic**. Drift remembers recent adventures and friendship for each companion. New adventures join the automatic rotation as friendship grows. You can play them manually from the start.
 - **Companion** — Set an outfit and adventure frequency. Choose **Play routine** for the signature action, **Play moment** for the second one, or **Surprise me** to mix things up. If a routine is playing, the newest request waits its turn. **Invite** needs a partner and **Gather the cast** needs at least three available characters in a supported collection.

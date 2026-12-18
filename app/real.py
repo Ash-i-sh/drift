@@ -6,6 +6,8 @@ skeleton at every bend of its elbow or knee ("limbs" in parts.json): the app tur
 shoulder's angle, so a limb bends as one piece of flesh, with the very angles kinds.limb uses for its lines. The top of
 each limb fades into the body, so it grows out of it instead of being pinned on. The scripts in build/real make them."""
 import json,math,re
+from collections.abc import Mapping
+from collections import OrderedDict
 from PySide6.QtCore import QPointF,QRectF,Qt
 from PySide6.QtGui import QBrush,QColor,QImage,QLinearGradient,QPainter,QPainterPath,QTransform
 def affine(src,dst,turn=False):
@@ -19,6 +21,32 @@ def affine(src,dst,turn=False):
     return QTransform(m11,m12,m21,m22,x0-m11*u0-m21*v0,y0-m12*u0-m22*v0)
 def triangle(q):
     path=QPainterPath(q[0]);path.lineTo(q[1]);path.lineTo(q[2]);path.closeSubpath();return path
+class SpriteImages(Mapping):
+    """Keep portraits ready, but decode long sprite sequences only as they play."""
+    def __init__(self,folder,keys):
+        self.files={k:folder/f'{k}.png' for k in keys}
+        if any(not path.is_file() for path in self.files.values()):
+            raise ValueError('A sprite picture is missing')
+        self.frames=OrderedDict()
+        self.portraits={k:QImage(str(self.files[k])) for k in ('head','head-shut')}
+        if any(i.isNull() for i in self.portraits.values()):
+            raise ValueError('A sprite portrait is missing')
+    def __iter__(self):return iter(self.files)
+    def __len__(self):return len(self.files)
+    def __contains__(self,key):return key in self.files
+    def __getitem__(self,key):
+        if key in self.portraits:return self.portraits[key]
+        if key in self.frames:
+            self.frames.move_to_end(key)
+            return self.frames[key]
+        image=QImage(str(self.files[key]))
+        # A visitor may be finishing a scene while its download is removed.
+        if image.isNull():return self.portraits['head']
+        self.frames[key]=image
+        if len(self.frames)>12:self.frames.popitem(last=False)
+        return image
+
+
 class Parts:
     def __init__(self,folder):
         doc=json.loads((folder/'parts.json').read_text('utf-8'));d=doc['parts']
@@ -28,6 +56,11 @@ class Parts:
         self.length={k:max(.1,float(d[k].get('length',1))) for k in d}
         # Anything else a part says about itself, such as how wide a tail is at its base.
         self.extra={k:{a:float(b) for a,b in d[k].items() if a not in ('box','length') and isinstance(b,(int,float))} for k in d}
+        # Clips reference validated local pictures only. They never supply executable trick names.
+        self.clips={}
+        if 'clips' in doc:
+            from sprite_clips import validate
+            self.clips=validate(doc['clips'],self.box)
         self.motion={}
         sequences=doc.get('motion')
         if isinstance(sequences,dict):
@@ -35,8 +68,11 @@ class Parts:
                 if (re.fullmatch(r'[a-z][a-z-]{0,24}',action) and isinstance(frames,list)
                         and 0<len(frames)<=32 and all(isinstance(k,str) and k in d for k in frames)):
                     self.motion[action]=tuple(frames)
-        self.raw={k:QImage(str(folder/f'{k}.png')) for k in d}
-        if any(i.isNull() for i in self.raw.values()):raise ValueError('A part picture is missing')
+        if self.clips and not doc.get('limbs') and 'frame-01' in d:
+            self.raw=SpriteImages(folder,d)
+        else:
+            self.raw={k:QImage(str(folder/f'{k}.png')) for k in d}
+            if any(i.isNull() for i in self.raw.values()):raise ValueError('A part picture is missing')
         self.rigs={}
         for k,r in dict(doc.get('limbs') or {}).items():
             step,count=int(r['step']),int(r['count'])

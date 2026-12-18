@@ -75,9 +75,11 @@ if starter.exists():
     local = catalog(Path("characters/catalogue.json").read_bytes())
     repo = updates.channel()[1]
     live = refresh(repo)
-    assert set(local) == set(bundled) | set(json.loads((manifests / "miniatures.json").read_bytes()))
+    crew = set(json.loads((manifests / "crew.json").read_bytes()))
+    assert len(crew) == 10
+    assert set(local) == set(bundled) | set(json.loads((manifests / "miniatures.json").read_bytes())) | crew
     assert set(live) == set(local)
-    assert set(stories.PACKS) | {"iron-man"} == set(local)
+    assert set(stories.PACKS) | {"iron-man"} | crew == set(local)
     for key in stories.PACKS:
         stories.module(key)
     from PySide6.QtGui import QImage
@@ -89,15 +91,21 @@ if starter.exists():
             for kind in (["pixel","real"] if key in bundled else ["real"]):
                 data = preview(repo, row, kind, CAST, root, online=False)
                 assert data and not QImage.fromData(data).isNull(), key
-        for key in ("iron-man", "batman", "moko", "joey-tribbiani", "r2-d2"):
+        total = 0
+        for key in ("iron-man", "batman", "moko", "joey-tribbiani", "r2-d2", *sorted(crew)):
             install(repo, live[key], root)
             actor = Character(root / key)
             assert actor.id == key and actor.parts is not None
-            if key == "r2-d2":
+            if key in crew:
+                assert actor.collection == "One Piece" and actor.parts.motion["idle"] and actor.clips
+                assert not actor.parts.raw["frame-01"].isNull()
+                total += len(actor.clips)
+            elif key == "r2-d2":
                 assert actor.parts.motion.get("scan"), key
             elif key not in bundled:
                 assert actor.parts.motion.get("collectible"), key
-    print("Verified", len(bundled), "pixel originals,", len(local)+len(bundled), "offline pictures and five live downloads")
+        assert total == 196
+    print("Verified", len(bundled), "originals,", len(local)+len(bundled), "previews, 15 live downloads and", total, "crew routines")
 print("Drift", sys.argv[1], "loaded from the prepared app bundle")
     ' "$version" "$manifest_dir"
     )

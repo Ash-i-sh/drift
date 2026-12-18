@@ -22,7 +22,8 @@ def code():
     if catalog.is_file():
         yield 'characters/catalogue.json',catalog
         # The catalogue pictures ship with the app, so the Characters page shows every card offline.
-        for row in json.loads(catalog.read_text('utf-8-sig')).get('characters',[]):
+        data=json.loads(catalog.read_text('utf-8-sig'))
+        for row in data.get('characters',[])+data.get('companions',[]):
             for shot in (row.get('previews') or {}).values():
                 picture=Path('characters')/shot['file']
                 if picture.is_file():yield f"characters/{shot['file']}",picture
