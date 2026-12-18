@@ -6,15 +6,15 @@
 
 <p align="center"><a href="https://drift.shutterisland.in/">Website</a> · <a href="https://drift.shutterisland.in/#characters">Watch the cast</a> · <a href="https://drift.shutterisland.in/#download">Download counts</a> · <a href="app/README.md">User guide</a></p>
 
-## Download Drift 1.5.1
+## Download Drift 1.6.0
 
 | Computer | Download | Also available |
 | --- | --- | --- |
-| Windows 10 or 11 · x64 | [Setup EXE · 39.3 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Setup-x64.exe) | [Portable ZIP · 39.0 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Windows-x64.zip) |
-| Mac · Apple silicon | [DMG · 83.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Apple-Silicon.dmg) | [ZIP · 80.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Apple-Silicon.zip) |
-| Mac · Intel | [DMG · 83.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Intel.dmg) | [ZIP · 80.3 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Intel.zip) |
+| Windows 10 or 11 · x64 | [Setup EXE · 39.7 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Setup-x64.exe) | [Portable ZIP · 39.5 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Windows-x64.zip) |
+| Mac · Apple silicon | [DMG · 84.3 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Apple-Silicon.dmg) | [ZIP · 81.0 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Apple-Silicon.zip) |
+| Mac · Intel | [DMG · 84.0 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Intel.dmg) | [ZIP · 80.7 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Intel.zip) |
 
-[Release notes](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.5.1) · [SHA-256 checksums](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/SHA256SUMS.txt) · [All versions](https://github.com/Vijay-Janarthanan/drift/releases) · [Optional Chrome and Edge extension](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Browser.zip)
+[Release notes](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.6.0) · [SHA-256 checksums](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/SHA256SUMS.txt) · [All versions](https://github.com/Vijay-Janarthanan/drift/releases) · [Optional Chrome and Edge extension](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Browser.zip)
 
 **Windows Setup** — Quit Drift from the tray, run `Drift-Setup-x64.exe`, then open Drift from Start. Setup installs for your account in `%LOCALAPPDATA%\Programs\Drift` by default. You can choose another empty folder on the first install.
 
@@ -24,29 +24,39 @@
 
 **Mac** — Use About This Mac to check your chip. Open the matching DMG, drag Drift into Applications, eject the disk image and open Drift.
 
-The builds are unsigned. Your system may show a warning. Check the source and [verify your download](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/SHA256SUMS.txt) before opening it.
+The builds are unsigned. Your system may show a warning. Check the source and [verify your download](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/SHA256SUMS.txt) before opening it.
 
 Hover at the top of the screen to open Drift. Right-click the notch for **Settings** or use the tray or menu bar. Under **Displays**, choose one monitor or several. Companions need a visible notch on the top edge.
 
 <!-- download-counts -->
-**127 desktop downloads** across 9 stable releases as of 17 Dec 2026 UTC. Windows accounts for 49, Apple silicon 38 and Intel Macs 40.
+**146 desktop downloads** across 10 stable releases as of 18 Dec 2026 UTC. Windows accounts for 57, Apple silicon 44 and Intel Macs 45.
 <!-- /download-counts -->
 
-[See live counts by platform](https://drift.shutterisland.in/#download). GitHub counts each download of a desktop EXE, ZIP or DMG, including repeats. The totals exclude the browser extension and checksum files.
+[See live counts by platform](https://drift.shutterisland.in/#download). GitHub counts each download of a desktop EXE, ZIP or DMG, including repeats. The totals exclude the browser extension, character packs and checksum files.
 
-## Meet the cast
+## One Piece in Drift
+
+[<img src="website/assets/cast/straw-hats.webp" width="820" alt="Jinbe at the helm as all ten Straw Hats sail through a storm">](https://drift.shutterisland.in/#one-piece)
+
+[Watch the 32-second crew preview](https://drift.shutterisland.in/#one-piece) · [Browse all 196 routines](https://drift.shutterisland.in/#gallery)
+
+1. Open **Settings → Characters → One Piece**. Pick Luffy, Zoro, Sanji, Nami, Usopp, Chopper, Robin, Franky, Brook or Jinbe. Choose a card to download one character, or select **Download crew** to get all ten (62.9 MB total). If you download the crew together, pick a card afterward to switch companions.
+2. Open **Settings → Companion → Character actions**. Pick a routine and press **Play action**. Try Nami’s **Thunderbolt Tempo** or Brook’s **Soul King**.
+3. For a shared scene with all ten, select Jinbe and play **All ten · Into the squall** to bring everyone aboard.
+
+## More companions
 
 [<img src="website/assets/cast/stories.webp" width="738" alt="Twelve scenes from Drift, including Monica decorating a cake, Wisp meeting a mouse, R2-D2 projecting a hologram and Moko jumping between lily pads">](https://drift.shutterisland.in/#stories)
 
-[Watch the 60 fps highlights](https://drift.shutterisland.in/#stories) · [Explore all 28 companions](https://drift.shutterisland.in/#characters) · [Watch group visits](https://drift.shutterisland.in/#visits)
+[Watch the 60 fps highlights](https://drift.shutterisland.in/#stories) · [Explore all 38 companions](https://drift.shutterisland.in/#gallery) · [Watch group visits](https://drift.shutterisland.in/#visits)
 
-**108 new stories** give 27 companions four scenes each. Pinch builds a sand fort, tries to catch a bucket thief, hides a pearl under a shell and lights a lighthouse. Try Pam’s glass garden or take a ride on a koi with Moko.
+**108 stories** give 27 companions four scenes each. Pinch builds a sand fort, tries to catch a bucket thief, hides a pearl under a shell and lights a lighthouse. Try Pam’s glass garden or take a ride on a koi with Moko.
 
 **Iron Man** has his own set of adventures. Watch him turn mid-stride, put the suit together, dodge a meteor or chase a little robot that’s stolen his helmet. Hover over his portrait to lift the faceplate.
 
-### Play a story
+### Play a story with the original cast
 
-1. Open **Settings → Characters**. Nine pixel companions come with Drift. Download a realistic look for any of them or pick one of 19 optional miniatures. A size on a card tells you how much artwork Drift will fetch.
+1. Open **Settings → Characters**. Nine pixel companions come with Drift. Download a realistic look for any of them or pick one of 29 optional miniatures. A size on a card tells you how much artwork Drift will fetch.
 2. In **Settings → Companion**, choose **Try an adventure → Play** to see any scene straight away. **Surprise me** picks one for you. Turn on animation and keep a notch visible at the top of a display.
 3. Choose **Calm**, **Playful**, **Mischievous** or **Cinematic** for each companion. Drift remembers energy, curiosity, confidence, friendship and recent activities separately. As friendship grows, more stories enter automatic rotation. **Adventures** sets how often they happen.
 4. Turn on **Reactions** to keep the companion moving while music plays or a focus timer runs. Drag and release to swing from the notch. With two visible top notches, try **Display flight** or **Portal crossing**.
@@ -147,6 +157,6 @@ python drift.py
 
 ## Credits
 
-Icons by [Phosphor](https://phosphoricons.com) and text set in DM Sans. The optional film and TV miniatures are fan artwork. Character names and designs belong to their respective owners. The two background pictures were made with an image generator. Licences for Qt, Python and the rest are in [NOTICE.txt](build/NOTICE.txt).
+Icons by [Phosphor](https://phosphoricons.com) and text set in DM Sans. The optional film, TV and anime miniatures are fan artwork. Character names and designs belong to their respective owners. The two background pictures were made with an image generator. Licences for Qt, Python and the rest are in [NOTICE.txt](build/NOTICE.txt).
 
 <p align="center">Made with ❤️ by Vijay</p>

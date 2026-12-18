@@ -4,15 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drift, a notch for your desktop</title>
 <meta name="description" content="Drift puts music, timers, files, Claude alerts and animated companions at the top of your Windows or Mac desktop.">
-<meta property="og:title" content="Drift, a notch for your desktop"><meta property="og:description" content="Music, timers, files, alerts and animated companions at the top edge of your screen."><meta property="og:image" content="https://drift.shutterisland.in/assets/cast/stories-poster.webp"><meta property="og:type" content="website">
+<meta property="og:title" content="Drift, a notch for your desktop"><meta property="og:description" content="Music, timers, files, alerts and animated companions at the top edge of your screen."><meta property="og:image" content="https://drift.shutterisland.in/assets/cast/straw-hats.webp"><meta property="og:type" content="website">
 <meta name="theme-color" content="#eceff2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17191c" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/icon.png">
 <link rel="preload" href="assets/sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script defer src="icons.js"></script><script defer src="looks.js?v=141"></script><script defer src="site.js?v=141"></script><script defer src="notch.js"></script><script defer src="pal.js?v=141"></script>
 <link rel="canonical" href="https://drift.shutterisland.in/">
-<link rel="stylesheet" href="library.css?v=150">
-<script type="module" src="library.mjs?v=150"></script>
+<link rel="stylesheet" href="library.css?v=160">
+<script type="module" src="library.mjs?v=160"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,7 +36,7 @@
   <h1>Give your desktop a notch.</h1>
   <p>Music, timers, files and Claude alerts live at the top edge. Hover to open it, move away and it folds.</p>
   <div class="acts"><a class="button light" href="#download">Download Drift <span aria-hidden="true">↓</span></a><button class="button glass" data-notch type="button">Open the notch</button></div>
-  <div class="byline"><a href="#download">Drift 1.5.1</a><span><b data-stat="total">127</b> desktop downloads</span><a href="#characters">Meet the cast <span aria-hidden="true">↘</span></a></div>
+  <div class="byline"><a href="#download">Drift 1.6.0</a><span><b data-stat="total">146</b> desktop downloads</span><a href="#characters">Meet the Straw Hats <span aria-hidden="true">↘</span></a></div>
  </div>
 </section>
 
@@ -96,12 +96,17 @@
 </section>
 
 <section class="characters" id="characters" aria-labelledby="cast-title">
- <div class="chapter"><span>Drift 1.5.1</span> Characters</div>
- <div class="cast-title"><h2 id="cast-title">Meet the cast.</h2><p>27 companions have four new stories each. That’s 108 little adventures, plus Iron Man’s own workshop, flights and troublemaking robot.</p></div>
+ <div class="chapter"><span>Drift 1.6.0</span> Characters</div>
+ <div class="cast-title"><h2 id="cast-title">Meet the Straw Hats.</h2><p>Ten One Piece companions bring 196 routines to Drift. Watch Sanji duel Zoro, send Chopper into Monster Point or let Jinbe take the whole crew out to sea.</p></div>
  <div class="how reel-choice" role="group" aria-label="Choose a recording" hidden>
-  <button type="button" data-reel="stories" aria-controls="stories">New stories · 12s</button>
+  <button type="button" data-reel="one-piece" aria-controls="one-piece">One Piece · 32s</button>
+  <button type="button" data-reel="stories" aria-controls="stories">Stories · 12s</button>
   <button type="button" data-reel="visits" aria-controls="visits">Routines &amp; visits · 45s</button>
  </div>
+ <figure class="lib-screen" id="one-piece">
+  <video id="crew-film" controls muted playsinline preload="none" width="960" height="600" poster="assets/cast/straw-hats.webp" aria-label="Each of the ten Straw Hats performs a signature move before Jinbe sails the crew into a squall"><source src="assets/cast/straw-hats.mp4" type="video/mp4"></video>
+  <figcaption aria-label="Play from a crew member’s routine"><span>Play from</span><button type="button" data-cue="0">Luffy</button><button type="button" data-cue="2.85">Zoro</button><button type="button" data-cue="5.55">Sanji</button><button type="button" data-cue="8.24">Nami</button><button type="button" data-cue="10.87">Usopp</button><button type="button" data-cue="13.7">Chopper</button><button type="button" data-cue="16.72">Robin</button><button type="button" data-cue="19.42">Franky</button><button type="button" data-cue="22.1">Brook</button><button type="button" data-cue="24.97">Jinbe</button><button type="button" data-cue="27.65">All ten</button></figcaption>
+ </figure>
  <figure class="lib-screen" id="stories">
   <video id="story-film" controls muted playsinline preload="none" width="1100" height="684" poster="assets/cast/stories-poster.webp" aria-label="Twelve companion stories, four at a time, from Monica decorating a cake to Moko hopping between lily pads"><source src="assets/cast/stories.mp4" type="video/mp4"></video>
   <figcaption aria-label="Jump to a set of four stories"><span>Play from</span><button type="button" data-cue="0">Cake &amp; city lights</button><button type="button" data-cue="4">Music &amp; magic</button><button type="button" data-cue="8">Fossils &amp; frogs</button></figcaption>
@@ -110,31 +115,32 @@
   <video id="mini-film" controls muted preload="none" width="1120" height="630" playsinline poster="assets/cast/miniatures.jpg" aria-label="Drift companion routines and captioned group visits"><source src="assets/cast/miniatures.mp4" type="video/mp4"></video>
   <figcaption aria-label="Jump to a clip"><span>Play from</span><button type="button" data-cue="0">Iron Man</button><button type="button" data-cue="5.34">Batman</button><button type="button" data-cue="12.05">Marty</button><button type="button" data-cue="16.65">Friends</button><button type="button" data-cue="23.48">The Office</button><button type="button" data-cue="29.28">Breaking Bad</button><button type="button" data-cue="36.32">Leia</button><button type="button" data-cue="39.72">Lupe</button></figcaption>
  </figure>
- <div class="cast-shelf">
-  <div class="cast-shelf-top"><div><h3>Find your companion</h3><p>9 pixel companions come with Drift. Download a realistic look for any of them or add one of 19 miniatures.</p></div>
-   <label class="lib-search"><span>Search characters</span><input type="search" placeholder="Name, collection or story" autocomplete="off" id="cast-search"></label>
+ <div class="cast-shelf" id="gallery">
+  <div class="cast-shelf-top"><div><h3>Find your companion</h3><p>Choose from 38 companions. Drift includes 9 pixel originals. Download their realistic looks or any of the 29 miniatures in Settings → Characters.</p></div>
+   <label class="lib-search"><span>Search characters</span><input type="search" placeholder="Name, collection or routine" autocomplete="off" id="cast-search"></label>
   </div>
   <div class="lib-filters" role="group" aria-label="Filter characters"></div>
   <div class="cast-shelf-meta"><span id="found" role="status">Loading artwork…</span><div role="group" aria-label="Original artwork style" id="style-choice" hidden><span>Originals</span><button type="button" aria-pressed="true" data-look="pixel">Pixel</button><button type="button" aria-pressed="false" data-look="real">Realistic</button></div></div>
   <ul id="artwork"></ul>
   <button type="button" class="more-art" hidden>Show all</button>
-  <noscript><img src="assets/characters-page.webp?v=150" loading="lazy" alt="Drift’s Characters page and collection filters"></noscript>
-  <p class="cast-shelf-hint">Expand a card’s story list to find an adventure. File sizes show how much artwork Drift will fetch when you pick that character in Settings → Characters.</p>
+  <noscript><img src="assets/characters-page.webp?v=160" loading="lazy" alt="Drift’s Characters page and collection filters"></noscript>
+  <p class="cast-shelf-hint">Open a card’s list to see what the character can do. Each size shows the artwork Drift will download when you select that character.</p>
  </div>
  <div class="companion-update">
   <div>
-   <div class="chapter">Drift 1.5.1 guide</div>
+   <div class="chapter">Drift 1.6.0 guide</div>
    <h3>Pick a companion.<br>Play a story.</h3>
    <ol class="instructions">
-    <li><strong>Choose your cast.</strong> Right-click the notch, open Settings → Characters and pick a card. Drift downloads the artwork if needed.</li>
-    <li><strong>Try an adventure.</strong> In Settings → Companion, pick a story and press Play. Try Iron Man’s Helmet thief or take a koi ride with Moko. Surprise me chooses for you.</li>
+    <li><strong>Pick a crew member.</strong> Right-click the notch and open Settings → Characters → One Piece. Pick one card or choose <strong>Download crew</strong> to get all ten.</li>
+    <li><strong>Play a routine.</strong> Under Settings → Companion → Character actions, choose a routine and press Play action. With all ten downloaded, select Jinbe and try “All ten · Into the squall”.</li>
+    <li><strong>Explore more stories.</strong> Choose a different collection to try Iron Man’s Helmet thief or ride a koi with Moko.</li>
     <li><strong>Give them a personality.</strong> Choose Calm, Playful, Mischievous or Cinematic. Each companion remembers recent scenes. As friendship grows, more stories play automatically.</li>
     <li><strong>Keep them moving.</strong> Turn on Reactions to see your companion respond throughout a song or focus session. With two visible top notches, try Display flight.</li>
     <li><strong>Invite the cast.</strong> Under Visits and conversations, choose a scene, select Download cast if needed, then Play scene. Choose a display and how often to repeat it.</li>
    </ol>
    <a href="https://github.com/Vijay-Janarthanan/drift/blob/main/app/README.md">Read the complete guide ↗</a>
   </div>
-  <img src="assets/characters-page.webp?v=150" width="980" height="900" loading="lazy" alt="Characters settings with 28 companions, collection filters, look switches and download sizes">
+  <img src="assets/characters-page.webp?v=160" width="980" height="982" loading="lazy" alt="Characters settings with the One Piece filter, crew portraits and download sizes">
  </div>
  <div class="try-pixels" id="pixel-demo"><h3>Try the pixel companions</h3>
  <p>Choose one to hang from this page’s notch. Grab it and give it a swing.</p>
@@ -162,30 +168,30 @@
 </section>
 
 <section id="download" class="downloads" aria-labelledby="download-title">
- <div class="chapter"><span>Drift 1.5.1</span> Windows &amp; macOS</div>
+ <div class="chapter"><span>Drift 1.6.0</span> Windows &amp; macOS</div>
  <h2 id="download-title">Download Drift</h2>
  <div class="download-board">
   <div class="builds">
-   <p>Includes 9 offline pixel companions. Add realistic looks and 19 optional miniatures from Settings → Characters.</p>
-   <a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Setup-x64.exe" data-platform="windows" data-file="Drift-Setup-x64.exe">
+   <p>Includes 9 offline pixel companions. Add realistic looks or any of 29 optional miniatures, including the Straw Hats, from Settings → Characters.</p>
+   <a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Setup-x64.exe" data-platform="windows" data-file="Drift-Setup-x64.exe">
    <i data-icon="windows-logo"></i><span><strong>Windows Setup</strong><small>10 or 11 · x64</small></span>
-   <span class="lib-format"><b>EXE</b><small>39.3 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Apple-Silicon.dmg" data-platform="apple" data-file="Drift-Apple-Silicon.dmg">
+   <span class="lib-format"><b>EXE</b><small>39.7 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Apple-Silicon.dmg" data-platform="apple" data-file="Drift-Apple-Silicon.dmg">
    <i data-icon="apple-logo"></i><span><strong>Mac</strong><small>Apple silicon · M series</small></span>
-   <span class="lib-format"><b>DMG</b><small>83.9 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Intel.dmg" data-platform="intel" data-file="Drift-Intel.dmg">
+   <span class="lib-format"><b>DMG</b><small>84.3 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Intel.dmg" data-platform="intel" data-file="Drift-Intel.dmg">
    <i data-icon="apple-logo"></i><span><strong>Mac</strong><small>Intel processor</small></span>
-   <span class="lib-format"><b>DMG</b><small>83.6 MB</small></span><i data-icon="download-simple"></i></a>
-   <div class="alt-links"><span>ZIP files</span><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Windows-x64.zip">Windows portable</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Apple-Silicon.zip">Mac · Apple silicon</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Intel.zip">Mac · Intel</a></div>
+   <span class="lib-format"><b>DMG</b><small>84.0 MB</small></span><i data-icon="download-simple"></i></a>
+   <div class="alt-links"><span>ZIP files</span><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Windows-x64.zip">Windows portable</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Apple-Silicon.zip">Mac · Apple silicon</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Intel.zip">Mac · Intel</a></div>
   </div>
   <aside class="receipt" aria-label="GitHub download activity">
     <div class="data-title"><i data-icon="download-simple"></i> Desktop downloads</div>
-    <strong data-stat="total">127</strong>
+    <strong data-stat="total">146</strong>
     <div class="lib-bars" aria-hidden="true"><i></i><i></i><i></i></div>
-    <dl><div><dt>Windows</dt><dd data-stat="windows">49</dd></div><div><dt>Mac · Apple silicon</dt><dd data-stat="apple">38</dd></div><div><dt>Mac · Intel</dt><dd data-stat="intel">40</dd></div></dl>
-    <p>EXE, ZIP and DMG downloads across <span data-stat="count">9</span> stable releases. Repeat downloads count. Browser files and checksums are excluded.</p>
+    <dl><div><dt>Windows</dt><dd data-stat="windows">57</dd></div><div><dt>Mac · Apple silicon</dt><dd data-stat="apple">44</dd></div><div><dt>Mac · Intel</dt><dd data-stat="intel">45</dd></div></dl>
+    <p>EXE, ZIP and DMG downloads across <span data-stat="count">10</span> stable releases. Repeat downloads count. Character packs, browser files and checksums are excluded.</p>
     <a href="https://github.com/Vijay-Janarthanan/drift/releases" id="stats-source">GitHub release snapshot ↗</a>
   </aside>
  </div>
- <div class="resources"><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/Drift-Browser.zip">Browser extension ↓</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.5.1/SHA256SUMS.txt">SHA-256 checksums ↗</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.5.1">Release notes ↗</a><a href="https://github.com/Vijay-Janarthanan/drift">Source code ↗</a></div>
+ <div class="resources"><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/Drift-Browser.zip">Browser extension ↓</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.0/SHA256SUMS.txt">SHA-256 checksums ↗</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.6.0">Release notes ↗</a><a href="https://github.com/Vijay-Janarthanan/drift">Source code ↗</a></div>
  <div class="lib-manual" id="install">
   <div><h3>Up and running</h3><p>These builds are unsigned. Your system may show a warning. Check the source and file checksum before opening.</p>
   <div class="how" role="group" aria-label="Installation guide">

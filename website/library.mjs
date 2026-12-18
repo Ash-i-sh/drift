@@ -45,7 +45,10 @@ for(const b of reels)b.onclick=()=>{
   history.replaceState(null,'','#'+b.dataset.reel)
 }
 q('.reel-choice').hidden=false
-function reelFromLink(){showReel(location.hash==='#visits'?'visits':'stories')}
+function reelFromLink(){
+  const id=location.hash.slice(1)
+  showReel(reels.some(b=>b.dataset.reel===id)?id:'one-piece')
+}
 reelFromLink()
 addEventListener('hashchange',reelFromLink)
 for(const panel of all('.lib-screen')){
@@ -61,8 +64,8 @@ for(const panel of all('.lib-screen')){
 }
 function gallery(entries,stories){
   const list=q('#artwork'),filters=q('.lib-filters'),more=q('.more-art'),field=q('#cast-search')
-  const groups=['Miniatures','Drift originals',...new Set(entries.filter(e=>!e.starter).map(e=>e.group)),'All']
-  let selected='Miniatures',style='pixel',expanded=false
+  const groups=new Set(['One Piece','Miniatures','Drift originals',...entries.filter(e=>!e.starter).map(e=>e.group),'All'])
+  let selected='One Piece',style='pixel',expanded=false
   const inGroup=(e,g)=>g==='All'||(g==='Miniatures'?!e.starter:e.group===g)
   function el(tag,txt){const x=document.createElement(tag);if(txt)x.textContent=txt;return x}
   function refresh(){
@@ -73,7 +76,9 @@ function gallery(entries,stories){
     q('#style-choice').hidden=!matches.some(e=>e.starter)
     for(const b of all('[data-look]'))b.setAttribute('aria-pressed',b.dataset.look===style)
     list.replaceChildren()
-    const shown=expanded?matches:matches.slice(0,6)
+    const crew=selected==='One Piece'
+    list.classList.toggle('crew',crew)
+    const shown=expanded||crew?matches:matches.slice(0,6)
     q('#found').textContent=matches.length?'Showing '+shown.length+' of '+matches.length+(matches.length===1?' character':' characters'):'No matches. Try another name or collection.'
     for(const e of shown){
       const li=el('li'),img=new Image(240,300)
@@ -83,17 +88,30 @@ function gallery(entries,stories){
       const [role,...scenes]=stories[e.key]||[]
       li.append(img,el('strong',e.name),el('small',role||e.action||e.group))
       if(scenes.length){
-        const details=el('details'),summary=el('summary',e.key==='iron-man'?'Highlights':'4 stories')
+        const label=e.group==='One Piece'?scenes.length+' routines':e.key==='iron-man'?'Highlights':scenes.length+' stories'
+        const details=el('details'),summary=el('summary',label)
         summary.setAttribute('aria-label',summary.textContent+' for '+e.name)
         details.append(summary)
-        for(const title of scenes)details.append(el('div',title))
-        if(term&&scenes.some(s=>s.toLowerCase().includes(term)))details.open=true
+        const titles=el('div')
+        titles.className='scene-list'
+        const filtered=term?scenes.filter(s=>s.toLowerCase().includes(term)):[]
+        for(const title of scenes){
+          const row=el('div',title)
+          if(filtered.includes(title))row.className='match'
+          titles.append(row)
+        }
+        details.append(titles)
+        if(filtered.length){
+          details.open=true
+          const first=titles.querySelector('.match')
+          requestAnimationFrame(()=>{titles.scrollTop=first.offsetTop})
+        }
         li.append(details)
       }
       li.append(el('span',pixel?'Included':(e.bytes/1e6).toFixed(1)+' MB'))
       list.append(li)
     }
-    more.hidden=matches.length<=6
+    more.hidden=crew||matches.length<=6
     more.textContent=expanded?'Show fewer':'Show all '+matches.length
   }
   for(const name of groups){
@@ -108,14 +126,14 @@ function gallery(entries,stories){
   refresh()
 }
 async function load(){
-  const r=await fetch('library.json?v=150')
+  const r=await fetch('library.json?v=160')
   if(!r.ok)throw Error('Catalog unavailable')
-  const stories=await fetch('stories.json?v=150').then(r=>r.json()).catch(()=>({}))
+  const stories=await fetch('stories.json?v=160').then(r=>r.json()).catch(()=>({}))
   gallery(await r.json(),stories)
 }
 load().catch(()=>{
   q('#found').textContent='Pictures are unavailable. Open Settings → Characters in Drift to browse the full catalog.'
   q('#cast-search').disabled=true
-  const image=new Image();image.src='assets/characters-page.webp?v=150';image.alt='Characters in Drift'
+  const image=new Image();image.src='assets/characters-page.webp?v=160';image.alt='Characters in Drift'
   q('#artwork').replaceWith(image)
 })

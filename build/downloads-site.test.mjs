@@ -11,7 +11,7 @@ const current={tag_name:'v2.1.0',published_at:'2026-03-02',assets:[
 ]}
 test('only desktop installers and archives across stable releases count',()=>{
   const old={tag_name:'v2.0.0',published_at:'2026-03-01',assets:[asset('Intel.zip',2)]}
-  const results=summarize([old,{...current,draft:true},{...current,prerelease:true},current])
+  const results=summarize([old,{...current,tag_name:'straw-hats-v1'},{...current,draft:true},{...current,prerelease:true},current])
   assert.equal(results.tag,'v2.1.0')
   assert.equal(results.count,2)
   assert.deepEqual([results.total,results.windows,results.apple,results.intel],[23,7,5,11])
@@ -24,13 +24,34 @@ test('never present partial data as a complete total',()=>{
   assert.throws(()=>summarize([{...current,assets:current.assets.filter(a=>a.name!=='Drift-Windows-x64.zip')}]))
   assert.throws(()=>summarize([{...current,assets:[...current.assets,asset('Intel.zip',-1)]}]))
 })
+test('all ten One Piece companions and their routine lists appear in the website gallery',()=>{
+  const gallery=JSON.parse(readFileSync('website/library.json'))
+  const stories=JSON.parse(readFileSync('website/stories.json'))
+  const crew=gallery.filter(row=>row.group==='One Piece')
+  assert.deepEqual(crew.map(row=>row.key),'luffy zoro sanji nami usopp chopper robin franky brook jinbe'.split(' '))
+  assert.equal(crew.reduce((sum,row)=>sum+stories[row.key].length-1,0),196)
+  for(const row of crew){
+    assert.equal(row.starter,false)
+    assert.equal(row.action,stories[row.key][1])
+    assert.ok(row.looks.real)
+  }
+  const html=readFileSync('website/index.html','utf8')
+  assert.ok(html.includes('id="one-piece"'))
+  assert.ok(html.includes('src="assets/cast/straw-hats.mp4"'))
+  assert.ok(stories.jinbe.includes('All ten · Into the squall'))
+})
 test('snapshot, release links, app version and gallery match',()=>{
   const read=file=>JSON.parse(readFileSync(file))
   const data=read('website/downloads.json'),html=readFileSync('website/index.html','utf8')
   assert.equal(data.tag,'v'+read('app/channel.json').version)
   assert.equal(data.total,data.apple+data.intel+data.windows)
-  for(const key of ['apple','intel','windows','total','count'])assert.ok(html.includes('data-stat="'+key+'">'+data[key]+'<'))
+  for(const key of ['apple','intel','windows','total','count']){
+    const values=html.split('data-stat="'+key+'">').slice(1).map(text=>Number(text.split('<')[0]))
+    assert.ok(values.length&&values.every(value=>value===data[key]),key)
+  }
   const readme=readFileSync('README.md','utf8')
+  assert.ok(readme.includes('**'+data.total+' desktop downloads** across '+data.count+' stable releases'))
+  assert.ok(readme.includes('Windows accounts for '+data.windows+', Apple silicon '+data.apple+' and Intel Macs '+data.intel+'.'))
   for(const [name,asset] of Object.entries(data.assets)){
     const path='/releases/download/'+data.tag+'/'+name
     assert.ok(html.includes(path),name)
@@ -46,7 +67,8 @@ test('snapshot, release links, app version and gallery match',()=>{
   }
   assert.ok(html.includes('data-platform="windows" data-file="Drift-Setup-x64.exe"'))
   assert.ok(html.includes('Drift-Windows-x64.zip">Windows portable</a>'))
-  const row=read('characters/catalogue.json').characters, web=read('website/library.json')
+  const {characters,companions}=read('characters/catalogue.json')
+  const row=[...characters,...companions], web=read('website/library.json')
   assert.equal(row.length,web.length)
   for(const {key,bytes,looks} of web){
     const card=row.find(e=>e.id===key)

@@ -2,6 +2,12 @@
 
 A character folder contains `character.json` with its pixel drawing, palette, rope and tricks. Realistic looks and miniatures also include a `parts/` folder with a manifest and PNG artwork. Drift downloads data and supplies the animation code itself.
 
+## Timed sprite downloads
+
+Drift 1.6.0 adds timed characters under the `companions` list in `catalogue.json`. This keeps the older `characters` list compatible with previous app versions. The ten One Piece packs use the regular card, preview, verification, installation and removal flow. Only previews ship with Drift.
+
+To rebuild these archives, place the ten individual [source ZIPs](https://github.com/Vijay-Janarthanan/drift/releases/tag/straw-hats-v1) in `dist/straw-hats-v1`. Run `python build/catalogue_previews.py` followed by `python build/character_library.py --crew dist/straw-hats-v1`. Routine catalog builds reuse the files pinned in `build/crew.json`. Run `python build/crew_runtime_test.py` to check the crew in the desktop app. See the [timed action format](SPRITE_ACTIONS.md) for details.
+
 ## Add one
 
 1. Copy a character with the body you want, for example `characters/moko` to `characters/my-friend`.
