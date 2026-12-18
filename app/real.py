@@ -28,6 +28,11 @@ class Parts:
         self.length={k:max(.1,float(d[k].get('length',1))) for k in d}
         # Anything else a part says about itself, such as how wide a tail is at its base.
         self.extra={k:{a:float(b) for a,b in d[k].items() if a not in ('box','length') and isinstance(b,(int,float))} for k in d}
+        # Clips reference validated local pictures only. They never supply executable trick names.
+        self.clips={}
+        if 'clips' in doc:
+            from sprite_clips import validate
+            self.clips=validate(doc['clips'],self.box)
         self.motion={}
         sequences=doc.get('motion')
         if isinstance(sequences,dict):

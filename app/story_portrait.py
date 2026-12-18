@@ -1,5 +1,5 @@
 """The notch shares an activity clock with the selected companion."""
-from math import sin,cos
+from math import pi,sin,cos
 import json
 from pathlib import Path
 from functools import lru_cache
@@ -45,6 +45,66 @@ def badge(p,look,kinds,t,side):
     p.rotate(13*sin(t*3.4))
     p.scale(.32,.32)
     module(look.id).icon(p,look.id,t)
+    p.restore()
+
+
+def imported(p,parts,x,base,unit,phase,turn,kinds,t,side,outfit,options):
+    """A supplied open/blinking pair shares its anchor across both frames."""
+    options=options or {}
+    outfit=costume(outfit,kinds,options)
+    hat=(outfit or {}).get('hat')
+    box=parts.box['head']
+    fit=min(15/box.width(),(10.4 if hat else 12.8)/box.height())
+    w,h=box.width()*fit,box.height()*fit
+    if not phase:t=1.4
+    gaze,pitch,tilt=expression(turn,phase,t,kinds,options)
+    dx,dy,bob=acts.bob(kinds,t) if phase else (0,0,0)
+    if 'nap' in kinds:
+        gaze=tilt=0
+    elif phase:
+        dy+=.19*sin(2.6*t)
+    closed='nap' in kinds or (phase and acts.closed(kinds,t))
+    p.save()
+    p.setRenderHint(QPainter.SmoothPixmapTransform)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.translate(x+unit*(dx+.85*gaze),base+unit*(dy+.64*pitch-h/2))
+    p.rotate(tilt+bob)
+    p.scale(unit,unit)
+    p.save()
+    p.scale(fit,fit)
+    p.translate(-box.center().x(),-box.center().y())
+    parts.draw(p,'head-shut' if closed else 'head')
+    p.restore()
+    if phase and parts.clips.get('clip-karate',{}).get('effect')=='karate' and 'nap' not in kinds:
+        # A short, occasional breath. Use the face's transform, including gaze.
+        for i in range(3):
+            u=(t-.21*i)%5.2/1.47
+            if u>=1:continue
+            k=sin(u*pi)
+            x=w*(.13+.42*u)+.69*sin(7*u+1.1*i)*k
+            y=h*(.29-.75*u)
+            r=(.76+.23*i)*k**.52
+            if r>.08:
+                ring(p,x,y,r,'#be93e4ff',.43)
+                ring(p,x,y,r*.8,'#f3feff',.29,90,63)
+    # Allow room above the eye line for hair and the brim of the supplied hat.
+    face=acts.Face(-w/2,w/2,-h/2,.15*h,0,.33*h,h/2)
+    if hat:
+        width=len(hat['rows'][0])
+        cap={**hat,'y':5-len(hat['rows']),'x':2+w/2-width/2}
+        p.save()
+        p.scale(min(1,(w+1.2)/width),1)
+        wear(p,{'hat':cap},face)
+        p.restore()
+        outfit={k:v for k,v in outfit.items() if k!='hat'}
+    if outfit:wear(p,outfit,face)
+    props=acts.Props(p,face,t,side=side)
+    props.draw(k for k in kinds if k not in ('music','calls'))
+    if 'nap' not in kinds and ('music' in kinds or 'calls' in kinds):
+        # The shared band has ear cups at ±7.8 units and emits rising notes.
+        from suit_views import headphones
+        p.scale(clamp(w/16,.42,1.),1.)
+        headphones(p,face,t,'calls' in kinds)
     p.restore()
 
 

@@ -1,0 +1,47 @@
+name: Straw Hats player checks
+on:
+  push:
+    branches: [packs/straw-hats-v1]
+  workflow_dispatch:
+
+# The two release archives are private while the pack release is a draft.
+permissions:
+  contents: write
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+            label: Apple-Silicon
+            sha256: bdede5eb09e9a8a4cc6a1c0256d1f1c26a60a595893e109b00e0ff1199242cc8
+          - runner: macos-15-intel
+            arch: x86_64
+            label: Intel
+            sha256: 103a1f237c17be257738a62a8b5acd7fa7ad1c2dfc2bac3b721638a79eac7e2e
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    env:
+      LABEL: ${{ matrix.label }}
+      ARCH: ${{ matrix.arch }}
+      DIGEST: ${{ matrix.sha256 }}
+    steps:
+      - name: Download the release archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download straw-hats-v1 --repo "$GITHUB_REPOSITORY" --pattern "Drift-Straw-Hats-$LABEL.zip"
+      - name: Verify the archive and run the player on macOS
+        run: |
+          set -euo pipefail
+          zip="Drift-Straw-Hats-$LABEL.zip"
+          echo "$DIGEST  $zip" | shasum -a 256 -c -
+          ditto -x -k "$zip" .
+          app="Drift Preview.app/Contents"
+          test "$(uname -m)" = "$ARCH"
+          lipo "$app/Resources/python/bin/python3.12" -verify_arch "$ARCH"
+          QT_QPA_PLATFORM=cocoa "$app/MacOS/Preview" --check

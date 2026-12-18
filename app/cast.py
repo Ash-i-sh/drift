@@ -14,6 +14,7 @@ from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
 G=1900.                       # gravity, pixels per second squared
+CREW_CLIPS=frozenset(('clip-trio','clip-squall','clip-kabuto','clip-monster','clip-seis','clip-superpose','clip-soulking','clip-karate'))
 wish=lambda a,b:random.uniform(a,b)
 # Eight angles in degrees: front arm, back arm, front leg, back leg, each as upper and lower part.
 # 0 points to the feet, 90 points forward, 180 points to the head.
@@ -79,6 +80,8 @@ class Character:
             try:self.parts=real.Parts(folder/d['parts'])
             except (OSError,ValueError,KeyError,TypeError):self.parts=None
         self.rendered=self.parts
+        self.clips=self.parts.clips if self.body=='sprite' and self.parts else {}
+        self.tricks[:0]=self.clips
         self.collection=str(d.get('collection') or 'Drift originals')[:40]
         self.role=str(d.get('role') or '')[:65]
         self.routine=str(d.get('routine') or '')[:70]
@@ -95,6 +98,11 @@ class Character:
         self.damping=limit('damping',1.,.6,2.)
         self.swing_force=limit('swing',1.,.6,1.6)
         self.rebound=limit('bounce',0.,0.,.35)
+        self.helmsman=self.clips.get('clip-karate',{}).get('effect')=='karate'
+        if self.helmsman:
+            # His weight adds roughly twice as much stretch to the resting rope.
+            self.gravity,self.tension,self.damping=1.42,.70,1.16
+            self.rebound=.24
         if armour.layers(self):
             from suit_show import SCENES
             self.tricks.extend(('patrol','meteor',*SCENES))
@@ -126,9 +134,9 @@ class Body:
         self.x=self.y=self.vx=self.vy=0.;self.mode='air';self.face=1;self.turn=Spring(0,.3);self.squash=Spring(0,.004);self.tilt=Spring(0,.2);self.lag=Spring(0,.05)
         self.joints=[Spring(a,.4) for a in poses['stand']];self.phase=0.;self.running=False;self.blink=0.;self.look=Spring(0,.02);self.nose=True;self.scale=Spring(1,.004);self.wrap=0.;self.dazed=0.;self.hop=0.;self.low=False
         self.foot=FOOT[kind];self.reach=1. if foe else look.reach;self.pack='' if foe else look.pack;self.tempo=1. if foe else look.tempo;self.jet=0.;self.open=Spring(0,.01);self.shy=Spring(0,.01);self.snap=False;self.full=True
-        self.stance='stand';self.sprite_action=None
+        self.stance='stand';self.sprite_action=None;self.clip_frame=None
         self.armour=armour.for_body(self)
-        self.bounce=0. if foe else look.rebound;self.grav=1. if foe else look.gravity;self.hidden=False;self.goal=None;self.pull=26.;self.kinds=();self.outfit=None;self.spin=0.;self.slow=0.;self.now=0.
+        self.bounce=0. if foe else look.rebound;self.grav=1. if foe else look.gravity;self.hidden=False;self.guard_start=None;self.goal=None;self.pull=26.;self.kinds=();self.outfit=None;self.spin=0.;self.slow=0.;self.now=0.
     def stand(self,k,now=False):
         self.stance=k;self.sprite_action=None
         for s,a in zip(self.joints,poses[k]):
@@ -148,7 +156,7 @@ class Body:
         if self.armour and self.armour.active():
             return self.armour.pose().points.get(name)
         parts=self.c.parts
-        if not self.foe and parts and parts.motion:
+        if not self.foe and parts and (parts.motion or self.kind=='sprite'):
             return parts.point(sprite_frame(self),name)
     def hand(self,n=0):
         if n==0 and (hand:=self.art_point('carry')):
@@ -180,8 +188,13 @@ class Body:
             self.vy+=G*dt*self.grav
             if self.slow and self.vy>self.slow:self.vy+=(self.slow-self.vy)*min(1,dt*7)
             self.vx*=math.exp(-dt*.5);self.x+=self.vx*dt;self.y+=self.vy*dt
+            if self.y>=floor and self.vy>225 and not self.foe and getattr(self.c,'helmsman',False) and not self.s.sea_landing:
+                self.s.sea_landing=(self.s.clock,self.x,self.u/3.1,min(1.,self.vy/950))
             if self.y>=floor and self.vy>160 and self.bounce:self.y=floor;self.squash.vel+=2+6*min(1,self.vy/900);self.s.dust(self.x,self.s.floor,2);self.vy*=-self.bounce
             elif self.y>=floor and self.vy>0:
+                if self.guard_start is not None:
+                    self.guard_start=None
+                    self.bounce=self.c.rebound
                 hard=min(1,self.vy/1200);self.y=floor;self.mode='floor';self.squash.vel+=7*hard+2;self.vy=0;self.vx*=.25;self.s.dust(self.x,self.s.floor,int(4+8*hard))
                 if self.armour and self.stance=='flail':
                     self.armour.recovery=self.s.clock
@@ -208,7 +221,15 @@ class Body:
     def common(self,dt):
         self.look.step(dt,'settle');self.scale.step(dt,'pop');self.open.step(dt,'soft');self.shy.step(dt,'settle');self.blink=max(0,self.blink-dt);self.dazed=max(0,self.dazed-dt)
         if not self.blink and random.random()<dt/3.3:self.blink=.14
-    def rect(self):r=30*self.u*max(.4,self.scale.v);return QRectF(self.x-r,self.y-r,2*r,2*r)
+    def rect(self):
+        r=30*self.u*max(.4,self.scale.v)
+        bounds=QRectF(self.x-r,self.y-r,2*r,2*r)
+        if self.kind=='sprite' and self.c.clips:
+            key=sprite_frame(self)
+            if key:
+                art=self.picture_transform().mapRect(self.c.parts.box[key])
+                return bounds.united(art.adjusted(-2,-2,2,2))
+        return bounds
     def picture_transform(self):
         """Map sprite coordinates through the current squash, rotation and scale."""
         transform=QTransform()
@@ -351,12 +372,28 @@ class Stage(QWidget,Plays):
         self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating);self.setWindowTitle('Drift character');self.setMouseTracking(True)
         self.h=hub;self.i=island;self.c=look;self.setScreen(island.scr);g=island.scr.availableGeometry();self.setGeometry(g);self.left,self.right,self.floor=0,g.width(),g.height()-2
         self.pivot=None;self.visitors=[];self.speech=None;self.performing=False;self.pending_trick=None
-        self.suit_scene = self.director = None
+        self.clip_effect = self.suit_scene = self.director = None
         self.guest=guest;self.marks=[];self.strings=[];self.mouse=(0.,0.);self.mousestill=0.;self.checked=0.
         self.things=[];self.shots=[];self.loose=[];self.bits=[];self.foes=[];self.dirty=QRegion();self.grab=None;self.at=self.throw=self.grab_offset=(0.,0.);self.pressed=(0,0,0);self.moved=0;self.still=0.
         self.top=not look.upright;self.hero=h=Body(self,look,look.limbs,look.unit,look.body,look.head,look.torso);self.want=look.length;self.len=Spring(12,.2);self.gx,self.gy=self.anchor();self.gx+=3;self.gvx=self.gvy=0.;self.rope=None
         self.script=self.life();self.until=self.clock=0.;self.next=wish(9,16);self.last=0.;h.turn.snap(180 if self.top else 0);h.stand(self.rest,True);self.join();self.hang();self.len.to=self.want
         self.timer=QTimer(self,timerType=Qt.PreciseTimer);self.timer.timeout.connect(self.frame);self.pace=max(8,int(1000/max(60,island.scr.refreshRate())))
+        self.crossing = self.sea_landing = None
+        if (not guest and look.body=='sprite' and hasattr(hub,'windows')
+                and any(clip.get('effect') in ('lost','grapple','petaljump','skybridge','ghostvisit','deepdive') for clip in look.clips.values())):
+            from sprite_crossing import Crossing
+            self.crossing = Crossing(island,stage=self)
+        self.sprite_cues = None
+        if not guest and hasattr(hub,'windows') and look.body=='sprite':
+            if look.clips.get('clip-superpose',{}).get('effect')=='superpose':
+                from cyborg_cues import CyborgCues
+                self.sprite_cues=CyborgCues(self)
+            elif look.clips.get('clip-soulking',{}).get('effect')=='soulking':
+                from cyborg_cues import BrookCues
+                self.sprite_cues=BrookCues(self)
+            elif look.helmsman:
+                from cyborg_cues import JinbeCues
+                self.sprite_cues=JinbeCues(self)
         self.stories=stories.ALL if stories.available(look) else ()
         if h.armour or self.stories:
             from suit_director import Director
@@ -385,6 +422,7 @@ class Stage(QWidget,Plays):
     def hideEvent(self,e):
         super().hideEvent(e)
         self.timer.stop()
+        if self.crossing:self.crossing.close()
         if self.director:self.director.close()
         if self.grab and self.grab is not self.hero:
             self.grab.held=False
@@ -404,6 +442,7 @@ class Stage(QWidget,Plays):
         if self.director:self.director.step(dt)
         if self.pending_trick and self.perform(self.pending_trick):
             self.pending_trick=None
+        if self.crossing and (self.clip_effect or self.crossing.guest):self.crossing.sync()
         if not self.grab or self.grab is not h:self.think()
         self.len.step(dt,'soft',.8*h.tempo)
         for _ in range(4):self.swing(dt/4)
@@ -427,6 +466,8 @@ class Stage(QWidget,Plays):
         self.loose=[r for r in self.loose if r.age<1.25]
         for b in self.bits:b[6]+=dt;b[3]+=b[8]*dt;b[0]+=b[2]*dt;b[1]+=b[3]*dt
         self.bits=[b for b in self.bits if b[6]<b[7]]
+        if self.sea_landing and self.clock-self.sea_landing[0]>.67:
+            self.sea_landing=None
     def swing(self,dt):
         """The body is a weight on a slightly stretchy rope."""
         if self.hero.mode!='rope':return
@@ -466,12 +507,15 @@ class Stage(QWidget,Plays):
         if callable(v):self.cond=v;self.limit=self.clock+7
         else:self.until=self.clock+(v or 0)
     def begin(self,story):
+        self.hero.clip_frame=None
+        self.clip_effect=None
         self.script=story
         self.until=0.
         self.cond=None
         self.performing=False
     def clear(self):
         self.pivot=None;self.visitors.clear();self.speech=None
+        self.hero.guard_start=None
         self.foes=[];self.shots=[];self.things=[];h=self.hero;h.nose=h.full=True;h.running=h.hidden=h.snap=False;h.jet=h.slow=0.;h.bounce=self.c.rebound;h.grav=self.c.gravity;h.shy.to=h.open.to=0.;self.steer=None;self.strings=[];self.over=False
     def towards(self,side):self.hero.face=side*(-1 if self.hero.turn.v>90 else 1);self.hero.look.to=1.
     def shoot(self,to,speed=1500,line=True):
@@ -513,7 +557,10 @@ class Stage(QWidget,Plays):
                 yield from self.play_trick(self.director.choose(small,small=True) if self.director else random.choice(small))
     def play_trick(self,trick):
         from suit_show import SCENES,play
-        if trick in self.stories:
+        if trick in self.c.clips:
+            from sprite_stage import perform
+            yield from perform(self,self.c.clips[trick])
+        elif trick in self.stories:
             completed=yield from stories.play(self,trick)
             if completed is False:return
         elif trick in SCENES:
@@ -541,6 +588,17 @@ class Stage(QWidget,Plays):
         self.pending_trick=trick
         return False
     def do_climb(self):
+        if self.c.body=='sprite' and not CREW_CLIPS.isdisjoint(self.c.clips):
+            from rope_race import crew, race
+            if guests:=crew(self):
+                yield from race(self,*guests)
+                return
+        if 'clip-relay' in self.c.clips and self.c.body=='sprite':
+            from sword_stage import _guest
+            if companion:=_guest(self):
+                from rope_race import race
+                yield from race(self,companion)
+                return
         self.len.to=self.want*wish(.55,.75);yield .8
         self.hero.look.to=1;yield .7;self.len.to=self.want*wish(1.15,1.45);yield 1.;self.len.to=self.want;yield .5
     def do_swing(self):
@@ -549,6 +607,13 @@ class Stage(QWidget,Plays):
         h=self.hero
         if h.armour and h.armour.active():
             yield from self.suit_action('wave',1.62)
+            return
+        if self.c.clips and 'greet' in h.c.parts.motion:
+            frames=h.c.parts.motion['greet']
+            for n in range(len(frames)):
+                h.sprite_action=('greet',n/len(frames))
+                yield .16
+            self.idle()
             return
         if h.c.parts and 'greeting' in h.c.parts.motion:
             for fraction in (0.,.25,.5,.75):
@@ -654,13 +719,22 @@ class Stage(QWidget,Plays):
             self.loose.remove(ice);self.spark(*self.anchor(),12,['#ffffff','#cfeaff'],150)
         else:
             h.aim(self.anchor());yield .16;s=self.shoot(self.anchor,2300);yield lambda:s.hit;s.done=True
-        a=self.anchor();self.gx,self.gy=h.spot(*self.grip());self.gvx=0.;self.gvy=-260.;self.len.snap(max(12,math.hypot(a[0]-self.gx,a[1]-self.gy)));self.join();yield .1;self.len.to=self.want
+        a=self.anchor()
+        if self.c.clips and h.art_point('grip') is not None:
+            grip=h.picture_transform().map(QPointF(*self.grip()))
+            self.gx,self.gy=grip.x(),grip.y()
+        else:self.gx,self.gy=h.spot(*self.grip())
+        self.gvx=0.;self.gvy=-260.;self.len.snap(max(12,math.hypot(a[0]-self.gx,a[1]-self.gy)));self.join();yield .1;self.len.to=self.want
         yield lambda:self.len.v<self.want*1.9
         if self.top:h.turn.to=180.
         self.idle();yield .9
     # Drawing and the mouse.
     def redraw(self):
         region=QRegion()
+        if self.clip_effect:region+=self.clip_effect.bounds().toAlignedRect()
+        if self.sea_landing:
+            _,x,k,_=self.sea_landing
+            region+=QRectF(x-84*k,self.floor-69*k,168*k,72*k).toAlignedRect()
         if self.suit_scene:region+=self.suit_scene.bounds().toAlignedRect()
         for a in [self.hero,*self.foes,*self.things,*self.shots,*self.loose,*self.strings,*([self.rope] if self.rope else [])]:region+=a.rect().toAlignedRect()
         for friend,line in self.visitors:
@@ -679,6 +753,7 @@ class Stage(QWidget,Plays):
     def paint(self,p):
         p.setRenderHint(QPainter.Antialiasing)
         self.backdrop(p)
+        if self.clip_effect:self.clip_effect.draw(p,True)
         if self.suit_scene and not self.hero.hidden:self.suit_scene.effects(p,False)
         for friend,line in self.visitors:
             line.draw(p)
@@ -686,6 +761,11 @@ class Stage(QWidget,Plays):
         for a in (*self.loose,*([self.rope] if self.rope else []),*self.foes,*(t for t in self.things if not t.bite and not t.front),self.hero,*(t for t in self.things if t.bite or t.front),*self.shots):a.draw(p)
         p.setPen(Qt.NoPen)
         for x,y,_,_,s,c,t,life,_ in self.bits:k=s*(1-t/life)**.6;p.fillRect(QRectF(x-k/2,y-k/2,k,k),QColor(c))
+        if self.sea_landing:
+            from jinbe_crossing import landing
+            at,x,k,strength=self.sea_landing
+            landing(p,x,self.floor,k,strength,self.clock-at)
+        if self.clip_effect:self.clip_effect.draw(p)
         if self.suit_scene and not self.hero.hidden:self.suit_scene.effects(p,True)
         if self.speech and self.h.o['sceneDialogue']:
             self.speech.paint(p)
@@ -713,6 +793,12 @@ class Stage(QWidget,Plays):
                 self.begin(self.life())
                 self.len.to=self.want
                 self.grab_offset=(self.gx-q.x(),self.gy-q.y())
+            elif h.clip_frame:
+                # Keep the point under the pointer even when catching an airborne sprite.
+                h.mode='air'
+                h.tilt.snap(0.)
+                self.begin(self.life())
+                self.grab_offset=(h.x-q.x(),h.y-q.y())
             elif self.performing or self.foes:
                 return
             else:
@@ -767,6 +853,14 @@ class Stage(QWidget,Plays):
             return
         if a.mode!='rope':
             a.vx,a.vy=vx,vy
+            if a.mode=='air' and 'clip-guardpoint' in self.c.clips:
+                # A deliberate throw puffs up the guard. Ordinary drops use the normal landing.
+                if math.hypot(vx,vy)>380 and a.c.parts and a.c.parts.can('frame-74','frame-75','frame-76'):
+                    a.guard_start=self.clock
+                    a.bounce=.49
+                else:
+                    a.guard_start=None
+                    a.bounce=self.c.rebound
             return
         tap=now-self.pressed[2]<.25 and math.dist(self.at,self.pressed[:2])<5
         self.idle()
@@ -824,6 +918,7 @@ class Cast:
             on=bool(h.studio.song().get('playing'))
             if on and not self.song:self.stage.cue('sound')
             self.song=on
+            if self.stage.sprite_cues:self.stage.sprite_cues.sync(on)
         self.scenes.sync()
         name=h.packs.now.guest if h.packs.now and h.packs.now.guests and time.time()>self.visit else ''
         if i and self.stage and name and h.o['guests'] and not h.calm():self.invite(name)
@@ -842,6 +937,11 @@ class Cast:
         if self.stage:self.stage.timer.stop();self.stage.hide();self.stage.deleteLater();self.stage=None
 def portrait(p,look,x,base,unit,phase=0.,turn=0,kinds=(),t=0.,side=1,outfit=None,options=None):
     """The character's face inside the notch."""
+    if (look.body=='sprite' and look.parts and look.parts.clips
+            and look.parts.extra['head'].get('dedicated')==1):
+        import story_portrait
+        story_portrait.imported(p,look.parts,x,base,unit,phase,turn,kinds,t,side,outfit,options)
+        return
     if armour.layers(look):
         import suit_views
         suit_views.portrait(p,look.parts,x,base,unit,phase,turn,kinds,t,side,outfit,options)
