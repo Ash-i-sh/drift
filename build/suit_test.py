@@ -29,6 +29,9 @@ for hz in (30,60,120):
             s.gx,s.gy = x,109.
             s.gvx = 31.
             b.face = face
+            # Hovering at rest has its own test. Here he holds the rope, so the grip can be measured.
+            s.hovers = False
+            b.armour.float.snap(0)
             s.join()
             s.hang()
             for action in ('patrol','meteor'):

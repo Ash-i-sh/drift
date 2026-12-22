@@ -44,6 +44,7 @@ There is no linter, pytest configuration or CI test run. The workflows only publ
 **Platform code** is in `native.py`, which defines the same functions twice under `if WIN: … else:`; add to both sides. `bridge.py` holds the smaller system features. Tests replace `native` functions with stand-ins.
 - Every overlay window calls `native.overlay(self)` in its constructor, before `setGeometry`. Without it macOS hides the window whenever another app is active, and Qt makes near-fullscreen windows 20 px too small.
 - Position top-edge overlays with `native.area(screen)`, not `availableGeometry()`: on a Mac it includes the menu bar strip. Compare a window against the area it asked for, never its actual `geometry()`, or `Cast.sync` can rebuild it in a loop.
+- Raise overlays with `native.lift(window)`. Qt's `raise_()` activates the whole app on a Mac and takes the keyboard from the app in use.
 - An installed Mac app can run the source: `/Applications/Drift.app/Contents/Resources/python/bin/python3.12` with `QT_PLUGIN_PATH` set to its `PySide6/Qt/plugins`. It has no `QtTest` and no offscreen plugin.
 
 **Second notch**: `relay.py` receives Claude Code events from `hook.py` over a local pipe and reads Codex logs. `hook.py` is started by Claude Code itself, so it must stay standard-library only. Drift never answers a permission request by itself; no answer means the normal prompt appears.
@@ -51,7 +52,8 @@ There is no linter, pytest configuration or CI test run. The workflows only publ
 **Characters** (`cast.py`): `Cast` picks the character, `Stage` is a transparent overlay per display, `Body` and `Chain` are the simulated actor and rope. Tricks are generators in `plays.py` (`do_<name>` for characters, `toy_<name>` for themes) that yield seconds or a condition to wait for. There are several rendering paths:
 - Pixel bodies are drawn by `kinds.py`; rendered parts by `real.py`.
 - `stories.py` maps each original or miniature to `stories_wild`, `stories_studio` or `stories_screen`, each with a matching `_art` module.
-- Iron Man uses `armour.py` and the `suit_*` modules.
+- Iron Man uses `armour.py` and the `suit_*` modules. At rest he hovers (`suit_idle.py`): `Armour.float` is 1 while the boots carry him and 0 while he holds the rope, which is still what the physics uses. `suit_pilot.py` draws Pip Arden, the original character inside the suit.
+- `suit_display.py` holds his scenes for the whole display. They are drawn in a separate click-through window (`Theatre`), and each scene must report every pixel it paints in its `*_region` function; `iron_display_test.py` compares the result with a full repaint. `suit_director.py` maps real events to them in `REASONS`.
 - One Piece characters and imported Shimeji packs (`body == 'sprite'`) play timed clips validated by `sprite_clips.py`. `sprite_stage.py` picks the scene class from the clip's `effect`: `sword_stage`, `chef_stage`, `navigator_stage`, `sniper_stage`, `doctor_stage`, `fleur_stage`, `cyborg_stage`, `brook_stage` or `jinbe_stage`, with props in the matching `*_fx`/`*_guests` modules.
 - `cast_scenes.py` runs multi-character visits.
 

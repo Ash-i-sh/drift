@@ -15,7 +15,7 @@ import native
 # desktop would count as a full-screen app there and hide the island. Use a neutral window.
 native.foreground=lambda notice:((0,0,0,0),'',False,0,False)
 from suit_director import Director, BEHAVIOURS, UNLOCKS, available, profile, preferred
-from suit_show import SCENES
+from suit_show import SCENES, GESTURES
 
 
 def events():
@@ -213,7 +213,8 @@ def transfers(h,i,clone):
         else:
             point=peer.hero.picture_transform().map(QPointF(*peer.grip()))
             x,y=point.x(),point.y()
-        assert abs(x-peer.gx)<.01 and abs(y-peer.gy)<.01,(actor,key,x,y,peer.gx,peer.gy)
+        bob = peer.hero.armour.bob() if peer.hero.armour else 0.
+        assert abs(x-peer.gx)<.01 and abs(y-bob-peer.gy)<.01,(actor,key,x,y,peer.gx,peer.gy)
         s=peer
 
 
@@ -273,7 +274,7 @@ def controls_and_handoff():
     style=next(a for a in panel.findChildren(Segments) if a.accessibleName()=='Iron Man personality')
     play=next(a for a in panel.findChildren(Press) if a.text=='Play')
     assert choices.isVisible() and set(SCENES)<=set(k for k,_ in choices.choices)
-    assert all(k in (*s.c.tricks,'wave','swing') for k,_ in choices.choices)
+    assert all(k in (*s.c.tricks,*GESTURES,'wave','swing') for k,_ in choices.choices)
     style.select(3)
     assert h.o['suitBehaviour']=='Cinematic'
     choices.setCurrentIndex(next(i for i,(key,_) in enumerate(choices.choices) if key=='wave'))

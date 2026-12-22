@@ -7,7 +7,7 @@ from math import acos, atan2, cos, degrees, hypot, radians, sin, pi
 from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import (QColor, QImage, QLinearGradient, QPainter, QPainterPath,
                           QPen, QPolygonF, QRadialGradient)
-from motion import clamp, lerp, smooth
+from motion import Spring, clamp, lerp, smooth
 
 UNIT = 32.6938 / 240
 ORIGIN = (84, 168)
@@ -128,6 +128,8 @@ class Armour:
         self.walk = Walk(self)
         self.scene = None
         self.recovery = -10.
+        # 1 while the boots carry him, 0 while he holds the line.
+        self.float = Spring(0,.002)
         self.parts = body.c.parts
         self.plates = plates
         self.stamp = None
@@ -142,9 +144,21 @@ class Armour:
             (b.mode == 'floor' and action == 'catch') or
             (b.mode == 'fly' and action.startswith('jet-'))))
 
+    def step(self,dt):
+        b = self.body
+        stage = b.s
+        trick = getattr(stage,'playing',None)
+        if getattr(stage,'hovers',False):
+            from suit_idle import hands_free
+            self.float.to = float(stage.grab is not b and hands_free(trick))
+        self.float.step(dt,'soft')
+
+    def bob(self):
+        return 3.2*self.float.v*sin(self.body.s.clock*1.9)
+
     def pose(self):
         b = self.body
-        stamp = b.s.clock, b.mode, b.sprite_action, b.face, b.lag.v, b.tilt.v, b.look.v, b.s.gvy, self.side
+        stamp = b.s.clock, b.mode, b.sprite_action, b.face, b.lag.v, b.tilt.v, b.look.v, b.s.gvy, self.side, self.float.v
         if stamp == self.stamp:
             return self
         self.stamp = stamp
@@ -183,7 +197,8 @@ class Armour:
         recoil = interval(f,1.69,1.84)*interval(f,2.21,1.84) if tracking else 0.
         self.visor = tracking*(.78-.45*catch)
         self.charge = interval(f,1.04,1.55)*interval(f,2.14,1.79) if tracking else 0.
-        self.seal = air < .16
+        free = clamp(self.float.v)
+        self.seal = max(air,free) < .16
         # The helmet leads the wave, then settles while the forearm is still moving.
         hello = interval(f,0,.12)*interval(f,.85,.60) if wave else 0.
         bank = self.side*cruise
@@ -202,7 +217,7 @@ class Armour:
             self.head = scene.nod + self.lean*.27 + 1.8*sin(2.7*t-.6)
             self.visor = scene.yaw
             self.charge = scene.light
-            self.seal = scene.hold>.62
+            self.seal = scene.hold*(1-free)>.62
         if pulling:
             self.lean += clamp(b.s.gvx*.026,-11,11)*b.face
             self.head -= 14+6*sin(t*12)
@@ -226,6 +241,10 @@ class Armour:
                     upper -= 360
                 if lower > 0:
                     lower -= 360
+                # Without the line this arm rests beside the body like the other one.
+                upper = lerp(upper,-16-3*breath-12*sway,free)
+                lower = lerp(lower,-25-3*sin(t*2.7-.46)-19*sway,free)
+                hand = lerp(hand,-29,free)
                 if action == 'catch':
                     grip = smooth(f)
                     upper = lerp(-14,upper,grip)
@@ -259,7 +278,7 @@ class Armour:
             hand = lerp(hand,side*86,reach)
             if scene:
                 goal = scene.right if side==RIGHT else scene.left
-                k = 1-scene.hold if side==LEFT else 1.
+                k = 1-scene.hold*(1-free) if side==LEFT else 1.
                 upper,lower,hand = (lerp(a,d,k) for a,d in zip((upper,lower,hand),goal))
             elif falling:
                 upper=side*(85+21*sin(t*12+side))
@@ -313,6 +332,9 @@ class Armour:
             self.legs[side] = hip,thigh,knee,shin,ankle,toe
             self.points['boot-'+name] = local(sole)
             self.points['boot-'+name+'-tip'] = local(offset(sole,10,toe))
+        if free:
+            # The invisible line stays attached to one point of the picture while the arm moves.
+            self.points['grip'] = tuple(lerp(a,b,free) for a,b in zip(self.points['grip'],local(GRIP)))
         if aim:
             self.points['carry'] = self.points['palm-left' if self.side < 0 else 'palm-right']
         if scene and scene.key=='invert_suit':
@@ -374,7 +396,7 @@ class Armour:
         b = self.body
         x,y = b.s.anchor()
         dx,dy = local(GRIP)
-        return x-dx*b.face*b.u, y+b.s.want-dy*b.u
+        return x-dx*b.face*b.u, y+b.s.want-dy*b.u+self.bob()
 
 
 def joint(p,point,radius):

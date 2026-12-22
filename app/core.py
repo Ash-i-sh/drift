@@ -6,7 +6,7 @@ WIN=sys.platform=='win32'
 defaults=dict(mode="All displays",selected=[],positions={},theme="Dark",scale=100,opacity=100,style="Docked",
               motion=True,hover=True,delay=700,fullscreen=True,pet=True,animal="Cat",xp=0,fur=0,hat="None",
               calm=False,scene="Plain",roam=False,notice=False,react=True,media=True,power=True,system=True,
-              suitBehaviour='Playful',suitMemory={},castMemories={},
+              suitBehaviour='Playful',displayActions='On events',suitMemory={},castMemories={},
               clipboard=False,ai=False,aiPeriod=1,alerts=False,limit=10,water=0,goal=8,date="",drink=0,rest=0,eyes=0,
               start=8,end=22,minutes=25,breaklen=5,born=time.time(),meals=0,smart=True,interval=30,
               pause=0,clock24=True,quiet=False,sensors=True,hotkey=True,look=2,

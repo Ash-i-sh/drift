@@ -324,6 +324,7 @@ if WIN:
                 u.SetForegroundWindow(h);return True
         return False
     def overlay(window):pass
+    def lift(window):window.raise_()
     def area(screen):return screen.availableGeometry()
     def dark_title(window):
         h=w.HWND(int(window.winId()));c.windll.dwmapi.DwmSetWindowAttribute(h,20,c.byref(c.c_int(1)),4)
@@ -462,6 +463,13 @@ end tell''').splitlines()
         frame.setLevel_(AppKit.NSStatusWindowLevel)
         frame.setCollectionBehavior_(AppKit.NSWindowCollectionBehaviorCanJoinAllSpaces|AppKit.NSWindowCollectionBehaviorStationary|
             AppKit.NSWindowCollectionBehaviorIgnoresCycle|AppKit.NSWindowCollectionBehaviorFullScreenAuxiliary)
+    def lift(window):
+        """Put a window of the notch above the others. Qt's raise_ would also take the keyboard from the app in use."""
+        from PySide6.QtGui import QGuiApplication
+        if QGuiApplication.platformName()!='cocoa':return window.raise_()
+        import objc
+        frame=objc.objc_object(c_void_p=int(window.winId())).window()
+        if frame:frame.orderFrontRegardless()
     def area(screen):
         """The part of a display a notch at the top may use: up to the real edge, over the menu bar, but not over the Dock."""
         g=screen.availableGeometry();g.setTop(screen.geometry().top());return g

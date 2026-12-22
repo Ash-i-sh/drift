@@ -4,6 +4,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPen, QPainter, QPainterPath
 from armour import local, offset, pin, glow, plume, interval
 from motion import clamp, lerp, smooth
+from suit_idle import GESTURES
 
 SIGNATURE = dict(assembly='Suit assembly', landing='Three-point landing', workshop='Holographic workshop',
                  misfire='Thruster trouble', service='Taskbar tune-up', escape='Meteor dodge', loop='Barrel roll')
@@ -16,7 +17,8 @@ PHYSICS = dict(ledge='Window walk', perch_edge='Window seat', invert_suit='Upsid
                boundary='Screen push', cursor='Cursor grab')
 RARE = dict(shower='Meteor shower', invasion='Drone visitors', blackout='Power rescue',
             portal='Portal crossing', orrery='Midnight workshop', fireworks='Fireworks')
-SCENES = {**SIGNATURE, **BOT, **DESKTOP, **PHYSICS, **RARE}
+DISPLAY = dict(suit_up='Full suit-up', flyby='Fly-by and unibeam', hud='HUD scan')
+SCENES = {**DISPLAY, **SIGNATURE, **BOT, **DESKTOP, **PHYSICS, **RARE}
 
 
 class Scene:
@@ -110,15 +112,18 @@ class Scene:
         else:
             if self.t>=0 and hasattr(self.module,'behind'):
                 self.module.behind(p,self,self.t)
-            for side,key in ((-1,'left'),(1,'right')):
-                strength = self.thrust if self.jets is None else self.jets[side]
-                if strength<.025:continue
-                origin = self.boot(side)
-                x,y = self.body.armour.pose().points['boot-'+key+'-tip']
-                direction = x*self.body.u-origin[0],y*self.body.u-origin[1]
-                plume(p,QPointF(*origin),direction,(40+6*sin(self.t*39+side))*strength,
-                      4.4*strength,self.t,side+1)
+            self.exhaust(p)
         p.restore()
+
+    def exhaust(self,p):
+        for side,key in ((-1,'left'),(1,'right')):
+            strength = self.thrust if self.jets is None else self.jets[side]
+            if strength<.025:continue
+            origin = self.boot(side)
+            x,y = self.body.armour.pose().points['boot-'+key+'-tip']
+            direction = x*self.body.u-origin[0],y*self.body.u-origin[1]
+            plume(p,QPointF(*origin),direction,(40+6*sin(self.t*39+side))*strength,
+                  4.4*strength,self.t,side+1)
 
     def bounds(self):
         r = QRectF(self.body.x-242,self.body.y-206,484,398)
@@ -131,7 +136,11 @@ class Scene:
 
 
 def module_for(key):
-    if key in BOT:
+    if key in DISPLAY:
+        import suit_display as module
+    elif key in GESTURES:
+        import suit_idle as module
+    elif key in BOT:
         import suit_bot as module
     elif key in SIGNATURE or key in PHYSICS or key in ('portal','transfer'):
         import suit_actions as module
@@ -174,7 +183,10 @@ def home(stage,scene):
     scene.hover = True
     scene.trail.clear()
     scene.t = -1.
-    b.scale.snap(1.)
+    size = b.scale.v if scene.key in DISPLAY else 1.
+    turn = (b.turn.v+180)%360-180 if scene.key in DISPLAY else 0.
+    b.scale.snap(size)
+    if stage.hovers:b.armour.float.snap(1.)
     start = stage.clock
     length = clamp(hypot(x-stage.gx,y-stage.gy)/800,.68,1.45)
     while (k:=(stage.clock-start)/length)<1:
@@ -182,7 +194,9 @@ def home(stage,scene):
         scene.reset()
         scene.base = lerp(x,goal[0],smooth(k)),lerp(y,goal[1],smooth(k))-24*sin(k*pi)
         scene.hold = interval(k,.56,.97)
-        scene.thrust = .72*sin(k*pi)
+        scene.thrust = max(.72*sin(k*pi),.34*b.armour.float.v)
+        scene.size = lerp(size,1.,smooth(k))
+        scene.roll = turn*(1-interval(k,0,.5))
         scene.lean = clamp((goal[0]-x)*b.face*.04,-19,19)*sin(k*pi)
         scene.t = -1.+k*.99
         scene.set_pose()
@@ -202,19 +216,20 @@ def play(stage,key):
         yield from stage.do_wave()
         return
     module = module_for(key)
-    scene = Scene(stage,key,module)
+    scene = getattr(module,'Scene',Scene)(stage,key,module)
     if key in ('transfer','portal'):
         from suit_travel import travel
         return (yield from travel(scene))
     # Face the open side. Keep the active grip for hanging actions unless
     # there is no room there for a visitor.
-    if (stage.right-b.x if b.face>0 else b.x-stage.left)<152 and key!='cursor':
+    if (stage.right-b.x if b.face>0 else b.x-stage.left)<152 and key!='cursor' and key not in GESTURES and key not in DISPLAY:
         b.face *= -1
         stage.hang()
     if scene.ground or scene.hover:
         take_off(stage)
     scene.base = b.x,b.y
     attach(stage,scene)
+    if key in DISPLAY:module.open_window(stage)
     try:
         if hasattr(module,'prepare'):
             module.prepare(scene)
@@ -230,6 +245,7 @@ def play(stage,key):
         yield from home(stage,scene)
     finally:
         attach(stage,None)
+        if key in DISPLAY:module.close_window(stage)
         b.armour.walk.control = False
         b.armour.walk.steps=b.armour.walk.strength=0.
         b.armour.walk.gaze=b.armour.walk.yaw=0.

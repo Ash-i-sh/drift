@@ -36,6 +36,7 @@ for w in (*h.windows.values(),h.cast.stage):
     n=frame(w);name=type(w).__name__
     check(name+' stays in sight while another app is active',n.windowNumber() in shown and not n.hidesOnDeactivate())
     check(name+' follows to every Space and over fullscreen apps',n.collectionBehavior()&257==257,n.collectionBehavior())
+h.cast.stop_host();h.cast.sync();wait(400);check('a new companion does not take the keyboard',not AppKit.NSApp.isActive());built[:]=built[-1:]
 wait(4000)
 check('the companion is built once',len(built)==1,f'{len(built)} times in a few seconds')
 check('its window fills the display',h.cast.stage.geometry()==native.area(h.cast.stage.i.scr),h.cast.stage.geometry())
@@ -46,6 +47,17 @@ def under(x,y):return AppKit.NSWindow.windowNumberAtPoint_belowWindowWithWindowN
 ours={frame(w).windowNumber() for w in (*h.windows.values(),h.cast.stage)}
 c=i.island().center();check('a click on the notch reaches it',under(c.x(),c.y())==frame(i).windowNumber())
 check('clicks on the menu bar and the desktop pass through',not ours&{under(edge.x()+x,edge.y()+y) for x,y in ((20,10),(200,10),(edge.width()-60,10),(300,600),(edge.width()-300,800))})
+if 'iron-man' in h.packs.cast:
+    # His display actions cover much of the screen, so clicks and the keyboard have to stay with the app below.
+    import suit_display
+    h.change('character','iron-man');wait(900);s=h.cast.stage;s.next=1e9;subprocess.run(['open','-a','Finder']);wait(700)
+    started=s.perform('flyby');wait(4700);z=s.suit_scene;hit=None
+    if z and s.theatre:
+        x,y,dx,dy,length=suit_display.aim(z,z.t);hit=under(edge.x()+x+dx*length/2,edge.y()+y+dy*length/2);above=[w['kCGWindowNumber'] for w in Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly,0)]
+        check('the notch stays in front of a display action',above.index(frame(i).windowNumber())<above.index(frame(s.theatre).windowNumber()))
+    check('a display action lets clicks through',hit is not None and hit not in {frame(w).windowNumber() for w in (i,s,*([s.theatre] if s.theatre else []))},(started,hit))
+    check('it leaves the keyboard to the app in use',not AppKit.NSApp.isActive())
+    wait(4200);check('its window closes afterwards',not s.theatre and not s.leaving and s.hero.mode=='rope' and not s.performing)
 h.o['positions'][i.name]=['Right',1,0];i.refresh();wait(300);check('a notch at the side stays below the menu bar',i.island().top()>=i.scr.availableGeometry().top(),i.island())
 h.o['positions'].clear();i.refresh();wait(300);i.showpanel('Home');wait(400)
 c=QPointF(i.mapFromGlobal(i.island().center()+QPoint(0,20)))

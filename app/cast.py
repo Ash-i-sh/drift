@@ -9,6 +9,7 @@ from core import *
 from kinds import *
 from plays import Plays,TRICKS,SMALL
 from cast_routines import PROPS,JOB_STYLES
+from suit_idle import GESTURES,flames,readable
 import random,re,time,acts,real,armour,stories,report,native
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
@@ -366,7 +367,7 @@ class Shot:
         p.save();p.setOpacity(p.opacity()*alpha);p.translate(*b);p.rotate(turn);p.setPen(QPen(col('#0b1020',.3),1));p.setBrush(QColor('#ff8a4c'));p.drawChord(QRectF(-7,-7,12,14),90*16,180*16);p.restore()
 class Stage(QWidget,Plays):
     """Clear window over one display. Only drawn pixels react to the mouse, everything else passes through."""
-    cond=None;limit=0.;dt=1/60;lasttrick='';steer=None;over=False;failed=False;extra={}
+    cond=None;limit=0.;dt=1/60;playing=theatre=leaving=None;hovers=False;lasttrick='';steer=None;over=False;failed=False;extra={}
     def __init__(self,hub,island,look,guest=False):
         super().__init__(None,Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.Tool|Qt.WindowDoesNotAcceptFocus|Qt.NoDropShadowWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating);self.setWindowTitle('Drift character');self.setMouseTracking(True)
@@ -395,6 +396,7 @@ class Stage(QWidget,Plays):
                 from cyborg_cues import JinbeCues
                 self.sprite_cues=JinbeCues(self)
         self.stories=stories.ALL if stories.available(look) else ()
+        if h.armour:self.hovers=True;h.armour.float.snap(1.);self.hang()
         if h.armour or self.stories:
             from suit_director import Director
             self.director = Director(self)
@@ -418,10 +420,13 @@ class Stage(QWidget,Plays):
         k=smooth((self.hero.turn.v-60)/100);return lerp(3,0,k),lerp(-15.5,self.hero.foot+(1.6 if self.rest=='hang' else -.6),k)
     def idle(self):self.hero.stand(self.rest)
     def join(self):a=self.anchor();self.rope=Chain(a,(self.gx,self.gy),max(12,self.len.v),self.c.style,self.c.line);self.hero.mode='rope'
-    def showEvent(self,e):super().showEvent(e);self.dirty=QRegion(self.rect());self.last=time.perf_counter();self.timer.start(self.pace);self.i.raise_()
+    def showEvent(self,e):super().showEvent(e);self.dirty=QRegion(self.rect());self.last=time.perf_counter();self.timer.start(self.pace);native.lift(self.i)
     def hideEvent(self,e):
         super().hideEvent(e)
         self.timer.stop()
+        for window in (self.theatre,self.leaving):
+            if window:window.done()
+        self.theatre=self.leaving=None
         if self.crossing:self.crossing.close()
         if self.director:self.director.close()
         if self.grab and self.grab is not self.hero:
@@ -438,7 +443,7 @@ class Stage(QWidget,Plays):
         except Exception as ex:self.fail(ex);return
         # Hanging still needs only a slow heartbeat for the blinking, a gentle sway half the frames.
         rest=self.hero.mode=='rope' and not (self.performing or self.visitors or self.shots or self.things or self.foes or self.loose or self.bits or self.grab or self.marks or self.strings) and not self.len.moving and not any(s.moving for s in self.hero.joints);speed=math.hypot(self.gvx,self.gvy);calm=rest and speed<5
-        self.still=self.still+dt if calm else 0.;pace=66 if self.still>.6 and not self.hero.kinds else 33 if rest and speed<45 else self.pace
+        self.still=self.still+dt if calm else 0.;pace=66 if self.still>.6 and not self.hero.kinds and not self.hovers else 33 if rest and speed<45 else self.pace
         if self.timer.interval()!=pace:self.timer.setInterval(pace)
     def advance(self,dt):
         self.clock+=dt;self.dt=dt;h=self.hero;self.notice(dt)
@@ -447,6 +452,7 @@ class Stage(QWidget,Plays):
             self.pending_trick=None
         if self.crossing and (self.clip_effect or self.crossing.guest):self.crossing.sync()
         if not self.grab or self.grab is not h:self.think()
+        if h.armour:h.armour.step(dt)
         self.len.step(dt,'soft',.8*h.tempo)
         for _ in range(4):self.swing(dt/4)
         if h.mode!='rope':
@@ -501,6 +507,7 @@ class Stage(QWidget,Plays):
         else:
             x,y=h.spot(*self.grip())
         h.x,h.y=self.gx-x,self.gy-y
+        if h.armour:h.y+=h.armour.bob()
     # Stories. Each yields seconds to wait, or a condition to wait for.
     def think(self):
         if self.clock<self.until or self.cond and not self.cond() and self.clock<self.limit:return
@@ -529,7 +536,9 @@ class Stage(QWidget,Plays):
         """Let go of the rope. The rest of it curls away."""
         h=self.hero
         if h.mode!='rope':return
-        self.pivot=None;self.rope.free=True;self.rope.age=0.;self.loose.append(self.rope);self.rope=None;h.mode='air';h.vx,h.vy=self.gvx+push[0],self.gvy+push[1];h.tilt.to=0;h.turn.to=360. if h.turn.v>90 else 0.
+        self.pivot=None;self.rope.free=True;self.rope.age=0.
+        if not (h.armour and h.armour.float.v>.5):self.loose.append(self.rope)
+        self.rope=None;h.mode='air';h.vx,h.vy=self.gvx+push[0],self.gvy+push[1];h.tilt.to=0;h.turn.to=360. if h.turn.v>90 else 0.
     def run(self,x,speed=300):
         """Run or hop to a place. The place may move."""
         h=self.hero;h.running=True
@@ -544,11 +553,11 @@ class Stage(QWidget,Plays):
             if h.mode!='rope':yield from self.comeback();continue
             if self.top:h.turn.to=180.
             self.idle();h.look.to=wish(-1,1);yield wish(4,9)
-            small=[t for t in self.c.tricks if t in SMALL]
+            small=readable(self.h) if self.hovers else [t for t in self.c.tricks if t in SMALL]
             big=[t for t in (*self.c.tricks,*self.stories) if t not in SMALL]
             if self.ready and big and not self.h.calm():
                 if self.c.partner and self.h.o.get('castVisits'):big.append('cast_visit')
-                big+=['theme']*(len(big) if self.toy else 0)
+                big+=['theme']*(len(big) if self.toy and not self.hovers else 0)
                 trick=self.director.choose(big) if self.director else random.choice([t for t in big if t!=self.lasttrick or t=='theme'] or big)
                 self.lasttrick=trick
                 self.performing=True
@@ -556,26 +565,29 @@ class Stage(QWidget,Plays):
                 self.performing=False
                 self.next=self.clock+wish(*{'Calm':(240,480),'Lively':(12,28)}.get(self.h.o['adventure'],(45,110)))
             elif self.guest:yield from self.leave();return
-            elif small and random.random()<.34:
+            elif small and random.random()<(.1 if self.hovers else .34):
                 yield from self.play_trick(self.director.choose(small,small=True) if self.director else random.choice(small))
     def play_trick(self,trick):
         from suit_show import SCENES,play
-        if trick in self.c.clips:
-            from sprite_stage import perform
-            yield from perform(self,self.c.clips[trick])
-        elif trick in self.stories:
-            completed=yield from stories.play(self,trick)
-            if completed is False:return
-        elif trick in SCENES:
-            completed=yield from play(self,trick)
-            if completed is False:return
-        else:
-            yield from getattr(self,'do_'+trick)()
+        self.playing=trick
+        try:
+            if trick in self.c.clips:
+                from sprite_stage import perform
+                yield from perform(self,self.c.clips[trick])
+            elif trick in self.stories:
+                completed=yield from stories.play(self,trick)
+                if completed is False:return
+            elif trick in SCENES or trick in GESTURES:
+                completed=yield from play(self,trick)
+                if completed is False:return
+            else:
+                yield from getattr(self,'do_'+trick)()
+        finally:self.playing=None
         if self.director:self.director.complete(trick)
     def perform(self,trick):
         """Play one trick now."""
         if self.hero.mode!='rope' or self.grab or self.performing or self.foes or self.things:return False
-        if trick not in (*self.c.tricks,*self.stories,'wave','swing','theme','cast_visit','cast_ensemble'):return False
+        if trick not in (*self.c.tricks,*self.stories,'wave','swing','theme','cast_visit','cast_ensemble') and not (self.hovers and trick in GESTURES):return False
         def story():
             yield from self.play_trick(trick)
             self.next=self.clock+20
@@ -738,7 +750,7 @@ class Stage(QWidget,Plays):
         if self.sea_landing:
             _,x,k,_=self.sea_landing
             region+=QRectF(x-84*k,self.floor-69*k,168*k,72*k).toAlignedRect()
-        if self.suit_scene:region+=self.suit_scene.bounds().toAlignedRect()
+        if self.suit_scene:region+=self.suit_scene.region() if hasattr(self.suit_scene,'region') else self.suit_scene.bounds().toAlignedRect()
         for a in [self.hero,*self.foes,*self.things,*self.shots,*self.loose,*self.strings,*([self.rope] if self.rope else [])]:region+=a.rect().toAlignedRect()
         for friend,line in self.visitors:
             region+=friend.rect().toAlignedRect()
@@ -748,13 +760,17 @@ class Stage(QWidget,Plays):
         if self.over:region+=self.rect()
         if self.speech and self.h.o['sceneDialogue']:
             region+=self.speech.dirty()
-        self.update(region.united(self.dirty));self.dirty=region
+        area=region.united(self.dirty);self.dirty=region
+        if self.theatre:self.theatre.update(area)
+        if not self.theatre or not self.theatre.ready:self.update(area)
     def paintEvent(self,e):
         p=QPainter(self)
         try:
-            if not self.failed:self.paint(p)
+            # A display action is drawn by its own window, which lets every click through.
+            if not self.failed and not (self.theatre and self.theatre.ready):self.paint(p)
         except Exception as ex:self.fail(ex)
         finally:p.end()
+        if self.leaving:QTimer.singleShot(0,self.leaving.done);self.leaving=None
     def fail(self,ex):
         """Something on this stage cannot be drawn or moved. It closes instead of failing on every frame."""
         if self.failed:return
@@ -767,7 +783,10 @@ class Stage(QWidget,Plays):
         for friend,line in self.visitors:
             line.draw(p)
             friend.draw(p)
-        for a in (*self.loose,*([self.rope] if self.rope else []),*self.foes,*(t for t in self.things if not t.bite and not t.front),self.hero,*(t for t in self.things if t.bite or t.front),*self.shots):a.draw(p)
+        rig=self.hero.armour;held=1-clamp(rig.float.v) if rig and self.hovers else 1.
+        if rig and self.hovers and self.hero.mode=='rope' and not self.suit_scene and not self.hero.hidden:flames(p,self.hero)
+        if self.rope and held>.01:p.save();p.setOpacity(p.opacity()*held);self.rope.draw(p);p.restore()
+        for a in (*self.loose,*self.foes,*(t for t in self.things if not t.bite and not t.front),self.hero,*(t for t in self.things if t.bite or t.front),*self.shots):a.draw(p)
         p.setPen(Qt.NoPen)
         for x,y,_,_,s,c,t,life,_ in self.bits:k=s*(1-t/life)**.6;p.fillRect(QRectF(x-k/2,y-k/2,k,k),QColor(c))
         if self.sea_landing:

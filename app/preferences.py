@@ -223,7 +223,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         from armour import layers
         from suit_director import BEHAVIOURS, UNLOCKS, CAST_UNLOCKS, profile, remember
         import stories
-        from suit_show import SCENES
+        from suit_show import SCENES, GESTURES
         def current():return packs.cast.get(o['character'])
         def tricks(look):
             choices=look.tricks
@@ -348,8 +348,12 @@ class Preferences(CataloguePage,MorePages,QWidget):
             self.h.save()
             refresh_suit()
         modes.picked.connect(change_style)
+        actions=Segments(('Off','On events','Often'),o['displayActions'])
+        actions.setAccessibleName('Display actions')
+        actions.picked.connect(lambda level:self.set('displayActions',level))
+        actions_row=suit_card.add('Display actions',actions,'On events: a beam when a timer ends, the HUD on the hour, before a meeting or when Claude Code needs you, and a suit-up when you return. Often adds more in between. Clicks go through to your apps.',True)
         meters=suit_card.add('Suit memory',None,' ')
-        suit_names={**SCENES,'repulsor':'Repulsor test','character_bit':'Diagnostics',
+        suit_names={**SCENES,**GESTURES,'repulsor':'Repulsor test','character_bit':'Diagnostics',
                'patrol':'Walk and turn','meteor':'Meteor watch','wave':'Wave',
                'climb':'Climb','swing':'Swing'}
         select=Choice(list(suit_names.items()),'assembly',222)
@@ -363,6 +367,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
             suit_card.setVisible(show)
             if not show:return
             iron=look.id=='iron-man'
+            actions_row.setVisible(iron)
             names=suit_names if iron else {**stories.names(look),**{k:k.replace('_',' ').capitalize() for k in look.tricks}}
             if not iron and look.routine:
                 main=next((k for k in look.tricks if k not in SMALL),None)
