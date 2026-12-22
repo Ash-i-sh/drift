@@ -6,15 +6,15 @@
 
 <p align="center"><a href="https://drift.shutterisland.in/">Website</a> · <a href="https://drift.shutterisland.in/#characters">Watch the cast</a> · <a href="https://drift.shutterisland.in/#download">Download counts</a> · <a href="app/README.md">User guide</a></p>
 
-## Download Drift 1.6.1
+## Download Drift 1.6.2
 
 | Computer | Download | Also available |
 | --- | --- | --- |
-| Windows 10 or 11 · x64 | [Setup EXE · 39.8 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.1/Drift-Setup-x64.exe) | [Portable ZIP · 39.5 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.1/Drift-Windows-x64.zip) |
-| Mac · Apple silicon | [DMG · 84.4 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.1/Drift-Apple-Silicon.dmg) | [ZIP · 81.1 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.1/Drift-Apple-Silicon.zip) |
-| Mac · Intel | [DMG · 84.0 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.1/Drift-Intel.dmg) | [ZIP · 80.7 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.1/Drift-Intel.zip) |
+| Windows 10 or 11 · x64 | [Setup EXE · 39.8 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Setup-x64.exe) | [Portable ZIP · 39.5 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Windows-x64.zip) |
+| Mac · Apple silicon | [DMG · 84.4 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Apple-Silicon.dmg) | [ZIP · 81.1 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Apple-Silicon.zip) |
+| Mac · Intel | [DMG · 84.0 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Intel.dmg) | [ZIP · 80.7 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Intel.zip) |
 
-[Release notes](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.6.1) · [SHA-256 checksums](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.1/SHA256SUMS.txt) · [All versions](https://github.com/Vijay-Janarthanan/drift/releases) · [Optional Chrome and Edge extension](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.1/Drift-Browser.zip)
+[Release notes](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.6.2) · [SHA-256 checksums](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/SHA256SUMS.txt) · [All versions](https://github.com/Vijay-Janarthanan/drift/releases) · [Optional Chrome and Edge extension](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Browser.zip)
 
 **Windows Setup** — Quit Drift from the tray, run `Drift-Setup-x64.exe`, then open Drift from Start. Setup installs for your account in `%LOCALAPPDATA%\Programs\Drift` by default. You can choose another empty folder on the first install.
 
@@ -24,12 +24,12 @@
 
 **Mac** — Use About This Mac to check your chip. Open the matching DMG, drag Drift into Applications, eject the disk image and open Drift.
 
-The builds are unsigned. Your system may show a warning. Check the source and [verify your download](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.1/SHA256SUMS.txt) before opening it.
+The builds are unsigned. Your system may show a warning. Check the source and [verify your download](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/SHA256SUMS.txt) before opening it.
 
 Hover at the top of the screen to open Drift. Right-click the notch for **Settings** or use the tray or menu bar. Under **Displays**, choose one monitor or several. Companions need a visible notch on the top edge.
 
 <!-- download-counts -->
-**175 desktop downloads** across 11 stable releases as of 22 Dec 2026 UTC. Windows accounts for 67, Apple silicon 53 and Intel Macs 55.
+**192 desktop downloads** across 12 stable releases as of 22 Dec 2026 UTC. Windows accounts for 72, Apple silicon 59 and Intel Macs 61.
 <!-- /download-counts -->
 
 [See live counts by platform](https://drift.shutterisland.in/#download). GitHub counts each download of a desktop EXE, ZIP or DMG, including repeats. The totals exclude the browser extension, character packs and checksum files.
