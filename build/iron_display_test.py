@@ -45,12 +45,28 @@ check('he hangs still in the air',max(math.dist(a,b) for a,b in zip(places,place
 s.hero.hidden=True;blank=QImage(s.size(),QImage.Format_ARGB32_Premultiplied);blank.fill(0)
 with QPainter(blank) as p:s.paint(p)
 check('the line is invisible',max(bytes(blank.constBits()))==0);s.hero.hidden=False
-s.grab=h
-for _ in range(40):s.advance(1/60)
-check('he takes the line when he is dragged',h.armour.float.v<.01);s.grab=None
-check('an activity on the line makes him take it',s.perform('tools'))
-for _ in range(60):s.advance(1/60)
-check('he holds it during the activity',h.armour.float.v<.01)
+def line(s):
+    """Whether any of the line shows."""
+    return s.hero.armour.float.v<.99 and bool(s.rope) or bool(s.loose)
+s.grab=h;seen=0
+for _ in range(40):s.advance(1/60);seen+=line(s)
+s.grab=None;check('no line while he is dragged',not seen)
+check('an activity beside the notch starts',s.perform('tools'));seen=0
+for _ in range(400):s.advance(1/60);seen+=line(s)
+check('no line during the activity',not seen)
+# Dropped far away, thrown, or on foot: he comes back on his jets.
+def trip(begin,limit=20):
+    s=stage();h=s.hero;begin(s,h);seen=t=0;jump=0.;before=h.x,h.y;low=0.
+    for n in range(limit*60):
+        s.advance(1/60);seen+=line(s);jump=max(jump,math.dist(before,(h.x,h.y)));before=h.x,h.y;low=max(low,h.y)
+        if h.mode=='rope' and not s.suit_scene and not s.performing and n>30:break
+    s.advance(1/60);return h.mode=='rope' and math.dist((h.x,h.y),h.armour.catch_goal())<9,seen,jump,low
+def drop(vx=0,vy=0):
+    def begin(s,h):s.release();s.begin(s.life());h.x,h.y,h.vx,h.vy=200,260,vx,vy
+    return begin
+for name,begin in (('after a drop',drop()),('after a throw',drop(700,-500)),('after a walk',lambda s,h:s.perform('patrol'))):
+    back,seen,jump,low=trip(begin);check(name+' he reaches the ground',low>450,low);check(name+' he flies back to his place',back);check(name+' no line shows',not seen,seen);check(name+' he never jumps',jump<40,round(jump,1))
+check('the upside-down stunt still has its line',(lambda s:(s.perform('invert_suit'),[s.advance(1/60) for _ in range(120)],line(s))[-1])(stage()))
 # Every action, on several displays and in both directions.
 for key in (*DISPLAY,*GESTURES):
     for size,x,face,hz in (((960,540),480,1,30),((1280,720),300,-1,30),((316,560),158,1,30)):

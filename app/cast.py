@@ -396,7 +396,10 @@ class Stage(QWidget,Plays):
                 from cyborg_cues import JinbeCues
                 self.sprite_cues=JinbeCues(self)
         self.stories=stories.ALL if stories.available(look) else ()
-        if h.armour:self.hovers=True;h.armour.float.snap(1.);self.hang()
+        if h.armour:
+            # The boots hold him closer to the notch than the line would.
+            from suit_idle import HEIGHT
+            self.hovers=True;self.want=look.length*HEIGHT;self.len.to=self.want;h.armour.float.snap(1.);self.hang()
         if h.armour or self.stories:
             from suit_director import Director
             self.director = Director(self)
@@ -723,6 +726,13 @@ class Stage(QWidget,Plays):
         if h.mode in ('fly','drift'):yield from self.perch();return
         if h.mode=='air':yield lambda:h.mode=='floor'
         if h.armour and self.clock-h.armour.recovery<.66:yield .68
+        if self.hovers:
+            # Run part of the way, then take off. No line.
+            from suit_show import return_home
+            h.slow=0.;h.bounce=self.c.rebound;h.turn.snap(0);yield .1
+            goal=h.x+clamp(self.anchor()[0]-h.x,-420,420)
+            if abs(goal-h.x)>70:yield from self.run(lambda:goal,300)
+            h.vx=0.;yield from return_home(self);return
         h.slow=0.;h.bounce=self.c.rebound;h.turn.snap(0);yield .1;yield from self.run(lambda:self.anchor()[0],340);h.look.to=0;h.stand('crouch');h.squash.vel+=3;yield .2;h.stand('reach')
         if self.c.style=='ice':
             # The line freezes its way up from the hat.

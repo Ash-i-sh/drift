@@ -56,7 +56,8 @@ for hz in (30,60,120):
                         walk = b.armour.walk
                         angles.add(round(walk.yaw,1))
                         assert len(walk.soles)==2
-                        assert min(sole[2] for sole in walk.soles.values())==0
+                        # Only a run leaves the ground, between two contacts.
+                        assert min(sole[2] for sole in walk.soles.values())==0 or walk.gait.flight(walk.steps)>0
                         for foot,(sx,sy,lift) in walk.soles.items():
                             if lift>0:
                                 contacts.pop(foot,None)

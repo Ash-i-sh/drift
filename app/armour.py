@@ -150,11 +150,14 @@ class Armour:
         trick = getattr(stage,'playing',None)
         if getattr(stage,'hovers',False):
             from suit_idle import hands_free
-            self.float.to = float(stage.grab is not b and hands_free(trick))
-        self.float.step(dt,'soft')
+            self.float.to = float(hands_free(trick))
+        # Letting go of the line, or reaching for it, is an unhurried movement of the whole arm.
+        self.float.step(dt,'soft',.55,'None')
 
     def bob(self):
-        return 3.2*self.float.v*sin(self.body.s.clock*1.9)
+        # Two slow waves that never line up, so the drift does not read as a loop.
+        t = self.body.s.clock
+        return self.float.v*(2.3*sin(t*1.45)+.9*sin(t*2.31+.8))
 
     def pose(self):
         b = self.body
@@ -164,7 +167,10 @@ class Armour:
         self.stamp = stamp
         t = b.s.clock
         action, f = b.sprite_action or ('',0.)
-        breath = sin(2.7*t)
+        free = clamp(self.float.v)
+        # On the line he works with his whole body. In the air everything follows the slow drift, a beat late.
+        breath = lerp(sin(2.7*t),.8*sin(1.45*t-.5),free)
+        after = lerp(sin(2.7*t-.65),.8*sin(1.45*t-1.1),free)
         scene = self.scene
         sway = clamp(b.lag.v*b.face/4,-1.,1.)
         wave = interval(f,0,.23)*interval(f,1,.76) if action == 'wave' else 0.
@@ -197,14 +203,13 @@ class Armour:
         recoil = interval(f,1.69,1.84)*interval(f,2.21,1.84) if tracking else 0.
         self.visor = tracking*(.78-.45*catch)
         self.charge = interval(f,1.04,1.55)*interval(f,2.14,1.79) if tracking else 0.
-        free = clamp(self.float.v)
         self.seal = max(air,free) < .16
         # The helmet leads the wave, then settles while the forearm is still moving.
         hello = interval(f,0,.12)*interval(f,.85,.60) if wave else 0.
         bank = self.side*cruise
-        self.lean = 2*breath - sway*4 - 5*wave + 6*scan + 20*bank - self.side*8*aim
+        self.lean = 2*breath - sway*(4+5*free) - 5*wave + 6*scan + 20*bank - self.side*8*aim
         self.lean += -5*brace-9*recoil+7*catch
-        self.head = (self.lean*.38 + 2.5*sin(t*2.7-.65) + 3*b.look.v + 9*hello
+        self.head = (self.lean*.38 + 2.5*after + 3*b.look.v + 9*hello
                      + 12*scan + 4*sin(f*6*pi)*self.holo - b.tilt.v*b.face*.24)
         self.head += -14*brace + (11+4*sin(f*7))*catch
         pulling = b.s.grab is b and b.mode=='rope'
@@ -214,7 +219,7 @@ class Armour:
             self.head=clamp(b.vx*.03,-13,13)*b.face+5*sin(t*12)
         if scene:
             self.lean = scene.lean + 1.35*breath
-            self.head = scene.nod + self.lean*.27 + 1.8*sin(2.7*t-.6)
+            self.head = scene.nod + self.lean*.27 + 1.8*after
             self.visor = scene.yaw
             self.charge = scene.light
             self.seal = scene.hold*(1-free)>.62
@@ -228,7 +233,7 @@ class Armour:
         for side, name in ((LEFT,'left'),(RIGHT,'right')):
             root = pin((84+39*side,98),self.lean)
             upper = side*(14+breath*3) + 12*sway
-            lower = side*(21+3*sin(t*2.7-.46)) + 19*sway
+            lower = side*(21+3*after) + 19*sway
             hand = lower+4*side
             if side == LEFT:
                 # Solve to the wrist, leaving 13 px from the cuff to the fist.
@@ -243,7 +248,7 @@ class Armour:
                     lower -= 360
                 # Without the line this arm rests beside the body like the other one.
                 upper = lerp(upper,-16-3*breath-12*sway,free)
-                lower = lerp(lower,-25-3*sin(t*2.7-.46)-19*sway,free)
+                lower = lerp(lower,-25-4*after-19*sway,free)
                 hand = lerp(hand,-29,free)
                 if action == 'catch':
                     grip = smooth(f)
@@ -296,11 +301,15 @@ class Armour:
 
             # Knees lead the boots, with the raised knee changing on the return.
             hip = (84+side*17,155)
-            step = sin(3.6*t+side*pi/2)
+            # In the air the legs hang close together and trail the drift, one knee a little higher.
+            hang = 1.45*t-1.2+side*.4
+            step = lerp(sin(3.6*t+side*pi/2),.4*sin(hang)+(.55 if side==RIGHT else -.5),free)
+            kick = lerp(sin(3.6*t+side*pi/2-.7),.5*sin(hang-.6)+(.9 if side==RIGHT else -.1),free)
+            flex = lerp(sin(3.6*t+side*pi/2-1.1),.6*sin(hang-1.),free)
             knee_up = max(0,side*bank)
             thigh = side*(6+4*step+32*tuck+22*knee_up+12*abs(climb)) + 13*sway-14*bank
-            shin = side*(2-7*sin(3.6*t+side*pi/2-.7)-12*tuck)-26*bank+22*sway-6*climb
-            toe = .55*shin + 3*side + 5*sin(3.6*t+side*pi/2-1.1)
+            shin = side*(2-7*kick-12*tuck)-26*bank+22*sway-6*climb
+            toe = .55*shin + 3*side + 5*flex
             if scene:
                 if scene.ground:
                     thigh,shin,toe = 9*side,-6*side,0.

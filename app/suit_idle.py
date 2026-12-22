@@ -1,32 +1,26 @@
 """What Iron Man does between adventures: hover beside the notch and, now and then, read out something useful.
 
 He still hangs from Drift's rope as far as the physics goes, so he sways with the notch and can be dragged.
-The line only becomes visible, and he only takes hold of it, when an activity needs it."""
-from math import sin
+The line stays invisible, except for a stunt that hangs from it."""
+from math import pi, sin
 import time
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QLinearGradient, QPainterPath, QPen
 from armour import interval, plume
-from motion import lerp
+from motion import lerp, settle
 
 GESTURES = dict(time_check='Time check', load_check='Processor check', song_check='Song check')
-DURATIONS = dict.fromkeys(GESTURES,3.8)
+DURATIONS = dict.fromkeys((*GESTURES,'homeward'),3.8)
 GROUND = HOVER = frozenset()
-# These need only the right arm, so he stays in the air for them.
-HANDS_FREE = {*GESTURES, 'wave', 'character_bit', 'meteor'}
+ON_THE_LINE = {'invert_suit', 'climb', 'swing'}
 THRUST = .34
+HEIGHT = .7  # how much of the line's length is left between him and the notch
 ICE = '#88efff'
 
 
 def hands_free(trick):
-    """Whether he can go on hovering during a trick, or has to take hold of the line."""
-    if not trick or trick in HANDS_FREE:
-        return True
-    from suit_show import SCENES, module_for
-    if trick not in SCENES or trick in ('portal','transfer'):
-        return False
-    module = module_for(trick)
-    return trick in module.GROUND or trick in getattr(module,'HOVER',())
+    """Whether his boots carry him during a trick. Only a stunt that hangs from the line shows it."""
+    return trick not in ON_THE_LINE
 
 
 def flames(p, body):
@@ -81,12 +75,28 @@ def words(key, hub):
     return time.strftime('%a %d %b'),clocktext(hub.o)
 
 
+def swing(t, delay):
+    """One joint of the arm on its way up and back. It arrives with a small overshoot and leaves gently."""
+    return settle((t-.12-delay)/.85)*interval(t,3.72,3.06+delay)
+
+
 def animate(s, t):
-    s.thrust = THRUST
-    k = window(t,.05,.55,3.2,3.7)
-    s.right = blend(s.right,(48,104+3*sin(t*2.4),92),k)
-    s.yaw = .34*k
-    s.nod = 7*k
+    # The head turns first. Shoulder, forearm and hand follow one after the other.
+    look = window(t,0,.42,3.12,3.66)
+    upper,lower,hand = (swing(t,delay) for delay in (0,.09,.17))
+    drift = sin(t*1.7)
+    s.thrust = THRUST*(1+.22*window(t,.1,.4,.5,.95))
+    s.right = (lerp(s.right[0],48+1.5*drift,upper),lerp(s.right[1],104+2.5*sin(t*1.7-.4),lower),
+               lerp(s.right[2],92+3*sin(t*1.7-.8),hand))
+    # The other arm and the body give way to the weight.
+    s.left = tuple(a-d*upper for a,d in zip(s.left,(5,9,7)))
+    s.lean = -2.4*upper
+    # He reads the panel, then looks at you.
+    you = window(t,1.75,2.15,2.75,3.1)
+    s.yaw = .36*look*(1-.75*you)
+    s.nod = (8-5*you)*look
+    if s.key=='song_check':
+        s.nod += 4*sin(t*2*pi*1.9)*window(t,.9,1.2,2.8,3.1)
 
 
 def paint(p, s, t):

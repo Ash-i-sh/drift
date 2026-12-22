@@ -210,6 +210,44 @@ def home(stage,scene):
     stage.idle()
 
 
+def return_home(stage):
+    """After a fall, a throw or a walk: bend the knees, light the boots and fly back beside the notch."""
+    import suit_idle
+    b = stage.hero
+    b.running = False
+    scene = Scene(stage,'homeward',suit_idle)
+    grounded = b.mode=='floor'
+    face_on = b.armour.walk.yaw
+    if grounded and abs(face_on)>.02:
+        # Let the walk turn him towards the front before he leaves the ground.
+        yield lambda:abs(b.armour.walk.yaw)<.03
+    take_off(stage)
+    scene.base = b.x,b.y
+    attach(stage,scene)
+    try:
+        start = stage.clock
+        length = .34 if grounded else .12
+        while (k:=(stage.clock-start)/length)<1:
+            scene.t = -1.
+            scene.reset()
+            scene.ground = grounded
+            scene.duck = .42*sin(pi*k)*grounded
+            scene.thrust = .75*interval(k,.45,1)
+            scene.right = 15+13*sin(pi*k),22+9*sin(pi*k),26
+            scene.left = tuple(-a for a in scene.right)
+            scene.set_pose()
+            yield 0
+        if grounded:
+            stage.dust(b.x,stage.floor,5)
+        yield from home(stage,scene)
+    finally:
+        attach(stage,None)
+        b.turn.snap(0)
+        b.tilt.snap(0)
+        stage.idle()
+    yield .35
+
+
 def play(stage,key):
     b = stage.hero
     if not b.armour:
