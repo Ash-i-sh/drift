@@ -439,7 +439,8 @@ class Hub(QObject):
                 return
             changed=(self.vol,self.muted)!=v
             self.vol,self.muted=v
-            if k!='volume' or (changed and getattr(self,'volready',False)):self.meter(self.windows.get(k.split(':')[1],i) if ':' in k else i,'Sound')
+            # macOS shows its own indicator when the volume keys are used.
+            if k!='volume' or (WIN and changed and getattr(self,'volready',False)):self.meter(self.windows.get(k.split(':')[1],i) if ':' in k else i,'Sound')
             self.volready=True
             if k=='volume':return
         elif k.startswith('bright:'):
@@ -466,6 +467,8 @@ class Hub(QObject):
         if self.next.get(k,0)>now:return False
         self.next[k]=now+n
         return True
+    def volume_shown(self):
+        return 'Volume' in (self.o['left'],self.o['center'],self.o['right']) or any(i.isVisible() and i.panel in ('Home','Media','Lyrics','Tools') for i in self.windows.values())
     def read_panel(self):
         panels=[i.panel for i in self.windows.values() if i.isVisible()]
         if self.o['system'] and 'System' in panels and self.ready('stats',2):self.job('stats',stats)
@@ -545,7 +548,8 @@ class Hub(QObject):
         if o['alerts'] and self.ready('alerts',2):self.job('alerts',native.notifications)
         if o['media'] and self.ready('media',1.5 if self.track else 4):self.job('media',native.media)
         if WIN and o['sensors'] and self.ready('sensors',2):self.job('sensors',native.sensors)
-        if WIN and self.ready('volume',1.6):self.job('volume',lambda:native.volume(0))
+        # On a Mac each reading starts a process, so it is read only while the notch shows it.
+        if (WIN or self.volume_shown()) and self.ready('volume',1.6 if WIN else 3):self.job('volume',lambda:native.volume(0))
         self.read_panel()
         self.live.sync()
         acting=self.acting(now)

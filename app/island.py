@@ -32,6 +32,7 @@ class Overlay(QWidget):
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.NoFocus)
+        native.overlay(self)
 class Island(Overlay):
     def __init__(self,hub,screen):
         super().__init__()
@@ -93,10 +94,13 @@ class Island(Overlay):
     def ht(self):return self.sh_.v
     def placement(self):
         return self.o['positions'].get(self.name,['Top',.5,0])
+    def area(self):
+        """Only a notch at the top reaches over the menu bar of a Mac. At the sides it would cover the clock."""
+        return native.area(self.scr) if self.placement()[0]=='Top' else self.scr.availableGeometry()
     def docked(self):return self.placement()[0]=='Top' and self.o['style']=='Docked'
     def span(self,w,h):
         """Screen rectangle for an island of this logical size, including its 12 by 10 shadow margin."""
-        g=self.scr.availableGeometry()
+        g=self.area()
         edge,a,b=self.placement();z=self.zoom
         w,h=(w+24)*z,(h+24)*z
         x=g.x()+g.width()*a-w/2
@@ -110,7 +114,7 @@ class Island(Overlay):
         return QRectF(x,max(g.y()-10*z,min(y,g.bottom()+1-h)),w,h)
     def locate(self):
         if self.dragging:return
-        g=self.scr.availableGeometry()
+        g=self.area()
         self.zoom=z=min(self.o['scale']/100,g.width()/560,g.height()/480)
         area=self.span(self.w,self.ht)
         if WIN:box=self.span(min(BOX[0],g.width()/z)-24,min(BOX[1],g.height()/z)-24).toAlignedRect()
@@ -238,7 +242,7 @@ class Island(Overlay):
             else:self.sigAt-=1;self.stage()
     def signal_geometry(self):
         """Screen, primary notch and scale in one coordinate system."""
-        return self.scr.availableGeometry(),self.island(),self.zoom
+        return native.area(self.scr),self.island(),self.zoom
     def beside(self):
         """Reserve room for the expanded alert, its gap and the screen margin."""
         if not self.docked() or self.o['signalPlace']!='Beside':return False
@@ -424,7 +428,7 @@ class Island(Overlay):
             elif stage.performing or t%17<2.2:
                 prompt='peek'
             if prompt and not hover:
-                # Stage positions are logical pixels relative to availableGeometry.
+                # Stage positions are logical pixels relative to native.area.
                 gaze=clamp((stage.x()+body.x-centre.x())/(98*self.zoom),-1.,1.)
                 pitch=clamp((stage.y()+body.y-centre.y())/(160*self.zoom),0.,1.)
         elif self.suit_held:
@@ -584,8 +588,22 @@ class Island(Overlay):
                 QToolTip.showText(e.globalPos(),tip,self)
             return True
         return super().event(e)
+    roll=(0,0);rolled=0;turned=False
+    def swipe(self,e):
+        """Steps of a trackpad or Magic Mouse, which send dozens of small moves where a wheel sends one click."""
+        if e.phase()==Qt.ScrollMomentum:return QPoint()
+        now=time.time()
+        if e.phase()==Qt.ScrollBegin or now-self.rolled>.3:self.roll=(0,0);self.turned=False
+        self.rolled=now;d=e.pixelDelta();x,y=self.roll=self.roll[0]+d.x(),self.roll[1]+d.y()
+        if abs(x)>abs(y):
+            # One song per swipe, however long it is.
+            if self.turned or abs(x)<60:return QPoint()
+            self.turned=True;return QPoint(x,0)
+        if abs(y)<24:return QPoint()
+        self.roll=(0,0);return QPoint(0,y)
     def wheelEvent(self,e):
         d=e.angleDelta()
+        if self.panel!='Prompter' and (not e.pixelDelta().isNull() or e.phase()!=Qt.NoScrollPhase):d=self.swipe(e)
         if d.x() and abs(d.x())>abs(d.y()):self.h.studio.media('next' if d.x()>0 else 'previous');return
         if not d.y():return
         self.hoverAt=0

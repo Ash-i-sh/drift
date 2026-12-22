@@ -12,7 +12,7 @@ class Snip(QWidget):
     def __init__(self,owner,screen):
         super().__init__(None,Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.Tool)
         self.owner=owner;self.shot=screen.grabWindow(0);self.start=self.end=None
-        self.setGeometry(screen.geometry());self.setCursor(Qt.CrossCursor);self.setAttribute(Qt.WA_DeleteOnClose);self.setWindowTitle('Drift copy text')
+        native.overlay(self);self.setGeometry(screen.geometry());self.setCursor(Qt.CrossCursor);self.setAttribute(Qt.WA_DeleteOnClose);self.setWindowTitle('Drift copy text')
     def area(self):return QRectF(self.start,self.end).normalized() if self.start and self.end else QRectF()
     def paintEvent(self,e):
         from art import font
