@@ -11,7 +11,7 @@ Run every command in this folder. `python` here means `toolchain/py/python.exe`,
 
 ## A new version
 
-1. Set the version in `app/channel.json`. Run `python build/catalogue_previews.py` and `python build/character_library.py` from the project root. Run the catalogue, character library, companion, cast and desktop test suites.
+1. Set the version in `app/channel.json`. Run `python build/catalogue_previews.py` and `python build/character_library.py` from the project root. Run the catalogue, character library, companion, cast and desktop test suites. Push the candidate to the `mac-check` branch, which runs `build/mac_test.py` on real Macs and keeps pictures of the notch over another app.
 2. Publish the checked data and source together. Confirm the public `characters/catalogue.json` matches your checkout. Keep the older `characters/library.json` and its archives for 1.3.0.
 3. Run `python build/bundle.py` with the release toolchain. Check each ZIP, generate `SHA256SUMS.txt` and attach the ZIPs and checksums to a draft GitHub release that targets the tested commit.
 4. Run the **Windows Setup** and **macOS disk images** workflows for the draft tag. Check all three runners. Download the tested Windows workflow artifact, attach `Drift-Setup-x64.exe` to the release, verify the DMGs and regenerate the checksums for all seven downloads before publishing.
