@@ -10,7 +10,7 @@ from kinds import *
 from plays import Plays,TRICKS,SMALL
 from cast_routines import PROPS,JOB_STYLES
 from suit_idle import GESTURES,flames,readable
-import random,re,time,acts,real,armour,stories,report,native
+import random,re,time,acts,real,armour,stories,report,native,screen_play
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
@@ -373,7 +373,8 @@ class Stage(QWidget,Plays):
         self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating);self.setWindowTitle('Drift character');self.setMouseTracking(True)
         self.h=hub;self.i=island;self.c=look;self.setScreen(island.scr);native.overlay(self);g=self.area=native.area(island.scr);self.setGeometry(g);self.left,self.right,self.floor=0,g.width(),g.height()-2
         self.pivot=None;self.visitors=[];self.speech=None;self.performing=False;self.pending_trick=None
-        self.clip_effect = self.suit_scene = self.director = None
+        self.clip_effect = self.suit_scene = self.director = self.spectacle = None
+        self.stroke=screen_play.Stroke()
         self.guest=guest;self.marks=[];self.strings=[];self.mouse=(0.,0.);self.mousestill=0.;self.checked=0.
         self.things=[];self.shots=[];self.loose=[];self.bits=[];self.foes=[];self.dirty=QRegion();self.grab=None;self.at=self.throw=self.grab_offset=(0.,0.);self.pressed=(0,0,0);self.moved=0;self.still=0.
         self.top=not look.upright;self.hero=h=Body(self,look,look.limbs,look.unit,look.body,look.head,look.torso);self.want=look.length;self.len=Spring(12,.2);self.gx,self.gy=self.anchor();self.gx+=3;self.gvx=self.gvy=0.;self.rope=None
@@ -407,6 +408,7 @@ class Stage(QWidget,Plays):
         """Under the notch, towards its right end. It follows while the notch opens."""
         g=self.geometry();me=self.i.island();return float(me.center().x()-g.x()+min(me.width()*.27,120)*(-1 if self.guest else 1)),float(me.bottom()-g.y()-3)
     def rope_anchor(self):return self.pivot or self.anchor()
+    def pointer(self):q=self.mapFromGlobal(QCursor.pos());return float(q.x()),float(q.y())
     @property
     def rest(self):return ('hang' if self.hero.limbs.get('tail') or self.c.body!='climber' else 'cling') if self.top else 'drift' if self.c.body=='climber' else 'stand'
     def grip(self):
@@ -562,6 +564,7 @@ class Stage(QWidget,Plays):
                 if self.c.partner and self.h.o.get('castVisits'):big.append('cast_visit')
                 big+=['theme']*(len(big) if self.toy and not self.hovers else 0)
                 trick=self.director.choose(big) if self.director else random.choice([t for t in big if t!=self.lasttrick or t=='theme'] or big)
+                if not self.guest and self.h.o.get('screenPlay')=='Sometimes' and random.random()<.2:trick=random.choice([k for k in screen_play.SHOWS if k!=self.lasttrick])
                 self.lasttrick=trick
                 self.performing=True
                 yield from self.play_trick(trick)
@@ -577,6 +580,9 @@ class Stage(QWidget,Plays):
             if trick in self.c.clips:
                 from sprite_stage import perform
                 yield from perform(self,self.c.clips[trick])
+            elif trick in screen_play.PLAY:
+                yield from screen_play.perform(self,trick)
+                return
             elif trick in self.stories:
                 completed=yield from stories.play(self,trick)
                 if completed is False:return
@@ -590,7 +596,7 @@ class Stage(QWidget,Plays):
     def perform(self,trick):
         """Play one trick now."""
         if self.hero.mode!='rope' or self.grab or self.performing or self.foes or self.things:return False
-        if trick not in (*self.c.tricks,*self.stories,'wave','swing','theme','cast_visit','cast_ensemble') and not (self.hovers and trick in GESTURES):return False
+        if trick not in (*self.c.tricks,*self.stories,'wave','swing','theme','cast_visit','cast_ensemble',*screen_play.PLAY) and not (self.hovers and trick in GESTURES):return False
         def story():
             yield from self.play_trick(trick)
             self.next=self.clock+20
@@ -768,6 +774,7 @@ class Stage(QWidget,Plays):
         for b in self.bits:region+=QRect(int(b[0])-8,int(b[1])-8,16,16)
         for m in self.marks:region+=QRect(int(m[0]-m[2]-6),int(m[1]-m[2]-6),int(2*m[2]+12),int(2*m[2]+12))
         if self.over:region+=self.rect()
+        if self.spectacle:region+=self.spectacle.region()
         if self.speech and self.h.o['sceneDialogue']:
             region+=self.speech.dirty()
         area=region.united(self.dirty);self.dirty=region
@@ -788,6 +795,7 @@ class Stage(QWidget,Plays):
     def paint(self,p):
         p.setRenderHint(QPainter.Antialiasing)
         self.backdrop(p)
+        if self.spectacle:p.save();self.spectacle.paint(p);p.restore()
         if self.clip_effect:self.clip_effect.draw(p,True)
         if self.suit_scene and not self.hero.hidden:self.suit_scene.effects(p,False)
         for friend,line in self.visitors:
@@ -809,7 +817,7 @@ class Stage(QWidget,Plays):
             self.speech.paint(p)
     def mousePressEvent(self,e):
         if e.button()==Qt.RightButton:
-            self.h.settings('Companion')
+            screen_play.menu(self).popup(e.globalPosition().toPoint())
             return
         if e.button()!=Qt.LeftButton or self.grab:
             return
@@ -847,6 +855,12 @@ class Stage(QWidget,Plays):
         if self.grab and self.timer.isActive():
             self.timer.setInterval(self.pace)
 
+    def mouseDoubleClickEvent(self,e):
+        q=e.position();h=self.hero
+        if e.button()!=Qt.LeftButton or h.mode!='rope' or math.hypot(h.x-q.x(),h.y-q.y())>=24*h.u:return self.mousePressEvent(e)
+        # The first click made him wave. The second one asks for the ball.
+        self.clear();self.begin(self.life());self.perform('fetch')
+
     def drag_to(self,q,now):
         a=self.grab
         pos=(q.x(),q.y())
@@ -871,6 +885,8 @@ class Stage(QWidget,Plays):
     def mouseMoveEvent(self,e):
         if not self.grab:
             self.setCursor(Qt.OpenHandCursor)
+            q=e.position();h=self.hero
+            if self.stroke.move(q.x(),math.hypot(h.x-q.x(),h.y-q.y())<24*h.u,self.clock) and h.mode=='rope' and not self.performing:screen_play.hearts(self)
             return
         self.drag_to(e.position(),time.perf_counter())
         self.setCursor(Qt.ClosedHandCursor)

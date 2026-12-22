@@ -56,6 +56,7 @@ There is no linter, pytest configuration or CI test run. The workflows only publ
 - `suit_display.py` holds his scenes for the whole display. They are drawn in a separate click-through window (`Theatre`), and each scene must report every pixel it paints in its `*_region` function; `iron_display_test.py` compares the result with a full repaint. `suit_director.py` maps real events to them in `REASONS`.
 - One Piece characters and imported Shimeji packs (`body == 'sprite'`) play timed clips validated by `sprite_clips.py`. `sprite_stage.py` picks the scene class from the clip's `effect`: `sword_stage`, `chef_stage`, `navigator_stage`, `sniper_stage`, `doctor_stage`, `fleur_stage`, `cyborg_stage`, `brook_stage` or `jinbe_stage`, with props in the matching `*_fx`/`*_guests` modules.
 - `cast_scenes.py` runs multi-character visits.
+- `screen_play.py` holds what every companion can play: the ball, stroking, the right-click menu and the effects for the whole display (`KINDS`). An effect must report what it paints in `rects()`; `play_test.py` checks it.
 
 Effects sample the stage or clip clock. Do not add separate timers or per-frame randomness: interrupted and replayed scenes, and the virtual clock in `build/film.py`, depend on it. Every trick must finish with the character back at the notch, which `cast_test.py` checks.
 

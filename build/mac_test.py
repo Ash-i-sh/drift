@@ -58,6 +58,15 @@ if 'iron-man' in h.packs.cast:
     check('a display action lets clicks through',hit is not None and hit not in {frame(w).windowNumber() for w in (i,s,*([s.theatre] if s.theatre else []))},(started,hit))
     check('it leaves the keyboard to the app in use',not AppKit.NSApp.isActive())
     wait(4200);check('its window closes afterwards',not s.theatre and not s.leaving and s.hero.mode=='rope' and not s.performing)
+# The effects anyone can play fill the display too. The right-click menu must not take over the keyboard.
+h.change('character','moko');wait(900);s=h.cast.stage;s.next=1e9;subprocess.run(['open','-a','Finder']);wait(700)
+started=s.perform('bubbles');wait(4500);r=next((r for r in s.spectacle.rects() if s.rect().contains(r.center().toPoint()) and r.center().y()>300),None) if s.spectacle else None
+hit=under(edge.x()+r.center().x(),edge.y()+r.center().y()) if r else None
+check('a screen effect lets clicks through',bool(s.theatre) and hit is not None and hit not in {frame(w).windowNumber() for w in (i,s,s.theatre)},(started,hit))
+check('it leaves the keyboard to the app in use',not AppKit.NSApp.isActive());s.clear();s.begin(s.life());s.performing=False;wait(500)
+check('it closes when it is interrupted',s.spectacle is None and not s.theatre and not s.leaving)
+import screen_play
+m=screen_play.menu(s);m.popup(s.mapToGlobal(QPoint(int(s.hero.x),int(s.hero.y))));wait(500);check('the play menu opens',m.isVisible() and len(m.actions())==7,len(m.actions()));m.close();wait(200)
 h.o['positions'][i.name]=['Right',1,0];i.refresh();wait(300);check('a notch at the side stays below the menu bar',i.island().top()>=i.scr.availableGeometry().top(),i.island())
 h.o['positions'].clear();i.refresh();wait(300);i.showpanel('Home');wait(400)
 c=QPointF(i.mapFromGlobal(i.island().center()+QPoint(0,20)))

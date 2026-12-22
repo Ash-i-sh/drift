@@ -2,6 +2,7 @@
 from island import *
 from controls import *
 import relay,updater,random
+from screen_play import PLAY,LEVELS
 from more_settings import MorePages
 from catalogue import CataloguePage
 from PySide6.QtWidgets import QFileDialog,QScrollArea,QStackedWidget
@@ -319,6 +320,11 @@ class Preferences(CataloguePage,MorePages,QWidget):
         ensemble=self.button('Group scene','Gather the cast',lambda:perform(ensemble,'cast_ensemble'),' ')
         surprise=self.button('More adventures','Surprise me',lambda:perform(surprise,'surprise'),' ')
         self.switch('Collection visits','castVisits','Sometimes a partner drops by between adventures.')
+        self.card('Play together')
+        play=Choice(list(PLAY.items()),'fetch',222);play.setAccessibleName('Something to play')
+        self.group.add('Something to play',play,'Double-click the companion for the ball, stroke it with the pointer, or right-click it for this list.')
+        play_now=self.button('Play it now','Start',lambda:perform(play_now,play.choices[play.currentIndex()][0]),' ',prime=True)
+        self.segments('Screen effects','screenPlay',list(LEVELS),'Sometimes also plays them between adventures. Clicks go through to your apps.',True)
         clip_card=self.card()
         clip_picker=Choice([('none','Choose an action')],'none',312)
         clip_picker.view().setMinimumWidth(390)
