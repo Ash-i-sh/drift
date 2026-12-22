@@ -323,6 +323,8 @@ if WIN:
                 if u.IsIconic(h):u.ShowWindow(h,9)
                 u.SetForegroundWindow(h);return True
         return False
+    def overlay(window):pass
+    def area(screen):return screen.availableGeometry()
     def dark_title(window):
         h=w.HWND(int(window.winId()));c.windll.dwmapi.DwmSetWindowAttribute(h,20,c.byref(c.c_int(1)),4)
         c.windll.dwmapi.DwmSetWindowAttribute(h,35,c.byref(c.c_int(0x0f0d0d)),4)
@@ -384,7 +386,8 @@ else:
         code='set v to output volume of (get volume settings)'+'\n'
         if delta=='mute':code+='set volume output muted (not (output muted of (get volume settings)))\n'
         elif delta:code+=f'set volume output volume (v + ({int(delta)})) without output muted\n'
-        return int(osa(code+'return output volume of (get volume settings)')),osa('output muted of (get volume settings)')=='true'
+        level,muted=osa(code+'set s to get volume settings\nreturn (output volume of s as string) & linefeed & (output muted of s as string)').splitlines()
+        return int(level),muted=='true'
     def brightness(delta,index):
         ds=c.CDLL('/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices')
         screen=AppKit.NSScreen.screens()[index]
@@ -443,6 +446,25 @@ end tell''').splitlines()
         return result
     def sensors():return '',''
     Hotkey=None
+    def overlay(window):
+        """Keep a window of the notch in sight in every app and on every Space. Call it before setGeometry.
+
+        macOS hides tool windows while another app is active, which for Drift is nearly always. Creating the window
+        here also matters: Qt makes a new one 20 points smaller than asked when it would fill the screen."""
+        from PySide6.QtCore import Qt
+        from PySide6.QtGui import QGuiApplication
+        window.setAttribute(Qt.WA_MacAlwaysShowToolWindow)
+        if QGuiApplication.platformName()!='cocoa':return
+        import objc
+        frame=objc.objc_object(c_void_p=int(window.winId())).window()
+        if not frame:return
+        # Above the menu bar, below the menus that open from it.
+        frame.setLevel_(AppKit.NSStatusWindowLevel)
+        frame.setCollectionBehavior_(AppKit.NSWindowCollectionBehaviorCanJoinAllSpaces|AppKit.NSWindowCollectionBehaviorStationary|
+            AppKit.NSWindowCollectionBehaviorIgnoresCycle|AppKit.NSWindowCollectionBehaviorFullScreenAuxiliary)
+    def area(screen):
+        """The part of a display a notch at the top may use: up to the real edge, over the menu bar, but not over the Dock."""
+        g=screen.availableGeometry();g.setTop(screen.geometry().top());return g
     def dark_title(window):pass
     def autostart(on=None):return None
     def focus(pid,source=''):

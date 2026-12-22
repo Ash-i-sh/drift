@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import math
 import time
+import native
 
 from PySide6.QtCore import QElapsedTimer, QRect, QTimer, Qt
 from PySide6.QtGui import QCursor, QPainter, QRegion
@@ -119,7 +120,9 @@ class SceneWindow(QWidget):
         self.setWindowTitle('Drift · '+script.title)
         self.h, self.i, self.script = hub,island,script
         self.setScreen(island.scr)
-        self.setGeometry(island.scr.availableGeometry())
+        native.overlay(self)
+        self.area = native.area(island.scr)
+        self.setGeometry(self.area)
         self.left,self.right,self.floor = 0,self.width(),self.height()
         self.dt = 1/60
         self.clock = 0.
@@ -499,7 +502,7 @@ class SceneDirector:
         window = self.window
         if window and (window.done or not h.o['motion'] or h.calm() or
                        not self.eligible(window.i) or window.i not in h.windows.values() or
-                       window.geometry()!=window.i.scr.availableGeometry()):
+                       window.area!=native.area(window.i.scr)):
             self.stop()
         self.update_host()
         if interval and not self.window and now>=self.next_at:

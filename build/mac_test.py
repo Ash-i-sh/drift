@@ -1,0 +1,61 @@
+"""The notch on a real Mac: it stays in sight in other apps, the companion is not rebuilt, and a swipe is one gesture.
+
+    python build/mac_test.py [app folder]        Needs a Mac with a screen. Finder comes forward for a moment."""
+import sys,os,re,json,tempfile,subprocess
+sys.path.insert(0,sys.argv[1] if sys.argv[1:] else 'app')
+if sys.platform!='darwin':raise SystemExit('This test needs a Mac')
+import native,cast
+from drift import *
+import AppKit,Quartz,objc
+from ctypes import c_void_p
+from PySide6.QtCore import QEventLoop,QPoint,QPointF
+from PySide6.QtGui import QWheelEvent
+turned=[];songs=[]
+native.volume=lambda d:(turned.append(d) if d else None,(42,False))[1]
+native.media=lambda k=None,v=0:{}
+native.keypress=lambda:[]
+bad=[]
+def check(text,ok,more=''):print('ok  ' if ok else 'FAIL',text,'' if ok else more,flush=True);bad.append(text) if not ok else None
+def wait(ms):q=QEventLoop();QTimer.singleShot(ms,q.quit);q.exec()
+def frame(w):return objc.objc_object(c_void_p=int(w.winId())).window()
+built=[];make=cast.Stage.__init__
+def count(self,*a,**k):make(self,*a,**k);built.append(self)
+cast.Stage.__init__=count
+app=QApplication([]);app.setApplicationName('Drift');app.setQuitOnLastWindowClosed(False)
+AppKit.NSApplication.sharedApplication().setActivationPolicy_(AppKit.NSApplicationActivationPolicyAccessory)
+d=tempfile.TemporaryDirectory();spot=Path(d.name)/'preferences.json'
+spot.write_text(json.dumps(dict(look=2,claude=False,updates='Off',themeSync=False,askedStart=True,season='Off',character='moko',fullscreen=False)))
+h=Hub(app,spot);h.studio.media=lambda k,*a:songs.append(k);wait(1500)
+front=subprocess.run(['lsappinfo','info','-only','bundleid',subprocess.run(['lsappinfo','front'],capture_output=True,text=True).stdout.strip()],capture_output=True,text=True).stdout
+for _ in range(4):
+    subprocess.run(['open','-a','Finder']);wait(700)
+    if not AppKit.NSApp.isActive():break
+check('another app can come to the front',not AppKit.NSApp.isActive())
+shown={w['kCGWindowNumber'] for w in Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly,0)}
+for w in (*h.windows.values(),h.cast.stage):
+    n=frame(w);name=type(w).__name__
+    check(name+' stays in sight while another app is active',n.windowNumber() in shown and not n.hidesOnDeactivate())
+    check(name+' follows to every Space and over fullscreen apps',n.collectionBehavior()&257==257,n.collectionBehavior())
+wait(4000)
+check('the companion is built once',len(built)==1,f'{len(built)} times in a few seconds')
+check('its window fills the display',h.cast.stage.geometry()==native.area(h.cast.stage.i.scr),h.cast.stage.geometry())
+i=h.windows[screen_id(app.primaryScreen())];edge=i.scr.geometry()
+check('the notch touches the real top edge of the screen',i.island().top()==edge.top(),i.island())
+check('it lies above the menu bar',frame(i).level()>Quartz.CGWindowLevelForKey(Quartz.kCGMainMenuWindowLevelKey),frame(i).level())
+def under(x,y):return AppKit.NSWindow.windowNumberAtPoint_belowWindowWithWindowNumber_((x,AppKit.NSScreen.screens()[0].frame().size.height-y),0)
+ours={frame(w).windowNumber() for w in (*h.windows.values(),h.cast.stage)}
+c=i.island().center();check('a click on the notch reaches it',under(c.x(),c.y())==frame(i).windowNumber())
+check('clicks on the menu bar and the desktop pass through',not ours&{under(edge.x()+x,edge.y()+y) for x,y in ((20,10),(200,10),(edge.width()-60,10),(300,600),(edge.width()-300,800))})
+h.o['positions'][i.name]=['Right',1,0];i.refresh();wait(300);check('a notch at the side stays below the menu bar',i.island().top()>=i.scr.availableGeometry().top(),i.island())
+h.o['positions'].clear();i.refresh();wait(300);i.showpanel('Home');wait(400)
+c=QPointF(i.mapFromGlobal(i.island().center()+QPoint(0,20)))
+def swipe(dx,dy,n,glide=0):
+    for k in range(n+glide):
+        phase=Qt.ScrollBegin if not k else Qt.ScrollUpdate if k<n else Qt.ScrollMomentum
+        QApplication.sendEvent(i,QWheelEvent(c,QPointF(i.mapToGlobal(c)),QPoint(dx,dy),QPoint(dx*2,dy*2),Qt.NoButton,Qt.NoModifier,phase,False));wait(4)
+    wait(500)
+swipe(0,4,30,40);check('a short swipe changes the volume a little',0<sum(turned)<=12,f'{sum(turned)}% in {len(turned)} steps')
+swipe(-12,0,25,30);check('a sideways swipe skips one song',len(songs)==1,f'{len(songs)} skips')
+h.cleanup()
+if front:=re.search(r'="([\w.-]+)"',front):subprocess.run(['open','-b',front[1]])
+print('FAILED' if bad else 'Drift behaves on this Mac',flush=True);os._exit(bool(bad))

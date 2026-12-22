@@ -9,7 +9,7 @@ from core import *
 from kinds import *
 from plays import Plays,TRICKS,SMALL
 from cast_routines import PROPS,JOB_STYLES
-import random,re,time,acts,real,armour,stories,report
+import random,re,time,acts,real,armour,stories,report,native
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
@@ -370,7 +370,7 @@ class Stage(QWidget,Plays):
     def __init__(self,hub,island,look,guest=False):
         super().__init__(None,Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.Tool|Qt.WindowDoesNotAcceptFocus|Qt.NoDropShadowWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating);self.setWindowTitle('Drift character');self.setMouseTracking(True)
-        self.h=hub;self.i=island;self.c=look;self.setScreen(island.scr);g=island.scr.availableGeometry();self.setGeometry(g);self.left,self.right,self.floor=0,g.width(),g.height()-2
+        self.h=hub;self.i=island;self.c=look;self.setScreen(island.scr);native.overlay(self);g=self.area=native.area(island.scr);self.setGeometry(g);self.left,self.right,self.floor=0,g.width(),g.height()-2
         self.pivot=None;self.visitors=[];self.speech=None;self.performing=False;self.pending_trick=None
         self.clip_effect = self.suit_scene = self.director = None
         self.guest=guest;self.marks=[];self.strings=[];self.mouse=(0.,0.);self.mousestill=0.;self.checked=0.
@@ -957,7 +957,7 @@ class Cast:
     def sync(self):
         if self.news:self.tell(*self.news)
         h=self.h;look=self.look;i=self.place();s=self.stage;ok=bool(look and i)
-        if s and (not ok or s.c is not look or s.i is not i or s.geometry()!=i.scr.availableGeometry()):self.stop_host();s=None
+        if s and (not ok or s.c is not look or s.i is not i or s.area!=native.area(i.scr)):self.stop_host();s=None
         if ok and not s:
             try:self.stage=Stage(h,i,look);self.stage.show()
             except Exception as ex:self.stage=None;self.unfit(look,ex)

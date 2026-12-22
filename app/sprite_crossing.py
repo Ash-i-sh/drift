@@ -5,6 +5,7 @@ from PySide6.QtCore import QPointF, QRect, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen, QRadialGradient
 from PySide6.QtWidgets import QApplication, QWidget
 
+import native
 from motion import clamp, lerp, smooth
 from suit_fx import flare, line
 
@@ -116,6 +117,7 @@ class _Guest(QWidget):
         # when QWidget.screen() is queried. Retain the application-owned one.
         self.scr = screen
         self.setScreen(screen)
+        native.overlay(self)
         self.effect = effect
         self.stage = crossing.stage
         self.parts = crossing.actor.parts
