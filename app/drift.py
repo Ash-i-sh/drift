@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QSystemTrayIcon,QFileDialog
 from PySide6.QtCore import QObject,Signal,QLockFile,QStandardPaths,Slot
 from PySide6.QtGui import QIcon
 from concurrent.futures import ThreadPoolExecutor
-import random,traceback,clips,ledger,prices,updates
+import random,traceback,clips,ledger,prices,report,updates
 
 class Walker(Overlay):
     def __init__(self,h,island,point=None):
@@ -98,6 +98,9 @@ class Hub(QObject):
         self.pool=ThreadPoolExecutor(3,initializer=worker_init)
         self.audio=ThreadPoolExecutor(1,initializer=worker_init)
         self.done.connect(self.receive,Qt.QueuedConnection)
+        self.pins=clips.Pins(path.with_name('pins.dat'),self.pool,self.pins_full);self.pins.again=30000
+        if self.o['clipboard']:self.job('pins',self.pins.load)
+        else:self.pins.ready=True;self.pins.forget()
         self.icon=self.makeicon()
         app.setWindowIcon(self.icon)
         self.tray=QSystemTrayIcon(self.icon,self);self.tray.setToolTip('Drift')
@@ -114,7 +117,8 @@ class Hub(QObject):
         psutil.cpu_percent()
         from packs import Packs
         from updater import Updater
-        self.packs=Packs(self);self.updater=Updater(self)
+        from welcome import Welcome
+        self.packs=Packs(self);self.updater=Updater(self);self.welcome=Welcome(self)
         if 'character' not in saved and self.packs.starters:
             self.o['character']=self.packs.starters[0]
         from cast import Cast
@@ -155,7 +159,7 @@ class Hub(QObject):
         return QIcon(pm)
     def cleanup(self):
         if self.ledger:self.ledger.halt()
-        self.cast.stop()
+        self.cast.stop();self.pins.close(self.clips)
         if self.hotkey:self.hotkey.set(False)
         self.handy.close()
         self.relay.listen(False)
@@ -170,7 +174,8 @@ class Hub(QObject):
         except OSError:pass
     def change(self,k,v):
         self.o[k]=v
-        if k=='clipboard' and not v:self.clips.clear()
+        if k=='clipboard' and not v:self.clips.clear();self.pins.forget()
+        if k=='character':self.cast.forgive(v)
         if k=='ai' and not v:
             if self.ledger:self.ledger.halt()
             self.tokens=self.book=self.ledger=None
@@ -282,6 +287,8 @@ class Hub(QObject):
         self.clips=[row]+[i for i in self.clips if clips.key(i)!=k]
         self.clips.sort(key=lambda x:not x[2]);self.clips=self.clips[:self.o['limit']];self.act('clip',2.2)
         self.refresh()
+    def pins_full(self,n):
+        self.relay.push(self.Signal('note','Drift','Too large to keep after a restart',f"{n} pinned picture{'s' if n>1 else ''} will be gone when Drift closes. Save {'them' if n>1 else 'it'} as a file to keep {'them' if n>1 else 'it'}.",seconds=15,session='drift-pins'))
     def pet_on(self):return self.o['pet'] and self.o['pause']<=time.time()
     def calm(self):
         """Chill Mode: the characters stay on their line. They also do while alerts are held back."""
@@ -374,7 +381,13 @@ class Hub(QObject):
     @Slot(str,object,object)
     def receive(self,k,v,err):
         self.queued.discard(k)
+        if err:report.work(k,err)
         i=self.current()
+        if k=='pins':
+            # Another program is using the file. Nothing is written until it could be read.
+            if (err or v is None) and self.o['clipboard']:QTimer.singleShot(self.pins.again,self,lambda:self.job('pins',self.pins.load))
+            else:self.clips=self.pins.merge(v or [] if self.o['clipboard'] else [],self.clips);self.refresh()
+            return
         if self.handy.receive(k,v,err):self.refresh();return
         if k=='forecast':
             self.studio.weather=v
@@ -503,7 +516,7 @@ class Hub(QObject):
             if o['date']!=today:o['date']=today;o['water']=o['daily']=0;self.save()
             if o['pause'] and o['pause']<=now:self.change('pause',0)
             if self.alert_expire and now>self.alert_expire:self.alert_expire=0;self.alert=('Waiting for an alert','Previews disappear automatically')
-            self.clips=[a for a in self.clips if a[2] or now-a[1]<86400]
+            self.clips=[a for a in self.clips if a[2] or now-a[1]<86400];self.pins.save(self.clips)
             hour=dt.datetime.now().hour
             active=o['start']<=hour<o['end'] if o['start']<o['end'] else hour>=o['start'] or hour<o['end']
             for key,head,desc,act in [('drink','Water break','Log a glass of water','Drank it'),('rest','Time to stretch',str(o['breaklen'])+' minutes away','Take break'),('eyes','Rest your eyes','Look 20 feet away for 20 seconds','Dismiss')]:
@@ -518,7 +531,8 @@ class Hub(QObject):
             if o['power'] and i and a and old and not self.quiet and (old.power_plugged!=a.power_plugged or old.percent>15>=a.percent):
                 self.act('charge' if a.power_plugged else 'battery',6);i.card('Charging' if a.power_plugged else 'Low battery' if a.percent<=15 else 'On battery',f'{a.percent:.0f}% remaining','Battery',symbol='Battery')
         self.handy.tick(now)
-        if self.ready('updates',5):self.updater.tick(now)
+        if self.ready('updates',5):self.updater.tick(now);self.welcome.tick(now)
+        if self.ready('report',60):report.tick()
         if self.ready('season',30):self.packs.refresh()
         self.relay.tick(now,any(a.near for a in self.windows.values()))
         if o['codex'] and self.ready('codex',4):self.job('codex',self.relay.codex)
@@ -566,6 +580,7 @@ def main():
             if lock.error()==QLockFile.LockFailedError:return
         except OSError:continue
     else:return
+    report.install(path)
     hub=Hub(app,path/'preferences.json')
     app.exec()
 if __name__=='__main__':main()

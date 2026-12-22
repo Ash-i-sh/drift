@@ -9,6 +9,11 @@ class Clock:
     base=time.time();at=0.
 real=time.time,time.perf_counter
 from drift import *
+import native
+# The window in front, the volume and the clicks of this computer must not reach a recording or a test.
+native.foreground=lambda notice=False:((0,0,0,0),'',False,0,False)
+native.volume=lambda delta:(42,False)
+native.keypress=lambda:[]
 from PySide6.QtSvg import QSvgRenderer
 import tempfile,subprocess
 from PySide6.QtGui import QFontDatabase,QImage

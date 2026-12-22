@@ -9,7 +9,7 @@ from core import *
 from kinds import *
 from plays import Plays,TRICKS,SMALL
 from cast_routines import PROPS,JOB_STYLES
-import random,re,time,acts,real,armour,stories
+import random,re,time,acts,real,armour,stories,report
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
@@ -366,7 +366,7 @@ class Shot:
         p.save();p.setOpacity(p.opacity()*alpha);p.translate(*b);p.rotate(turn);p.setPen(QPen(col('#0b1020',.3),1));p.setBrush(QColor('#ff8a4c'));p.drawChord(QRectF(-7,-7,12,14),90*16,180*16);p.restore()
 class Stage(QWidget,Plays):
     """Clear window over one display. Only drawn pixels react to the mouse, everything else passes through."""
-    cond=None;limit=0.;dt=1/60;lasttrick='';steer=None;over=False;extra={}
+    cond=None;limit=0.;dt=1/60;lasttrick='';steer=None;over=False;failed=False;extra={}
     def __init__(self,hub,island,look,guest=False):
         super().__init__(None,Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.Tool|Qt.WindowDoesNotAcceptFocus|Qt.NoDropShadowWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating);self.setWindowTitle('Drift character');self.setMouseTracking(True)
@@ -432,7 +432,10 @@ class Stage(QWidget,Plays):
     def spark(self,x,y,n,colors,force=170):
         for _ in range(n):a=wish(0,6.28);v=wish(.3,1)*force;self.bits.append([x,y,math.cos(a)*v,math.sin(a)*v-40,wish(2,4.5),random.choice(colors),0.,wish(.35,.7),500])
     def frame(self):
-        now=time.perf_counter();dt=clamp(now-self.last,0,.034);self.last=now;self.advance(dt);self.redraw()
+        if self.failed:return
+        now=time.perf_counter();dt=clamp(now-self.last,0,.034);self.last=now
+        try:self.advance(dt);self.redraw()
+        except Exception as ex:self.fail(ex);return
         # Hanging still needs only a slow heartbeat for the blinking, a gentle sway half the frames.
         rest=self.hero.mode=='rope' and not (self.performing or self.visitors or self.shots or self.things or self.foes or self.loose or self.bits or self.grab or self.marks or self.strings) and not self.len.moving and not any(s.moving for s in self.hero.joints);speed=math.hypot(self.gvx,self.gvy);calm=rest and speed<5
         self.still=self.still+dt if calm else 0.;pace=66 if self.still>.6 and not self.hero.kinds else 33 if rest and speed<45 else self.pace
@@ -748,8 +751,14 @@ class Stage(QWidget,Plays):
         self.update(region.united(self.dirty));self.dirty=region
     def paintEvent(self,e):
         p=QPainter(self)
-        try:self.paint(p)
+        try:
+            if not self.failed:self.paint(p)
+        except Exception as ex:self.fail(ex)
         finally:p.end()
+    def fail(self,ex):
+        """Something on this stage cannot be drawn or moved. It closes instead of failing on every frame."""
+        if self.failed:return
+        self.failed=True;self.timer.stop();self.h.cast.unfit(self.c,ex,self)
     def paint(self,p):
         p.setRenderHint(QPainter.Antialiasing)
         self.backdrop(p)
@@ -895,11 +904,47 @@ class Cast:
 
         self.h=hub
         self.stage=self.guest=None
+        self.away={}
+        self.told=set();self.news=None
         self.visit=time.time()+wish(60,150)
         self.song=False
         self.scenes=InstalledSceneDirector(self)
     @property
-    def look(self):return self.h.packs.cast.get(self.h.o['character'])
+    def look(self):
+        look=self.h.packs.cast.get(self.h.o['character'])
+        return None if look and self.resting(look) else look
+    @staticmethod
+    def pack(look):
+        """The same pack stays the same when all packs are read again. A newer version is another one."""
+        return look.id,look.version,str(look.folder)
+    def resting(self,look):
+        return time.time()<self.away.get(self.pack(look),(0,0))[1]
+    def unfit(self,look,ex,stage=None):
+        """This character failed. It stays away for a minute, or for the rest of the run when it fails again soon."""
+        report.caught(ex,'character '+(look.id if look.built else 'download'))
+        if stage is not None and stage is self.guest:QTimer.singleShot(0,self.drop);return
+        # The face in the notch and the one on the rope often fail together. That counts once.
+        if self.resting(look):return
+        k=self.pack(look);now=time.time();out=now-self.away.get(k,(0,0))[0]<600
+        self.away[k]=(now,math.inf if out else now+60)
+        if (k,out) not in self.told:self.news=(look,out)
+        QTimer.singleShot(0,self.settle)
+    def settle(self):
+        self.sync();self.h.refresh()
+    def tell(self,look,out=False):
+        """Say it once, and once more when the character stays away. Waits while notices are held back."""
+        if self.h.quiet:return
+        self.news=None;self.told.add((self.pack(look),out))
+        s=self.h.Signal('note','Drift',look.name+' could not be drawn','Pick it again in Settings, Characters to give it another try, or copy a report in Settings, About.' if out
+            else 'The standard pet is standing in. Drift tries again in a minute.',seconds=15,session='drift-character')
+        s.icon='Pet';self.h.relay.push(s)
+    def forgive(self,key):
+        """Picked again in Settings, so give it another try."""
+        for k in [k for k in self.away if k[0]==key]:del self.away[k];self.told-={(k,False),(k,True)}
+        self.news=None
+    def scene_failed(self,ex):
+        """End the scene and leave some time before the next one."""
+        report.caught(ex,'scene');self.scenes.next_at=time.monotonic()+600;QTimer.singleShot(0,self.scenes.stop)
     def place(self):
         if not self.h.o['motion']:
             return None
@@ -910,23 +955,29 @@ class Cast:
         if pinned is not None:return pinned
         return next((i for i in visible if i.scr==primary),visible[0] if visible else None)
     def sync(self):
+        if self.news:self.tell(*self.news)
         h=self.h;look=self.look;i=self.place();s=self.stage;ok=bool(look and i)
         if s and (not ok or s.c is not look or s.i is not i or s.geometry()!=i.scr.availableGeometry()):self.stop_host();s=None
-        if ok and not s:self.stage=Stage(h,i,look);self.stage.show()
+        if ok and not s:
+            try:self.stage=Stage(h,i,look);self.stage.show()
+            except Exception as ex:self.stage=None;self.unfit(look,ex)
         if self.guest and (not i or self.guest.over=='left'):self.drop()
         if self.stage:
-            on=bool(h.studio.song().get('playing'))
-            if on and not self.song:self.stage.cue('sound')
-            self.song=on
-            if self.stage.sprite_cues:self.stage.sprite_cues.sync(on)
-        self.scenes.sync()
+            on=bool(h.studio.song().get('playing'));fresh=on and not self.song;self.song=on
+            try:
+                if fresh:self.stage.cue('sound')
+                if self.stage.sprite_cues:self.stage.sprite_cues.sync(on)
+            except Exception as ex:self.stage.fail(ex)
+        try:self.scenes.sync()
+        except Exception as ex:self.scene_failed(ex)
         name=h.packs.now.guest if h.packs.now and h.packs.now.guests and time.time()>self.visit else ''
         if i and self.stage and name and h.o['guests'] and not h.calm():self.invite(name)
     def invite(self,name):
         """Somebody of the season comes down on the other side, shows something and leaves."""
         look=self.h.packs.cast.get(name);i=self.place();self.visit=time.time()+wish(*{'Calm':(900,1800),'Lively':(90,180)}.get(self.h.o['adventure'],(300,700)))
         if not look or not i or self.guest or look is self.look or self.scenes.window and self.scenes.window.i is i:return
-        self.guest=g=Stage(self.h,i,look,True);g.next=0.;g.until=0.;g.begin(g.appear());g.show()
+        try:self.guest=g=Stage(self.h,i,look,True);g.next=0.;g.until=0.;g.begin(g.appear());g.show()
+        except Exception as ex:report.caught(ex,'guest');self.drop()
     def drop(self):
         if self.guest:self.guest.timer.stop();self.guest.hide();self.guest.deleteLater();self.guest=None
     def stop(self):

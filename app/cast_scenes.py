@@ -128,6 +128,7 @@ class SceneWindow(QWidget):
         self.beat_length = 0.
         self.end_at = None
         self.done = False
+        self.failed = False
         self.props = []
         self.bubble = None
         self.dirty = QRegion()
@@ -166,8 +167,11 @@ class SceneWindow(QWidget):
         return notch.center().x()-g.x(),notch.bottom()-g.y()-2
 
     def frame(self):
-        self.advance(clamp(self.elapsed.restart()/1000,.001,.05))
-        self.redraw()
+        try:
+            self.advance(clamp(self.elapsed.restart()/1000,.001,.05))
+            self.redraw()
+        except Exception as ex:
+            self.fail(ex)
 
     def advance(self, dt):
         self.dt = dt
@@ -334,8 +338,19 @@ class SceneWindow(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        self.paint_scene(painter)
-        painter.end()
+        try:
+            if not self.failed:
+                self.paint_scene(painter)
+        except Exception as ex:
+            self.fail(ex)
+        finally:
+            painter.end()
+
+    def fail(self, ex):
+        if not self.failed:
+            self.failed = True
+            self.timer.stop()
+            self.h.cast.scene_failed(ex)
 
     def paint_scene(self, painter):
         painter.setRenderHint(QPainter.Antialiasing)
@@ -444,7 +459,11 @@ class SceneDirector:
             if automatic:
                 return 'A guest is already visiting.'
             self.cast.drop()
-        window = SceneWindow(h,island,script)
+        try:
+            window = SceneWindow(h,island,script)
+        except Exception as ex:
+            self.cast.scene_failed(ex)
+            return 'This scene could not be started.'
         self.last = key
         self.window = window
         now = time.monotonic() if now is None else now
@@ -486,4 +505,4 @@ class SceneDirector:
         if interval and not self.window and now>=self.next_at:
             delayed = self.start(automatic=True,now=now)
             if delayed:
-                self.next_at = now+min(30,interval)
+                self.next_at = max(self.next_at,now+min(30,interval))

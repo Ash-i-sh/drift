@@ -2,7 +2,7 @@
 from art import *
 from motion import *
 from controls import PAGE,CARD,RAISED,TEXT,MUTED,LINE,Look,Moving,Card,Press
-import math,time,traceback,character_library,updates
+import math,time,report,character_library,updates
 from PySide6.QtCore import QObject,QPoint,QRect,QRectF,QSize,QTimer,Signal
 from PySide6.QtGui import QImage,QPainterPath,QRadialGradient
 from PySide6.QtWidgets import QFileDialog,QFrame,QLabel,QLayout,QMenu,QWidget
@@ -149,8 +149,8 @@ class CharacterCard(QFrame):
         try:
             p.setRenderHints(QPainter.Antialiasing|QPainter.SmoothPixmapTransform)
             self.paint(p)
-        except Exception:
-            self.failed=True;traceback.print_exc()
+        except Exception as ex:
+            self.failed=True;report.caught(ex,'catalogue card')
             p.resetTransform();p.setClipping(False);p.setOpacity(1)
             rect(p,0,0,self.W,self.H,14,col(CARD));silhouette(p,20,14,110,120,col('#3a3a40'))
         finally:p.end()
@@ -323,8 +323,8 @@ class CataloguePage:
     def refresh_catalogue(self):
         packs=self.h.packs
         try:entries=packs.entries()
-        except Exception:
-            traceback.print_exc();return
+        except Exception as ex:
+            report.caught(ex,'catalogue');return
         downloaded={entry['id']:(packs.actors/entry['id']/'character.json').is_file() for entry in entries}
         # Chips: rebuilt only when the collections change.
         groups=self.catalogue_groups(entries)

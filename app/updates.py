@@ -71,6 +71,9 @@ def store_managed():
     """Whether this build is maintained by the Microsoft Store."""
     return WIN and (HERE/'store-managed').is_file()
 
+def packaged():
+    """Whether this is an installed or unzipped copy for Windows, not the source."""
+    return WIN and HERE.name=='runtime' and (HERE.parent/'Drift.exe').is_file()
 def home():
     """Folder that holds the installed app, or None when it runs from source or cannot be changed."""
     if store_managed():return None

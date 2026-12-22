@@ -16,6 +16,8 @@
 - **Files:** drag them onto the notch to park them. Drag them out, show them in their folder, copy the path or make a ZIP. Removing one from the shelf never deletes the file.
 - **Pet:** pat it, feed it or play. It wears headphones when music plays and gets a book, a pencil or an umbrella when it fits.
 - **Hanging character:** grab it and throw it. A click makes it wave.
+- **Clipboard:** switch on the history in Settings, Features. Pinned items stay after a restart, everything else goes after a day or when Drift closes. Clear history also removes the pinned ones.
+- **Start at sign-in:** on Windows, Drift asks soon after the first start. If nobody answers, it asks again next time. You can change it in Settings, General.
 
 ## Downloads
 
@@ -109,9 +111,15 @@ Pictures go from the extension to Drift on the same computer and nowhere else.
 
 When a new version is out, the second notch offers it. Press Update and Drift downloads it, checks it, replaces itself and opens again. In Settings, About you can make this automatic, change how often it looks, or switch it off.
 
+## If something goes wrong
+
+Open Settings, About, and press **Copy report**. It puts the Drift version, your system, the screen sizes, the options you switched on and the latest errors on the clipboard. Drift sends nothing. Links, mail addresses and the names of files and folders are left out, but read the text before you share it.
+
+If a character cannot be drawn, the standard pet stands in for a minute and Drift tries again. When it fails twice in ten minutes it stays away until you pick it again in Settings, Characters or restart Drift.
+
 ## Where things are kept
 
-Settings, tasks, notes and downloaded themes are in the Drift folder of your user profile (`%LOCALAPPDATA%\Drift` on Windows). Delete that folder to start over.
+Settings, tasks, notes and downloaded themes are in the Drift folder of your user profile (`%LOCALAPPDATA%\Drift` on Windows). Pinned clipboard items are in `pins.dat`, which on Windows is encrypted for your user account. Errors are in `drift.log`. Delete the folder to start over.
 
 ## Good to know
 

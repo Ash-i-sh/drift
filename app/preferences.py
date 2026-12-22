@@ -87,9 +87,10 @@ class Preferences(CataloguePage,MorePages,QWidget):
         if native.autostart() is not None:
             b=Switch(bool(native.autostart()))
             def start(v):
+                self.h.welcome.settled()
                 try:native.autostart(v)
                 except OSError:b.setChecked(not v)
-            b.toggled.connect(start);self.group.add('Start when I sign in',b)
+            b.signin=True;b.toggled.connect(start);self.group.add('Start when I sign in',b)
         self.switch('Hide in fullscreen apps','fullscreen');self.switch('Quiet mode','quiet','Silences reminders and app notices. Permission requests still come through.')
         self.switch('Show microphone and camera use','sensors','A small dot appears in the notch while an app is listening or watching.')
         self.card('Handy gestures')
@@ -200,7 +201,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         self.page(title);h=self.h
         self.card('Music');self.switch('Media controls','media');self.switch('Find missing artwork','covers','For players that send no picture. Looks the song name up in Apple\'s public music search.');self.switch('Synced lyrics','lyrics','Sends the song name to LRCLIB when you open lyrics.')
         self.card('Clipboard and files')
-        self.switch('Clipboard history','clipboard','Stays in memory for up to a day and is never saved to disk.');self.number('Items to keep','limit',1,100);self.switch('Keep the Shelf after quitting','keepFiles')
+        self.switch('Clipboard history','clipboard','Copies stay in memory for up to a day. Pinned ones are saved in a file only your user account can open, until you unpin them.');self.number('Items to keep','limit',1,100);self.switch('Keep the Shelf after quitting','keepFiles')
         self.card('Computer')
         self.switch('Battery updates','power');self.switch('Headphones, mice and keyboards','gear','Tells you when one connects and when its battery runs low.');self.switch('System monitor','system')
         self.switch('Local activity file','signals','Lets your own scripts post notices through activity.json in the Drift folder.')
@@ -487,7 +488,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         self.card('Updates')
         if u.managed:
             self.group.add('Managed by Microsoft Store',None,'Use Microsoft Store to check for app updates. Theme downloads are controlled in Appearance.')
-            self.put(Credit(15))
+            self.report_card();self.put(Credit(15))
             return
         b=Press('Check now');row=self.group.add('Status',b,' ')
         def state():
@@ -507,7 +508,12 @@ class Preferences(CataloguePage,MorePages,QWidget):
         b.clicked.connect(press);u.changed.connect(state);self.state=state;state()
         self.segments('When there is an update','updates',['Ask me','Automatic','Off'],'Ask me shows it in the second notch. Automatic installs it while you are away.',True)
         self.pick('Check','checkEvery',list(updater.hours))
-        self.put(Credit(15))
+        self.report_card();self.put(Credit(15))
+    def report_card(self):
+        self.card('If something goes wrong')
+        def copy():
+            clips.put([report.text(self.h)]);b.setText('Copied');QTimer.singleShot(1600,b,lambda:b.setText('Copy report'))
+        b=self.button('Problem report','Copy report',copy,'Version, system and recent errors. Nothing is sent. Read it before you share it.')
     def closeEvent(self,e):
         try:self.h.updater.changed.disconnect(self.state)
         except (RuntimeError,TypeError):pass

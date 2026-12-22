@@ -136,6 +136,13 @@ class _Guest(QWidget):
             self.setGeometry(rect)
 
     def paintEvent(self, event):
+        try:
+            if not self.stage.failed:
+                self.paint_effect()
+        except Exception as ex:
+            self.stage.fail(ex)
+
+    def paint_effect(self):
         if self.stage.clip_effect is not self.effect:
             return
         t = self.stage.clock-self.effect.time

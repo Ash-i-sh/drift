@@ -1,6 +1,6 @@
 from art import *
 from core import *
-import native,calendar,panels,clips
+import native,calendar,panels,clips,report
 from motion import *
 from PySide6.QtCore import QTimer,QPoint,QMimeData,QUrl,QEvent,QRect
 from PySide6.QtGui import QCursor,QDrag,QDesktopServices,QRadialGradient
@@ -682,7 +682,7 @@ class Island(Overlay):
         elif k=='Zip':h.zip(self)
         elif k.startswith('file:'):QDesktopServices.openUrl(QUrl.fromLocalFile(str(Path(k[5:]).parent)))
         elif k.startswith('remove:') and k[7:] in h.files:h.files.remove(k[7:])
-        elif k=='Clear history':h.clips.clear()
+        elif k=='Clear history':h.clips.clear();h.pins.forget()
         elif k.startswith('copy:') and int(k[5:])<len(h.clips):
             clips.put(h.clips[int(k[5:])]);self.card('Copied',seconds=1)
         elif k.startswith('pin:') and int(k[4:])<len(h.clips):
@@ -699,13 +699,13 @@ class Island(Overlay):
         """Render one view's body once, so a transition only has to move pixels."""
         z=self.zoom;d=self.devicePixelRatioF()
         pm=QPixmap(math.ceil(goal[0]*z*d),math.ceil(goal[1]*z*d))
-        pm.setDevicePixelRatio(d);pm.fill(Qt.transparent)
-        keep,self.items=self.items,[];self.still=True
-        p=QPainter(pm)
-        try:
-            p.setRenderHint(QPainter.Antialiasing);p.setRenderHint(QPainter.SmoothPixmapTransform);p.scale(z,z)
-            self.draw(p,v,goal,'body')
-        finally:p.end();self.still=False
+        pm.setDevicePixelRatio(d)
+        keep=self.items;self.still=True
+        def canvas(again):
+            self.items=[];pm.fill(Qt.transparent);p=QPainter(pm)
+            p.setRenderHint(QPainter.Antialiasing);p.setRenderHint(QPainter.SmoothPixmapTransform);p.scale(z,z);return p
+        try:self.steady(canvas,lambda p:self.draw(p,v,goal,'body'))
+        finally:self.still=False
         self.cached,self.items=self.items,keep
         return pm
     def outline(self,w,h):
@@ -719,12 +719,21 @@ class Island(Overlay):
             path=QPainterPath();path.addRoundedRect(QRectF(0,0,w,h),r,r);return path
         return squircle(w,h,r)
     def paintEvent(self,e):
-        p=QPainter(self)
-        try:
+        def canvas(again):
+            p=QPainter(self)
+            if again:p.setCompositionMode(QPainter.CompositionMode_Source);p.fillRect(self.rect(),Qt.transparent);p.setCompositionMode(QPainter.CompositionMode_SourceOver)
             p.setRenderHint(QPainter.Antialiasing);p.setRenderHint(QPainter.SmoothPixmapTransform)
-            p.scale(self.zoom,self.zoom);p.translate(self.off)
-            self.shell(p)
-        finally:p.end()
+            p.scale(self.zoom,self.zoom);p.translate(self.off);return p
+        try:self.steady(canvas,self.shell)
+        except Exception as ex:report.caught(ex,'notch')
+    def steady(self,canvas,paint):
+        """Paint. When the character turns out to be broken it has stepped aside by then, so start once more without it."""
+        for again in (False,True):
+            p=canvas(again)
+            try:paint(p);return
+            except report.Unfit:
+                if again:raise
+            finally:p.end()
     def shell(self,p):
         p.save();self.body(p);p.restore();self.deco.front(p)
     def body(self,p):
@@ -1034,7 +1043,10 @@ class Island(Overlay):
                             styles=[self.suit_prompt]
                     if self.suit_mask.v>.02 or self.suit_prompt:
                         t=now
-                portrait(p,who,x,y-lift,u,now*4 if o['motion'] else 0,turn,styles,t,side,h.packs.outfit,options);return
+                try:portrait(p,who,x,y-lift,u,now*4 if o['motion'] else 0,turn,styles,t,side,h.packs.outfit,options)
+                except Exception as ex:
+                    h.cast.unfit(who,ex);raise report.Unfit(who.id) from ex
+                return
             pet(p,x,y-lift,u,o,now*4 if o['motion'] else 0,act,head,max(-1,min(1,round((look+w/2-x)/55))),t=t,side=side)
         def cover(x,y,a):
             if self.skip!='cover':self.artwork(p,x,y,a)
@@ -1232,7 +1244,7 @@ class Island(Overlay):
                 if s.search:right(x-160,53,140,28,'“'+s.search+'”',12,mut)
             if not data:
                 badge(w/2-23,100,46,'Mail' if mail else v)
-                first,second={'Tasks':('Nothing due','Add “Call Sam at 3pm” to get a reminder.'),'Notes':('No notes yet','Notes stay on this computer.'),'Clipboard':('Nothing copied yet','Copies stay in memory until you quit.'),'Shelf':('Shelf is empty','Drag files onto the notch to park them here.'),'Inbox':('All caught up','Reminders and activity appear here.')}[v]
+                first,second={'Tasks':('Nothing due','Add “Call Sam at 3pm” to get a reminder.'),'Notes':('No notes yet','Notes stay on this computer.'),'Clipboard':('Nothing copied yet','Copies go when you quit, unless you pin them.'),'Shelf':('Shelf is empty','Drag files onto the notch to park them here.'),'Inbox':('All caught up','Reminders and activity appear here.')}[v]
                 txt(22,158,456,24,'No matches' if s.search and (clip or v=='Notes') else first,15,fg,True,True);txt(22,181,456,20,second,12,mut,False,True)
             shown=data[self.page*4:self.page*4+4]
             for j,(idx,row) in enumerate(shown):
