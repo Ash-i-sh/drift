@@ -1,0 +1,70 @@
+name: Mac check
+# Runs the current code on real Macs, with the Python and Qt of a released app.
+on:
+  push:
+    branches: [mac-check]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            label: Intel
+          - runner: macos-15
+            label: Apple-Silicon
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    env:
+      LABEL: ${{ matrix.label }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Get the released app for its Python and Qt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern "Drift-$LABEL.zip" --dir "$RUNNER_TEMP"
+          ditto -xk "$RUNNER_TEMP/Drift-$LABEL.zip" "$RUNNER_TEMP/released"
+          R="$RUNNER_TEMP/released/Drift.app/Contents/Resources"
+          echo "RELEASED=$R" >> "$GITHUB_ENV"
+          echo "PY=$R/python/bin/python3.12" >> "$GITHUB_ENV"
+          echo "QT_PLUGIN_PATH=$R/python/lib/python3.12/site-packages/PySide6/Qt/plugins" >> "$GITHUB_ENV"
+          sw_vers
+      - name: The released version, for comparison
+        continue-on-error: true
+        run: |
+          cat "$RELEASED/channel.json"
+          "$PY" -B build/mac_test.py "$RELEASED"
+      - name: This version
+        run: '"$PY" -B build/mac_test.py app'
+      - name: Pictures of both behind another app
+        if: always()
+        run: |
+          data="$HOME/Library/Application Support/Drift"
+          mkdir -p "$data" shots
+          for version in released current; do
+            echo '{"season":"Off","character":"moko","updates":"Off","themeSync":false,"claude":false,"askedStart":true}' > "$data/preferences.json"
+            if [ "$version" = released ]; then from="$RELEASED"; else from="$PWD/app"; fi
+            (cd "$from" && exec "$PY" -I -B -c 'import sys,os;sys.path.insert(0,os.getcwd());import drift;drift.main()') &
+            sleep 9
+            open -a Finder
+            sleep 4
+            screencapture -x "shots/$version.png" || true
+            kill %% || true
+            wait || true
+            if [ -f "$data/drift.log" ]; then echo "--- $version drift.log"; cat "$data/drift.log"; rm "$data/drift.log"; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Mac-pictures-${{ matrix.label }}
+          path: shots
+          if-no-files-found: warn

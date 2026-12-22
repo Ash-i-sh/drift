@@ -502,7 +502,7 @@ class SceneDirector:
         window = self.window
         if window and (window.done or not h.o['motion'] or h.calm() or
                        not self.eligible(window.i) or window.i not in h.windows.values() or
-                       window.area!=native.area(window.i.scr)):
+                       window.area!=native.area(window.i.scr) or native.misplaced(window)):
             self.stop()
         self.update_host()
         if interval and not self.window and now>=self.next_at:

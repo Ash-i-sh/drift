@@ -1,6 +1,11 @@
 from core import *
-import ctypes as c, subprocess, os, re
+import ctypes as c, subprocess, os, re, math
 from ctypes import wintypes as w
+
+def top_area(free,whole,camera):
+    """The part of a display a notch at the top may use: up to the real edge, or below the camera of a MacBook, which would hide it."""
+    top=max(free.top(),whole.top()+camera) if camera else whole.top()
+    return free.adjusted(0,top-free.top(),0,0)
 
 def exposed_tops(rectangles):
     """Split window ledges wherever a window nearer the viewer obscures the path."""
@@ -325,6 +330,7 @@ if WIN:
         return False
     def overlay(window):pass
     def area(screen):return screen.availableGeometry()
+    def misplaced(window):return window.geometry()!=window.area
     def dark_title(window):
         h=w.HWND(int(window.winId()));c.windll.dwmapi.DwmSetWindowAttribute(h,20,c.byref(c.c_int(1)),4)
         c.windll.dwmapi.DwmSetWindowAttribute(h,35,c.byref(c.c_int(0x0f0d0d)),4)
@@ -462,9 +468,24 @@ end tell''').splitlines()
         frame.setLevel_(AppKit.NSStatusWindowLevel)
         frame.setCollectionBehavior_(AppKit.NSWindowCollectionBehaviorCanJoinAllSpaces|AppKit.NSWindowCollectionBehaviorStationary|
             AppKit.NSWindowCollectionBehaviorIgnoresCycle|AppKit.NSWindowCollectionBehaviorFullScreenAuxiliary)
+    cameras={}
+    def camera(screen):
+        """How far the camera housing of a MacBook reaches into this display, 0 on displays without one."""
+        g=screen.geometry();spot=(g.x(),g.y(),g.width(),g.height())
+        if spot not in cameras:
+            screens=AppKit.NSScreen.screens();high=screens[0].frame().size.height if screens else 0
+            for a in screens:
+                f=a.frame()
+                # AppKit counts upwards from the bottom of the first display.
+                if spot==tuple(map(round,(f.origin.x,high-f.origin.y-f.size.height,f.size.width,f.size.height))):
+                    cameras[spot]=math.ceil(a.safeAreaInsets().top) if hasattr(a,'safeAreaInsets') else 0
+        return cameras.get(spot,0)
     def area(screen):
-        """The part of a display a notch at the top may use: up to the real edge, over the menu bar, but not over the Dock."""
-        g=screen.availableGeometry();g.setTop(screen.geometry().top());return g
+        """Over the menu bar, but not over the Dock."""
+        return top_area(screen.availableGeometry(),screen.geometry(),camera(screen))
+    def misplaced(window):
+        # macOS may adjust a window by itself. Building it again for that would never end.
+        return False
     def dark_title(window):pass
     def autostart(on=None):return None
     def focus(pid,source=''):

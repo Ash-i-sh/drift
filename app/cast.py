@@ -957,7 +957,7 @@ class Cast:
     def sync(self):
         if self.news:self.tell(*self.news)
         h=self.h;look=self.look;i=self.place();s=self.stage;ok=bool(look and i)
-        if s and (not ok or s.c is not look or s.i is not i or s.area!=native.area(i.scr)):self.stop_host();s=None
+        if s and (not ok or s.c is not look or s.i is not i or s.area!=native.area(i.scr) or native.misplaced(s)):self.stop_host();s=None
         if ok and not s:
             try:self.stage=Stage(h,i,look);self.stage.show()
             except Exception as ex:self.stage=None;self.unfit(look,ex)
