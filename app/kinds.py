@@ -252,6 +252,8 @@ def sprite_frame(b):
         action,progress=b.sprite_action
         if frames:=parts.motion.get(action):
             return frames[min(len(frames)-1,int(clamp(progress)*len(frames)))]
+    if b.mode in ('rope','fly') and getattr(b,'hoverer',None):
+        return b.hoverer.rest_frame(b)
     # An ankle grip must stay on the same ankle while reeling in or being dragged.
     if b.mode=='rope' and b.stance=='invert' and (frames:=parts.motion.get('web-invert')):
         if parts.can('invert-flex-00') and b.c.id=='spider-man-stark':

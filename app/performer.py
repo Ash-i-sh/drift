@@ -27,13 +27,18 @@ class Pose:
         self.on = on  # 0 at rest, 1 in the middle of the show
 
 
-def performer(stage):
-    if stage.c.id=='doctor-doom':
+def hoverer(look):
+    """The same painted suit or platform supports these actors between shows."""
+    if look.id=='doctor-doom':
         from doom import Monarch, ready
-        if ready(stage.c):return Monarch(stage)
-    if stage.c.id=='thanos':
+        if ready(look):return Monarch
+    if look.id=='thanos':
         from thanos import Gauntlet, ready
-        if ready(stage.c):return Gauntlet(stage)
+        if ready(look):return Gauntlet
+
+
+def performer(stage):
+    if actor:=hoverer(stage.c):return actor(stage)
     if stage.c.id=='spider-man-stark':
         from spider_games import WebPlayer, ready
         if ready(stage.c):return WebPlayer(stage)

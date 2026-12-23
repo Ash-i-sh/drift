@@ -123,24 +123,6 @@ def paint(p,t,slot,hand,back):
                 flare(p,x,y+7,7,JADE,k)
 
 
-def flight(s,progress,enter):
-    """Lean into the crossing, with the same extended fist on each side of the handoff."""
-    u = 1-progress if enter else progress
-    parts = s.body.c.parts
-    s.pose = sample(parts,'rise',13*u/.37) if u<.37 else sample(parts,'flight',13*smooth((u-.37)/.56))
-    s.lean = 23*smooth((u-.27)/.68)
-    s.turn = 0.
-
-
-def crossing(p,s,front):
-    if front:return
-    if s.key=='portal':
-        x,y = s.to_local(*s.extra['gate'])
-        k = gate(s.extra['age'],0,1,.23)
-        seal(p,(x,y-18),74*k,s.stage.clock,k)
-    if s.rig:jets(p,feet(s),s.stage.clock,s.thrust,16*s.thrust)
-
-
 def feet(s):
     from stories import screen_point
     for name in ('left','right'):

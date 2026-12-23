@@ -47,8 +47,12 @@ def names(look):
     if not available(look):return {}
     import spider
     titles={**dict(zip(SLOTS,profile(look.id)[2])),**EXTRA}
-    if look.id=='doctor-doom':
-        titles.update(transfer='Fly to the next notch',portal='Cross a sorcerer’s gate')
+    from performer import hoverer
+    if hoverer(look):
+        if look.id=='doctor-doom':
+            titles.update(transfer='Gate to the next notch',portal='Cross a sorcerer’s gate')
+        else:
+            titles.update(transfer='Snap to the next notch',portal='Space Stone portal')
     if spider.available(look):titles['transfer']=spider.TRANSFER
     return titles
 
@@ -194,6 +198,7 @@ class Story:
         self.base=b.x,b.y
         self.surface=stage.floor
         self.trail=[]
+        self.hover=0.
         self.rig=None
         self.reset()
 
@@ -276,6 +281,11 @@ class Story:
         return r
 
     def effects(self,p,front):
+        if not front and self.hover and self.stage.hoverer:
+            p.save()
+            p.setOpacity(p.opacity()*self.hover)
+            self.stage.hoverer.support(p,self.body)
+            p.restore()
         if self.t<0:return
         p.save()
         try:
@@ -283,9 +293,6 @@ class Story:
             p.translate(self.body.x,self.body.y)
             p.scale(self.body.face,1.)
             if self.key in ('transfer','portal'):
-                if self.actor=='doctor-doom':
-                    from doom_stories import crossing
-                    return crossing(p,self,front)
                 from suit_travel import gate
                 gate(p,self,front)
                 if not front and self.actor!='spider-man-stark':
@@ -342,9 +349,9 @@ def land(s):
         s.reset()
         s.base=lerp(x0,x,smooth(u)),lerp(y0,y,u*u if b.kind not in SKY else smooth(u))
         s.pose='idle' if u<.1 else 'react' if u<.7 else 'idle'
-        if s.monarch:
-            from doom import sample
-            s.pose=sample(b.c.parts,'rise',13*clamp(u/.8)) if u<.9 else 'idle'
+        if stage.hoverer:
+            s.hover=1-smooth((u-.42)/.48) if s.key in GROUND else 1.
+            if s.hover:s.pose=stage.hoverer.rest_frame(b)
         s.turn=angle*(1-smooth(u))
         s.lean=8*sin(pi*u)
         s.set_pose()
@@ -397,9 +404,9 @@ def return_home(s):
         s.base=lerp(start[0],end[0],smooth(u)),lerp(start[1],end[1],smooth(u))-24*sin(pi*u)
         s.turn=(180 if stage.top else 0)*smooth(u)
         s.pose='reach' if u>.58 else 'idle'
-        if s.monarch:
-            from doom import sample
-            s.pose=sample(b.c.parts,'rise',13*clamp((1-u)/.86))
+        if stage.hoverer:
+            s.hover=smooth(u/.34) if s.key in GROUND else 1.
+            s.pose=stage.hoverer.rest_frame(b)
         s.phase=stage.clock*15
         s.lean=-6*sin(pi*u)
         s.squash=.09*sin(2*pi*u)
@@ -420,6 +427,7 @@ def play(stage,key):
     attach(stage,s)
     try:
         yield from land(s)
+        if s.monarch:s.hover=0.  # Doom's signals have their own jets and inversion seal.
         then=stage.clock
         while stage.clock-then<s.duration:
             s.t=stage.clock-then

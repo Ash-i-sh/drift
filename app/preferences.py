@@ -229,6 +229,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         from armour import layers
         from suit_director import BEHAVIOURS, UNLOCKS, CAST_UNLOCKS, profile, remember
         import stories,spider,doom
+        from performer import hoverer
         from suit_show import SCENES, GESTURES
         def current():return packs.cast.get(o['character'])
         def tricks(look):
@@ -430,6 +431,8 @@ class Preferences(CataloguePage,MorePages,QWidget):
             key=select.choices[select.currentIndex()][0]
             if key in ('portal','transfer') and current() and spider.available(current()):
                 note='Shoot a web and swing to the other notch when two displays are active.'
+            elif key in ('portal','transfer') and current() and hoverer(current()):
+                note='Open a pair of portals and cross to the other notch when two displays are active.'
             elif key in ('portal','transfer'):
                 note='On two visible top notches, fly to the other display.'
             else:note='Plays on this character’s display.'

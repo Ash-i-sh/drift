@@ -123,7 +123,7 @@ def wait(g):
     t = stage.clock-g.since
     u = clamp(t/.91)
     center = mix(g.start,inside(g,g.start[0]-74,stage.floor*.53),smooth(u))
-    key = g.frame('awaken',15*u) if u<1 else g.frame('draw',2-2*sin(2.9*t))
+    key = g.launch(u) if u<1 else g.frame('draw',2-2*sin(2.9*t))
     g.pose(key,(center[0],center[1]+4*sin(t*2.6)),0,u)
 
 

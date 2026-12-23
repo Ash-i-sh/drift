@@ -1,5 +1,6 @@
 """Doctor Doom. The cape, gaze and joints move together in each rendered pose."""
-from math import atan2, cos, dist, pi, sin
+from math import atan2, cos, pi, sin
+from PySide6.QtCore import QPointF, Qt
 from airborne import Airborne, around, inside, mix, span
 from doom_fx import JADE, jets, lightning, seal, shield
 from motion import clamp, lerp, smooth
@@ -29,19 +30,47 @@ def sample(parts,name,index):
 
 class Monarch(Airborne):
     glow = JADE
+    portal_colour = JADE
+
+    @staticmethod
+    def rings(p,r,t):
+        seal(p,(0,0),r,t)
+
+    def arc(self,p,target,t,power):
+        lightning(p,self.hand(),target,t,power)
 
     def __init__(self,stage):
         from doom_games import GAMES
         self.games = GAMES
         super().__init__(stage)
         self.field = self.double = None
-        self.power = self.shield = self.wind = self.exhaust = 0.
+        self.power = self.shield = self.wind = 0.
 
     def frame(self,name,index):
         return sample(self.body.c.parts,name,index)
 
     def hover(self,t):
         return self.frame('drift',int(t*9)%16)
+
+    @staticmethod
+    def rest_frame(b):
+        return sample(b.c.parts,'drift',int(b.s.clock*9)%16)
+
+    @staticmethod
+    def greeting(u):
+        return 'doom-channel',u
+
+    @staticmethod
+    def support(p,b,lift=.68,wind=0.):
+        transform = b.picture_transform()
+        feet = [transform.map(QPointF(*pt)) for name in ('left','right') if (pt:=b.art_point(name))]
+        p.save()
+        if b.aperture is not None:p.setClipPath(b.aperture,Qt.IntersectClip)
+        jets(p,[(pt.x(),pt.y()) for pt in feet],b.s.clock,lift*min(1.,b.scale.v),wind)
+        p.restore()
+
+    def launch(self,u):
+        return self.frame('rise',13-4*sin(pi*u))
 
     def aim_at(self,target,kick=0.):
         dx = target[0]-self.center[0]
@@ -62,7 +91,7 @@ class Monarch(Airborne):
         show = self.stage.spectacle
         u = clamp(t/.86)
         if u<1:
-            key,lean = self.frame('rise',13*u),-6*sin(pi*u)
+            key,lean = self.launch(u),-6*sin(pi*u)
         else:
             key,lean = show.action(pose)
         target = show.inside(pose.x,pose.y+4*sin(3*t))
@@ -73,30 +102,25 @@ class Monarch(Airborne):
         self.pose(key,(x,y+8*sin(pi*u)),bank,u)
 
     def home(self):
-        """Fold the arms after a two-handed salute. Catch the tether with the raised left fist."""
         self.field = self.double = None
         self.wind = self.power = 0.
-        x,y = start = self.center
-        bank = self.angle
-        for u in self.frames(1.05):
-            self.shield = sin(pi*u)**2
-            self.pose(self.frame('ward',18*u),(x,y-13*self.shield),bank*(1-smooth(u)))
-            yield 0
-        self.shield = 0.
-        gx,gy = self.body.c.parts.point('hang','grip')
-        for u in self.frames(.91+dist(start,self.stage.anchor())/1360):
-            ax,ay = self.stage.anchor()
-            end = ax-gx*self.body.u,ay+self.stage.want-(gy+6)*self.body.u
-            a,b = mix(start,end,smooth(u))
-            arc = sin(pi*u)**2
-            self.wind = clamp((end[0]-x)*.08,-18,18)*arc
-            k = smooth((1-u)/.71)
-            key = self.frame('rise',13*k) if k<1 else self.hover(u)
-            self.pose(key,(a,b-30*arc),self.wind*.46,k)
-            yield 0
+        from air_travel import journey
+        yield from journey(self)
+
+    def charge(self,u):
+        self.shield = sin(pi*u)**2
+        return self.frame('ward',18*u)
+
+    def ignite(self):
+        self.power = 1.
+
+    def transit(self,u,side,center,amount):
+        self.wind = side*16*u
+        self.pose(self.frame('flight',13*smooth(u/.78)),center,side*7*sin(pi*u),amount)
+        self.body.face = side
 
     def step(self,dt):
-        self.exhaust = lerp(self.exhaust,self.lift,clamp(dt*14))
+        if self.travelling:self.power = max(0.,self.power-dt*3)
 
     def rect(self):
         box = around(self.center,118*self.body.u*self.body.scale.v/4+42)
@@ -132,8 +156,7 @@ class Monarch(Airborne):
                 seal(p,pt,25*self.power,t,self.power)
                 flare(p,*pt,18,JADE,self.power)
             lightning(p,a,c,t,self.power)
-        boots = [self.point(*pt) for name in ('left','right') if (pt:=b.art_point(name))]
-        jets(p,boots,t,self.exhaust,self.wind)
+        if not b.hidden:self.support(p,b,.68+.32*smooth(b.scale.v-1+abs(self.wind)*.04),self.wind)
         p.restore()
 
 
@@ -145,7 +168,7 @@ def perform(stage,trick):
         if trick=='mirror_gate':x = min(x-82,stage.right-282)
         center = inside(g,x,stage.floor*.48)
         for u in g.frames(.88):
-            g.pose(g.frame('rise',13*u),mix(g.start,center,smooth(u)),6*sin(pi*u),u)
+            g.pose(g.launch(u),mix(g.start,center,smooth(u)),6*sin(pi*u),u)
             yield 0
         for u in g.frames(3.4):
             t = u*3.4

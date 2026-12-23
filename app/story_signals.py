@@ -128,6 +128,7 @@ def paint(p,s,t,front):
             x,y=s.to_local(s.extra['shelf'],s.surface)
             tile(p,x-138,y,276,9,3,INK,c)
         if k in ('cursor','invert_suit','boundary'):
+            if s.stage.hoverer:return
             ax,ay=s.to_local(*s.stage.anchor())
             hx,hy=s.head()
             if k=='invert_suit':

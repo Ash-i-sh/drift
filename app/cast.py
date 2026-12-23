@@ -8,6 +8,7 @@ from motion import *
 from core import *
 from kinds import *
 from plays import Plays,TRICKS,SMALL
+from performer import hoverer
 from cast_routines import PROPS,JOB_STYLES
 from suit_idle import GESTURES,flames,readable
 import random,re,time,acts,real,armour,stories,report,native,screen_play,spider,doom
@@ -139,8 +140,9 @@ class Body:
         self.x=self.y=self.vx=self.vy=0.;self.mode='air';self.face=1;self.turn=Spring(0,.3);self.squash=Spring(0,.004);self.tilt=Spring(0,.2);self.lag=Spring(0,.05)
         self.joints=[Spring(a,.4) for a in poses['stand']];self.phase=0.;self.running=False;self.blink=0.;self.look=Spring(0,.02);self.nose=True;self.scale=Spring(1,.004);self.wrap=0.;self.dazed=0.;self.hop=0.;self.low=False
         self.foot=FOOT[kind];self.reach=1. if foe else look.reach;self.pack='' if foe else look.pack;self.tempo=1. if foe else look.tempo;self.jet=0.;self.open=Spring(0,.01);self.shy=Spring(0,.01);self.snap=False;self.full=True
-        self.stance='stand';self.sprite_action=None;self.clip_frame=None
+        self.stance='stand';self.sprite_action=None;self.clip_frame=None;self.aperture=None
         self.armour=armour.for_body(self)
+        self.hoverer=None if foe else hoverer(look)
         self.bounce=0. if foe else look.rebound;self.grav=1. if foe else look.gravity;self.hidden=False;self.guard_start=None;self.goal=None;self.pull=26.;self.kinds=();self.outfit=None;self.spin=0.;self.slow=0.;self.now=0.
     def stand(self,k,now=False):
         self.stance=k;self.sprite_action=None
@@ -258,6 +260,8 @@ class Body:
             self.armour.walk.draw(p)
             p.restore()
             return
+        if self.hoverer and self.mode in ('rope','fly'):self.hoverer.support(p,self)
+        if self.aperture is not None:p.setClipPath(self.aperture,Qt.IntersectClip)
         p.setWorldTransform(self.picture_transform(),True)
         p.setPen(Qt.NoPen)
         story=getattr(self.s,'suit_scene',None)
@@ -385,6 +389,11 @@ class Stage(QWidget,Plays):
         self.guest=guest;self.marks=[];self.strings=[];self.mouse=(0.,0.);self.mousestill=0.;self.checked=0.
         self.things=[];self.shots=[];self.loose=[];self.bits=[];self.foes=[];self.dirty=QRegion();self.grab=None;self.at=self.throw=self.grab_offset=(0.,0.);self.pressed=(0,0,0);self.moved=0;self.still=0.
         self.top=not look.upright;self.hero=h=Body(self,look,look.limbs,look.unit,look.body,look.head,look.torso);self.want=look.length;self.len=Spring(12,.2);self.gx,self.gy=self.anchor();self.gx+=3;self.gvx=self.gvy=0.;self.rope=None
+        self.hoverer=h.hoverer
+        if self.hoverer:
+            self.want=look.length*.8
+            self.len.snap(self.want)
+            self.gy+=self.want
         self.script=self.life();self.until=self.clock=0.;self.next=wish(9,16);self.last=0.;h.turn.snap(180 if self.top else 0);h.stand(self.rest,True);self.join();self.hang();self.len.to=self.want
         self.timer=QTimer(self,timerType=Qt.PreciseTimer);self.timer.timeout.connect(self.frame);self.pace=max(8,int(1000/max(60,island.scr.refreshRate())))
         self.crossing = self.sea_landing = None
@@ -442,6 +451,7 @@ class Stage(QWidget,Plays):
         return 'drift' if self.c.body=='climber' else 'stand'
     def grip(self):
         """Where the body holds the rope: the tail when upside down, a hand otherwise, the hat for a snowman."""
+        if self.hoverer:return 0.,-6.-1.24*math.sin(self.clock*2.45)
         if self.hero.stance=='invert':
             hero=self.hero
             hands=hero.art_point('grip') or (-2,-8)
@@ -477,7 +487,7 @@ class Stage(QWidget,Plays):
         except Exception as ex:self.fail(ex);return
         # Hanging still needs only a slow heartbeat for the blinking, a gentle sway half the frames.
         rest=self.hero.mode=='rope' and not (self.performing or self.visitors or self.shots or self.things or self.foes or self.loose or self.bits or self.grab or self.marks or self.strings) and not self.len.moving and not any(s.moving for s in self.hero.joints);speed=math.hypot(self.gvx,self.gvy);calm=rest and speed<5
-        self.still=self.still+dt if calm else 0.;pace=66 if self.still>.6 and not self.hero.kinds and not self.hovers else 33 if rest and speed<45 else self.pace
+        self.still=self.still+dt if calm else 0.;pace=66 if self.still>.6 and not self.hero.kinds and not self.hovers and not self.hoverer else 33 if rest and speed<45 else self.pace
         if self.timer.interval()!=pace:self.timer.setInterval(pace)
     def advance(self,dt):
         self.clock+=dt;self.dt=dt;h=self.hero;self.notice(dt)
@@ -524,6 +534,13 @@ class Stage(QWidget,Plays):
             self.gx+=(tx-x)*k;self.gy+=(ty-y)*k
             if dt:self.gvx,self.gvy=(self.gx-x)/dt*.6,(self.gy-y)/dt*.6
             return
+        if self.hoverer:
+            # Keep altitude independently of lateral pushes and pointer drags.
+            self.gvx+=((ax-self.gx)*32-4.6*self.gvx)*dt
+            self.gvy+=((ay+self.len.v-self.gy)*92-16*self.gvy)*dt
+            self.gx+=self.gvx*dt
+            self.gy+=self.gvy*dt
+            return
         dx,dy=self.gx-ax,self.gy-ay;l=math.hypot(dx,dy) or 1e-6;fx,fy=0.,G*self.c.gravity
         if self.steer is not None:fx=(self.steer-self.gx)*34-self.gvx*5
         if l>self.len.v:
@@ -533,10 +550,10 @@ class Stage(QWidget,Plays):
     def hang(self):
         """Place the body at the end of the rope, turned along it."""
         h=self.hero;ax,ay=self.rope_anchor()
-        tilt_limit=24 if h.stance=='invert' else 70
+        tilt_limit=9 if self.hoverer else 24 if h.stance=='invert' else 70
         h.tilt.snap(clamp(math.degrees(math.atan2(ax-self.gx,max(8,self.gy-ay)))*.8,-tilt_limit,tilt_limit))
         h.x=h.y=0.
-        if h.stance=='invert' or h.art_point('grip') is not None:
+        if self.hoverer or h.stance=='invert' or h.art_point('grip') is not None:
             point=h.picture_transform().map(QPointF(*self.grip()))
             x,y=point.x(),point.y()
         else:
@@ -572,7 +589,7 @@ class Stage(QWidget,Plays):
         h=self.hero
         if h.mode!='rope':return
         self.pivot=None;self.rope.free=True;self.rope.age=0.
-        if not (h.armour and h.armour.float.v>.5):self.loose.append(self.rope)
+        if not self.hoverer and not (h.armour and h.armour.float.v>.5):self.loose.append(self.rope)
         self.rope=None;h.mode='air';h.vx,h.vy=self.gvx+push[0],self.gvy+push[1];h.tilt.to=0;h.turn.to=360. if h.turn.v>90 else 0.
     def run(self,x,speed=300):
         """Run or hop to a place. The place may move."""
@@ -690,10 +707,10 @@ class Stage(QWidget,Plays):
             self.idle()
             yield .3
             return
-        if doom.ready(h.c) and 'greeting' in h.c.parts.motion:
+        if self.hoverer:
             start=self.clock
             while self.clock-start<1.44:
-                h.sprite_action=('greeting',(self.clock-start)/1.44)
+                h.sprite_action=self.hoverer.greeting((self.clock-start)/1.44)
                 yield 0
             self.idle()
             yield .3
@@ -793,6 +810,10 @@ class Stage(QWidget,Plays):
         if h.mode=='floor' and spider.available(self.c):
             yield from spider.recover(self)
             return
+        if self.hoverer:
+            from airborne import recover
+            yield from recover(self)
+            return
         if h.armour and self.clock-h.armour.recovery<.66:yield .68
         if self.hovers:
             # He takes off where he is. No line.
@@ -859,11 +880,11 @@ class Stage(QWidget,Plays):
         if self.clip_effect:self.clip_effect.draw(p,True)
         if self.suit_scene and not self.hero.hidden:self.suit_scene.effects(p,False)
         for friend,line in self.visitors:
-            line.draw(p)
+            if not friend.hoverer:line.draw(p)
             friend.draw(p)
         rig=self.hero.armour;held=1-clamp(rig.float.v) if rig and self.hovers else 1.
         if rig and self.hovers and self.hero.mode=='rope' and not self.suit_scene and not self.hero.hidden:flames(p,self.hero)
-        if self.rope and held>.01:p.save();p.setOpacity(p.opacity()*held);self.rope.draw(p);p.restore()
+        if self.rope and not self.hoverer and held>.01:p.save();p.setOpacity(p.opacity()*held);self.rope.draw(p);p.restore()
         for a in (*self.loose,*self.foes,*(t for t in self.things if not t.bite and not t.front),self.hero,*(t for t in self.things if t.bite or t.front),*self.shots):a.draw(p)
         if self.spectacle:p.save();self.spectacle.front(p);p.restore()
         p.setPen(Qt.NoPen)
@@ -893,7 +914,7 @@ class Stage(QWidget,Plays):
             self.grab=prop
             prop.held=True
             self.grab_offset=(prop.x-q.x(),prop.y-q.y())
-        elif not h.hidden and math.hypot(h.x-q.x(),h.y-q.y())<24*h.u:
+        elif not h.hidden and (h.aperture is None or h.aperture.contains(q)) and math.hypot(h.x-q.x(),h.y-q.y())<24*h.u:
             if h.mode=='rope':
                 # Pause the story and discard its props. The pointer now controls the tether.
                 self.clear()

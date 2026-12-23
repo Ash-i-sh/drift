@@ -168,10 +168,24 @@ def transfers(h,i,clone):
     for key,dest in [('transfer',clone),('portal',i)]:
         d=s.director
         before=d.snapshot()
-        assert d.destination() is dest and s.perform(key)
+        assert d.destination() is dest
+        if key=='transfer' and actor in ('thanos','doctor-doom'):
+            # Hold the pointer over the second notch without moving the user's cursor.
+            from unittest.mock import patch
+            d._next=0.
+            d._pointer=None
+            d._pending.clear()
+            with patch.object(h.app,'screenAt',return_value=dest.scr):
+                for j in range(140):
+                    s.advance(1/60)
+                    if s.performing:break
+            assert s.lasttrick==key and s.performing and d._peer and j>=74
+        else:
+            assert s.perform(key)
         left=arrived=False
         web_poses=set()
-        doom_poses=set()
+        gate_poses=set()
+        passed=False
         across=False
         previous_turn=s.hero.turn.v
         for n in range(360):
@@ -183,9 +197,18 @@ def transfers(h,i,clone):
             left |= not s.hero.hidden
             arrived |= not peer.hero.hidden
             visible=peer if s.hero.hidden else s
-            if actor=='doctor-doom':
+            if actor in ('thanos','doctor-doom'):
                 assert not s.loose and not peer.loose
-                doom_poses.add(visible.suit_scene.rig.key)
+                gate_poses.add(visible.hero.clip_frame)
+                if s.hero.hidden and not passed:
+                    # Both windows must paint a gate during the invisible handoff.
+                    for window in (s,peer):
+                        image.fill(0)
+                        with QPainter(image) as p:window.hero.draw(p)
+                        assert not any(image.constBits()),(actor,key,'visible during handoff')
+                        with QPainter(image) as p:window.paint(p)
+                        assert any(image.constBits()),(actor,key,'missing portal')
+                    passed=True
             if actor=='spider-man-stark':
                 from spider_web import Webs
                 webs,=[w for w in visible.strings if isinstance(w,Webs)]
@@ -202,8 +225,10 @@ def transfers(h,i,clone):
                 with QPainter(image) as p:
                     visible.paint(p)
         assert left and arrived and d._commit and s.hero.hidden
-        if actor=='doctor-doom':
-            assert {'hang','rise-08','flight-13'}<=doom_poses,doom_poses
+        if actor in ('thanos','doctor-doom'):
+            required={'snap-09','reach-04'} if actor=='thanos' else {'ward-09','flight-13'}
+            assert passed and required<=gate_poses and 'hang' not in gate_poses,gate_poses
+            assert not s.strings and not peer.strings and not peer.hero.clip_frame
         if actor=='spider-man-stark':
             assert {'invert-cast','swing-14','swing-28','invert'}<=web_poses,web_poses
             assert key=='portal' or across
@@ -240,7 +265,7 @@ def cast_controls(h,i,clone,choices,style):
     """One persistent personality per actor, independent of who wore the last look."""
     from stories import SLOTS, names
     saved={'iron-man':profile(h.o)}
-    for actor,mode in [('wisp',2),('monica-geller',0),('echo',3),('batman',1),('doctor-doom',3),('spider-man-stark',3)]:
+    for actor,mode in [('wisp',2),('monica-geller',0),('echo',3),('batman',1),('thanos',3),('doctor-doom',3),('spider-man-stark',3)]:
         # Use installed artwork only. An update must not replace the actor during this test.
         h.packs.wear(actor,'real')
         s=h.cast.stage
@@ -264,7 +289,7 @@ def cast_controls(h,i,clone,choices,style):
         assert s.director.snapshot()['behaviour']==BEHAVIOURS[mode]
         h.windows[clone.name]=clone
         try:
-            if actor in ('spider-man-stark','doctor-doom'):
+            if actor in ('spider-man-stark','doctor-doom','thanos'):
                 interrupted_teardown(h,i,s.c,dual=True)
                 before=s.director.snapshot()
                 assert s.perform('transfer')
@@ -292,7 +317,7 @@ def cast_controls(h,i,clone,choices,style):
         assert h.cast.stage.director.snapshot()==data and h.cast.stage.i is i
     h.packs.wear('iron-man','real')
     assert style.at==3 and 'assembly' in dict(choices.choices)
-    print('Wisp, Monica, Echo, Batman, Doctor Doom and Spider-Man passed both flights, saved personalities, unlocks, grips and inverted turns.')
+    print('Wisp, Monica, Echo, Batman, Thanos, Doctor Doom and Spider-Man passed both flights, saved personalities, unlocks, grips and inverted turns.')
 
 
 def controls_and_handoff():

@@ -17,7 +17,7 @@ def wait(g):
     k = clamp(t/.92)
     at = inside(g,g.start[0]-65,g.stage.floor*.48)
     x,y = mix(g.start,at,smooth(k))
-    key = g.frame('rise',13*k) if k<1 else g.hover(t-.92)
+    key = g.launch(k) if k<1 else g.hover(t-.92)
     g.pose(key,(x,y+5*sin(t*3)),4*sin(k*pi),k)
 
 

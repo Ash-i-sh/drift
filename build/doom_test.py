@@ -72,7 +72,7 @@ s.c=SimpleNamespace(id=ID,parts=SimpleNamespace(point=parts.point,motion={}))
 assert not ready(s.c) and isinstance(performer(s),Swinger)
 s.deleteLater()
 
-# A wave must traverse the whole gesture, including the return, without changing grips.
+# The hovering salute raises a palm and returns to the same drifting pose.
 s=stage()
 assert s.perform('wave')
 wave=[]
@@ -81,7 +81,7 @@ for _ in range(120):
     if s.hero.sprite_action:
         k=sprite_frame(s.hero)
         if not wave or k!=wave[-1]:wave.append(k)
-assert tuple(wave)==parts.motion['greeting'],wave
+assert tuple(wave)==parts.motion['doom-channel'],wave
 clean(s)
 
 for key in ('charging','delivery','cursor','perch_edge','boundary','dance_music'):

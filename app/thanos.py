@@ -1,5 +1,6 @@
 """Thanos stands on a fragment of Titan. The same gauntlet controls all five games."""
-from math import atan2, cos, dist, pi, sin
+from math import atan2, cos, pi, sin
+from PySide6.QtCore import QPointF, Qt
 from airborne import Airborne
 from motion import clamp, lerp, smooth
 from screen_play import ink
@@ -24,18 +25,46 @@ def ready(look):
 
 class Gauntlet(Airborne):
     glow = POWER
+    portal_colour = SPACE
+
+    @staticmethod
+    def rings(p,r,t):
+        vortex(p,(0,0),r,t,SPACE)
+
+    def arc(self,p,target,t,power):
+        stream(p,self.hand(),target,t,SPACE,power)
 
     def __init__(self,stage):
         from thanos_games import GAMES
         self.games = GAMES
         super().__init__(stage)
         self.colour = POWER
-        self.arrival = self.flash = self.field = None
+        self.flash = self.field = None
         self.trail = []
 
     def frame(self,action,index):
         seq = self.body.c.parts.motion['stone-'+action]
         return seq[round(clamp(index,0,len(seq)-1))]
+
+    @staticmethod
+    def rest_frame(b):
+        t = b.s.clock
+        return b.c.parts.motion['stone-draw'][round(1-cos(t*1.48))]
+
+    @staticmethod
+    def greeting(u):
+        return 'stone-cast',(.35+.045*sin(6*pi*u))*sin(pi*u)
+
+    @staticmethod
+    def support(p,b,colour=POWER):
+        foot = b.picture_transform().map(QPointF(0,9.44))
+        p.save()
+        if b.aperture is not None:p.setClipPath(b.aperture,Qt.IntersectClip)
+        platform(p,(foot.x(),foot.y()),b.turn.v+b.tilt.v,b.u*b.scale.v/4.6,b.s.clock,colour)
+        p.restore()
+
+    def launch(self,u):
+        return self.frame('awaken',15-5*sin(pi*u))
 
     def aim_at(self,target,offset=0.):
         # Map the direction from the shoulders to the nearest frame of the wide sweep.
@@ -56,7 +85,7 @@ class Gauntlet(Airborne):
     def take(self,pose,t,dt):
         show = self.stage.spectacle
         if t<.85:
-            key = self.frame('awaken',15*t/.85)
+            key = self.launch(t/.85)
             lean = -4*sin(t*pi/.85)
         else:
             key,lean = show.action(pose)
@@ -67,7 +96,6 @@ class Gauntlet(Airborne):
         x,y = self.place.step(target,dt)
         vx,_ = self.place.speed
         angle, = self.roll.step((clamp(lean-vx*.009,-11,11),),dt)
-        # The support rises into the boots as he drops onto it.
         self.pose(key,(x,y+11*sin(pi*clamp(t/.8))),angle,clamp(t/.85))
 
     def pulse(self):
@@ -75,7 +103,7 @@ class Gauntlet(Airborne):
 
     def home(self):
         """A last snap, then the Space Stone carries the shard back to the notch."""
-        s,b = self.stage,self.body
+        b = self.body
         self.field = None
         start = self.center
         bank = self.angle
@@ -92,31 +120,28 @@ class Gauntlet(Airborne):
                     at = index*(1-smooth(u))
                 self.pose(self.frame('draw',at),start,bank)
                 yield 0
-        fired = False
-        for u in self.frames(.86):
-            self.pose(self.frame('snap',u*16),(start[0],start[1]-7*sin(pi*u)),bank*(1-u))
-            if u>=.59 and not fired:
-                self.pulse()
-                fired = True
-            yield 0
+        from air_travel import journey
+        yield from journey(self)
+
+    # The flash is tied to the point in the sequence where the fingers meet.
+    def charge(self,u):
+        return self.frame('snap',16*u)
+
+    def ignite(self):
+        self.pulse()
         self.colour = SPACE
-        gx,gy = b.c.parts.point('hang','grip')
-        length = .83+dist(start,s.anchor())/1280
-        for u in self.frames(length):
-            ax,ay = s.anchor()
-            end = ax-gx*b.u,ay+s.want-(gy+6)*b.u
-            x,y = mix(start,end,smooth(u))
-            arc = sin(pi*u)**2
-            self.arrival = end,smooth(u/.35)*(1-smooth((u-.76)/.24))
-            amount = smooth((1-u)/.57)
-            self.pose(self.frame('awaken',15*amount),(x, y-24*arc),clamp((x-end[0])*.015,-7,7)*arc,amount)
-            yield 0
+
+    def transit(self,u,side,center,amount):
+        # Keep the gauntlet on the same arm even when pointing into a left-hand gate.
+        k = smooth(u/.77)
+        key = self.frame('reach',6*k) if side>0 else self.frame('cross',9*k)
+        self.pose(key,center,side*7*sin(pi*u),amount)
 
     # Scenery lives with the performer so it survives the last frame of a show and follows the ball.
     def step(self,dt):
         now = self.stage.clock
         if self.flash and now-self.flash[1]>.65:self.flash = None
-        if self.colour==SPACE and self.lift>.8:
+        if self.colour==SPACE and not self.travelling:
             self.trail.append((now,self.point(0,9.44)))
         while self.trail and now-self.trail[0][0]>.22:self.trail.pop(0)
 
@@ -126,24 +151,19 @@ class Gauntlet(Airborne):
     def rect(self):
         k = self.size()
         box = around(self.point(0,9.44),60*k)
-        if self.arrival:box = box.united(around(self.arrival[0],95))
         if self.flash:box = box.united(around(self.flash[0],114*k+3))
         if self.field:box = box.united(span(self.hand(),self.field[0],58))
         for _,point in self.trail:box = box.united(around(point,25))
-        if self.stage.clock-self.since<.86:box = box.united(around(self.start,102))
         return box
 
     def draw(self,p):
         t,k = self.stage.clock,self.size()
         p.save()
-        age = t-self.since
-        if age<.85:vortex(p,self.start,74*sin(pi*age/.85),t,SPACE,.78)
-        if self.arrival:vortex(p,self.arrival[0],72*self.arrival[1],t,SPACE)
         for (at,(x,y)),(_,end) in zip(self.trail,self.trail[1:]):
             u = clamp(1-(t-at)/.22)
             for dy in (7,13,19):
                 line(p,x,y+dy,end[0],end[1]+dy,ink(SPACE,.46*u),.4+u*3)
-        platform(p,self.point(0,9.44),self.angle,k*self.lift,t,self.colour)
+        if not self.body.hidden:self.support(p,self.body,self.colour)
         if self.flash:snap(p,self.flash[0],t-self.flash[1],k)
         if self.field:
             target,strength = self.field

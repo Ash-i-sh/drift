@@ -1,5 +1,6 @@
 """Clock, hand sockets and handoff rules shared by companions with rendered flying poses."""
 from PySide6.QtCore import QPointF, QRectF
+from shiboken6 import isValid
 from motion import clamp, lerp, smooth
 from performer import Follow
 
@@ -28,7 +29,7 @@ class Airborne:
         self.aim = Follow((18.,),30.)
         self.center = self.start
         self.since = stage.clock
-        self.lift = 0.
+        self.travelling = False
         self.angle = self.roll.now[0]
         b.mode = 'show'
         b.hop = b.vx = b.vy = 0.
@@ -54,7 +55,6 @@ class Airborne:
     def pose(self,key,center,angle=0.,amount=1.):
         b = self.body
         self.center,self.angle = center,angle
-        self.lift = smooth(amount/.44)
         b.clip_frame = key
         b.face = 1
         b.scale.snap(lerp(1.,self.full,smooth(amount)))
@@ -64,13 +64,32 @@ class Airborne:
     def done(self):
         s,b = self.stage,self.body
         if self in s.strings:s.strings.remove(self)
-        b.clip_frame = None
+        b.aperture = b.clip_frame = None
         b.scale.snap(1.)
         b.turn.snap(0.)
         b.look.to = 0.
-        if b.mode=='show':
+        if b.mode=='show' and isValid(s):
             from stories import rope_pose
             rope_pose(s)
+
+
+def recover(stage):
+    b = stage.hero
+    b.slow = 0.
+    b.bounce = b.c.rebound
+    b.turn.snap(0)
+    b.running = False
+    yield .2
+    g = stage.hoverer(stage)
+    try:
+        start = g.start
+        end = inside(g,*start)
+        for u in g.frames(.46):
+            g.pose(g.launch(u),mix(start,end,smooth(u)),0,u)
+            yield 0
+        yield from g.home()
+    finally:
+        g.done()
 
 
 def inside(g,x,y):
