@@ -2,7 +2,7 @@
 
 A show says where the companion is and what its arms do (`Pose`). A performer turns that into the companion's own
 movement and answers with the place of the working hand, from which everything in the show starts. Iron Man flies there
-on his jets, Spider-Man casts webs, Thanos rides a shard of rock and the other companions swing from the notch."""
+on his jets, Spider-Man casts webs, Thanos rides a shard of rock, Doctor Doom levitates and the other companions swing from the notch."""
 from math import ceil, atan2, cos, degrees, hypot, radians, sin
 from types import SimpleNamespace
 from PySide6.QtCore import QPointF, QRectF
@@ -28,6 +28,9 @@ class Pose:
 
 
 def performer(stage):
+    if stage.c.id=='doctor-doom':
+        from doom import Monarch, ready
+        if ready(stage.c):return Monarch(stage)
     if stage.c.id=='thanos':
         from thanos import Gauntlet, ready
         if ready(stage.c):return Gauntlet(stage)

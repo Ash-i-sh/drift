@@ -851,7 +851,7 @@ def fetch(stage):
 
 def catch(stage, width, islands):
     """The ball goes back and forth between the user and the companion. It brings the ball and holds it out; only the user
-    throws. Iron Man flies, Spider-Man swings and Thanos draws the ball in with the gauntlet."""
+    throws. Iron Man flies, Spider-Man swings, Doom uses a force field and Thanos uses the gauntlet."""
     from play_ball import Ball
     import spider
     h = stage.hero
@@ -860,6 +860,12 @@ def catch(stage, width, islands):
     ball = Ball(stage,clamp(h.x+side*70,60,width-60),max(60,h.y))
     stage.things.append(ball)
     ball.vx,ball.vy,ball.spin = side*120,-120,side*160
+    if stage.c.id=='doctor-doom':
+        from doom import ready
+        if ready(stage.c):
+            from doom_ball import game
+            yield from game(stage,ball,islands)
+            return
     if stage.c.id=='thanos':
         from thanos import ready
         if ready(stage.c):

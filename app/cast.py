@@ -10,7 +10,7 @@ from kinds import *
 from plays import Plays,TRICKS,SMALL
 from cast_routines import PROPS,JOB_STYLES
 from suit_idle import GESTURES,flames,readable
-import random,re,time,acts,real,armour,stories,report,native,screen_play,spider
+import random,re,time,acts,real,armour,stories,report,native,screen_play,spider,doom
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
@@ -107,6 +107,8 @@ class Character:
         if armour.layers(self):
             from suit_show import SCENES
             self.tricks.extend(('patrol','meteor',*SCENES))
+        if doom.ready(self):
+            self.tricks[0:0]=doom.MOVES
         if spider.available(self):
             self.tricks.extend(key for key in spider.MOVES if key not in self.tricks)
     @property
@@ -619,6 +621,9 @@ class Stage(QWidget,Plays):
             elif trick in screen_play.PLAY:
                 yield from screen_play.perform(self,trick)
                 return
+            elif trick in doom.MOVES:
+                if doom.ready(self.c):yield from doom.perform(self,trick)
+                else:yield from self.do_wave()
             elif trick in spider.MOVES and spider.available(self.c):
                 yield from spider.perform(self,trick)
             elif trick in self.stories:
@@ -681,6 +686,14 @@ class Stage(QWidget,Plays):
             start=self.clock
             while self.clock-start<spider.GREETING_TIME:
                 h.sprite_action=('invert-greeting',(self.clock-start)/spider.GREETING_TIME)
+                yield 0
+            self.idle()
+            yield .3
+            return
+        if doom.ready(h.c) and 'greeting' in h.c.parts.motion:
+            start=self.clock
+            while self.clock-start<1.44:
+                h.sprite_action=('greeting',(self.clock-start)/1.44)
                 yield 0
             self.idle()
             yield .3

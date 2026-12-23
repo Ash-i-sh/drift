@@ -1,8 +1,7 @@
 """Thanos stands on a fragment of Titan. The same gauntlet controls all five games."""
 from math import atan2, cos, dist, pi, sin
-from PySide6.QtCore import QPointF
+from airborne import Airborne
 from motion import clamp, lerp, smooth
-from performer import Follow
 from screen_play import ink
 from suit_fx import line
 from thanos_fx import SPACE, POWER, TIME, around, span, mix, platform, vortex, snap, stream
@@ -23,61 +22,20 @@ def ready(look):
     return all(parts.point(k,'hold') for k in parts.motion['stone-draw'])
 
 
-class Gauntlet:
+class Gauntlet(Airborne):
     glow = POWER
 
     def __init__(self,stage):
         from thanos_games import GAMES
         self.games = GAMES
-        self.stage = stage
-        b = self.body = stage.hero
-        self.full = clamp(stage.floor*.15/(31*b.u),1.12,1.65)
-        self.scale = 31*b.u*self.full/240
-        self.start = b.x,b.y-6*b.u
-        self.place = Follow(self.start,19.)
-        self.roll = Follow((b.tilt.v+b.turn.v,),15.)
-        self.aim = Follow((18.,),30.)
-        self.center = self.start
+        super().__init__(stage)
         self.colour = POWER
-        self.since = stage.clock
         self.arrival = self.flash = self.field = None
         self.trail = []
-        self.lift = 0.
-        self.angle = self.roll.now[0]
-        b.mode = 'show'
-        b.hop = b.vx = b.vy = 0.
-        b.running = False
-        b.tilt.snap(0.)
-        b.squash.snap(0.)
-        stage.rope = None
-        stage.strings.append(self)
 
     def frame(self,action,index):
         seq = self.body.c.parts.motion['stone-'+action]
         return seq[round(clamp(index,0,len(seq)-1))]
-
-    def hand(self):
-        return self.body.hand()
-
-    def point(self,x,y):
-        p = self.body.picture_transform().map(QPointF(x,y))
-        return p.x(),p.y()
-
-    def frames(self,duration):
-        start = self.stage.clock
-        while self.stage.clock-start<duration:
-            yield (self.stage.clock-start)/duration
-        yield 1.
-
-    def pose(self,key,center,angle=0.,amount=1.):
-        b = self.body
-        self.center,self.angle = center,angle
-        self.lift = smooth(amount/.44)
-        b.clip_frame = key
-        b.face = 1
-        b.scale.snap(lerp(1.,self.full,smooth(amount)))
-        b.turn.snap(angle)
-        b.x,b.y = center[0],center[1]+6*b.u*b.scale.v
 
     def aim_at(self,target,offset=0.):
         # Map the direction from the shoulders to the nearest frame of the wide sweep.
@@ -153,17 +111,6 @@ class Gauntlet:
             amount = smooth((1-u)/.57)
             self.pose(self.frame('awaken',15*amount),(x, y-24*arc),clamp((x-end[0])*.015,-7,7)*arc,amount)
             yield 0
-
-    def done(self):
-        s,b = self.stage,self.body
-        if self in s.strings:s.strings.remove(self)
-        b.clip_frame = None
-        b.scale.snap(1.)
-        b.turn.snap(0.)
-        b.look.to = 0.
-        if b.mode=='show':
-            from stories import rope_pose
-            rope_pose(s)
 
     # Scenery lives with the performer so it survives the last frame of a show and follows the ball.
     def step(self,dt):

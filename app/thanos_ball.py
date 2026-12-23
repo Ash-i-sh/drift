@@ -2,18 +2,9 @@
 from math import dist, pi, sin
 from motion import clamp, lerp, smooth
 from suit_ball import ahead
+from airborne import inside, rounds
 from thanos import Gauntlet
 from thanos_fx import SPACE, TIME, MIND, mix
-
-
-def inside(g,x,y):
-    """Fetch extends the stage over adjacent displays. Respect each display's own ceiling and floor."""
-    s = g.stage
-    top,floor = 0.,s.floor
-    if s.ground_rows:
-        left,_,floor = min(s.ground_rows,key=lambda row:abs(x-clamp(x,row[0],row[1])))
-        top = next((area[1] for _,area in s.displays()[1:] if area[0]==left),0.)
-    return clamp(x,s.left+65,s.right-75),clamp(y,top+84,floor-82)
 
 
 def chase(g,ball):
@@ -127,44 +118,14 @@ def offer(g,ball):
         yield 0
 
 
+def wait(g):
+    stage = g.stage
+    t = stage.clock-g.since
+    u = clamp(t/.91)
+    center = mix(g.start,inside(g,g.start[0]-74,stage.floor*.53),smooth(u))
+    key = g.frame('awaken',15*u) if u<1 else g.frame('draw',2-2*sin(2.9*t))
+    g.pose(key,(center[0],center[1]+4*sin(t*2.6)),0,u)
+
+
 def game(stage,ball,islands):
-    g = Gauntlet(stage)
-    caught = idle = 0
-    thrown = False
-    def live():
-        return not ball.gone and all(stage.shares(i) for i in islands)
-    try:
-        while live() and caught<6 and idle<9:
-            if ball.held:
-                thrown = True
-                idle = 0.
-                for _ in watch(g,ball):
-                    yield 0
-                    if not live():break
-                continue
-            if not thrown:
-                idle += stage.dt
-                t = stage.clock-g.since
-                u = clamp(t/.91)
-                center = mix(g.start,inside(g,g.start[0]-74,stage.floor*.53),smooth(u))
-                key = g.frame('awaken',15*u) if u<1 else g.frame('draw',2-2*sin(2.9*t))
-                g.pose(key,(center[0],center[1]+4*sin(t*2.6)),0,u)
-                yield 0
-                continue
-            # Catching the ball with the mouse cancels even a half-finished pull immediately.
-            for _ in chase(g,ball):
-                yield 0
-                if not live() or ball.held:break
-            else:
-                caught += 1
-                for _ in offer(g,ball):
-                    yield 0
-                    if not live() or ball.held:break
-                else:break
-        stage.pocket(ball,[SPACE,TIME,MIND])
-        yield from g.home()
-    finally:
-        if stage.grab is ball:stage.grab = None
-        ball.held = ball.grab = False
-        ball.gone = True
-        g.done()
+    yield from rounds(Gauntlet(stage),ball,islands,wait,watch,chase,offer,[SPACE,TIME,MIND])

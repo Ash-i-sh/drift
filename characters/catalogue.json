@@ -36,6 +36,23 @@
       }
     },
     {
+      "id": "doctor-doom",
+      "name": "Doctor Doom",
+      "collection": "Superheroes",
+      "version": 1,
+      "size": 11724784,
+      "sha256": "b500761f832124d5dadffe7f6348763fc42e3930303e91c7787b3caa63fb60fd",
+      "file": "library/doctor-doom-1-b500761f8321.zip",
+      "look": "real",
+      "previews": {
+        "real": {
+          "file": "library/previews/doctor-doom-real-d8f10f149a53.webp",
+          "size": 11474,
+          "sha256": "d8f10f149a539823239831fce735f1f0084edd541ff5164c59287ca5294249ba"
+        }
+      }
+    },
+    {
       "id": "dwight-schrute",
       "name": "Dwight Schrute",
       "collection": "The Office",

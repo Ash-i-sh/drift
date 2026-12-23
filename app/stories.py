@@ -16,7 +16,7 @@ from suit_show import DESKTOP, PHYSICS, attach, take_off
 GROUPS = {
     'wild': 'echo fern gloop lupe moko pinch snowman sundae thimble wisp',
     'studio': 'chandler-bing dwight-schrute jim-halpert joey-tribbiani michael-scott monica-geller pam-beesly phoebe-buffay rachel-green ross-geller',
-    'screen': 'batman jesse-pinkman marty-mcfly princess-leia r2-d2 saul-goodman spider-man-stark thanos walter-white',
+    'screen': 'batman doctor-doom jesse-pinkman marty-mcfly princess-leia r2-d2 saul-goodman spider-man-stark thanos walter-white',
 }
 PACKS={k:group for group,ids in GROUPS.items() for k in ids.split()}
 SLOTS=('craft','encounter','playtime','festival')
@@ -47,6 +47,8 @@ def names(look):
     if not available(look):return {}
     import spider
     titles={**dict(zip(SLOTS,profile(look.id)[2])),**EXTRA}
+    if look.id=='doctor-doom':
+        titles.update(transfer='Fly to the next notch',portal='Cross a sorcerer’s gate')
     if spider.available(look):titles['transfer']=spider.TRANSFER
     return titles
 
@@ -121,6 +123,7 @@ class Joints:
             if s.slot==3 and key.startswith('swing-'):
                 self.palm=self.parts.point(key,'grip') or self.palm
             self.whole |= key.startswith(('invert-','swing-','stride-','tuck-','land-','alert-'))
+        self.whole |= b.c.id=='doctor-doom'
         if self.whole:return
         angle=clamp(s.nod+2.8*s.look+1.6*sin(4*s.t),-11,11)
         if key in ('act','cheer','react','snap'):angle*=.42
@@ -177,6 +180,10 @@ class Story:
         self.body=b=stage.hero
         self.actor=b.c.id
         self.script=module(self.actor)
+        self.monarch=False
+        if self.actor=='doctor-doom':
+            from doom import ready
+            self.monarch=ready(b.c)
         self.role,self.colour,_=profile(self.actor)
         self.key=key
         self.duration=DURATIONS[key]
@@ -276,6 +283,9 @@ class Story:
             p.translate(self.body.x,self.body.y)
             p.scale(self.body.face,1.)
             if self.key in ('transfer','portal'):
+                if self.actor=='doctor-doom':
+                    from doom_stories import crossing
+                    return crossing(p,self,front)
                 from suit_travel import gate
                 gate(p,self,front)
                 if not front and self.actor!='spider-man-stark':
@@ -289,7 +299,11 @@ class Story:
                 if draw:draw(p,self,self.t)
             else:
                 import story_signals
-                story_signals.paint(p,self,self.t,front)
+                if self.monarch and not front and self.key in ('cursor','invert_suit','boundary'):
+                    from doom_stories import airborne
+                    airborne(p,self,self.t)
+                else:
+                    story_signals.paint(p,self,self.t,front)
         finally:
             p.restore()
 
@@ -328,6 +342,9 @@ def land(s):
         s.reset()
         s.base=lerp(x0,x,smooth(u)),lerp(y0,y,u*u if b.kind not in SKY else smooth(u))
         s.pose='idle' if u<.1 else 'react' if u<.7 else 'idle'
+        if s.monarch:
+            from doom import sample
+            s.pose=sample(b.c.parts,'rise',13*clamp(u/.8)) if u<.9 else 'idle'
         s.turn=angle*(1-smooth(u))
         s.lean=8*sin(pi*u)
         s.set_pose()
@@ -380,6 +397,9 @@ def return_home(s):
         s.base=lerp(start[0],end[0],smooth(u)),lerp(start[1],end[1],smooth(u))-24*sin(pi*u)
         s.turn=(180 if stage.top else 0)*smooth(u)
         s.pose='reach' if u>.58 else 'idle'
+        if s.monarch:
+            from doom import sample
+            s.pose=sample(b.c.parts,'rise',13*clamp((1-u)/.86))
         s.phase=stage.clock*15
         s.lean=-6*sin(pi*u)
         s.squash=.09*sin(2*pi*u)
@@ -408,6 +428,9 @@ def play(stage,key):
             else:
                 import story_signals
                 story_signals.animate(s,s.t)
+                if s.monarch:
+                    from doom_stories import react
+                    react(s,s.t)
             if key in GROUND:
                 s.squash+=.15*sin(18*s.t)*max(0,1-4*s.t)
             s.set_pose()

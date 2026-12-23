@@ -13,7 +13,7 @@ from plays import SMALL
 film=Film(size=(740,460),season='Off',updates='Off',themeSync=False,claude=False)
 hub=film.h
 picks=[look for look in hub.packs.cast.values() if look.collection!='Drift originals']
-assert len(picks)==20
+assert len(picks)==21
 out=Path(sys.argv[1]) if len(sys.argv)>1 else Path("dist/preview")
 out.mkdir(parents=True,exist_ok=True)
 sheet=QImage(960,187*(-(-len(picks)//3)),QImage.Format_RGB32)

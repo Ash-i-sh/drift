@@ -211,7 +211,12 @@ def web_badge(p,t):
     sparkle(p,5,-5,1.8+.6*sin(t*5))
 
 
-ICONS={'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
+def signet(p,t):
+    from doom_fx import seal
+    seal(p,(0,0),11,t)
+
+
+ICONS={'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
        'marty-mcfly':tape,'walter-white':atom,'jesse-pinkman':spray,'saul-goodman':balance}
 
 

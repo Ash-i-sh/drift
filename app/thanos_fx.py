@@ -1,24 +1,13 @@
 """Infinity Stone light, fragments of Titan and the gauntlet's fields. All positions are in stage coordinates."""
 from math import cos, sin, pi, hypot
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, Qt
+from airborne import around, span, mix
 from PySide6.QtGui import QColor, QPainterPath, QPen, QPolygonF
-from motion import clamp, lerp, smooth
+from motion import clamp, smooth
 from screen_play import ink
 from suit_fx import disk, flare, line, ring
 
 POWER, SPACE, REALITY, SOUL, TIME, MIND = STONES = ('#b875ff','#44baff','#ff475c','#ff913b','#5affab','#ffdc5d')
-
-
-def around(pt,r):
-    return QRectF(pt[0]-r,pt[1]-r,r*2,r*2)
-
-
-def span(a,b,pad):
-    return QRectF(QPointF(*a),QPointF(*b)).normalized().adjusted(-pad,-pad,pad,pad)
-
-
-def mix(a,b,u):
-    return lerp(a[0],b[0],u),lerp(a[1],b[1],u)
 
 
 def facet(p,points,colour):

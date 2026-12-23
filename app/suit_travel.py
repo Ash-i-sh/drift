@@ -66,6 +66,9 @@ def path(scene,enter,start,end,sign,progress):
         scene.pose='offer' if enter else 'react'
         scene.phase=scene.stage.clock*15
         scene.lean*=.6
+        if scene.monarch:
+            from doom_stories import flight
+            flight(scene,progress,enter)
         scene.trail.append((scene.stage.clock,*scene.base))
         scene.trail[:]=scene.trail[-22:]
     scene.set_pose()
@@ -106,6 +109,10 @@ def travel(scene):
     if vertical:end=(b.x,s.floor+90 if sign>0 else -90)
     if portal:end=(clamp(b.x+sign*145,s.left+45,s.right-45),max(111,b.y-13))
     for unit in (scene,second) if peer else (scene,):
+        if unit.body.c.id=='doctor-doom':
+            # No loose cord on the destination. The peer has no physics ticks until handoff.
+            unit.stage.rope=None
+            unit.body.mode='show'
         take_off(unit.stage)
         attach(unit.stage,unit)
         unit.body.face=sign

@@ -143,6 +143,13 @@ with TemporaryDirectory() as temp:
     grip=parts.point('hang','grip')
     assert grip and all(parts.point(frame,'grip')==grip
                         for action in ('climb','greeting') for frame in parts.motion[action])
+    monarch=cards['Doctor Doom']
+    assert monarch.isVisibleTo(pref) and monarch.entry['state']=='download'
+    click(monarch,QPoint(75,70))
+    wait_idle()
+    import doom
+    assert h.o['character']==doom.ID and monarch.caption()=='In use'
+    assert doom.ready(h.packs.cast[doom.ID])
     spidey=cards['Spider-Man']
     assert spidey.isVisibleTo(pref) and spidey.entry['state']=='download'
     click(spidey,QPoint(75,70))
