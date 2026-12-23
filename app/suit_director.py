@@ -7,6 +7,7 @@ uses the options supplied by its own hub and never opens a second live overlay.
 import random
 import time
 from suit_idle import GESTURES
+import spider
 
 BEHAVIOURS = ('Calm', 'Playful', 'Mischievous', 'Cinematic')
 CAST_UNLOCKS = {'encounter':4, 'playtime':10, 'festival':18, 'portal':28}
@@ -25,7 +26,7 @@ EVENTS = {'charging','low_power','cooling','delivery','dance_music','terminal',
 RARE = {'shower','invasion','blackout','portal','orrery','fireworks','festival'}
 BUDDY = {'tools','heist','foam','repair','catch_ball','guard','encounter'}
 QUIET = {'guard','service','repair','tools','workshop','perch_edge','character_bit','orrery','craft'}
-FLIGHT = {'repulsor','landing','misfire','escape','loop','transfer','portal','meteor','shower'}
+FLIGHT = {'repulsor','landing','misfire','escape','loop','transfer','portal','meteor','shower','web_patrol','web_sling','wall_run'}
 DISCOVERY = {'workshop','tools','ledge','patrol','perch_edge','assembly','cursor','craft','playtime'}
 PERSONAL = {'Calm':QUIET, 'Playful':BUDDY | {'patrol','wave','swing'},
             'Mischievous':{'misfire','heist','foam','cursor','boundary','invert_suit','playtime'},
@@ -185,8 +186,9 @@ class Director:
         if not small:
             if 'battle' in candidates and self._fight_due():
                 return 'battle'
-            fresh = [k for k in candidates if k in DISPLAY-{'battle'} and k not in state['recent'][-2:]]
-            candidates = [k for k in candidates if k not in DISPLAY] or ['wave']
+            display = set(spider.EVENTS.values()) if self.actor==spider.ID else DISPLAY
+            fresh = [k for k in candidates if k in display-{'battle'} and k not in state['recent'][-2:]]
+            candidates = [k for k in candidates if k not in display] or ['wave']
             if fresh and self.o.get('displayActions')=='Often' and self._shows() and random.random()<.5:
                 return random.choice(fresh)
             if self.actor=='iron-man' and style in ('Calm','Playful'):
@@ -214,12 +216,12 @@ class Director:
 
     def _shows(self,key=None):
         """Whether an action for the whole display is welcome. Fights have their own setting and need an opponent."""
-        if (self.actor!='iron-man' or self.o.get('calm') or getattr(self.stage,'guest',False) or
+        if (self.actor not in ('iron-man',spider.ID) or self.o.get('calm') or getattr(self.stage,'guest',False) or
                 self.snapshot()['behaviour']=='Calm'):
             return False
         if key=='battle':
             from suit_foes import rivals
-            return self.o.get('portalFights','Sometimes')!='Off' and any(rivals(self.hub,self.actor))
+            return self.actor=='iron-man' and self.o.get('portalFights','Sometimes')!='Off' and any(rivals(self.hub,self.actor))
         return self.o.get('displayActions')!='Off'
 
     def _fight_due(self):
@@ -234,8 +236,9 @@ class Director:
 
     def _scene(self,key):
         """The scene for an event, or None when there is none to play."""
-        if key in REASONS:
-            return REASONS[key] if self._shows(REASONS[key]) and REASONS[key] in self.stage.c.tricks else None
+        reasons = spider.EVENTS if self.actor==spider.ID else REASONS
+        if key in reasons:
+            return reasons[key] if self._shows(reasons[key]) and reasons[key] in self.stage.c.tricks else None
         return key if key in self.stage.c.tricks or key in getattr(self.stage,'stories',()) else None
 
     def _offer(self,key):

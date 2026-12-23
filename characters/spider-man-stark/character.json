@@ -1,13 +1,13 @@
 {
   "id": "spider-man-stark",
   "name": "Spider-Man",
-  "version": 1,
+  "version": 2,
   "collection": "Superheroes",
   "role": "Friendly neighborhood hero",
   "routine": "Web patrol",
   "partner": "iron-man",
   "body": "climber",
-  "upright": true,
+  "upright": false,
   "scale": 3.1,
   "colors": {
     "K": "#131326",

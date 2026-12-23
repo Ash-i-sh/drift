@@ -156,6 +156,11 @@ with TemporaryDirectory() as temp:
                         for action in ('climb','greeting','web-cast') for frame in parts.motion[action])
     assert parts.point('act','grip')==parts.point('act','carry') and parts.point('act','grip')
     assert parts.point('invert','ankle') and parts.point('web-cast','carry')
+    assert all(parts.point(frame,'ankle')==parts.point('invert','ankle')
+               for frame in parts.motion['invert-greeting'])
+    assert parts.point('web-carry','carry')==parts.point('web-zip','carry')
+    assert all(parts.point(frame,'grip') and parts.point(frame,'carry')
+               for frame in ('web-snag','web-carry','web-zip','web-brace'))
     click(chips['All'])
 
     # An original switches to its realistic look, downloading it first.

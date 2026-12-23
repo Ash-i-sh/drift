@@ -830,7 +830,7 @@ def field(stage):
 
 
 def fetch(stage):
-    """Pick the ball up and throw it, also to another display. The companion runs after it and throws it back towards the pointer."""
+    """Only the user throws. The companion retrieves the ball and offers it at the pointer."""
     from suit_display import close_window, open_field
     row = field(stage)
     before = stage.left,stage.right
@@ -851,12 +851,17 @@ def catch(stage, width, islands):
     """The ball goes back and forth between the user and the companion. It brings the ball and holds it out; only the user
     throws. Iron Man flies as soon as the ball is not close by (`suit_ball`)."""
     from play_ball import Ball
+    import spider
     h = stage.hero
     flies = bool(h.armour and stage.hovers)
     side = 1 if h.x < width/2 else -1
     ball = Ball(stage,clamp(h.x+side*70,60,width-60),max(60,h.y))
     stage.things.append(ball)
     ball.vx,ball.vy,ball.spin = side*120,-120,side*160
+    if spider.available(stage.c):
+        from spider_ball import game
+        yield from game(stage,ball,islands)
+        return
     yield from stage.land()
     caught,idle,thrown = 0,0.,False
     x = lambda:clamp(ball.x,stage.left+50,stage.right-50)
@@ -1009,6 +1014,11 @@ def menu(stage):
     m = QMenu(stage)
     for key,name in PLAY.items():
         m.addAction(name,lambda checked=False,key=key:stage.request_trick(key))
+    import spider
+    if spider.available(stage.c):
+        m.addSeparator()
+        for key,name in spider.MOVES.items():
+            m.addAction(name,lambda checked=False,key=key:stage.request_trick(key))
     m.addSeparator()
     m.addAction('Companion settings…',lambda checked=False:stage.h.settings('Companion'))
     m.aboutToHide.connect(m.deleteLater)

@@ -252,6 +252,9 @@ def sprite_frame(b):
         action,progress=b.sprite_action
         if frames:=parts.motion.get(action):
             return frames[min(len(frames)-1,int(clamp(progress)*len(frames)))]
+    # An ankle grip must stay on the same ankle while reeling in or being dragged.
+    if b.mode=='rope' and b.stance=='invert' and (frames:=parts.motion.get('web-invert')):
+        return frames[0]
     if getattr(b.s,'grab',None) is b:action,step='drag',b.s.clock*8
     elif b.mode=='rope':
         moving=getattr(getattr(b.s,'len',None),'moving',False)

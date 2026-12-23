@@ -56,12 +56,12 @@ for row,look in enumerate(picks):
                 if patrol:
                     box=s.hero.picture_transform().mapRect(look.parts.box[sprite_frame(s.hero)])
                     assert box.left()>=s.left and box.right()<=s.right,(seed,n,box)
-                    for shot in s.shots:
-                        # The last shot, fired from the floor, is the return line.
-                        if s.hero.mode=='rope' and not shot.hit:
-                            assert s.hero.art_point('carry')==look.parts.point('web-cast','carry')
-                            targets.add(shot.goal())
-                    if s.hero.stance=='invert' and s.hero.turn.v>=152:
+                    for web in s.strings:
+                        for origin,target,progress in web.lines:
+                            if 0<progress<1 and target!=s.anchor():
+                                assert math.dist(origin,s.hero.hand())<1e-6
+                                targets.add(target)
+                    if s.hero.mode=='rope' and s.hero.turn.v>=152:
                         assert math.dist(s.grip(),look.parts.point('invert','ankle'))<1e-6
                         marked=True
                 if seed==0 and trick==ordered[0] and n==88:
@@ -86,7 +86,7 @@ for row,look in enumerate(picks):
             assert n<1799,(look.id,trick,seed,'timeout')
             assert s.hero.mode=='rope' and not (s.performing or s.pivot or s.visitors), (look.id,trick,seed,s.hero.mode)
             if trick in ('cast_visit','cast_ensemble','character_bit'):assert marked,look.id
-            if patrol:assert len(targets)==2 and marked
+            if patrol:assert len(targets)==3 and marked,(targets,marked)
             if trick in ('web_patrol','cape_glide','hoverboard','repulsor','droid_scan','stone_balance'):assert travel>150,(look.id,travel)
             summary[trick]=summary.get(trick,0)+1
             s.deleteLater()

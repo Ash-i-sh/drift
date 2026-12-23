@@ -222,17 +222,20 @@ def cast_controls(h,i,clone,choices,style):
     """One persistent personality per actor, independent of who wore the last look."""
     from stories import SLOTS, names
     saved={'iron-man':profile(h.o)}
-    for actor,mode in [('wisp',2),('monica-geller',0),('echo',3),('batman',1)]:
+    for actor,mode in [('wisp',2),('monica-geller',0),('echo',3),('batman',1),('spider-man-stark',3)]:
         # Use installed artwork only. An update must not replace the actor during this test.
         h.packs.wear(actor,'real')
         s=h.cast.stage
         s.timer.stop()
         assert s.c.id==actor and s.i is i and s.director.enabled
-        assert s.top==(actor=='echo')
+        assert s.top==(actor in ('echo','spider-man-stark'))
         assert style.isVisible() and style.at==1
         assert style.accessibleName()==s.c.name+' personality'
         assert choices.isVisible() and choices.accessibleName()==s.c.name+' adventure'
         actions=dict(choices.choices)
+        if actor=='spider-man-stark':
+            import spider
+            assert spider.MOVES.items()<=actions.items()
         assert all(actions[key]==title for key,title in names(s.c).items())
         assert 'assembly' not in actions and s.director.snapshot()['recent']==[]
         assert available(h.o,SLOTS,actor)==['craft']
@@ -255,7 +258,7 @@ def cast_controls(h,i,clone,choices,style):
         assert h.cast.stage.director.snapshot()==data and h.cast.stage.i is i
     h.packs.wear('iron-man','real')
     assert style.at==3 and 'assembly' in dict(choices.choices)
-    print('Wisp, Monica, Echo and Batman passed both flights, saved personalities, unlocks, grips and inverted turns.')
+    print('Wisp, Monica, Echo, Batman and Spider-Man passed both flights, saved personalities, unlocks, grips and inverted turns.')
 
 
 def controls_and_handoff():

@@ -10,7 +10,7 @@ from kinds import *
 from plays import Plays,TRICKS,SMALL
 from cast_routines import PROPS,JOB_STYLES
 from suit_idle import GESTURES,flames,readable
-import random,re,time,acts,real,armour,stories,report,native,screen_play
+import random,re,time,acts,real,armour,stories,report,native,screen_play,spider
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
@@ -107,6 +107,8 @@ class Character:
         if armour.layers(self):
             from suit_show import SCENES
             self.tricks.extend(('patrol','meteor',*SCENES))
+        if spider.available(self):
+            self.tricks.extend(key for key in spider.MOVES if key not in self.tricks)
     @property
     def face(self):
         """Where the props of an activity go, in units of the pets' pixel grid."""
@@ -432,7 +434,10 @@ class Stage(QWidget,Plays):
     def rope_anchor(self):return self.pivot or self.anchor()
     def pointer(self):q=self.mapFromGlobal(QCursor.pos());return float(q.x()),float(q.y())
     @property
-    def rest(self):return ('hang' if self.hero.limbs.get('tail') or self.c.body!='climber' else 'cling') if self.top else 'drift' if self.c.body=='climber' else 'stand'
+    def rest(self):
+        if self.top and spider.available(self.c):return 'invert'
+        if self.top:return 'hang' if self.hero.limbs.get('tail') or self.c.body!='climber' else 'cling'
+        return 'drift' if self.c.body=='climber' else 'stand'
     def grip(self):
         """Where the body holds the rope: the tail when upside down, a hand otherwise, the hat for a snowman."""
         if self.hero.stance=='invert':
@@ -614,6 +619,8 @@ class Stage(QWidget,Plays):
             elif trick in screen_play.PLAY:
                 yield from screen_play.perform(self,trick)
                 return
+            elif trick in spider.MOVES and spider.available(self.c):
+                yield from spider.perform(self,trick)
             elif trick in self.stories:
                 completed=yield from stories.play(self,trick)
                 if completed is False:return
@@ -670,9 +677,10 @@ class Stage(QWidget,Plays):
                 yield .16
             self.idle()
             return
-        if h.c.parts and 'greeting' in h.c.parts.motion:
+        greeting='invert-greeting' if spider.available(self.c) else 'greeting'
+        if h.c.parts and greeting in h.c.parts.motion:
             for fraction in (0.,.25,.5,.75):
-                h.sprite_action=('greeting',fraction)
+                h.sprite_action=(greeting,fraction)
                 yield .23
             self.idle()
             yield .3
@@ -762,6 +770,9 @@ class Stage(QWidget,Plays):
         h=self.hero;h.jet=0.;h.grav=self.c.gravity
         if h.mode in ('fly','drift'):yield from self.perch();return
         if h.mode=='air':yield lambda:h.mode=='floor'
+        if h.mode=='floor' and spider.available(self.c):
+            yield from spider.recover(self)
+            return
         if h.armour and self.clock-h.armour.recovery<.66:yield .68
         if self.hovers:
             # He takes off where he is. No line.
@@ -880,7 +891,7 @@ class Stage(QWidget,Plays):
             else:
                 self.grab_offset=(h.x-q.x(),h.y-q.y())
             self.grab=h
-            h.stand('flail')
+            h.stand('invert' if h.mode=='rope' and spider.available(self.c) else 'flail')
             h.look.to=0.
         if self.grab and self.timer.isActive():
             self.timer.setInterval(self.pace)
