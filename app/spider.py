@@ -10,6 +10,7 @@ MOVES = {'web_patrol':'Web patrol', 'wall_run':'Run up the screen', 'spider_sens
 EVENTS = {'timer_done':'web_sling','needs_you':'spider_sense','meeting':'spider_sense',
           'returned':'web_greeting','hour':'wall_run'}
 SILK = ['#b6ebff','#ffffff','#81cfff']
+GREETING_TIME = 1.6
 
 
 def available(look):
@@ -87,6 +88,13 @@ class Swing:
         side = 1 if target[0]>self.center[0] else -1
         if self.inverted:
             frame,side = 'invert-cast',-side
+            # Free one wrist before firing. Older packs go straight to the cast.
+            parts = self.s.c.parts
+            release = parts.motion.get('invert-release')
+            if release and all(k.startswith('invert') and parts.point(k,'ankle') for k in release):
+                for u in self.frames(.2):
+                    self.pose(release[min(len(release)-1,int(u*len(release)))],self.center,self.angle,side)
+                    yield 0
         elif carry:
             frame,side = 'web-zip',self.b.face
         else:
@@ -241,11 +249,11 @@ def greeting(g,side):
     end = g.inside(clamp(mx,start[0]-180,start[0]+180),max(start[1]+50,my-64))
     for u in g.frames(.82):
         x,y = mix(start,end,smooth(u))
-        g.pose('invert',(x,y+12*sin(pi*u)),180-9*side*sin(pi*u),-side)
+        g.pose('invert',(x,y+12*sin(pi*u)),180-9*side*sin(pi*u),g.b.face)
         yield 0
     frames = s.c.parts.motion['invert-greeting']
-    for u in g.frames(1.55):
-        g.pose(frames[min(len(frames)-1,int(u*len(frames)))],(x,y+3*sin(4*pi*u)),180+4*sin(2*pi*u),-side)
+    for u in g.frames(GREETING_TIME):
+        g.pose(frames[min(len(frames)-1,int(u*len(frames)))],(x,y+3*sin(4*pi*u)),180+4*sin(2*pi*u),g.b.face)
         yield 0
 
 

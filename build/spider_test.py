@@ -55,7 +55,10 @@ def repaint(web):
 s=stage()
 home(s)
 grip=look.parts.point('invert','grip')
-for key in ('invert','invert-cast',*look.parts.motion['invert-greeting']):
+greeting=look.parts.motion['invert-greeting']
+release=look.parts.motion['invert-release']
+assert greeting[:2]==('invert','invert-open') and greeting[-2:]==('invert-open','invert')
+for key in ('invert','invert-cast',*greeting,*release):
     # The supporting hand stays between the boots while the other hand moves.
     assert look.parts.point(key,'grip')==look.parts.point(key,'ankle')==grip,key
 assert s.perform('invert_suit')
@@ -80,10 +83,14 @@ assert 'crouch' in mark and 'web-cast' in mark and 'stride-a' not in mark
 home(s)
 for key in ('wave','swing','climb'):
     assert s.perform(key)
+    poses=[]
     for _ in range(400):
         s.advance(1/60)
+        frame=sprite_frame(s.hero)
+        if not poses or poses[-1]!=frame:poses.append(frame)
         assert math.dist(s.grip(),look.parts.point('invert','ankle'))<1e-5
         if not s.performing:break
+    if key=='wave':assert tuple(poses)==greeting,poses
     home(s)
 for key in spider.MOVES:
     assert s.perform(key)
@@ -95,6 +102,8 @@ for key in spider.MOVES:
             if isinstance(web,Webs) and n%9==0:repaint(web)
         if not s.performing:break
     assert n<949 and len(seen)>1,(key,n,seen)
+    if key=='web_greeting':assert set(greeting)<=seen
+    if key=='web_patrol':assert {*release,'invert-cast'}<=seen
     home(s)
     print(key,round(n/60,2),'seconds',flush=True)
 for mode in ('On events','Off','Often'):

@@ -677,10 +677,17 @@ class Stage(QWidget,Plays):
                 yield .16
             self.idle()
             return
-        greeting='invert-greeting' if spider.available(self.c) else 'greeting'
-        if h.c.parts and greeting in h.c.parts.motion:
+        if spider.available(self.c):
+            start=self.clock
+            while self.clock-start<spider.GREETING_TIME:
+                h.sprite_action=('invert-greeting',(self.clock-start)/spider.GREETING_TIME)
+                yield 0
+            self.idle()
+            yield .3
+            return
+        if h.c.parts and 'greeting' in h.c.parts.motion:
             for fraction in (0.,.25,.5,.75):
-                h.sprite_action=(greeting,fraction)
+                h.sprite_action=('greeting',fraction)
                 yield .23
             self.idle()
             yield .3

@@ -129,12 +129,12 @@
         18.4783,
         29.2572
       ],
-      "carry-x": 0.1653,
-      "carry-y": 1.7677,
+      "carry-x": 0.0,
+      "carry-y": 1.1839,
       "grip-x": 0.0,
-      "grip-y": 4.0434,
+      "grip-y": 4.3046,
       "ankle-x": 0.0,
-      "ankle-y": 4.0434
+      "ankle-y": 4.3046
     },
     "stride-a": {
       "box": [
@@ -212,9 +212,9 @@
       "carry-x": 7.7026,
       "carry-y": -11.7201,
       "grip-x": 0.0,
-      "grip-y": 4.0434,
+      "grip-y": 4.3046,
       "ankle-x": 0.0,
-      "ankle-y": 4.0434
+      "ankle-y": 4.3046
     },
     "invert-wave": {
       "box": [
@@ -226,9 +226,9 @@
       "carry-x": 8.4636,
       "carry-y": -11.725,
       "grip-x": 0.0,
-      "grip-y": 4.0434,
+      "grip-y": 4.3046,
       "ankle-x": 0.0,
-      "ankle-y": 4.0434
+      "ankle-y": 4.3046
     },
     "invert-cast": {
       "box": [
@@ -240,9 +240,9 @@
       "carry-x": 10.6508,
       "carry-y": -0.7152,
       "grip-x": 0.0,
-      "grip-y": 4.0434,
+      "grip-y": 4.3046,
       "ankle-x": 0.0,
-      "ankle-y": 4.0434
+      "ankle-y": 4.3046
     },
     "web-carry": {
       "box": [
@@ -291,6 +291,174 @@
       "carry-y": -6.4814,
       "grip-x": -10.8949,
       "grip-y": -6.4814
+    },
+    "invert-open": {
+      "box": [
+        -9.2391,
+        -21.7391,
+        18.4783,
+        29.2572
+      ],
+      "carry-x": 0.4891,
+      "carry-y": 0.9885,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-lift": {
+      "box": [
+        -9.2391,
+        -21.7391,
+        18.4783,
+        29.2572
+      ],
+      "carry-x": 3.1468,
+      "carry-y": 0.2512,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-turn": {
+      "box": [
+        -9.2391,
+        -21.7391,
+        18.4783,
+        29.2572
+      ],
+      "carry-x": 6.3401,
+      "carry-y": -0.9486,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-rise": {
+      "box": [
+        -9.2391,
+        -21.7391,
+        20.1087,
+        29.2572
+      ],
+      "carry-x": 8.8951,
+      "carry-y": -2.9196,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-reach": {
+      "box": [
+        -9.2391,
+        -21.7391,
+        21.7391,
+        29.2572
+      ],
+      "carry-x": 10.2585,
+      "carry-y": -6.1401,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-extend": {
+      "box": [
+        -9.2391,
+        -21.7391,
+        20.7428,
+        29.2572
+      ],
+      "carry-x": 9.7945,
+      "carry-y": -8.9802,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-raised": {
+      "box": [
+        -9.2391,
+        -21.8297,
+        19.3841,
+        29.3478
+      ],
+      "carry-x": 8.3035,
+      "carry-y": -10.876,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-out": {
+      "box": [
+        -9.2391,
+        -21.8297,
+        18.8406,
+        29.3478
+      ],
+      "carry-x": 7.809,
+      "carry-y": -11.8669,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-mid": {
+      "box": [
+        -9.2391,
+        -21.7391,
+        19.0217,
+        29.2572
+      ],
+      "carry-x": 7.9971,
+      "carry-y": -11.942,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-in": {
+      "box": [
+        -9.2391,
+        -21.7391,
+        19.5652,
+        29.2572
+      ],
+      "carry-x": 8.2249,
+      "carry-y": -11.7969,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-flick": {
+      "box": [
+        -9.2391,
+        -21.7391,
+        18.4783,
+        29.2572
+      ],
+      "carry-x": 6.3808,
+      "carry-y": 0.8713,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
+    },
+    "invert-aim": {
+      "box": [
+        -9.2391,
+        -21.8297,
+        20.1087,
+        29.3478
+      ],
+      "carry-x": 8.2809,
+      "carry-y": -0.1333,
+      "grip-x": 0.0,
+      "grip-y": 4.3046,
+      "ankle-x": 0.0,
+      "ankle-y": 4.3046
     }
   },
   "motion": {
@@ -371,10 +539,44 @@
       "invert"
     ],
     "invert-greeting": [
+      "invert",
+      "invert-open",
+      "invert-lift",
+      "invert-turn",
+      "invert-rise",
+      "invert-reach",
+      "invert-extend",
+      "invert-raised",
       "invert-hello",
+      "invert-out",
+      "invert-mid",
+      "invert-in",
       "invert-wave",
+      "invert-in",
+      "invert-mid",
+      "invert-out",
       "invert-hello",
-      "invert-wave"
+      "invert-out",
+      "invert-mid",
+      "invert-in",
+      "invert-wave",
+      "invert-in",
+      "invert-mid",
+      "invert-out",
+      "invert-raised",
+      "invert-extend",
+      "invert-reach",
+      "invert-rise",
+      "invert-turn",
+      "invert-lift",
+      "invert-open",
+      "invert"
+    ],
+    "invert-release": [
+      "invert-open",
+      "invert-lift",
+      "invert-flick",
+      "invert-aim"
     ],
     "web-carry": [
       "web-carry",
