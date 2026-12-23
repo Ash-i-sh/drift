@@ -11,6 +11,8 @@ EVENTS = {'timer_done':'web_sling','needs_you':'spider_sense','meeting':'spider_
           'returned':'web_greeting','hour':'wall_run'}
 SILK = ['#b6ebff','#ffffff','#81cfff']
 GREETING_TIME = 1.6
+# Two alternating reaches in the rendered cycle, in character units.
+WALL_STRIDE = 80/7.36
 
 
 def available(look):
@@ -208,13 +210,54 @@ def patrol(g,side):
     yield .56
 
 
-def wall_run(g,side):
+def wall_pose(parts,cycles):
+    """Advance the root by exactly the distance the planted limbs travel in the artwork."""
+    frames = parts.motion['wall-crawl']
+    tick = round(cycles*len(frames))
+    return frames[tick%len(frames)],tick*WALL_STRIDE/len(frames)
+
+
+def wall_contact(parts,u):
+    """Hands first, then feet, then the compression before a push-off."""
+    frames = parts.motion.get('wall-plant',('wall-a',))
+    return frames[round(clamp(u)*(len(frames)-1))]
+
+
+def _climb(g,side,edge,low,high):
+    parts,unit = g.s.c.parts,g.b.u
+    x = edge-side*parts.box['wall-a'].right()*unit
+    start = g.center
+    for u in g.frames(.38):
+        a,b = mix(start,(x,low),1-(1-u)**2)
+        frame = 'leap' if u<.4 else wall_contact(parts,0.)
+        g.pose(frame,(a,b-14*sin(pi*u)),0,side)
+        yield 0
+    for u in g.frames(.37):
+        g.pose(wall_contact(parts,.5*u+.47*sin(pi*u)),(x,low),0,side)
+        yield 0
+    # Finish each pull with both palms on the wall. Pause for a look back on long climbs.
+    cycles = max(1,round((low-high)/(WALL_STRIDE*unit)))
+    pauses = (cycles//2,cycles) if cycles>=6 else (cycles,)
+    done = 0
+    for stop in pauses:
+        for u in g.frames((stop-done)*clamp(1.02-.046*cycles,.55,.87)):
+            phase = lerp(done,stop,u-.24*sin(2*pi*u)/(2*pi))
+            frame,rise = wall_pose(parts,phase)
+            g.pose(frame,(x,low-rise*unit),0,side)
+            yield 0
+        done = stop
+        for u in g.frames(.48 if stop<cycles else .3):
+            load = sin(pi*u)**2 if stop<cycles else smooth(u)
+            g.pose(wall_contact(parts,.5+.5*load),g.center,0,side)
+            yield 0
+    for u in g.frames(.18):
+        g.pose(wall_contact(parts,1-u),g.center,0,side)
+        yield 0
+
+
+def _short_climb(g,side,edge,low,high):
+    """Original two-pose climb for packs without the full cycle."""
     s = g.s
-    right = side>0
-    edge = s.right if right else 0.
-    low,high = s.floor-74,max(85,s.floor*.23)
-    yield from g.move((edge-side*95,low))
-    g.pin = None
     x = edge-side*9.3*g.b.u
     start = g.center
     for u in g.frames(.32):
@@ -230,12 +273,27 @@ def wall_run(g,side):
         g.pose(frame,(edge-side*s.c.parts.box[frame].right()*g.b.u,y),0,side)
         yield 0
     yield .24
+
+
+def wall_run(g,side):
+    s = g.s
+    edge = s.right if side>0 else s.left
+    low,high = s.floor-74,max(85,s.floor*.23)
+    climb = _short_climb
+    if 'wall-crawl' in s.c.parts.motion:
+        climb = _climb
+        # On tall displays the opening swing covers the extra distance.
+        low = min(low,high+16*WALL_STRIDE*g.b.u)
+    yield from g.move((edge-side*95,low))
+    g.pin = None
+    yield from climb(g,side,edge,low,high)
     start = g.center
     end = g.inside(edge-side*min(270,s.right*.38),s.floor*.52)
     for u in g.frames(.75):
         # Push off before tucking into the flip, keeping the extended arm inside.
         a,b = mix(start,end,1-(1-u)**2)
-        g.pose('act',(a,b-30*sin(pi*u)),-side*360*smooth((u-.1)/.9),side)
+        frame = wall_contact(s.c.parts,0.) if climb is _climb and u<.085 else 'act'
+        g.pose(frame,(a,b-30*sin(pi*u)),-side*360*smooth((u-.1)/.9),side)
         yield 0
     g.pose('hang',end,0,-side)
 

@@ -8,6 +8,7 @@ from PySide6.QtCore import QRectF, Qt
 from motion import clamp, smooth, lerp
 from art import col, mix
 from suit_fx import line, ring, tile, flare, burst
+from spider import wall_contact, wall_pose
 from stories_screen_art import (INK, NIGHT, ICE, BLUE, PINK, MINT, GOLD, CREAM, WHITE, PURPLE, RED,
     ease, gate, recoil, arc, gradient, oval, dot, ball, path, place, sparkle, stars, eyes, icon,
     lens, compass, power_cell, tape, atom, spray, balance, STONES, cobweb, brush)
@@ -162,6 +163,41 @@ CUES={
 }
 
 
+def _wall_crawl(s,t):
+    parts,unit=s.body.c.parts,s.body.u
+    if not parts or 'wall-crawl' not in parts.motion:
+        if 1.39<=t<3.77:
+            step=(t-1.39)*6/2.38
+            s.pose='wall-a' if int(step)%2==0 else 'wall-b'
+            s.bob-=1.6*sin(2*pi*step)
+        return
+    # Align the same wall plane to the tower on either side of the character.
+    edge=76-parts.box['wall-a'].right()*unit
+    if t<1.39:
+        s.dx=lerp(24,edge,ease(t,1.02,1.39))
+        if t>1.16:
+            s.pose=wall_contact(parts,0)
+            s.lean=0
+        return
+    s.dx=edge
+    s.lean=0
+    cycles=2*clamp((t-1.59)/1.94)
+    s.pose,rise=wall_pose(parts,cycles)
+    s.bob=-16-rise*unit
+    if t<1.59:
+        s.pose=wall_contact(parts,.5*ease(t,1.39,1.59))
+    elif 3.53<=t<3.77:
+        s.pose=wall_contact(parts,.5+.5*ease(t,3.53,3.77))
+    elif t>=3.77:
+        s.pose=wall_contact(parts,1-ease(t,3.77,3.94))
+        u=ease(t,3.94,4.34)
+        s.dx=lerp(edge,3,u)
+        s.bob=lerp(s.bob,-99,u)
+        if t>4.04:
+            s.pose='act'
+            s.lean=-18*u
+
+
 def animate(s,t):
     start=(0,'idle',0,0,0,0)
     for end in (*CUES[s.actor][s.slot],(5.95,'idle',0,0,0,0)):
@@ -182,10 +218,8 @@ def animate(s,t):
         s.bob-=2.5*abs(sin(s.phase*.5))
         s.lean+=1.5*sin(s.phase)
     if s.actor=='spider-man-stark':
-        if s.slot==2 and 1.39<=t<3.77:
-            step=(t-1.39)*6/2.38
-            s.pose='wall-a' if int(step)%2==0 else 'wall-b'
-            s.bob-=1.6*sin(2*pi*step)
+        if s.slot==2 and 1.02<=t<4.34:
+            _wall_crawl(s,t)
         elif s.slot==3 and 1.12<=t<4.55:
             # Three half-swings. Slow at the apex, fastest at the lowest point.
             a=-.885*cos(3*pi*(t-1.12)/(4.55-1.12))
@@ -319,7 +353,7 @@ def _spider_man(p,t,k,hand,back):
             _tower(p,76,175,56)
             line(p,76,-173,76,0,ICE,1.6)
             p.restore()
-        elif 1.39<=t<3.77:
+        elif 1.39<=t<3.77 and hand[0]>74:
             sparkle(p,76,hand[1],3.7,ICE)
         elif 3.77<=t<4.45:
             burst(p,76,-171,t-3.79,WHITE,25,9)

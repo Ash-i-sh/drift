@@ -110,7 +110,7 @@ class Joints:
         self.skull=QTransform()
         self.palm=self.parts.point(key,'carry') or (5.7,-7.)
         # A raised arm can cross the neck seam in a climbing or swinging pose.
-        self.whole=key in self.parts.motion.get('whole',())
+        self.whole=any(key in self.parts.motion.get(group,()) for group in ('whole','wall-crawl','wall-plant'))
         if self.whole:return
         angle=clamp(s.nod+2.8*s.look+1.6*sin(4*s.t),-11,11)
         if key in ('act','cheer','react','snap'):angle*=.42

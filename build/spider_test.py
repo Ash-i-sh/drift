@@ -52,6 +52,55 @@ def repaint(web):
     assert image==blank,web.rect()
 
 
+def check_crawl():
+    parts=look.parts
+    cycle=parts.motion['wall-crawl']
+    assert len(set(cycle))==32
+    # Include the seam into the next cycle. At least one palm and one boot
+    # must hold exactly the same spot on the surface between adjacent poses.
+    last={}
+    moving=set()
+    for i in range(len(cycle)+1):
+        key,rise=spider.wall_pose(parts,i/len(cycle))
+        assert abs(parts.box[key].right()-parts.box['wall-a'].right())<.001
+        points={}
+        for limb in ('carry','grip','ankle','foot'):
+            x,y=parts.point(key,limb)
+            points[limb]=x,y-rise
+        if last:
+            planted={k for k,pos in points.items() if math.dist(pos,last[k])<.001}
+            assert planted & {'carry','grip'} and planted & {'ankle','foot'},(i,planted)
+            assert all(abs(parts.box[key].right()-points[k][0])<.35 for k in planted)
+            moving.update(points.keys()-planted)
+        last=points
+    assert moving==set(last)
+    for side in (-1,1):
+        for action in ('wall_run','playtime'):
+            s=stage()
+            s.anchor=lambda:(480.-20*side,30.)
+            s.hero.face=side
+            s.gx=s.anchor()[0]
+            s.hang()
+            assert s.perform(action)
+            positions=[]
+            for _ in range(980):
+                s.advance(1/60)
+                scene=s.suit_scene
+                frame=scene.rig.key if scene and scene.rig else sprite_frame(s.hero)
+                if frame in cycle:
+                    edge=scene.base[0]+side*76 if scene else s.right if side>0 else s.left
+                    box=s.hero.picture_transform().mapRect(parts.box[frame])
+                    assert abs((box.right() if side>0 else box.left())-edge)<.01
+                    assert 0<box.top()<box.bottom()<s.floor
+                    assert not scene or scene.rig.whole
+                    positions.append(s.hero.y)
+                if not s.performing:break
+            assert len(positions)>60 and positions[0]-positions[-1]>60,(side,action)
+            home(s)
+            s.deleteLater()
+
+
+check_crawl()
 s=stage()
 home(s)
 grip=look.parts.point('invert','grip')
