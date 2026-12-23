@@ -462,6 +462,23 @@
       }
     },
     {
+      "id": "thanos",
+      "name": "Thanos",
+      "collection": "Superheroes",
+      "version": 1,
+      "size": 619813,
+      "sha256": "6795a0ec27fae3c5a43aeff39ab35554745be9036b1fad0b0d470b425e519b4a",
+      "file": "library/thanos-1-6795a0ec27fa.zip",
+      "look": "real",
+      "previews": {
+        "real": {
+          "file": "library/previews/thanos-real-0b2001a55804.webp",
+          "size": 14756,
+          "sha256": "0b2001a55804f20aa40ba27f40de0ea4029205128f146da8bef7209a4e480454"
+        }
+      }
+    },
+    {
       "id": "thimble",
       "name": "Thimble the Spider",
       "collection": "Drift originals",

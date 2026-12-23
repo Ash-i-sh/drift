@@ -10,11 +10,13 @@ from art import col, mix
 from suit_fx import line, ring, tile, flare, burst
 from stories_screen_art import (INK, NIGHT, ICE, BLUE, PINK, MINT, GOLD, CREAM, WHITE, PURPLE, RED,
     ease, gate, recoil, arc, gradient, oval, dot, ball, path, place, sparkle, stars, eyes, icon,
-    lens, compass, power_cell, tape, atom, spray, balance)
+    lens, compass, power_cell, tape, atom, spray, balance, STONES)
 
 PROFILES={
     'batman':('Night detective','#ffd268',
               ('The missing pawprints','Night owl','Pocket labyrinth','Midnight skyline')),
+    'thanos':('The Mad Titan','#c59aff',
+              ('The six-stone snap','A moon of his own','Perfect balance','The Titan constellation')),
     'princess-leia':('Flight commander','#f8c6ed',
               ('Clear for landing','Medal thief','Binary orbit','The northern garden')),
     'r2-d2':('Astromech mechanic','#75dcff',
@@ -32,6 +34,19 @@ PROFILES={
 # Blocking on the floor. Each cue specifies time, frame, horizontal travel,
 # height above the floor, and the body and head angles at that beat.
 CUES={
+'thanos':(
+    ((.38,'offer',0,0,5,7),(1.35,'react',0,0,-4,-6),(2.56,'snap',0,0,-3,-9),
+     (2.69,'snap',0,0,4,2),(3.45,'offer',0,0,2,1),(4.88,'react',0,0,-5,-8),
+     (5.42,'idle',0,0,0,0)),
+    ((.33,'walk',0,0,3,0),(1.05,'offer',26,0,6,12),(1.72,'offer',26,0,8,12),
+     (2.25,'offer',26,0,-7,-6),(3.18,'react',26,0,-8,-9),(4.54,'offer',26,0,5,3),
+     (5.12,'walk',25,0,-3,0),(5.77,'idle',0,0,0,0)),
+    ((.45,'offer',0,0,5,3),(1.46,'react',0,0,-5,-9),(2.23,'offer',0,0,5,6),
+     (3.25,'react',0,0,-7,-3),(4.09,'snap',0,0,1,0),(5.18,'idle',0,0,0,3)),
+    ((.39,'react',0,0,-4,-9),(.96,'snap',0,0,1,-6),(1.38,'cheer',0,0,5,2),
+     (1.82,'act',0,26,-11,-8),(2.55,'act',43,65,8,2),(3.18,'cheer',76,0,5,10),
+     (3.72,'react',76,0,-4,-9),(4.68,'walk',76,0,-2,-7),(5.8,'idle',0,0,0,0)),
+),
 'batman':(
     ((.24,'walk',0,0,3,8),(.95,'offer',18,0,8,12),(2.55,'react',27,0,4,15),
      (3,'walk',36,0,5,9),(3.58,'cheer',57,0,1,10),(4.31,'react',58,0,-9,-10),
@@ -151,7 +166,11 @@ def animate(s,t):
     if walking:
         s.bob-=2.5*abs(sin(s.phase*.5))
         s.lean+=1.5*sin(s.phase)
-    if s.actor=='batman' and s.slot==3:
+    if s.actor=='thanos':
+        beat=(2.56,1.72,4.09,3.18)[s.slot]
+        s.squash=.12*recoil(t-beat)
+        s.swing+=gate(t,.6,5.1)*6*sin(t*4)
+    elif s.actor=='batman' and s.slot==3:
         s.squash=.13*gate(t,.8,1.26,.17)+.15*recoil(t-3.93)
     elif s.actor=='r2-d2':
         s.nod+=amp*6*sin(5*t)
@@ -195,6 +214,69 @@ def draw(p,s,t,back):
         f(p,t,s.slot,(x+s.dx,y+s.bob-s.floor),back)
     finally:
         p.restore()
+
+
+def _thanos(p,t,k,hand,back):
+    hx,hy=hand
+    if k==0:
+        # Draw the far half of the orbit first. All six paths meet the glove at the snap.
+        gather=ease(t,1.52,2.56)
+        scatter=ease(t,2.56,4.26)
+        for i,c in enumerate(STONES):
+            a=i*pi/3+2.4*t
+            if (sin(a)<0)!=back:continue
+            x=lerp(76*cos(a),hx,gather)
+            y=lerp(-60+24*sin(a)+12*cos(a),hy,gather)
+            x=lerp(x,102*cos(a),scatter)
+            y=lerp(y,-67+53*sin(a),scatter)
+            flare(p,x,y,15,c,.85)
+            ball(p,x,y,4.8*(1-scatter),c)
+            sparkle(p,x,y,scatter*8,c)
+        if not back:
+            burst(p,hx,hy,t-2.56,GOLD,55,22)
+    elif k==1:
+        if back:return
+        # Catch a falling moon and give it a small satellite.
+        caught=ease(t,.26,1.72)
+        lift=ease(t,1.85,2.9)
+        x=lerp(162,hx,caught)
+        y=lerp(-134,hy-11,caught*caught)
+        x,y=lerp(x,97,lift),lerp(y,-79,lift)
+        r=(9+9*lift)*ease(t,5.72,4.62)
+        if r<=0:return
+        ball(p,x,y,r,PURPLE)
+        for dx,dy,size in ((-.45,.2,.19),(.24,-.28,.24),(.31,.5,.16)):
+            dot(p,x+dx*r,y+dy*r,r*size,'#674b94')
+        oval(p,x,y,2*r*lift,.73*r*lift,None,col(ICE,.6))
+        ball(p,x+2*r*cos(t*5),y+.73*r*sin(t*5),r*.28*lift,ICE)
+    elif k==2:
+        if back:return
+        tilt=19*sin(4*t)*ease(t,4.1,2.7)
+        scale=2.45
+        place(p,102,-35,0,scale,gate(t,.32,5.65))
+        balance(p,t,tilt)
+        p.restore()
+        angle=tilt*pi/180
+        for side,c in ((-1,BLUE),(1,RED)):
+            x=102+side*7*scale*cos(angle)
+            y=-35+(1+side*7*sin(angle))*scale-7
+            u=ease(t,.6 if side<0 else 1.85,1.38 if side<0 else 2.65)
+            if u>0:
+                ball(p,*arc(hand,(x,y),u,50),7*gate(t,.62,5.65),c)
+        burst(p,102,-35,t-4.09,GOLD,33,12)
+    else:
+        if not back:
+            burst(p,hx,hy,t-.96,PURPLE,38,12,.4)
+            burst(p,76,-4,t-3.18,GOLD,43,19)
+            return
+        stars(p,t,19,-85,141,60,ICE,24)
+        # The leap traces a crown and the landing lights its points.
+        points=((-93,-87),(-103,-136),(-57,-104),(-22,-155),(14,-104),(58,-136),(48,-87),(-93,-87))
+        for i,(a,b) in enumerate(zip(points,points[1:])):
+            u=ease(t,1.08+i*.26,1.34+i*.26)
+            if not u:continue
+            line(p,*a,lerp(a[0],b[0],u),lerp(a[1],b[1],u),CREAM,1.6)
+            sparkle(p,*a,4+4*ease(t,3.18,3.53),STONES[i%6])
 
 
 def _batman(p,t,k,hand,back):
@@ -942,6 +1024,6 @@ def _saul_goodman(p,t,k,hand,back):
             p.restore()
 
 
-_PAINTERS={'batman':_batman,'princess-leia':_princess_leia,'r2-d2':_r2_d2,
+_PAINTERS={'batman':_batman,'thanos':_thanos,'princess-leia':_princess_leia,'r2-d2':_r2_d2,
            'marty-mcfly':_marty_mcfly,'walter-white':_walter_white,
            'jesse-pinkman':_jesse_pinkman,'saul-goodman':_saul_goodman}

@@ -44,6 +44,7 @@ PROPS.update(SPECIAL_PROPS)
 CAST_BITS = {
     'iron-man': ('meter','punch','Run diagnostics','Boots, check. Landing software, optimistic.'),
     'batman': ('meter','sneak','Sweep the rooftop','Scanning the skyline. Just one suspicious pigeon.'),
+    'thanos': ('stone','reach','Inspect a seventh stone','A seventh stone? Oh. Just a pebble.'),
     'marty-mcfly': ('guitar','pour','Tune a guitar','This string is definitely from the right decade.'),
     'rachel-green': ('mug','reach','Coffee break','That cup is exactly the color I was looking for.'),
     'monica-geller': ('mug','pour','Serve coffee','I measured the milk. Of course I measured the milk.'),

@@ -16,14 +16,14 @@ from suit_show import DESKTOP, PHYSICS, attach, take_off
 GROUPS = {
     'wild': 'echo fern gloop lupe moko pinch snowman sundae thimble wisp',
     'studio': 'chandler-bing dwight-schrute jim-halpert joey-tribbiani michael-scott monica-geller pam-beesly phoebe-buffay rachel-green ross-geller',
-    'screen': 'batman jesse-pinkman marty-mcfly princess-leia r2-d2 saul-goodman walter-white',
+    'screen': 'batman jesse-pinkman marty-mcfly princess-leia r2-d2 saul-goodman thanos walter-white',
 }
 PACKS={k:group for group,ids in GROUPS.items() for k in ids.split()}
 SLOTS=('craft','encounter','playtime','festival')
 EXTRA=dict(patrol='Walk and turn',**PHYSICS,**DESKTOP,portal='Portal crossing')
 ALL=(*SLOTS,*EXTRA)
 STANCES=dict(reach='reach',idle='stand',offer='pour',act='reach',cheer='cheer',react='wind',
-              give='punch',listen='stand',wave='cheer',pull='crouch',walk='stand')
+              give='punch',listen='stand',wave='cheer',pull='crouch',walk='stand',snap='wind')
 DURATIONS={**dict.fromkeys(SLOTS,6.),**dict.fromkeys(EXTRA,4.2), 'patrol':5.6,
            'ledge':5.4,'transfer':3.7,'portal':4.1,'cursor':3.2,'dance_music':5.3}
 GROUND=set(DURATIONS)-{'cursor','portal','transfer','boundary','invert_suit'}
@@ -106,7 +106,7 @@ class Joints:
         self.neck=box.top()+(.34 if droid else .36)*box.height()
         self.skull=QTransform()
         angle=clamp(s.nod+2.8*s.look+1.6*sin(4*s.t),-11,11)
-        if key in ('act','cheer','react'):angle*=.42
+        if key in ('act','cheer','react','snap'):angle*=.42
         spin(self.skull,0,self.neck,angle if not droid else angle*.24)
         self.elbow=QTransform()
         self.wrist=QTransform()

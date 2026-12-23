@@ -1,4 +1,4 @@
-"""Small vector props for the seven screen stories, drawn in logical pixels."""
+"""Small vector props for the screen stories, drawn in logical pixels."""
 from math import sin, cos, pi, exp
 from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import QColor, QPainterPath, QPen, QLinearGradient, QRadialGradient
@@ -179,7 +179,18 @@ def balance(p,t,tilt=None):
     ball(p,0,-6.2,2.5,CREAM)
 
 
-ICONS={'batman':lens,'princess-leia':compass,'r2-d2':power_cell,
+STONES=(PURPLE,BLUE,RED,'#ff8c39',GOLD,MINT)
+
+
+def stones(p,t):
+    dot(p,0,0,8.5,NIGHT,GOLD)
+    for i,colour in enumerate(STONES):
+        a=i*pi/3+t
+        ball(p,7*cos(a),7*sin(a),2.6,colour)
+    sparkle(p,0,0,3.5)
+
+
+ICONS={'batman':lens,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
        'marty-mcfly':tape,'walter-white':atom,'jesse-pinkman':spray,'saul-goodman':balance}
 
 

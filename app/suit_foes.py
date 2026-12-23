@@ -275,6 +275,10 @@ class Foe:
         x,y,k = (200-r.center().x())*grow,(200-r.center().y())*grow,k*grow
         # Long arms, tails and swords: how far the largest picture reaches from the middle.
         scale = k*self.body.u
+        if self.body.kind == 'crab':
+            # The standing measurement misses the raised claws. Allow for their
+            # full reach in kinds.crab and the tilt around the feet on impact.
+            self.radius = max(self.radius,17*scale+hypot(x,y)+80)
         for name in {n for clip in self.used() for n in self.clips[clip]['frames']}|{n for row in self.motion.values() for n in row}:
             if name in self.box:
                 b = self.box[name]

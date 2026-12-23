@@ -1,0 +1,86 @@
+{
+  "id": "thanos",
+  "name": "Thanos",
+  "version": 1,
+  "collection": "Superheroes",
+  "role": "The Mad Titan",
+  "routine": "Balance a moon rock",
+  "partner": "iron-man",
+  "body": "climber",
+  "upright": true,
+  "scale": 3.2,
+  "colors": {
+    "K": "#271932",
+    "V": "#624479",
+    "P": "#9566ad",
+    "M": "#b88ad3",
+    "L": "#e1b8ef",
+    "W": "#dceaff",
+    "T": "#38365e",
+    "N": "#22233f",
+    "G": "#c99651",
+    "Y": "#ffe3a0"
+  },
+  "blink": {
+    "W": "#624479"
+  },
+  "head": {
+    "rows": [
+      "...KPPPPPK...",
+      "..PMLLMMPPV..",
+      ".KMLMMMMMPVK.",
+      ".PMMPPPMPPPV.",
+      ".PVKKPMPKKVV.",
+      "VPWKWVMPWKWVV",
+      ".VMPPVPVPPPV.",
+      ".VPPPKKKPPPV.",
+      "..VMPMPMPPV..",
+      "..KVPVPVPVK..",
+      "...KVVVVVK..."
+    ]
+  },
+  "face": {
+    "eye": 5,
+    "mouth": 7
+  },
+  "torso": {
+    "x": -5,
+    "y": -7,
+    "rows": [
+      ".GGPVVPGG.",
+      "TGYYGGYYGT",
+      "TTTNGGNTTT",
+      ".TTNGGNTT.",
+      ".NNTTTTNN.",
+      ".GYYGGYYG.",
+      ".NNNTTNNN.",
+      "..NNNNNN.."
+    ]
+  },
+  "limbs": {
+    "arm": "#9167aa",
+    "hand": "#d4a454",
+    "leg": "#302f54",
+    "foot": "#9c744e"
+  },
+  "rope": {
+    "style": "tether",
+    "color": "#c59aff",
+    "length": 118
+  },
+  "physics": {
+    "gravity": 1.24,
+    "tension": 1.12,
+    "damping": 1.22,
+    "swing": 0.86
+  },
+  "tempo": 0.9,
+  "tricks": [
+    "wave",
+    "climb",
+    "swing",
+    "stone_balance",
+    "character_bit"
+  ],
+  "parts": "parts"
+}

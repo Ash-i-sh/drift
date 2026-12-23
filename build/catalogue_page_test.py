@@ -132,6 +132,19 @@ with TemporaryDirectory() as temp:
     assert h.o['character']=='batman',(h.o['character'],h.packs.library_status)
     assert batman.entry['state']=='ready' and batman.caption()=='In use'
 
+    click(chips['Superheroes'])
+    titan=cards['Thanos']
+    assert titan.isVisibleTo(pref) and titan.entry['state']=='download'
+    click(titan,QPoint(75,70))
+    wait_idle()
+    assert h.o['character']=='thanos' and titan.caption()=='In use'
+    parts=h.packs.cast['thanos'].parts
+    assert parts.can('idle','offer','react','snap') and parts.point('offer','carry')
+    grip=parts.point('hang','grip')
+    assert grip and all(parts.point(frame,'grip')==grip
+                        for action in ('climb','greeting') for frame in parts.motion[action])
+    click(chips['All'])
+
     # An original switches to its realistic look, downloading it first.
     moko=cards['Moko']
     assert moko.entry['looks']==('pixel','real') and moko.entry['look']=='pixel',moko.entry
