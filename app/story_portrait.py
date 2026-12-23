@@ -186,5 +186,5 @@ def miniature(p,look,x,base,unit,phase,turn,kinds,t,side,outfit,options):
             for j in (-1,1):props.g('star',j*7,-4+sin(4*t+j),'#ffe67a',.6,1,(t*180)%360)
     badge(p,look,kinds,t,side)
     if phase and options.get('suit_mask',0)>.2:
-        ring(p,0,0,max(w,h)*.55,colour,.58,t*90,81)
+        ring(p,0,0,max(w,h)*.55,colour,.58,(t*90)%360,81)
     p.restore()
