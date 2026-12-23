@@ -465,16 +465,16 @@
       "id": "thanos",
       "name": "Thanos",
       "collection": "Superheroes",
-      "version": 1,
-      "size": 619813,
-      "sha256": "6795a0ec27fae3c5a43aeff39ab35554745be9036b1fad0b0d470b425e519b4a",
-      "file": "library/thanos-1-6795a0ec27fa.zip",
+      "version": 2,
+      "size": 1454986,
+      "sha256": "7b806145b8cf04ee5665ca90aa6648d7905f0fa9bf54edda4afdb613d8fdb37f",
+      "file": "library/thanos-2-7b806145b8cf.zip",
       "look": "real",
       "previews": {
         "real": {
-          "file": "library/previews/thanos-real-0b2001a55804.webp",
-          "size": 14756,
-          "sha256": "0b2001a55804f20aa40ba27f40de0ea4029205128f146da8bef7209a4e480454"
+          "file": "library/previews/thanos-real-d81615538da9.webp",
+          "size": 14304,
+          "sha256": "d81615538da908a25c474a855176ad34c81aabf4cf87b7912fab7853de702105"
         }
       }
     },

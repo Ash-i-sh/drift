@@ -1,7 +1,7 @@
 {
   "id": "thanos",
   "name": "Thanos",
-  "version": 1,
+  "version": 2,
   "collection": "Superheroes",
   "role": "The Mad Titan",
   "routine": "Balance a moon rock",
