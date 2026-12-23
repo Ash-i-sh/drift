@@ -49,22 +49,21 @@ c=i.island().center();check('a click on the notch reaches it',under(c.x(),c.y())
 check('clicks on the menu bar and the desktop pass through',not ours&{under(edge.x()+x,edge.y()+y) for x,y in ((20,10),(200,10),(edge.width()-60,10),(300,600),(edge.width()-300,800))})
 if 'iron-man' in h.packs.cast:
     # His display actions cover much of the screen, so clicks and the keyboard have to stay with the app below.
-    import suit_display
     h.change('character','iron-man');wait(900);s=h.cast.stage;s.next=1e9;subprocess.run(['open','-a','Finder']);wait(700)
-    started=s.perform('flyby');wait(4700);z=s.suit_scene;hit=None
+    started=s.perform('battle');wait(2100);z=s.suit_scene;hit=None
     if z and s.theatre:
-        x,y,dx,dy,length=suit_display.aim(z,z.t);hit=under(edge.x()+x+dx*length/2,edge.y()+y+dy*length/2);above=[w['kCGWindowNumber'] for w in Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly,0)]
+        x,y=z.extra['fight'].F;hit=under(edge.x()+x,edge.y()+y);above=[w['kCGWindowNumber'] for w in Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly,0)]
         check('the notch stays in front of a display action',above.index(frame(i).windowNumber())<above.index(frame(s.theatre).windowNumber()))
     check('a display action lets clicks through',hit is not None and hit not in {frame(w).windowNumber() for w in (i,s,*([s.theatre] if s.theatre else []))},(started,hit))
     check('it leaves the keyboard to the app in use',not AppKit.NSApp.isActive())
-    wait(4200);check('its window closes afterwards',not s.theatre and not s.leaving and s.hero.mode=='rope' and not s.performing)
+    wait(16000);check('its window closes afterwards',not s.theatre and not s.leaving and not s.wings and s.hero.mode=='rope' and not s.performing)
 # The effects anyone can play fill the display too. The right-click menu must not take over the keyboard.
 h.change('character','moko');wait(900);s=h.cast.stage;s.next=1e9;subprocess.run(['open','-a','Finder']);wait(700)
-started=s.perform('bubbles');wait(4500);r=next((r for r in s.spectacle.rects() if s.rect().contains(r.center().toPoint()) and r.center().y()>300),None) if s.spectacle else None
+started=s.perform('bubbles');wait(4500);check('every other display has its own window',sorted(w.geometry().getRect() for w in s.wings)==sorted(native.area(w.scr).getRect() for w in h.windows.values() if w is not i),len(s.wings));r=next((r for r in s.spectacle.rects() if s.rect().contains(r.center().toPoint()) and r.center().y()>300),None) if s.spectacle else None
 hit=under(edge.x()+r.center().x(),edge.y()+r.center().y()) if r else None
 check('a screen effect lets clicks through',bool(s.theatre) and hit is not None and hit not in {frame(w).windowNumber() for w in (i,s,s.theatre)},(started,hit))
 check('it leaves the keyboard to the app in use',not AppKit.NSApp.isActive());s.clear();s.begin(s.life());s.performing=False;wait(500)
-check('it closes when it is interrupted',s.spectacle is None and not s.theatre and not s.leaving)
+check('it closes when it is interrupted',s.spectacle is None and not s.theatre and not s.leaving and not s.wings)
 import screen_play
 m=screen_play.menu(s);m.popup(s.mapToGlobal(QPoint(int(s.hero.x),int(s.hero.y))));wait(500);check('the play menu opens',m.isVisible() and len(m.actions())==7,len(m.actions()));m.close();wait(200)
 h.o['positions'][i.name]=['Right',1,0];i.refresh();wait(300);check('a notch at the side stays below the menu bar',i.island().top()>=i.scr.availableGeometry().top(),i.island())

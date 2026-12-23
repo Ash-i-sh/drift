@@ -168,7 +168,7 @@ class Body:
         if self.kind=='snowman':return self.spot(4.5+7.5*math.sin(a),-9+7.5*math.cos(a))
         return self.spot((3 if n==0 else -3)+4.2*math.sin(a)+4.6*math.sin(b),-6+4.2*math.cos(a)+4.6*math.cos(b))
     def step(self,dt):
-        dt*=self.tempo if self.mode=='floor' else 1;floor=self.s.floor-self.foot*self.u*self.scale.v
+        dt*=self.tempo if self.mode=='floor' else 1;ground=self.s.ground(self.x);floor=ground-self.foot*self.u*self.scale.v
         if self.mode=='show':
             self.common(dt)
             return
@@ -191,12 +191,12 @@ class Body:
             self.vx*=math.exp(-dt*.5);self.x+=self.vx*dt;self.y+=self.vy*dt
             if self.y>=floor and self.vy>225 and not self.foe and getattr(self.c,'helmsman',False) and not self.s.sea_landing:
                 self.s.sea_landing=(self.s.clock,self.x,self.u/3.1,min(1.,self.vy/950))
-            if self.y>=floor and self.vy>160 and self.bounce:self.y=floor;self.squash.vel+=2+6*min(1,self.vy/900);self.s.dust(self.x,self.s.floor,2);self.vy*=-self.bounce
+            if self.y>=floor and self.vy>160 and self.bounce:self.y=floor;self.squash.vel+=2+6*min(1,self.vy/900);self.s.dust(self.x,ground,2);self.vy*=-self.bounce
             elif self.y>=floor and self.vy>0:
                 if self.guard_start is not None:
                     self.guard_start=None
                     self.bounce=self.c.rebound
-                hard=min(1,self.vy/1200);self.y=floor;self.mode='floor';self.squash.vel+=7*hard+2;self.vy=0;self.vx*=.25;self.s.dust(self.x,self.s.floor,int(4+8*hard))
+                hard=min(1,self.vy/1200);self.y=floor;self.mode='floor';self.squash.vel+=7*hard+2;self.vy=0;self.vx*=.25;self.s.dust(self.x,ground,int(4+8*hard))
                 if self.armour and self.stance=='flail':
                     self.armour.recovery=self.s.clock
                     self.stand('stand')
@@ -212,7 +212,7 @@ class Body:
                     for n,sign in ((0,-1),(2,1)):h=46*math.sin(k)*sign;self.joints[n].to=h*amp+10;self.joints[n+1].to=h*amp+64
                 elif self.kind in HOPS:
                     self.hop=abs(math.sin(self.phase*.55));low=self.hop<.16
-                    if low and not self.low:self.squash.vel+=3.2;self.s.dust(self.x,self.s.floor,2)
+                    if low and not self.low:self.squash.vel+=3.2;self.s.dust(self.x,ground,2)
                     self.low=low
             else:self.vx*=math.exp(-dt*9);self.hop*=math.exp(-dt*14)
         self.x=clamp(self.x,self.s.left+24,self.s.right-24);self.tilt.to=clamp(self.vx*.035,-13,13) if self.mode in ('floor','fly') else 0;self.lag.to=clamp(-self.vx*.018,-9,9)
@@ -302,11 +302,14 @@ class Thing:
             if fy>0 and self.y>self.s.floor-self.r*.8:self.y=self.s.floor-self.r*.8;self.flow=None;self.fixed=self.landed=True;self.life=min(self.life,2.2)
             elif self.y<-60 or not -90<self.x<self.s.right+90:self.gone=True
             return
-        low=self.s.floor-min(self.p.w,self.p.h)*self.u/2;self.vy+=G*dt;self.x+=self.vx*dt;self.y+=self.vy*dt;self.turn+=self.spin*dt
+        half=min(self.p.w,self.p.h)*self.u/2;before=self.x;self.vy+=G*dt;self.x+=self.vx*dt;self.y+=self.vy*dt;self.turn+=self.spin*dt;low=self.s.ground(self.x)-half
+        if self.y>low+90 and self.s.ground(before)-half>low+90:
+            # The floor of the next display is much higher, so its side is a wall.
+            self.x=before;self.vx*=-.6;low=self.s.ground(before)-half
         if self.y>low:
             self.y=low
             self.landed=True
-            if self.vy>90:self.vy*=-self.bounce;self.vx*=.72;self.spin=self.vx*1.5+wish(-60,60);self.s.dust(self.x,self.s.floor,2)
+            if self.vy>90:self.vy*=-self.bounce;self.vx*=.72;self.spin=self.vx*1.5+wish(-60,60);self.s.dust(self.x,low+half,2)
             else:self.vy=0;self.vx*=math.exp(-dt*5);self.spin*=math.exp(-dt*8)
         if not self.s.left+self.r<self.x<self.s.right-self.r:self.x=clamp(self.x,self.s.left+self.r,self.s.right-self.r);self.vx*=-.6
     def follow(self,body):
@@ -367,7 +370,7 @@ class Shot:
         p.save();p.setOpacity(p.opacity()*alpha);p.translate(*b);p.rotate(turn);p.setPen(QPen(col('#0b1020',.3),1));p.setBrush(QColor('#ff8a4c'));p.drawChord(QRectF(-7,-7,12,14),90*16,180*16);p.restore()
 class Stage(QWidget,Plays):
     """Clear window over one display. Only drawn pixels react to the mouse, everything else passes through."""
-    cond=None;limit=0.;dt=1/60;playing=theatre=leaving=None;hovers=False;lasttrick='';steer=None;over=False;failed=False;extra={}
+    cond=None;limit=0.;dt=1/60;playing=theatre=leaving=None;wings=ground_rows=();hovers=False;lasttrick='';steer=None;over=False;failed=False;extra={}
     def __init__(self,hub,island,look,guest=False):
         super().__init__(None,Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.Tool|Qt.WindowDoesNotAcceptFocus|Qt.NoDropShadowWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating);self.setWindowTitle('Drift character');self.setMouseTracking(True)
@@ -407,6 +410,25 @@ class Stage(QWidget,Plays):
     def anchor(self):
         """Under the notch, towards its right end. It follows while the notch opens."""
         g=self.geometry();me=self.i.island();return float(me.center().x()-g.x()+min(me.width()*.27,120)*(-1 if self.guest else 1)),float(me.bottom()-g.y()-3)
+    def shares(self,island):
+        """Whether another display takes part in what fills the displays: its notch is there and visible."""
+        return (not self.guest and getattr(getattr(self.h,'cast',None),'stage',None) is self and
+                any(i is island for i in self.h.windows.values()) and island.isVisible())
+    def displays(self):
+        """The displays a show may use and their areas (x, y, width, height) in the coordinates of this stage, its own first."""
+        rows=[(self.i,(0.,0.,float(self.right),float(self.floor)))]
+        for i in getattr(self.h,'windows',{}).values():
+            if i is self.i or not self.shares(i):continue
+            g=native.area(i.scr).translated(-self.area.topLeft())
+            rows.append((i,(float(g.x()),float(g.y()),float(g.width()),float(g.height()-2))))
+        return rows
+    def dock(self,island):
+        """Where a line would hang on another display: at its notch, or at the top edge when the notch is elsewhere."""
+        g=self.area;me=island.island();a=native.area(island.scr)
+        return float(me.center().x()-g.x()+min(me.width()*.27,120)),float((me.bottom() if island.placement()[0]=='Top' else a.top())-g.y()-3)
+    def ground(self,x):
+        """The floor at a place. Another display that takes part in a game may have it at another height."""
+        return next((y for a,b,y in self.ground_rows if a<=x<b),self.floor)
     def rope_anchor(self):return self.pivot or self.anchor()
     def pointer(self):q=self.mapFromGlobal(QCursor.pos());return float(q.x()),float(q.y())
     @property
@@ -429,9 +451,9 @@ class Stage(QWidget,Plays):
     def hideEvent(self,e):
         super().hideEvent(e)
         self.timer.stop()
-        for window in (self.theatre,self.leaving):
+        for window in (self.theatre,self.leaving,*self.wings):
             if window:window.done()
-        self.theatre=self.leaving=None
+        self.theatre=self.leaving=None;self.wings=()
         if self.crossing:self.crossing.close()
         if self.director:self.director.close()
         if self.grab and self.grab is not self.hero:
@@ -469,6 +491,7 @@ class Stage(QWidget,Plays):
         else:
             for s in (*h.joints,h.squash,h.lag):s.step(dt*h.tempo,'settle')
             h.turn.step(dt,'soft',.8);h.lag.to=clamp(-self.gvx*.02,-9,9);h.common(dt);self.hang()
+        if self.spectacle:self.spectacle.settle()
         if self.rope:self.rope.length=max(10,self.len.v);self.rope.step(dt,self.rope_anchor(),(self.gx,self.gy))
         for group in (self.foes,self.things,self.shots):
             for a in group[:]:a.step(dt)
@@ -550,8 +573,16 @@ class Stage(QWidget,Plays):
         for _ in range(900):
             d=x()-h.x
             if abs(d)<9:break
-            h.face=1 if d>0 else -1;h.vx+=(math.copysign(min(speed,60+abs(d)*4),d)-h.vx)*.18;yield 0
+            self.stride(d,speed);yield 0
         h.running=False;h.stand('stand');yield .12
+    def stride(self,d,speed):
+        """One frame of a run towards something that is `d` away."""
+        h=self.hero
+        if not h.armour:h.face=1 if d>0 else -1;h.vx+=(math.copysign(min(speed,60+abs(d)*4),d)-h.vx)*.18;return
+        # The suit has weight: it gathers speed, brakes in time and turns round once it has stopped.
+        to=math.copysign(min(speed,235,math.sqrt(1300*abs(d)),24+6*abs(d)),d);most=(1500 if h.vx*d<0 or abs(to)<abs(h.vx) else 700)*self.dt
+        h.vx+=clamp(to-h.vx,-most,most)
+        if h.vx*d>0 or abs(h.vx)<15:h.face=1 if d>0 else -1
     def life(self):
         while True:
             h=self.hero
@@ -564,7 +595,7 @@ class Stage(QWidget,Plays):
                 if self.c.partner and self.h.o.get('castVisits'):big.append('cast_visit')
                 big+=['theme']*(len(big) if self.toy and not self.hovers else 0)
                 trick=self.director.choose(big) if self.director else random.choice([t for t in big if t!=self.lasttrick or t=='theme'] or big)
-                if not self.guest and self.h.o.get('screenPlay')=='Sometimes' and random.random()<.2:trick=random.choice([k for k in screen_play.SHOWS if k!=self.lasttrick])
+                if trick!='battle' and not self.guest and self.h.o.get('screenPlay')=='Sometimes' and random.random()<.2:trick=random.choice([k for k in screen_play.SHOWS if k!=self.lasttrick])
                 self.lasttrick=trick
                 self.performing=True
                 yield from self.play_trick(trick)
@@ -733,12 +764,9 @@ class Stage(QWidget,Plays):
         if h.mode=='air':yield lambda:h.mode=='floor'
         if h.armour and self.clock-h.armour.recovery<.66:yield .68
         if self.hovers:
-            # Run part of the way, then take off. No line.
+            # He takes off where he is. No line.
             from suit_show import return_home
-            h.slow=0.;h.bounce=self.c.rebound;h.turn.snap(0);yield .1
-            goal=h.x+clamp(self.anchor()[0]-h.x,-420,420)
-            if abs(goal-h.x)>70:yield from self.run(lambda:goal,300)
-            h.vx=0.;yield from return_home(self);return
+            h.slow=0.;h.bounce=self.c.rebound;h.turn.snap(0);h.running=False;yield lambda:abs(h.vx)<12;h.vx=0.;yield .3;yield from return_home(self);return
         h.slow=0.;h.bounce=self.c.rebound;h.turn.snap(0);yield .1;yield from self.run(lambda:self.anchor()[0],340);h.look.to=0;h.stand('crouch');h.squash.vel+=3;yield .2;h.stand('reach')
         if self.c.style=='ice':
             # The line freezes its way up from the hat.
@@ -778,7 +806,8 @@ class Stage(QWidget,Plays):
         if self.speech and self.h.o['sceneDialogue']:
             region+=self.speech.dirty()
         area=region.united(self.dirty);self.dirty=region
-        if self.theatre:self.theatre.update(area)
+        for window in (self.theatre,*self.wings):
+            if window:window.refresh(area)
         if not self.theatre or not self.theatre.ready:self.update(area)
     def paintEvent(self,e):
         p=QPainter(self)
@@ -805,6 +834,7 @@ class Stage(QWidget,Plays):
         if rig and self.hovers and self.hero.mode=='rope' and not self.suit_scene and not self.hero.hidden:flames(p,self.hero)
         if self.rope and held>.01:p.save();p.setOpacity(p.opacity()*held);self.rope.draw(p);p.restore()
         for a in (*self.loose,*self.foes,*(t for t in self.things if not t.bite and not t.front),self.hero,*(t for t in self.things if t.bite or t.front),*self.shots):a.draw(p)
+        if self.spectacle:p.save();self.spectacle.front(p);p.restore()
         p.setPen(Qt.NoPen)
         for x,y,_,_,s,c,t,life,_ in self.bits:k=s*(1-t/life)**.6;p.fillRect(QRectF(x-k/2,y-k/2,k,k),QColor(c))
         if self.sea_landing:

@@ -1,7 +1,7 @@
 """Additional views of the v6 shell, drawn in the suit's 240-high model space.
 
-The shallow turn is the supplied standing pose. At larger yaws the ear,
-faceplate, cheek and rear shell reveal their own surfaces in depth order.
+The shallow turn is the supplied standing pose. At larger yaws the same picture
+is turned further, column by column, so every view keeps the rendered metal.
 """
 from math import sin, cos, pi
 from PySide6.QtCore import Qt, QRectF, QPointF
@@ -44,47 +44,6 @@ def disk(p,xy,w,h,colour,edge=None):
     p.drawEllipse(QPointF(*xy),w,h)
 
 
-def profile(p,f):
-    # f runs from a deep three-quarter view to an exact side elevation.
-    x = lerp(-12,12,f)
-    ear = lerp(-29,-10,f)
-    red = metal((-23,13),67,RUBY)
-    panel(p,red,(-39,47),(-40,17,-30,2,-4,1),(22,-1,38,10,39,36),
-          (39,53),(33,65),(30,79),(26,86),(8,86),(-13,79),(-31,68),(-39,57),
-          edge='#511b1c')
-    panel(p,metal((-24,9),64,('#ffefe3','#e06a63','#87282b','#490d13')),
-          (-38,37),(-35,10,-22,2,0,1),(21,1,32,9,36,19),
-          (12,6,ear-4,12), (ear-7,29),(-34,44),(-39,44),edge=None)
-    panel(p,metal((-27,52),42,RUBY),(-38,42),(ear,36),(ear+5,62),
-          (-8,78),(-29,69),(-38,55))
-    panel(p,metal((11,64),41,RUBY),(-5,53),(36,46),(31,75),(27,85),
-          (12,86),(-1,80),(-12,64))
-    panel(p,QColor('#260f16'),(x-2,49),(37,52),(32,73),(26,80),(x+9,72))
-    # The gold face wraps around the brow. The far eye vanishes at the tangent.
-    brow = x+5
-    panel(p,metal((30,30),58,GOLD),(x,18),(x+11,10),(brow+12,27),
-          (34,27),(34,13),(40,21,41,41),(41,54),(37,59),(32,76),
-          (x+17,75),(x+10,63),(x-2,54),(brow,44),(brow,36),
-          edge='#6e4022')
-    panel(p,metal((28,19),29,RUBY),(x+11,10),(31,7,34,14),(34,27),
-          (brow+12,27),edge='#802323')
-    panel(p,metal((27,69),28,GOLD),(x,54),(x+11,62),(x+17,74),(32,74),
-          (30,78),(x+15,78),(x+8,68),edge='#613623')
-    panel(p,QColor('#4a2021'),(x+15,74),(x+18,71),(34,71),(33,73),(x+18,73),edge=None)
-    disk(p,(ear,51),10+4*f,15,metal((ear-6,43),21,RUBY),EDGE)
-    disk(p,(ear,51),8+4*f,13,metal((ear+7,60),23,('#b04941','#8d2724','#58141b','#f19b82')),'#501019')
-    disk(p,(ear-3,46),1.4,1,QColor('#e18a72'))
-    for y in (50,54,58):
-        panel(p,QColor('#451016'),(-37,y-3),(ear-12,y),(ear-12,y+1.8),(-37,y-1),edge=None)
-    a = x+7
-    z = lerp(28,41,f)
-    panel(p,QColor('#462e25'),(a-1,42),(z,48),(z,55),(a+2,53),(a-3,47),edge=None)
-    panel(p,QColor('#6092aa'),(a,44),(z,48),(z,54),(a+3,53),(a-2,48),edge=None)
-    panel(p,QColor('#e3fcff'),(a+1,46),(z-.6,49),(z-1,53),(a+4,52),(a,50),edge=None)
-    if f < .53:
-        panel(p,QColor('#d8faff'),(32+13*f,48),(40,45),(40,52),(33+13*f,53),edge='#61839a')
-
-
 def cutout(source, vertices):
     shape = QPolygonF([QPointF(*v) for v in vertices])
     rect = shape.boundingRect().toAlignedRect()
@@ -101,29 +60,61 @@ def cutout(source, vertices):
     return image
 
 
+def turned(image, k, nodes, scale=3):
+    """A rendered three-quarter view, turned further by k (0 to 1). `nodes` are pairs of columns: where a part is in the
+    picture, and where it is in profile. The side comes forward and the far half gets narrow, with the metal of the picture."""
+    at = [(lerp(a,b,k),a) for a,b in nodes]
+    big = image.scaled(image.width()*8,image.height()*scale,Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+    out = QImage(image.width()*scale,image.height()*scale,QImage.Format_ARGB32_Premultiplied)
+    out.fill(Qt.transparent)
+    def column(x):
+        for (u,a),(v,b) in zip(at,at[1:]):
+            if x <= v:
+                return lerp(a,b,(x-u)/max(.001,v-u))
+        return None
+    with QPainter(out) as p:
+        for n in range(out.width()):
+            a,b = column(n/scale),column((n+1)/scale)
+            if a is None:
+                break
+            b = at[-1][1] if b is None else b
+            # Each column is the mean of what it covers, so narrow parts do not flicker.
+            p.drawImage(QRectF(n,0,1,out.height()),big,QRectF(a*8,0,max(1.,(b-a)*8),big.height()))
+    return out
+
+
+# Columns of the helmet and the torso of `idle`, in the picture and in profile.
+HEAD = ((0,0),(10,15),(17,26),(47,55),(62,68),(82,81))
+BODY = ((0,0),(17,14),(33,32),(48,43),(58,50))
+
+
 class Views:
     def __init__(self,parts):
         self.faces = {
             0:cutout(parts.raw['react'],[(43,0),(125,0),(125,74),(110,80),(95,89),(72,89),(57,80),(43,73)]),
             1:cutout(parts.raw['idle'],[(22,0),(104,0),(104,74),(93,83),(87,91),(58,91),(33,79),(22,67)])
         }
-        self.torso = cutout(parts.raw['idle'],[(39,85),(93,85),(96,107),(93,132),(99,159),
-                                              (86,158),(72,171),(60,171),(45,157),(33,157),(40,131)])
+        self.torso = cutout(parts.raw['idle'],[(45,91),(52,87),(84,87),(91,91),(95,98),(96,108),(93,122),(90,132),
+                                              (90,141),(94,152),(92,156),(84,160),(72,170),(61,170),(50,158),(43,154),
+                                              (40,149),(41,142),(41,134),(39,128),(38,120),(40,112),(42,98)])
         self.boot = cutout(parts.raw['idle'],[(73,211),(101,209),(118,224),(118,236),(76,236)])
+        self.torsos = {}
+        # The hand of a trailing arm, seen from the side. Its wrist is at (25,7).
+        self.hand = cutout(parts.raw['act'],[(2,137),(15,126),(34,121),(37,130),(42,137),(37,149),(34,157),(28,157),(28,148),(10,149),(2,143)])
         self.fist = cutout(parts.raw['idle'],[(1,150),(18,151),(31,160),(31,177),(1,177)])
+
+    def body(self,yaw):
+        """The torso, from the three-quarter view (.19) to the profile (1)."""
+        n = round(clamp((abs(yaw)-.3)/.7)*8)
+        if n not in self.torsos:
+            self.torsos[n] = turned(self.torso,n/8,BODY)
+        return self.torsos[n]
 
     def face(self,p,yaw,shut=False):
         a = abs(yaw)
         frame = 0 if a<.19 else 1 if a<.49 else 2+round((min(a,1)-.49)*16)
         if frame not in self.faces:
-            image = QImage(164,178,QImage.Format_ARGB32_Premultiplied)
-            image.fill(Qt.transparent)
-            with QPainter(image) as q:
-                q.setRenderHint(QPainter.Antialiasing)
-                q.scale(2,2)
-                q.translate(41,0)
-                profile(q,(frame-2)/8)
-            self.faces[frame] = image
+            self.faces[frame] = turned(self.faces[1],(frame-1)/9,HEAD)
         p.save()
         p.scale(-1 if yaw<0 else 1,1)
         p.drawImage(QRectF(-41,-84,82,89),self.faces[frame])

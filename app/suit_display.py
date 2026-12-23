@@ -1,22 +1,23 @@
-"""Iron Man's actions for the whole display: a suit-up, a fly-by with a unibeam, and a HUD.
+"""Iron Man's actions for the whole display: a suit-up, a fight at a portal (`suit_battle`), and a HUD.
 
 Everything is a function of the scene clock, in overlay pixels. The suit grows to a size that suits the display and
 returns to its own on the way home. `Theatre` shows these scenes in a window that lets every click through, because the
 stage reacts to the mouse wherever something is drawn."""
-from bisect import bisect_right
-from math import atan2, cos, degrees, exp, hypot, pi, sin
+from math import cos, exp, hypot, pi, sin
 import time
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QRadialGradient, QRegion
+from PySide6.QtGui import QColor, QMouseEvent, QLinearGradient, QPainter, QPen, QRadialGradient, QRegion
 from PySide6.QtWidgets import QWidget
 import native
+import suit_battle
 import suit_show
 from armour import ORIGIN, UNIT, interval
 from motion import clamp, lerp, smooth
+from suit_flight import Route
 from suit_fx import flare, line, ring
 from suit_idle import blend, window
 
-DURATIONS = dict(suit_up=6.2, flyby=6.3, hud=6.6)
+DURATIONS = dict(suit_up=6.2, battle=6., hud=6.6)  # every fight sets its own
 GROUND = frozenset()
 HOVER = frozenset(DURATIONS)
 ICE = '#88efff'
@@ -25,18 +26,33 @@ GOLD = '#ffc76a'
 
 
 class Theatre(QWidget):
-    """Shows a stage during a display action. The stage keeps the clock and the state."""
-    def __init__(self, stage):
+    """Shows a stage during a display action. The stage keeps the clock and the state.
+
+    A window covers one display. For an action on several displays there is one for each: they all paint the same scene,
+    each its own part of it."""
+    through = True  # clicks
+
+    def __init__(self, stage, island=None):
         super().__init__(None,Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.Tool|Qt.WindowDoesNotAcceptFocus|
-                         Qt.NoDropShadowWindowHint|Qt.WindowTransparentForInput)
+                         Qt.NoDropShadowWindowHint|(Qt.WindowTransparentForInput if self.through else Qt.Widget))
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setWindowTitle('Drift display action')
         self.stage = stage
         self.ready = False
-        self.setScreen(stage.i.scr)
+        self.island = island or stage.i
+        self.area = native.area(self.island.scr)
+        self.origin = self.area.topLeft()-stage.area.topLeft()  # in the coordinates of the stage
+        self.setScreen(self.island.scr)
         native.overlay(self)
-        self.setGeometry(stage.area)
+        self.setGeometry(self.area)
+
+    def refresh(self, region):
+        """Repaint a region of the stage. A display that was unplugged or lost its notch shows nothing any more."""
+        if self.island is not self.stage.i and not self.stage.shares(self.island):
+            self.hide()
+            return
+        self.update(region.translated(-self.origin))
 
     def paintEvent(self, e):
         if self.stage is None:
@@ -44,6 +60,7 @@ class Theatre(QWidget):
         p = QPainter(self)
         try:
             if not self.stage.failed:
+                p.translate(-self.origin)
                 self.stage.paint(p)
         except Exception as ex:
             self.stage.fail(ex)
@@ -61,14 +78,58 @@ class Theatre(QWidget):
         self.deleteLater()
 
 
-def open_window(stage):
+class Field(Theatre):
+    """Another display for the ball. What is drawn there can be picked up like on the stage itself."""
+    through = False
+
+    def __init__(self, stage, island):
+        super().__init__(stage,island)
+        self.setMouseTracking(True)
+
+    def pass_on(self, e, handler):
+        if self.stage:
+            handler(QMouseEvent(e.type(),e.position()+QPointF(self.origin),e.globalPosition(),e.button(),e.buttons(),e.modifiers()))
+            if self.stage:
+                self.setCursor(self.stage.cursor())
+
+    def mousePressEvent(self, e):
+        self.pass_on(e,self.stage.mousePressEvent)
+
+    def mouseMoveEvent(self, e):
+        self.pass_on(e,self.stage.mouseMoveEvent)
+
+    def mouseReleaseEvent(self, e):
+        self.pass_on(e,self.stage.mouseReleaseEvent)
+
+    def mouseDoubleClickEvent(self, e):
+        self.pass_on(e,self.stage.mouseDoubleClickEvent)
+
+
+def open_field(stage, islands):
+    if stage.isVisible() and not stage.wings:
+        stage.wings = [Field(stage,island) for island in islands]
+        for window in stage.wings:
+            window.show()
+            native.lift(window.island)
+
+
+def open_window(stage, wide=False):
+    """Over the display of the stage, or over every display that shows a notch."""
     if stage.isVisible() and stage.theatre is None:
         stage.theatre = Theatre(stage)
         stage.theatre.show()
         native.lift(stage.i)
+        if wide:
+            stage.wings = [Theatre(stage,island) for island,_ in stage.displays()[1:]]
+            for window in stage.wings:
+                window.show()
+                native.lift(window.island)
 
 
 def close_window(stage):
+    for window in stage.wings:
+        window.done()
+    stage.wings = ()
     if stage.theatre is not None:
         # It closes after the stage has painted itself again.
         stage.theatre,stage.leaving = None,stage.theatre
@@ -77,6 +138,8 @@ def close_window(stage):
 
 class Scene(suit_show.Scene):
     """A scene in stage coordinates, with a suit that can grow."""
+    grows = True
+
     def __init__(self, stage, key, module):
         super().__init__(stage,key,module)
         b = self.body
@@ -166,22 +229,22 @@ class Scene(suit_show.Scene):
 
 def prepare(s):
     s.surface = s.stage.floor
-    if s.key == 'flyby':
-        track(s)
+    if s.key == 'battle':
+        suit_battle.prepare(s)
     elif s.key == 'hud':
         s.extra['rows'] = readings(s.stage.h)
 
 
 def animate(s, t):
-    dict(suit_up=suit_up,flyby=flyby,hud=hud)[s.key](s,t)
+    dict(suit_up=suit_up,battle=suit_battle.animate,hud=hud)[s.key](s,t)
 
 
 def behind(p, s, t):
-    dict(suit_up=suit_up_behind,flyby=flyby_behind,hud=hud_behind)[s.key](p,s,t)
+    dict(suit_up=suit_up_behind,battle=suit_battle.behind,hud=hud_behind)[s.key](p,s,t)
 
 
 def paint(p, s, t):
-    dict(suit_up=suit_up_paint,flyby=flyby_paint,hud=hud_paint)[s.key](p,s,t)
+    dict(suit_up=suit_up_paint,battle=suit_battle.paint,hud=hud_paint)[s.key](p,s,t)
 
 
 def shade(colour, alpha):
@@ -194,9 +257,11 @@ def approach(s, t, end, goal, size):
     """Fly from the notch to a place on the display while growing."""
     k = smooth(t/end)
     s.size = lerp(1.,size,k)
-    x,y = s.start
-    s.base = lerp(x,goal[0],k),lerp(y,goal[1],k)
-    s.thrust = lerp(.34,.95,sin(pi*clamp(t/end)))
+    s.approach = end
+    if s.extra.get('goal') != goal:
+        s.extra['goal'],s.extra['route'] = goal,Route(s.start,goal)
+    s.base = s.extra['route'].at(t/end)
+    s.thrust = lerp(.34,.7,sin(pi*clamp(t/end)))
     return k
 
 
@@ -292,260 +357,6 @@ def trail(p, points, width, colour, strength):
         a,b = points[i],points[i+1]
         if hypot(a[0]-b[0],a[1]-b[1]) > .4:
             line(p,*a,*b,shade(colour,strength*k*k),max(.8,width*k))
-
-
-# Fly-by: a lap of the display, a landing on its lower edge and a beam from the chest.
-LAP,LAND = 2.55,2.95
-FIRE,CEASE = 4.15,5.45
-
-
-def track(s):
-    """Points along the lap with their direction, spaced evenly in time."""
-    d = s.body.face
-    w,h = s.wide,s.high
-    x,y = s.start
-    s.extra['side'] = d
-    s.extra['land'] = land = s.mid-d*w*.24
-    knots = [(x,y),(s.mid+d*w*.30,h*.20),(s.mid+d*w*.40,h*.48),(s.mid+d*w*.12,h*.66),
-             (s.mid-d*w*.22,h*.56),(s.mid-d*w*.38,h*.30),(land,h*.20)]
-    line_ = [knots[0],*knots,knots[-1]]
-    points = []
-    for i in range(1,len(line_)-2):
-        a,b,c,e = line_[i-1:i+3]
-        for j in range(20):
-            u = j/20
-            points.append(tuple(.5*(2*b[n]+(c[n]-a[n])*u+(2*a[n]-5*b[n]+4*c[n]-e[n])*u*u+
-                                    (3*b[n]-a[n]-3*c[n]+e[n])*u**3) for n in (0,1)))
-    points.append(knots[-1])
-    lengths = [0.]
-    for a,b in zip(points,points[1:]):
-        lengths.append(lengths[-1]+hypot(b[0]-a[0],b[1]-a[1]))
-    angles = []
-    for i in range(len(points)):
-        a,b = points[max(0,i-1)],points[min(len(points)-1,i+1)]
-        angle = degrees(atan2(b[0]-a[0],a[1]-b[1]))
-        if angles:
-            angle = angles[-1]+(angle-angles[-1]+180)%360-180
-        angles.append(angle)
-    s.extra.update(points=points,lengths=lengths,angles=angles)
-
-
-def lap(s, t):
-    """Place and heading at a time of the lap."""
-    e = s.extra
-    u = clamp((t-.3)/(LAP-.3))
-    # Ease out of the notch, cruise, and slow down before the drop.
-    at = (.55*u+.45*smooth(u))*e['lengths'][-1]
-    i = min(len(e['points'])-2,max(0,bisect_right(e['lengths'],at)-1))
-    k = clamp((at-e['lengths'][i])/max(1e-6,e['lengths'][i+1]-e['lengths'][i]))
-    a,b = e['points'][i],e['points'][i+1]
-    return lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(e['angles'][i],e['angles'][i+1],k)
-
-
-def flyby(s, t):
-    b = s.body
-    d = s.extra['side']
-    s.size = lerp(1.,s.full,interval(t,.35,1.9))
-    if t < LAP:
-        x,y,heading = lap(s,t)
-        fly = interval(t,.3,.62)*interval(t,LAP,LAP-.34)
-        level = 360*round(heading/360)
-        s.base = x,y
-        s.roll = lerp(level,heading,fly) if t > 1 else heading*fly
-        s.thrust = .34+.66*interval(t,.12,.5)
-        s.right = blend((15,22,26),(168,176,180),fly)
-        s.left = blend((-15,-22,-26),(-12,-9,-5),fly)
-        s.legs = {1:(lerp(9,3,fly),lerp(-4,-2,fly),0),-1:(lerp(-9,-3,fly),lerp(4,2,fly),0)}
-        s.duck = .5*window(t,0,.2,.28,.45)
-        return
-    x,top = s.extra['points'][-1]
-    floor = s.stood(s.full)
-    drop = clamp((t-LAP)/(LAND-LAP))
-    s.base = x,lerp(top,floor,drop*drop)
-    s.ground = drop == 1
-    if drop < 1:
-        s.right,s.left = (70+30*drop,58+40*drop,40),(-70-30*drop,-58-40*drop,-40)
-        s.legs = {1:(24,-14,0),-1:(-24,14,0)}
-        s.thrust = .5*(1-drop)
-        return
-    down = interval(t,LAND-.01,LAND+.05)*interval(t,3.78,3.3)
-    s.kneel = down
-    s.lean = 34*down
-    s.nod = 22*down
-    s.right = blend((15,22,26),(-2,14,0),down)
-    s.left = blend((-15,-22,-26),(-78,-60,-40),down)
-    s.fold = down
-    ready = interval(t,3.7,4.05)*interval(t,CEASE+.5,CEASE)
-    fire = interval(t,FIRE-.03,FIRE+.06)*interval(t,CEASE+.14,CEASE-.05)
-    s.yaw = .34*ready*(1 if b.face == d else -1)
-    s.lean += -7*ready-7*fire+1.2*fire*sin(t*47)
-    s.nod += -5*ready
-    s.duck = .16*ready+.12*fire
-    s.right = blend(s.right,(48+16*fire,34+10*fire,20),ready)
-    s.left = blend(s.left,(-48-16*fire,-34-10*fire,-20),ready)
-    # The push of the beam moves him back along the floor.
-    s.dx = -d*16*s.size/1.9*smooth((t-FIRE)/(CEASE-FIRE))*interval(t,6.2,5.8)
-
-
-def aim(s, t):
-    """Start, direction and length of the beam. It rises slowly while it burns."""
-    d = s.extra['side']
-    x,y = s.world(s.chest())
-    angle = lerp(.03,.21,smooth((t-FIRE)/(CEASE-FIRE)))
-    reach = (s.stage.right-x if d > 0 else x-s.stage.left)/cos(angle)
-    return x,y,d*cos(angle),-sin(angle),max(1.,reach)
-
-
-def flyby_behind(p, s, t):
-    z = s.size
-    if .3 < t < LAP+.35:
-        points = []
-        for i in range(17):
-            q = lap(s,max(.3,t-i*.02))
-            if t-i*.02 < .3:
-                break
-            points.append(q[:2])
-        fade = interval(t,LAP+.35,LAP)
-        if len(points) > 1:
-            trail(p,points,30*z,'#2f9dff',.30*fade)
-            trail(p,points,13*z,ICE,.6*fade)
-            trail(p,points,5*z,WHITE,.85*fade)
-    age = t-LAND
-    if 0 < age < 1.05:
-        impact(p,s,age)
-    k = window(t,3.75,FIRE,CEASE,CEASE+.5)
-    if k:
-        x,y = s.world(s.chest())
-        flare(p,x,y,120*z,'#3fb9ff',.5*k)
-
-
-def impact(p, s, age):
-    """Light and dust that run along the lower edge from the point of the landing."""
-    x = s.extra['land']
-    y = s.surface
-    u = age/1.05
-    out = 1-(1-u)**3
-    z = s.size/1.9
-    for n in (0,1,2):
-        k = clamp(out*1.1-.13*n)
-        if not k:
-            continue
-        rx = (.14+.44*k)*s.wide*(1-.12*n)*out
-        c = shade((WHITE,ICE,GOLD)[n],(1-u)*(.95-.2*n))
-        p.setPen(QPen(c,(6-1.5*n)*z*(1-u)+1))
-        p.setBrush(Qt.NoBrush)
-        p.drawArc(QRectF(x-rx,y-rx*.13,2*rx,rx*.26),0,180*16)
-    p.setPen(Qt.NoPen)
-    half = s.wide*.75*out
-    run = QLinearGradient(x-half,0,x+half,0)
-    for stop,a in ((0,0),(.12,.9),(.5,.25),(.88,.9),(1,0)):
-        run.setColorAt(stop,shade(ICE,a*(1-u)))
-    p.setBrush(run)
-    p.drawRect(QRectF(x-half,y-3,2*half,4))
-    flare(p,x,y,190*z*(1-u)+20,GOLD,.8*(1-u)**2)
-    for i in range(26):
-        # Debris on ballistic arcs. The numbers only spread it, they do not change between runs.
-        side = 1 if i%2 else -1
-        v = .35+.65*abs(sin(i*12.99))
-        lift = .3+.7*abs(sin(i*78.2))
-        qx = x+side*(34+300*v*u*1.15)*z
-        qy = y-4-(520*lift*age-640*age*age)*z*.62
-        if qy < y:
-            r = (2+3.4*abs(sin(i*4.7)))*z
-            p.setBrush(shade(('#ffe2a8','#d9f8ff','#8b97aa')[i%3],(1-u)*1.3))
-            p.drawEllipse(QPointF(qx,qy),r,r)
-
-
-def flyby_paint(p, s, t):
-    z = s.size
-    # Light is drawn into the chest before the shot.
-    charge = window(t,3.7,3.95,FIRE,FIRE+.1)
-    if charge:
-        x,y = s.world(s.chest())
-        for i in range(22):
-            u = (t*1.35+i*.137)%1
-            a = i*2.4
-            r = (96*(1-u)**1.4+5)*z
-            r2 = r+15*z*(1-u)
-            line(p,x+r*cos(a),y+r*sin(a),x+r2*cos(a),y+r2*sin(a),shade(ICE if i%4 else GOLD,charge*u),2.2)
-        flare(p,x,y,(20+26*interval(t,3.7,FIRE))*z,WHITE,charge)
-    on = interval(t,FIRE-.02,FIRE+.07)*interval(t,CEASE+.2,CEASE)
-    if not on:
-        return
-    x,y,dx,dy,length = aim(s,t)
-    grow = interval(t,FIRE-.02,FIRE+.16)
-    length *= grow
-    w = 25*z*on*(1+.07*sin(t*61)+.05*sin(t*97))
-    p.save()
-    p.translate(x,y)
-    p.rotate(degrees(atan2(dy,dx)))
-    p.setPen(Qt.NoPen)
-    for half,colour,a in ((w*1.9,'#1f8bff',.34),(w*1.05,'#5fdcff',.72),(w*.55,WHITE,1.)):
-        band = QLinearGradient(0,-half,0,half)
-        for stop,k in ((0,0),(.3,.62),(.5,1),(.7,.62),(1,0)):
-            band.setColorAt(stop,shade(colour,a*k*on))
-        p.setBrush(band)
-        shape = QPainterPath(QPointF(0,-half*.45))
-        shape.quadTo(26*z,-half,70*z,-half)
-        shape.lineTo(length,-half)
-        shape.lineTo(length,half)
-        shape.lineTo(70*z,half)
-        shape.quadTo(26*z,half,0,half*.45)
-        p.drawPath(shape)
-    # Rings race along the beam.
-    for i in range(7):
-        q = (t*1.9+i/7)%1
-        c = shade(WHITE,.75*on*(1-q)*interval(q,0,.08))
-        p.setPen(QPen(c,2.2))
-        p.setBrush(Qt.NoBrush)
-        p.drawEllipse(QPointF(q*length,0),w*.32,w*(1.05+.35*q))
-    p.setPen(Qt.NoPen)
-    p.restore()
-    flare(p,x,y,(44+5*sin(t*53))*z,WHITE,on)
-    # The tip glows from the first moment, so the beam never ends in a cut.
-    ex,ey = x+dx*length,y+dy*length
-    flare(p,ex,ey,(70+35*grow)*z,WHITE,on*(1-interval(grow,.8,1)))
-    if grow > .95:
-        flare(p,ex,ey,(105+12*sin(t*43))*z,'#7fe6ff',on)
-        flare(p,ex,ey,46*z,WHITE,on)
-        for i in range(18):
-            u = (t*2.1+i*.391)%1
-            a = pi*(.5+.9*(abs(sin(i*7.7))-.5)*2*.5)
-            r = (20+170*u)*z
-            qx = ex-(1 if dx > 0 else -1)*r*sin(a)
-            qy = ey+r*cos(a)*1.1+70*u*u*z
-            line(p,qx,qy,qx+(1 if dx > 0 else -1)*9*z*sin(a),qy-9*z*cos(a),
-                 shade(GOLD if i%2 else WHITE,on*(1-u)),2.4)
-
-
-def flyby_region(s, t):
-    z = s.size
-    if .3 < t < LAP+.37:
-        old = None
-        for i in range(0,17,2):
-            q = lap(s,max(.3,t-i*.02))
-            if old:
-                yield QRectF(QPointF(*old),QPointF(*q[:2])).normalized().adjusted(-17*z,-17*z,17*z,17*z)
-            old = q[:2]
-    age = t-LAND
-    if 0 < age < 1.05:
-        x = s.extra['land']
-        m = s.wide*.09
-        yield QRectF(s.stage.left,s.surface-m,s.wide,m+4)
-        yield QRectF(x-420*z/1.9,s.surface-215*z/1.9,840*z/1.9,217*z/1.9)
-    if 3.68 < t < CEASE+.52:
-        x,y = s.world(s.chest())
-        yield QRectF(x-122*z,y-122*z,244*z,244*z)
-    if FIRE-.03 < t < CEASE+.22:
-        x,y,dx,dy,length = aim(s,t)
-        m = 60*z
-        for i in range(8):
-            a,b = (QPointF(x+dx*length*k/8,y+dy*length*k/8) for k in (i,i+1))
-            yield QRectF(a,b).normalized().adjusted(-8,-m,8,m)
-        # The glowing tip on its way, then the place where the beam meets the edge.
-        far = length*interval(t,FIRE-.02,FIRE+.16)
-        ex,ey = x+dx*far,y+dy*far
-        yield QRectF(ex-200*z,ey-215*z,400*z,480*z)
 
 
 # HUD: he scans the display and his instruments open around him, with real readings.
@@ -751,4 +562,4 @@ def hud_region(s, t):
         yield QRectF(q[0]-r,q[1]-r,2*r,2*r)
 
 
-REGIONS = dict(suit_up=suit_up_region,flyby=flyby_region,hud=hud_region)
+REGIONS = dict(suit_up=suit_up_region,battle=suit_battle.region,hud=hud_region)

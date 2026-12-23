@@ -5,6 +5,7 @@ import relay,updater,random
 from screen_play import PLAY,LEVELS
 from more_settings import MorePages
 from catalogue import CataloguePage
+from foe_picker import FoePicker
 from PySide6.QtWidgets import QFileDialog,QScrollArea,QStackedWidget
 modes=['All displays','Primary only','Follow pointer','Follow active window','Custom']
 slots=['Time','Date','Weather','Battery','Water','Processor','Memory','Volume','Next task','Next meeting','Device battery','Companion','Music bars','Nothing']
@@ -33,6 +34,10 @@ class Preferences(CataloguePage,MorePages,QWidget):
         self.nav.picked.connect(self.turn)
         at=next((j for j,(k,_) in enumerate(pages) if k==index),0) if isinstance(index,str) else index
         self.nav.select(at,True)
+    def resizeEvent(self,e):
+        super().resizeEvent(e)
+        # The margins of the page and of a card.
+        self.foes.fit(self.stack.width()-80)
     def showEvent(self,e):
         super().showEvent(e)
         try:native.dark_title(self)
@@ -324,7 +329,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         play=Choice(list(PLAY.items()),'fetch',222);play.setAccessibleName('Something to play')
         self.group.add('Something to play',play,'Double-click the companion for the ball, stroke it with the pointer, or right-click it for this list.')
         play_now=self.button('Play it now','Start',lambda:perform(play_now,play.choices[play.currentIndex()][0]),' ',prime=True)
-        self.segments('Screen effects','screenPlay',list(LEVELS),'Sometimes also plays them between adventures. Clicks go through to your apps.',True)
+        self.segments('Screen effects','screenPlay',list(LEVELS),'The companion leaves the notch and performs them, as one game across every display with a notch. Sometimes also plays them between adventures. Clicks go through to your apps.',True)
         clip_card=self.card()
         clip_picker=Choice([('none','Choose an action')],'none',312)
         clip_picker.view().setMinimumWidth(390)
@@ -357,7 +362,17 @@ class Preferences(CataloguePage,MorePages,QWidget):
         actions=Segments(('Off','On events','Often'),o['displayActions'])
         actions.setAccessibleName('Display actions')
         actions.picked.connect(lambda level:self.set('displayActions',level))
-        actions_row=suit_card.add('Display actions',actions,'On events: a beam when a timer ends, the HUD on the hour, before a meeting or when Claude Code needs you, and a suit-up when you return. Often adds more in between. Clicks go through to your apps.',True)
+        actions_row=suit_card.add('Display actions',actions,'On events: the HUD on the hour, before a meeting or when Claude Code needs you, and a suit-up when you return. Often adds more in between. Clicks go through to your apps.',True)
+        fights=Segments(('Off','On events','Sometimes','Often'),o['portalFights'])
+        fights.setAccessibleName('Portal fights')
+        fights.picked.connect(lambda level:self.set('portalFights',level))
+        fights_row=suit_card.add('Portal fights',fights,'Someone steps out of a portal, on each display in turn. Iron Man notices, flies over and fights them. On events: when a timer ends. Sometimes: also after every two other adventures. Often: after every other adventure. Adventures sets the time in between.',True)
+        foes=self.foes=FoePicker(self.h)
+        foes.changed.connect(lambda rows:(self.set('battleFoes',rows),explain_foes()))
+        foes_row=suit_card.add('Opponents',foes,' ',True)
+        def explain_foes():
+            foes_row.note.setText('Who can come out of the portal. Characters you download join automatically.' if foes.on
+                                  else 'Nobody is selected, so there are no portal fights.')
         meters=suit_card.add('Suit memory',None,' ')
         suit_names={**SCENES,**GESTURES,'repulsor':'Repulsor test','character_bit':'Diagnostics',
                'patrol':'Walk and turn','meteor':'Meteor watch','wave':'Wave',
@@ -374,6 +389,11 @@ class Preferences(CataloguePage,MorePages,QWidget):
             if not show:return
             iron=look.id=='iron-man'
             actions_row.setVisible(iron)
+            fights_row.setVisible(iron)
+            foes_row.setVisible(iron)
+            if iron:
+                foes.refresh()
+                explain_foes()
             names=suit_names if iron else {**stories.names(look),**{k:k.replace('_',' ').capitalize() for k in look.tricks}}
             if not iron and look.routine:
                 main=next((k for k in look.tricks if k not in SMALL),None)

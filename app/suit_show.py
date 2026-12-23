@@ -1,9 +1,11 @@
 """One short-lived choreography per stage. World paths and local poses run on Drift's clock."""
-from math import sin, cos, pi, radians, hypot, atan2, degrees
+import random
+from math import exp, sin, cos, pi, radians, hypot, atan2, degrees
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPen, QPainter, QPainterPath
 from armour import local, offset, pin, glow, plume, interval
 from motion import clamp, lerp, smooth
+from suit_flight import Route, Wings
 from suit_idle import GESTURES
 
 SIGNATURE = dict(assembly='Suit assembly', landing='Three-point landing', workshop='Holographic workshop',
@@ -17,11 +19,13 @@ PHYSICS = dict(ledge='Window walk', perch_edge='Window seat', invert_suit='Upsid
                boundary='Screen push', cursor='Cursor grab')
 RARE = dict(shower='Meteor shower', invasion='Drone visitors', blackout='Power rescue',
             portal='Portal crossing', orrery='Midnight workshop', fireworks='Fireworks')
-DISPLAY = dict(suit_up='Full suit-up', flyby='Fly-by and unibeam', hud='HUD scan')
+DISPLAY = dict(suit_up='Full suit-up', battle='Portal fight', hud='HUD scan')
 SCENES = {**DISPLAY, **SIGNATURE, **BOT, **DESKTOP, **PHYSICS, **RARE}
 
 
 class Scene:
+    grows = False  # whether he has another size than beside the notch, and has to shrink on the way home
+
     def __init__(self,stage,key,module):
         self.stage = stage
         self.body = stage.hero
@@ -34,6 +38,9 @@ class Scene:
         self.trail = []
         self.extra = {}
         self.surface = stage.floor
+        self.wings = None  # how he flies, see `suit_flight`
+        self.flown = 0.
+        self.approach = 0.  # until when he flies to the place of the scene
         self.base = self.body.x,self.body.y
         self.reset()
 
@@ -45,10 +52,22 @@ class Scene:
         self.alpha = self.helmet = self.glove = self.size = 1.
         self.stride = self.legs = self.fingers = self.assembly = None
         self.eyes_closed = False
-        self.jets = None
+        self.jets = self.palms = None
+        self.fist = 0   # the side whose hand is closed
+        self.turn = 0.  # how far he shows his side, from -1 to 1
         self.wrist = self.toe = 0.
         self.edge_walk = False
         self.hold = 0. if self.hover or self.ground else 1.
+
+    def fly(self, limit=1., arm=0, free=1.):
+        """The posture for the way he is moving. To be called after everything else about the pose is set."""
+        if not self.wings:
+            self.wings = Wings()
+        # From the display he is on to the next picture. The place is already set, the pose follows.
+        dt = self.stage.clock-self.flown if self.flown else 0.
+        self.flown = self.stage.clock
+        self.wings.step(self.base,min(dt,.1))
+        self.wings.wear(self,limit,arm,free)
 
     def matrix(self):
         tr = self.body.picture_transform()
@@ -124,6 +143,12 @@ class Scene:
             direction = x*self.body.u-origin[0],y*self.body.u-origin[1]
             plume(p,QPointF(*origin),direction,(40+6*sin(self.t*39+side))*strength,
                   4.4*strength,self.t,side+1)
+        for side,strength in (self.palms or {}).items():
+            if strength < .05:continue
+            points = self.body.armour.pose().points
+            name = 'palm-left' if side<0 else 'palm-right'
+            (x,y),(u,v) = ((a*self.body.u for a in points[k]) for k in (name,name+'-tip'))
+            plume(p,QPointF(x,y),(u-x,v-y),(27+4*sin(self.t*43+side))*strength,3.*strength,self.t,side+4)
 
     def bounds(self):
         r = QRectF(self.body.x-242,self.body.y-206,484,398)
@@ -171,7 +196,7 @@ def take_off(stage):
 
 
 def home(stage,scene):
-    """Fly back to the grip point and blend the supporting arm onto the line."""
+    """Fly back to the grip point, on a curve and in one of several ways, and blend the supporting arm onto the line."""
     b = stage.hero
     if b.mode=='rope':
         stage.idle()
@@ -183,22 +208,49 @@ def home(stage,scene):
     scene.hover = True
     scene.trail.clear()
     scene.t = -1.
-    size = b.scale.v if scene.key in DISPLAY else 1.
-    turn = (b.turn.v+180)%360-180 if scene.key in DISPLAY else 0.
+    size = b.scale.v if scene.grows else 1.
+    turn = (b.turn.v+180)%360-180
     b.scale.snap(size)
     if stage.hovers:b.armour.float.snap(1.)
-    start = stage.clock
-    length = clamp(hypot(x-stage.gx,y-stage.gy)/800,.68,1.45)
+    if not scene.wings:
+        scene.wings = Wings()
+        scene.wings.roll = turn
+    wings = scene.wings
+    wings.style = random.choice(('cruise','cruise','fist'))
+    place = b.armour.catch_goal()
+    dx,dy = place[0]-x,place[1]-y
+    # Low over the ground first and up in one sweep, or straight there. On a long way he may add a loop, if there is room for it.
+    sweep = abs(dx) > 200 and dy < -240 and random.random() < .6
+    route = Route((x,y),place,*(((dx*.78,-46.),(-dx*.05,clamp(-dy*.5,0,300))) if sweep else ()))
+    r = 37*b.u
+    if not sweep and abs(dx) > 620 and route.curve(.55)[1]-2*r > 70 and random.random() < .5:
+        route = Route((x,y),place,loop=r)
+    start = stage.clock-stage.dt  # this frame already moves
+    length = route.seconds()
+    bent = None
+    # He may still be moving, and his arms may still be busy. That fades instead of stopping dead.
+    arms = scene.right,scene.left
+    vx,vy = (clamp(v,-900,900) for v in ((wings.vx,wings.vy) if scene.flown and stage.clock-scene.flown < .1 else (0.,0.)))
     while (k:=(stage.clock-start)/length)<1:
         goal = b.armour.catch_goal()
         scene.reset()
-        scene.base = lerp(x,goal[0],smooth(k)),lerp(y,goal[1],smooth(k))-24*sin(k*pi)
+        e = smooth(k)
+        t = stage.clock-start
+        rest = t*exp(-t/.2)*(1-e)
+        scene.base = tuple(a+(b-c)*e+v*rest for a,b,c,v in zip(route.at(k),goal,place,(vx,vy)))
         scene.hold = interval(k,.56,.97)
-        scene.thrust = max(.72*sin(k*pi),.34*b.armour.float.v)
-        scene.size = lerp(size,1.,smooth(k))
-        scene.roll = turn*(1-interval(k,0,.5))
-        scene.lean = clamp((goal[0]-x)*b.face*.04,-19,19)*sin(k*pi)
+        ease = smooth(t/.35)
+        scene.right,scene.left = (tuple(lerp(u,v,ease) for u,v in zip(old,new)) for old,new in zip(arms,(scene.right,scene.left)))
+        scene.thrust = max(.5*sin(k*pi),.34*b.armour.float.v)
+        scene.size = lerp(size,1.,e)
         scene.t = -1.+k*.99
+        wings.loop = route.looping(k)
+        scene.fly((1-interval(k,.86,1))*(1-scene.hold*(1-clamp(b.armour.float.v))))
+        # Whatever turned him before, he straightens up from there.
+        ahead = 1 if scene.grows else b.face
+        if bent is None:
+            bent = (turn-scene.roll*ahead+180)%360-180
+        scene.roll += bent*(1-smooth(t/.5))*ahead
         scene.set_pose()
         yield 0
     b.x,b.y = b.armour.catch_goal()
@@ -235,6 +287,7 @@ def return_home(stage):
             scene.thrust = .75*interval(k,.45,1)
             scene.right = 15+13*sin(pi*k),22+9*sin(pi*k),26
             scene.left = tuple(-a for a in scene.right)
+            scene.fly(0.)
             scene.set_pose()
             yield 0
         if grounded:
@@ -267,7 +320,7 @@ def play(stage,key):
         take_off(stage)
     scene.base = b.x,b.y
     attach(stage,scene)
-    if key in DISPLAY:module.open_window(stage)
+    if key in DISPLAY:module.open_window(stage,key=='battle')
     try:
         if hasattr(module,'prepare'):
             module.prepare(scene)
@@ -278,6 +331,8 @@ def play(stage,key):
             scene.t = stage.clock-start
             scene.reset()
             module.animate(scene,scene.t)
+            if scene.approach > scene.t:
+                scene.fly(1-interval(scene.t,scene.approach-.4,scene.approach))
             scene.set_pose()
             yield 0
         yield from home(stage,scene)

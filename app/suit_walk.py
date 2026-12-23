@@ -4,46 +4,69 @@ from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import QColor, QRadialGradient, QPainter
 from motion import clamp, lerp, smooth
 from armour import UNIT, hinge, offset, joint
-from suit_views import views, metal, panel, disk, RUBY
+from suit_views import views, disk
 
 STEP = 40.  # distance between consecutive contacts, in model pixels
+LONG = 110. # how much longer a step gets in a full run: he covers ground in the air instead of tapping along
+EASE = .32  # seconds in which a start, a stop or a turn settles
 
 
 class Gait:
-    """How far each step goes and how much of a run it is, from 0 for a walk to 1.
+    """How long the steps are and how much of a run they are, from 0 for a walk to 1.
 
-    A walking foot stays down for a whole step. The faster the run, the shorter the contact, and between
-    two contacts both feet are in the air. Every value belongs to a whole step, so a planted sole never slides."""
+    A walking foot stays down for a whole step. The faster the run, the shorter the contact, and between two contacts
+    both feet are in the air. `levels` belong to the moments at which a foot lands. In between the pace changes evenly, so
+    his speed never jumps from one step to the next, and whatever is known already stays as it is: a planted sole never
+    slides."""
     def __init__(self,levels=(),scale=1.):
         self.levels = []
-        self.strides = []
+        self.paces = []
         self.sums = [0.]
-        self.ahead = 0.
-        for i,level in enumerate(levels):
-            self.add(level,1. if i in (0,len(levels)-1) else scale)
+        self.ahead = 0.    # for the steps nobody has decided yet
+        for level in levels:
+            self.add(level,scale if level else 1.)
 
     def add(self,level,scale=1.):
         self.levels.append(level)
-        self.strides.append((STEP+60*level)*scale)
-        self.sums.append(self.sums[-1]+self.strides[-1])
+        self.paces.append((STEP+LONG*level)*scale)
+        if len(self.paces)>1:
+            self.sums.append(self.sums[-1]+.5*(self.paces[-2]+self.paces[-1]))
+
+    @property
+    def count(self):
+        return max(0,len(self.paces)-1)
 
     def level(self,n):
-        return 0. if n<0 else self.levels[n] if n<len(self.levels) else self.ahead
+        if n<len(self.levels):
+            return self.levels[n] if n>=0 else 0.
+        # From one step to the next it changes only so much. The legs could not follow.
+        last = self.levels[-1] if self.levels else 0.
+        most = .28*(n-len(self.levels)+1)
+        return last+clamp(self.ahead-last,-most,most)
 
-    def stride(self,n):
-        return STEP if n<0 else self.strides[n] if n<len(self.strides) else STEP+60*self.ahead
+    def pace(self,n):
+        """The way he makes per step as step n begins."""
+        return STEP if n<0 else self.paces[n] if n<len(self.paces) else STEP+LONG*self.level(n)
+
+    def slope(self,steps):
+        n = floor(steps)
+        return lerp(self.pace(n),self.pace(n+1),steps-n)
 
     def travelled(self,steps):
         n = floor(steps)
         if n<0:
             return steps*STEP
-        known = min(n,len(self.strides))
-        return self.sums[known]+(n-known)*self.stride(n)+(steps-n)*self.stride(n)
+        known = min(n,self.count)
+        way = self.sums[known]+sum(.5*(self.pace(i)+self.pace(i+1)) for i in range(known,n))
+        u = steps-n
+        return way+self.pace(n)*u+.5*(self.pace(n+1)-self.pace(n))*u*u
 
     def contact(self,n):
         """The part of a step for which the foot that lands at step n carries him, and how far ahead it lands."""
-        down = 1-.5*self.level(n)
-        return down,.5*down*self.stride(n)
+        down = 1-.65*self.level(n)
+        a,b = self.pace(n),self.pace(n+1)
+        # As far ahead of him as it stays behind.
+        return down,.5*down*(a+.5*(b-a)*down)
 
     def run(self,steps):
         n = floor(steps)
@@ -73,7 +96,7 @@ def feet(steps,direction,gait=WALK):
         w = (u-down)/span
         a = ahead-gait.travelled(n+down)+gait.travelled(n)
         b = gait.contact(n+2)[1]
-        va,vb = (-.7*span*gait.stride(k) for k in (n,n+1))
+        va,vb = (-.7*span*gait.pace(k) for k in (n+1,n+2))
         x = (a*(2*w**3-3*w*w+1)+va*(w**3-2*w*w+w)+b*(3*w*w-2*w**3)+vb*(w**3-w*w))
         level = gait.level(n+1)
         arc = sin(pi*w**.86)**2
@@ -89,20 +112,8 @@ def trunk(p,atlas,plates,x,y,angle,yaw):
     a = abs(yaw)
     if a < .19:
         plates.place(p,'chest',(0,0),0)
-    elif a < .54:
-        p.drawImage(QRectF(-30,-64,64,86),atlas.torso)
     else:
-        # Convex chest, overlapping ribs and reactor seen edge-on.
-        panel(p,metal((17,-44),51,RUBY),(-21,-52),(-9,-68,9,-66,22,-52),
-              (31,-41,22,-20),(18,5),(22,15),(5,21),(-20,13),(-17,-16),(-26,-36))
-        for j in range(3):
-            v = -27+j*10
-            panel(p,metal((15,v),39,RUBY),(-19,v),(0,v+6,23,v-4),(20,v+7),
-                  (8,v+15,-17,v+10))
-        panel(p,metal((17,-50),48,RUBY),(-20,-53),(2,-67,18,-56,25,-47),
-              (31,-37,22,-27),(6,-25),(-16,-34))
-        disk(p,(lerp(15,26,a),-38),lerp(7,2,a),8,QColor('#bdeefe'),'#803335')
-        disk(p,(lerp(15,26,a),-38),lerp(6,1.6,a),6,QColor('#e5ffff'))
+        p.drawImage(QRectF(-31+6*a,-62,62,83),atlas.body(a))
     p.restore()
 
 
@@ -115,7 +126,8 @@ class Walk:
         self.strength = 0.
         self.soles = {}
         self.gait = WALK
-        self.stopped = None
+        self.faced = 1
+        self.offset,self.since = None,0.
 
     def active(self):
         b = self.rig.body
@@ -124,30 +136,85 @@ class Walk:
 
     def follow(self,dx,dt):
         # Unscripted walking and recovery after a drag use the measured displacement.
-        if self.control:
-            return
         b = self.rig.body
-        speed = abs(b.vx) if b.running else 0.
-        self.strength += (clamp(speed/60)-self.strength)*min(1,dt*14)
+        if self.control:
+            self.faced = b.face
+            return
+        if b.face != self.faced:
+            # The drawing is mirrored. He still looks where he did, and turns through the front from there.
+            def turn():
+                self.faced = b.face
+                self.yaw,self.gaze = -self.yaw,-self.gaze
+            self.change(turn,True)
+        speed = abs(b.vx)
+        # He walks on while he slows down, and puts his feet together over the last bit.
+        moves = speed > 12 if b.running else speed > 60 and self.gait is not WALK
+        self.strength += (clamp(speed/60)*moves-self.strength)*(1-exp(-dt*12))
         self.direction = 1
-        if speed:
+        if moves:
             if self.gait is WALK:
-                self.gait = Gait()
-                self.steps = 0.
-                self.stopped = None
+                def start():
+                    self.gait = Gait((0.,))
+                    self.steps = 0.
+                self.change(start)
             gait = self.gait
             # A faster pace takes longer steps before it takes quicker ones.
             gait.ahead = clamp((speed-70)/190)
-            if len(gait.strides) <= floor(self.steps):
-                gait.add(gait.ahead if gait.strides else gait.ahead*.5)
-            self.steps += abs(dx)/(gait.stride(floor(self.steps))*b.u*UNIT)
+            while gait.count <= floor(self.steps):
+                gait.add(gait.level(len(gait.levels)))
+            self.steps += abs(dx)/(gait.slope(self.steps)*b.u*UNIT)
         elif self.gait is not WALK:
             # Bring both feet under him from wherever the last step ended.
-            self.stopped = b.s.clock,list(feet(self.steps,1,self.gait))
-            self.gait = WALK
-            self.steps = 0.
-        self.yaw += (self.strength-self.yaw)*min(1,dt*10)
+            def stop():
+                self.gait = WALK
+                self.steps = 0.
+            self.change(stop)
+        self.yaw += (self.strength-self.yaw)*(1-exp(-dt*9))
         self.gaze = self.yaw
+
+    def change(self,what,mirrored=False):
+        """Something about the gait changes at once. The picture stays as it is and gets there within `EASE` seconds."""
+        old = self.pose()
+        what()
+        if mirrored:
+            hip,lean,xl,ul,rl,xr,ur,rr,al,ar,bl,br = old
+            old = hip,-lean,-xr,ur,-rr,-xl,ul,-rl,-ar,-al,-br,-bl
+        self.offset = None
+        self.offset = [a-b for a,b in zip(old,self.pose())]
+        self.since = self.rig.body.s.clock
+
+    def pose(self):
+        """Hip, lean, both feet (place, height, angle), both upper arms and both forearms, in model pixels and degrees."""
+        b = self.rig.body
+        speed = self.strength
+        depth = abs(self.yaw)
+        # Which way he bends. It goes through nought while he turns.
+        side_on = clamp(self.yaw*4,-1,1)
+        cycle = self.steps*pi
+        arc = sin(cycle)**2
+        run = self.gait.run(self.steps)
+        # Walking, he is highest above the supporting foot. Running, he sinks into it and rises in between.
+        hip = -74.5 + 1.5*depth - 2.0*arc*speed*(1-run) + 42*clamp(b.squash.v,0,.28)
+        hip += run*(5+3.4*cos(2*pi*(self.steps-.3))) - 9*self.gait.flight(self.steps)
+        lean = (5+1.8*cos(cycle*2)+11*run)*speed*side_on + 1.1*sin(b.s.clock*3)*(1-speed)
+        age = b.s.clock-self.rig.recovery
+        settle = exp(-age*4) if 0<=age<1.5 else 0.
+        lean += 25*sin(age*13)*settle
+        hip += 9*settle
+        soles = {side:(x,lift,roll) for side,x,lift,roll in feet(self.steps,self.direction,self.gait)}
+        # Arms pass behind and in front of the torso on opposite beats.
+        upper = [side*(11*(1-depth)-32*cos(cycle)*speed*(1+.3*run))+side*74*settle for side in (-1,1)]
+        lower = [a+side_on*(8+14*speed+54*run+8*sin(cycle)*speed*side) for a,side in zip(upper,(-1,1))]
+        pose = [hip,lean,*soles[-1],*soles[1],*upper,*lower]
+        if self.offset:
+            k = (b.s.clock-self.since)/EASE
+            if 0 <= k < 1:
+                rest = 1-smooth(k)
+                pose = [a+d*rest for a,d in zip(pose,self.offset)]
+                # A foot that has to go somewhere is lifted on the way.
+                for i in (2,5):
+                    pose[i+1] = max(0.,pose[i+1]+3*sin(pi*k)*clamp(abs(self.offset[i])/6))
+        return pose
 
     def draw(self,p):
         b = self.rig.body
@@ -171,26 +238,13 @@ class Walk:
         facing = 1 if yaw>=0 else -1
         depth = abs(yaw)
         cycle = self.steps*pi
-        arc = sin(cycle)**2
-        run = self.gait.run(self.steps)
-        # Walking, he is highest above the supporting foot. Running, he sinks into it and rises in between.
-        hip_y = -74.5 + 1.5*depth - 2.0*arc*speed*(1-run) + 42*clamp(b.squash.v,0,.28)
-        hip_y += run*(5+3.4*cos(2*pi*(self.steps-.3))) - 7*self.gait.flight(self.steps)
-        lean = (5+1.8*cos(cycle*2)+11*run)*speed*facing + 1.1*sin(b.s.clock*3)*(1-speed)
-        age = b.s.clock-self.rig.recovery
-        settle = exp(-age*4) if 0<=age<1.5 else 0.
-        lean += 25*sin(age*13)*settle
-        hip_y += 9*settle
-        targets = {side:(x,lift,roll) for side,x,lift,roll in feet(self.steps,self.direction,self.gait)}
-        if self.stopped:
-            k = (b.s.clock-self.stopped[0])/.24
-            if 0<=k<1:
-                for side,*last in self.stopped[1]:
-                    x,lift,roll = (lerp(u,v,smooth(k)) for u,v in zip(last,targets[side]))
-                    targets[side] = x,lift+3*sin(pi*k)*(abs(last[0]-targets[side][0])>2),roll
-        # The hips never rise further than the legs reach.
+        hip_y,lean,*rest = self.pose()
+        targets = {-1:rest[:3],1:rest[3:6]}
+        uppers,lowers = {-1:rest[6],1:rest[7]},{-1:rest[8],1:rest[9]}
+        # The hips never rise further than the legs reach. They come up to that softly, so no knee snaps straight.
         for side,(x,lift,_) in targets.items():
-            hip_y = max(hip_y,-20-lift-sqrt(max(0.,55.6**2-(x-side*(17-13*depth))**2)))
+            low = -20-lift-sqrt(max(0.,55.**2-(x-side*(17-13*depth))**2))
+            hip_y = (hip_y+low+sqrt((hip_y-low)**2+9))/2
         def leg(side):
             x, lift, roll = targets[side]
             root = (side*(17-13*depth),hip_y)
@@ -219,13 +273,10 @@ class Walk:
                 p.drawImage(QRectF(-13,-6,40,26),atlas.boot)
                 p.restore()
 
-        # Arms pass behind and in front of the torso on opposite beats.
         def arm(side):
             sx = side*(39-32*depth)+lean*.9
             root = (sx,hip_y-56+side*lean*.65)
-            upper = side*(11*(1-depth)-32*cos(cycle)*speed*(1+.3*run))
-            upper += side*74*settle
-            lower = upper + facing*(8+14*speed+54*run+8*sin(cycle)*speed*side)
+            upper,lower = uppers[side],lowers[side]
             elbow = offset(root,24,upper)
             wrist = offset(elbow,25,lower)
             joint(p,root,12)
@@ -255,8 +306,8 @@ class Walk:
 
 
 def paces(count,level):
-    """Speeds up over the first steps, slows down over the last ones and stands still on both ends."""
-    return [level*smooth(min(i,count-1-i)/2.) for i in range(count)]
+    """Speeds up over the first steps and slows down again. The first and the last step are a walk, from and to both feet."""
+    return [level*smooth(max(0,min(i-1,count-1-i))/3.) for i in range(count+1)]
 
 
 def route(distance,level):
@@ -264,8 +315,8 @@ def route(distance,level):
     count = 2
     while count<24 and Gait(paces(count,level)).sums[-1] < distance-STEP:
         count += 2
-    plain = Gait(paces(count,level)).sums[-1]
-    return Gait(paces(count,level),(distance-2*STEP)/(plain-2*STEP) if count>2 else 1.)
+    plain,double = (Gait(paces(count,level),k).sums[-1] for k in (1.,2.))
+    return Gait(paces(count,level),1+(distance-plain)/(double-plain) if double>plain else 1.)
 
 
 def patrol(stage):
@@ -281,7 +332,7 @@ def patrol(stage):
         stage.release()
         b.vx = 0.
         x,y = b.x,b.y
-        ground = stage.floor-b.foot*b.u
+        ground = stage.ground(b.x)-b.foot*b.u
         while b.mode == 'air':
             b.x = lerp(x,home,smooth((b.y-y)/max(1,(ground-y)*.75)))
             yield 0
@@ -312,7 +363,7 @@ def patrol(stage):
             walk.direction = direction
             walk.gait = gait
             walk.steps = 0
-            steps = len(gait.strides)
+            steps = gait.count
             start = stage.clock
             x = b.x
             duration = steps*beat

@@ -12,8 +12,10 @@ BEHAVIOURS = ('Calm', 'Playful', 'Mischievous', 'Cinematic')
 CAST_UNLOCKS = {'encounter':4, 'playtime':10, 'festival':18, 'portal':28}
 DEFAULT_BEHAVIOUR = 'Playful'
 # Scenes that use the whole display, and the event that calls for each. Without a reason they play only on Often.
-DISPLAY = {'suit_up','flyby','hud'}
-REASONS = {'timer_done':'flyby', 'needs_you':'hud', 'meeting':'hud', 'hour':'hud', 'returned':'suit_up'}
+DISPLAY = {'suit_up','battle','hud'}
+# The portal fight has its own setting: how many other adventures come between two fights. The rest only fight on events.
+FIGHTS = {'Sometimes':2, 'Often':1}
+REASONS = {'timer_done':'battle', 'needs_you':'hud', 'meeting':'hud', 'hour':'hud', 'returned':'suit_up'}
 # Between events he does his work. Slapstick is for a mischievous or cinematic personality.
 WORK = {'workshop','tools','repair','service','guard','patrol','character_bit','orrery'}
 TRAITS = {'energy':78, 'curiosity':45, 'confidence':40, 'friendship':0}
@@ -155,6 +157,8 @@ class Director:
             # The destination can still disappear before the queued Qt swap.
             self._arrival = key
             return
+        if key=='battle':
+            self.hub.since_fight = 0
         state = memory(character_options(self.o,self.actor))
         recent = state['recent']
         novel = key not in recent
@@ -179,7 +183,9 @@ class Director:
         if not candidates:
             return 'wave'
         if not small:
-            fresh = [k for k in candidates if k in DISPLAY and k not in state['recent'][-2:]]
+            if 'battle' in candidates and self._fight_due():
+                return 'battle'
+            fresh = [k for k in candidates if k in DISPLAY-{'battle'} and k not in state['recent'][-2:]]
             candidates = [k for k in candidates if k not in DISPLAY] or ['wave']
             if fresh and self.o.get('displayActions')=='Often' and self._shows() and random.random()<.5:
                 return random.choice(fresh)
@@ -206,15 +212,30 @@ class Director:
         return random.choices(pool,weights=[weight(k) for k in pool])[0]
 
 
-    def _shows(self):
-        """Whether actions for the whole display are welcome at all."""
-        return (self.actor=='iron-man' and self.o.get('displayActions')!='Off' and not self.o.get('calm') and
-                not getattr(self.stage,'guest',False) and self.snapshot()['behaviour']!='Calm')
+    def _shows(self,key=None):
+        """Whether an action for the whole display is welcome. Fights have their own setting and need an opponent."""
+        if (self.actor!='iron-man' or self.o.get('calm') or getattr(self.stage,'guest',False) or
+                self.snapshot()['behaviour']=='Calm'):
+            return False
+        if key=='battle':
+            from suit_foes import rivals
+            return self.o.get('portalFights','Sometimes')!='Off' and any(rivals(self.hub,self.actor))
+        return self.o.get('displayActions')!='Off'
+
+    def _fight_due(self):
+        """Fights take turns with everything else he does. The hub counts, because a stage lasts only as long as its display."""
+        gap = FIGHTS.get(self.o.get('portalFights','Sometimes'))
+        if gap is None or not self._shows('battle'):
+            return False
+        # The first one comes after a single adventure.
+        others = getattr(self.hub,'since_fight',gap-1)
+        self.hub.since_fight = 0 if others>=gap else others+1
+        return others>=gap
 
     def _scene(self,key):
         """The scene for an event, or None when there is none to play."""
         if key in REASONS:
-            return REASONS[key] if self._shows() and REASONS[key] in self.stage.c.tricks else None
+            return REASONS[key] if self._shows(REASONS[key]) and REASONS[key] in self.stage.c.tricks else None
         return key if key in self.stage.c.tricks or key in getattr(self.stage,'stories',()) else None
 
     def _offer(self,key):

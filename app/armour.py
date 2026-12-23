@@ -57,10 +57,10 @@ PLATES = {
     'palm': ((27,140), [(0,133),(19,133),(32,138),(36,147),(34,171),(0,171)]),
     'fist': ((17,64), [(0,35),(34,35),(34,58),(25,64),(13,70),(0,68)]),
     'thigh': ((67,155), [(52,141),(80,151),(82,177),(75,186),(49,183),(48,156)]),
-    'shin': ((65,185), [(50,172),(64,174),(73,183),(80,179),(84,214),(56,214),(48,191)]),
+    'shin': ((65,185), [(50,174),(62,175),(69,185),(80,185),(84,214),(56,214),(48,191)]),
     'boot': ((69,210), [(53,207),(70,206),(81,206),(83,238),(52,238)]),
     'thigh-r': ((101,155), [(89,150),(115,144),(118,181),(92,188),(86,169)]),
-    'shin-r': ((100,185), [(87,183),(95,183),(103,176),(113,174),(114,213),(85,214)]),
+    'shin-r': ((100,185), [(87,184),(95,184),(101,179),(109,179),(112,186),(114,213),(85,214)]),
     'boot-r': ((99,210), [(85,208),(102,206),(114,208),(114,240),(85,240)]),
 }
 
@@ -230,8 +230,10 @@ class Armour:
         self.points = {}
         self.arms, self.legs = {}, {}
         climb = clamp(-b.s.gvy/155,-1.,1.)*(1-air)
+        # Seen from the side, shoulders and hips lie behind each other.
+        depth = abs(scene.turn) if scene else 0.
         for side, name in ((LEFT,'left'),(RIGHT,'right')):
-            root = pin((84+39*side,98),self.lean)
+            root = pin((84+side*(39-33*depth),98),self.lean)
             upper = side*(14+breath*3) + 12*sway
             lower = side*(21+3*after) + 19*sway
             hand = lower+4*side
@@ -300,7 +302,7 @@ class Armour:
             self.points['grip' if side == LEFT else 'carry'] = local(palm)
 
             # Knees lead the boots, with the raised knee changing on the return.
-            hip = (84+side*17,155)
+            hip = (84+side*(17-13*depth),155)
             # In the air the legs hang close together and trail the drift, one knee a little higher.
             hang = 1.45*t-1.2+side*.4
             step = lerp(sin(3.6*t+side*pi/2),.4*sin(hang)+(.55 if side==RIGHT else -.5),free)
@@ -409,8 +411,12 @@ class Armour:
 
 
 def joint(p,point,radius):
-    # Dark recessed bearings cover the slivers exposed when a plate turns.
-    p.setBrush(QColor('#46131a'))
+    # Recessed bearings cover the slivers exposed when a plate turns. They are shaded like the plates around them.
+    x,y = point
+    ball = QRadialGradient(QPointF(x-radius*.3,y-radius*.4),radius*1.35)
+    for at,colour in ((0,'#a32228'),(.45,'#7c171c'),(.8,'#4d1015'),(1,'#2b0a0f')):
+        ball.setColorAt(at,QColor(colour))
+    p.setBrush(ball)
     p.drawEllipse(QPointF(*point),radius,radius)
 
 
