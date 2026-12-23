@@ -705,6 +705,7 @@ class Ribbon(Show):
     """The companion chases the pointer with a ribbon of light on a stick. While the pointer rests, it draws one large
     figure over the whole field."""
     LAG = 1.25
+    phase = .4
 
     def prepare(self):
         self.LAG *= self.many**.6  # long enough to reach from one display to the next
@@ -723,7 +724,7 @@ class Ribbon(Show):
         self.last = self.pointer
         a = self.t*1.25/self.many**.75
         side = 1 if self.own >= .5 else -1
-        self.goal = self.pointer if self.rest<1.1 else self.come(self.field(.5+side*(.34 if self.many == 1 else .4)*sin(a),.54+.27*sin(2*a+.4)))
+        self.goal = self.pointer if self.rest<1.1 else self.come(self.field(.5+side*(.34 if self.many == 1 else .4)*sin(a),.54+.27*sin(2*a+self.phase)))
         # It heads for a place from which the stick reaches the pointer, and stops before the end.
         if abs(self.goal[0]-self.at[0]) > 40:
             self.side = 1 if self.goal[0]>self.at[0] else -1
@@ -850,7 +851,7 @@ def fetch(stage):
 
 def catch(stage, width, islands):
     """The ball goes back and forth between the user and the companion. It brings the ball and holds it out; only the user
-    throws. Iron Man flies as soon as the ball is not close by (`suit_ball`)."""
+    throws. Iron Man flies, Spider-Man swings and Thanos draws the ball in with the gauntlet."""
     from play_ball import Ball
     import spider
     h = stage.hero
@@ -859,6 +860,12 @@ def catch(stage, width, islands):
     ball = Ball(stage,clamp(h.x+side*70,60,width-60),max(60,h.y))
     stage.things.append(ball)
     ball.vx,ball.vy,ball.spin = side*120,-120,side*160
+    if stage.c.id=='thanos':
+        from thanos import ready
+        if ready(stage.c):
+            from thanos_ball import game
+            yield from game(stage,ball,islands)
+            return
     if spider.available(stage.c):
         from spider_ball import game
         yield from game(stage,ball,islands)

@@ -93,12 +93,13 @@ def stage(look,two=False):
 def settled(s):return s.hero.mode=='rope' and not s.performing and not s.things and s.spectacle is None and math.dist((s.gx,s.gy),(480,31+s.want))<45
 kinds={}
 for k,look in f.h.packs.cast.items():
-    # The web games use a different performer from other climbers.
-    kinds.setdefault((look.body,bool(look.upright),len(look.clips)>0,bool(armour.layers(look)),k=='spider-man-stark'),look)
+    # Web and gauntlet games each have their own performer.
+    special=k if k in ('spider-man-stark','thanos') else None
+    kinds.setdefault((look.body,bool(look.upright),len(look.clips)>0,bool(armour.layers(look)),special),look)
 
 def position(s):
     h=s.hero
-    return (h.x,h.y) if h.armour or s.c.id=='spider-man-stark' else (s.gx,s.gy)
+    return (h.x,h.y) if h.armour or s.c.id in ('spider-man-stark','thanos') else (s.gx,s.gy)
 for look in kinds.values():
     for key in PLAY:
         random.seed(6);s=stage(look);start=s.perform(key);t=0;ball=None;throws=caught=loose=flown=0;low=0;was=False
@@ -145,7 +146,7 @@ def starts(key,z):
 for look in kinds.values():
     for key in KINDS:
         random.seed(8);s=stage(look);h=s.hero;s.perform(key);screen=Screen(s);home=before=position(s);far=jump=worst=wide=late=high=0;sent=set();n=0;count=None
-        compare=look.id in ('iron-man','moko','spider-man-stark')
+        compare=look.id in ('iron-man','moko','spider-man-stark','thanos')
         while s.performing and n<60*40:
             s.advance(1/60);n+=1;z=s.spectacle;jump=max(jump,math.dist(before,position(s)));before=position(s);far=max(far,math.dist(home,before));high=min(high,h.y)
             assert not h.hidden and h.scale.v>.5,(look.id,key)
@@ -167,11 +168,11 @@ for look in kinds.values():
 for look in kinds.values():
     for key in PLAY:
         random.seed(5);s=stage(look,True);h=s.hero;s.pointer=lambda:(-500.,900.);s.perform(key);ball=None;there=t=jump=0;before=position(s);below=0;dropped=False
-        web=look.id=='spider-man-stark'
+        airborne=look.id in ('spider-man-stark','thanos')
         while s.performing and t<110:
             if key=='fetch':
                 ball=ball or next((a for a in s.things if a.grab),None)
-                if ball and (h.mode=='floor' or web) and ball.landed and not dropped and not ball.held and not ball.fixed and t>2.5:
+                if ball and (h.mode=='floor' or airborne) and ball.landed and not dropped and not ball.held and not ball.fixed and t>2.5:
                     # Carried over to the other display and dropped there.
                     dropped=True
                     ball.held=True;s.grab=ball;ball.x,ball.y=-600,200;ball.vx=ball.vy=0.
@@ -182,7 +183,7 @@ for look in kinds.values():
         for _ in range(150):s.advance(1/60)
         check(f'{look.id}: {PLAY[key]} uses the other display',there>90,there);check(f'{look.id}: {PLAY[key]} ends at its own notch',settled(s) and s.pivot is None and (s.left,s.right)==(0,W) and s.ground(-500)==H-2,(round(t),h.mode,s.gx,s.gy,s.pivot))
         # A fall and the reeling in after it are physics, and as fast as on one display.
-        if key=='fetch' and not web:check(f'{look.id}: {PLAY[key]} stands on the floor of that display',below<34,below)
+        if key=='fetch' and not airborne:check(f'{look.id}: {PLAY[key]} stands on the floor of that display',below<34,below)
         else:check(f'{look.id}: {PLAY[key]} crosses without jumps',jump<48,round(jump))
         s.deleteLater()
 # Iron Man and a throw: it gets its time, and he moves without a jolt from the throw to his place. Only the landing hits the floor.

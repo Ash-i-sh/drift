@@ -482,10 +482,10 @@
       "id": "thanos",
       "name": "Thanos",
       "collection": "Superheroes",
-      "version": 3,
-      "size": 1405061,
-      "sha256": "5cd25a481e33307eafc45453504dcda65c388be9e7e242bddad3be3664a68aa9",
-      "file": "library/thanos-3-5cd25a481e33.zip",
+      "version": 4,
+      "size": 10067221,
+      "sha256": "de4fe7ab52e75eb2b302129ba9d81285123edb0d6ed0a0ab6f293f858a21ddbf",
+      "file": "library/thanos-4-de4fe7ab52e7.zip",
       "look": "real",
       "previews": {
         "real": {
