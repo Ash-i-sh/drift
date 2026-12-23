@@ -254,7 +254,19 @@ def sprite_frame(b):
             return frames[min(len(frames)-1,int(clamp(progress)*len(frames)))]
     # An ankle grip must stay on the same ankle while reeling in or being dragged.
     if b.mode=='rope' and b.stance=='invert' and (frames:=parts.motion.get('web-invert')):
+        if parts.can('invert-flex-00') and b.c.id=='spider-man-stark':
+            from spider import hanging
+            return hanging(b)
         return frames[0]
+    if b.mode=='air' and parts.can('tuck-09') and b.c.id=='spider-man-stark' and b.s.grab is not b:
+        from spider import sample,TUCK
+        return sample(parts,TUCK,1-clamp(abs(b.vy)/690),'act')
+    if b.mode=='floor' and b.c.id=='spider-man-stark' and parts.can('land-00'):
+        if b.stance in ('flail','invert','air'):return 'land-00'
+        if b.running:
+            from spider import STRIDE
+            key=STRIDE[round(b.phase*5.2*7.36/108*len(STRIDE))%len(STRIDE)]
+            if parts.can(key):return key
     if getattr(b.s,'grab',None) is b:action,step='drag',b.s.clock*8
     elif b.mode=='rope':
         moving=getattr(getattr(b.s,'len',None),'moving',False)

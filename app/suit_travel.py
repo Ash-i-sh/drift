@@ -91,6 +91,11 @@ def travel(scene):
         sign=1 if (d.y() if vertical else d.x())>=0 else -1
     portal=scene.key=='portal'
     sign=sign if peer else b.face
+    if not b.armour:
+        import spider
+        if spider.available(s.c):
+            from spider_travel import cross
+            return (yield from cross(scene,second,peer,demo,sign,vertical))
     if portal:
         # Gate mouths always have room for the full helmet.
         sign=1 if b.x<(s.right+s.left)/2 else -1

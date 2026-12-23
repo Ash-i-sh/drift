@@ -158,6 +158,7 @@ class Swinger:
         self.start = b.x,b.y
         self.docks = stage.displays()
         self.pivot = stage.anchor()
+        self.reach = 0.
 
     def hold(self, x, y, dt):
         """Where the line is held: at the notch of the display the companion is on. It slides over when that changes."""
@@ -183,6 +184,13 @@ class Swinger:
         s.hang()
         if pose.on < .05:
             s.idle()
+            self.reach = 0.
+            return
+        if b.c.id=='spider-man-stark' and b.stance=='invert' and b.c.parts and 'invert-release' in b.c.parts.motion:
+            # Keep his supporting hand on the web while the other hand works.
+            goal = 0. if pose.idle else pose.on*(.84+.16*sin(t*5))
+            self.reach += clamp(goal-self.reach,-dt*4,dt*4)
+            b.sprite_action = ('invert-release',self.reach) if self.reach>.05 else None
             return
         t = radians(b.turn.v+b.tilt.v)
         x,y = b.spot(3,-6)

@@ -170,6 +170,8 @@ def transfers(h,i,clone):
         before=d.snapshot()
         assert d.destination() is dest and s.perform(key)
         left=arrived=False
+        web_poses=set()
+        across=False
         previous_turn=s.hero.turn.v
         for n in range(360):
             s.advance(1/60)
@@ -180,6 +182,12 @@ def transfers(h,i,clone):
             left |= not s.hero.hidden
             arrived |= not peer.hero.hidden
             visible=peer if s.hero.hidden else s
+            if actor=='spider-man-stark':
+                from spider_web import Webs
+                webs,=[w for w in visible.strings if isinstance(w,Webs)]
+                web_poses.add(visible.hero.clip_frame)
+                if len(webs.lines)==2 and not s.hero.hidden:
+                    across |= webs.lines[1][1][0]>s.right
             if s.top:
                 # Compare modulo 360 because mirrored 180° is the same hanging pose.
                 turn=visible.hero.turn.v
@@ -190,6 +198,10 @@ def transfers(h,i,clone):
                 with QPainter(image) as p:
                     visible.paint(p)
         assert left and arrived and d._commit and s.hero.hidden
+        if actor=='spider-man-stark':
+            assert {'invert-cast','swing-14','swing-28','invert'}<=web_poses,web_poses
+            assert key=='portal' or across
+            assert not s.strings and not peer.strings and not peer.hero.clip_frame
         assert s.rope is None and not peer.hero.hidden
         assert d.snapshot()==before
         h.app.processEvents()
@@ -243,6 +255,19 @@ def cast_controls(h,i,clone,choices,style):
         assert s.director.snapshot()['behaviour']==BEHAVIOURS[mode]
         h.windows[clone.name]=clone
         try:
+            if actor=='spider-man-stark':
+                interrupted_teardown(h,i,s.c,dual=True)
+                before=s.director.snapshot()
+                assert s.perform('transfer')
+                for _ in range(190):
+                    s.advance(1/60)
+                    if s.hero.hidden:break
+                assert s.hero.hidden and s.director._peer
+                s.director.close()
+                h.app.sendPostedEvents(None,QEvent.DeferredDelete)
+                s.advance(1/60)
+                assert not s.performing and not s.hero.hidden and s.rope and not s.strings
+                assert s.director.snapshot()==before and h.cast.stage is s
             transfers(h,i,clone)
         finally:
             h.windows.pop(clone.name)

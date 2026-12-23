@@ -1017,6 +1017,8 @@ def menu(stage):
     import spider
     if spider.available(stage.c):
         m.addSeparator()
+        if stage.director and stage.director.destination() is not None:
+            m.addAction(spider.TRANSFER,lambda checked=False:stage.request_trick('transfer'))
         for key,name in spider.MOVES.items():
             m.addAction(name,lambda checked=False,key=key:stage.request_trick(key))
     m.addSeparator()

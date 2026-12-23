@@ -2,7 +2,7 @@
 from math import cos, sin, pi
 from PySide6.QtCore import QRectF, QPointF, Qt
 from PySide6.QtGui import QColor, QPainterPath, QPen
-from motion import lerp
+from motion import clamp,lerp,smooth
 from stories_screen_art import dot, oval, sparkle, cobweb, place, ICE, WHITE, NIGHT
 from suit_fx import line, tile
 
@@ -17,7 +17,7 @@ def strand(p, start, end, progress, clock):
     if progress < 1:
         for i in range(1,17):
             k = i/16
-            whip = 9*(1-progress)*sin(k*4*pi-clock*32)*sin(k*pi)
+            whip = min(10,(abs(dx)+abs(dy))*.09)*(1-progress)*sin(k*4*pi-clock*32)*sin(k*pi)
             wire.lineTo(x+k*dx+whip*.5,y+k*dy+whip)
     else:
         wire.lineTo(*end)
@@ -28,7 +28,7 @@ def strand(p, start, end, progress, clock):
     if progress < 1:
         dot(p,x+dx,y+dy,2.7,WHITE)
     else:
-        place(p,*end,clock*3,.76)
+        place(p,*end,0,.72)
         cobweb(p,2.2)
         p.restore()
 
@@ -69,6 +69,7 @@ class Webs:
     """One scenery layer. Each frame supplies its own endpoints and optional props."""
     def __init__(self, stage):
         self.stage = stage
+        self.tail = None
         self.clear()
         stage.strings.append(self)
 
@@ -76,9 +77,15 @@ class Webs:
         self.lines = []
         self.alert = self.drone = self.net = None
 
+    def release(self):
+        """A cut web recoils towards its old anchor as the new one takes the load."""
+        if self.lines:
+            start,end,_ = self.lines[0]
+            self.tail = start,end,self.stage.clock
+
     def step(self, dt):
-        # Updated synchronously with the actor, before Stage paints either of them.
-        pass
+        if self.tail and self.stage.clock-self.tail[2]>=.18:
+            self.tail = None
 
     def rect(self):
         box = QRectF()
@@ -89,11 +96,21 @@ class Webs:
         for pt in (self.alert,self.drone,self.net):
             if pt:
                 box = box.united(QRectF(pt[0]-42,pt[1]-42,84,84))
+        if self.tail:
+            a,b,_ = self.tail
+            box = box.united(QRectF(QPointF(*a),QPointF(*b)).normalized().adjusted(-12,-12,12,12))
         return box
 
     def draw(self,p):
         p.save()
         t = self.stage.clock
+        if self.tail:
+            start,end,at = self.tail
+            u = clamp((t-at)/.18)
+            p.save()
+            p.setOpacity(p.opacity()*(1-u))
+            strand(p,end,start,1-smooth(u),t)
+            p.restore()
         for a,b,k in self.lines:
             strand(p,a,b,k,t)
         if self.alert:

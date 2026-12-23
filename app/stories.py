@@ -45,7 +45,10 @@ def profile(actor):
 
 def names(look):
     if not available(look):return {}
-    return {**dict(zip(SLOTS,profile(look.id)[2])),**EXTRA}
+    import spider
+    titles={**dict(zip(SLOTS,profile(look.id)[2])),**EXTRA}
+    if spider.available(look):titles['transfer']=spider.TRANSFER
+    return titles
 
 
 def item(p,s,x,y,scale=1.,angle=0.):
@@ -79,6 +82,9 @@ def frame(b,pose,phase):
     """Use grounded poses here. A hanging high five would lift the feet."""
     parts=b.c.parts
     if not parts or not parts.motion:return
+    if b.c.id=='spider-man-stark' and parts.can('land-11','stride-11'):
+        from spider import story_pose
+        if key:=story_pose(b.s.suit_scene):return key
     # Fold the knees for the inverted half of a flip, including arrivals and departures.
     if (tuck:=parts.motion.get('web-invert')) and abs(b.turn.v)>=90:
         return tuck[0]
@@ -111,6 +117,10 @@ class Joints:
         self.palm=self.parts.point(key,'carry') or (5.7,-7.)
         # A raised arm can cross the neck seam in a climbing or swinging pose.
         self.whole=any(key in self.parts.motion.get(group,()) for group in ('whole','wall-crawl','wall-plant'))
+        if b.c.id=='spider-man-stark':
+            if s.slot==3 and key.startswith('swing-'):
+                self.palm=self.parts.point(key,'grip') or self.palm
+            self.whole |= key.startswith(('invert-','swing-','stride-','tuck-','land-','alert-'))
         if self.whole:return
         angle=clamp(s.nod+2.8*s.look+1.6*sin(4*s.t),-11,11)
         if key in ('act','cheer','react','snap'):angle*=.42
@@ -268,7 +278,7 @@ class Story:
             if self.key in ('transfer','portal'):
                 from suit_travel import gate
                 gate(p,self,front)
-                if not front:
+                if not front and self.actor!='spider-man-stark':
                     for at,x,y in self.trail:
                         u=clamp((self.stage.clock-at)/.42)
                         flare(p,*self.to_local(x,y),8*(1-u),self.colour,.7)

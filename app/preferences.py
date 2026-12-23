@@ -423,9 +423,13 @@ class Preferences(CataloguePage,MorePages,QWidget):
         self.refresh_suit=refresh_suit
         def choose_suit():
             preview.row.title.setText(select.currentText())
-            preview.row.note.setText('On two visible top notches, fly to the other display.'
-                                     if select.choices[select.currentIndex()][0] in ('portal','transfer')
-                                     else 'Plays on this character’s display.')
+            key=select.choices[select.currentIndex()][0]
+            if key in ('portal','transfer') and current() and spider.available(current()):
+                note='Shoot a web and swing to the other notch when two displays are active.'
+            elif key in ('portal','transfer'):
+                note='On two visible top notches, fly to the other display.'
+            else:note='Plays on this character’s display.'
+            preview.row.note.setText(note)
         select.picked.connect(lambda _:choose_suit())
         update_scene=self.scene_controls()
         def refresh():

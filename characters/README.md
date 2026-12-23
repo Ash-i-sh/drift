@@ -20,6 +20,12 @@ To rebuild these archives, place the ten individual [source ZIPs](https://github
 
 Raise `"version"` whenever you change it.
 
+## Extra poses
+
+In `parts/parts.json`, the optional `sheets` object maps a PNG stem to named frames. Each frame has the usual `box` and joint coordinates, plus a `rect` of four integers giving left, top, width and height in pixels within that PNG. Frame names must be unique across standalone parts and sheets. Keep the base poses and portraits as standalone PNGs for older clients.
+
+A pack can include two sheets of up to 2048 × 2048 pixels each, with up to 32 frames per sheet and 8 million extracted pixels in total. Sheets count toward the existing pack limits.
+
 ## Fields
 
 | Field | Meaning |

@@ -1,11 +1,16 @@
 """Spider-Man's two wrist anchors, web travel, and user-controlled throws on one or two displays."""
 import math,random,sys
+from pathlib import Path
 sys.path[:0]=['app','build']
 from film import Film,finish,QPainter,QColor,QImage
+from PySide6.QtCore import QPointF
 from cast import Stage
 from kinds import sprite_frame
+from real import sheet_frames
 import spider
+from spider_travel import cross,seam
 from spider_web import Webs
+from stories import Story
 
 random.seed(374)
 film=Film(size=(960,540),themeSync=False,season='Off',updates='Off',claude=False,codex=False)
@@ -35,7 +40,7 @@ def stage(other=None):
 def home(s):
     b=s.hero
     assert b.mode=='rope' and b.stance=='invert' and abs(b.turn.v-180)<.1
-    assert sprite_frame(b)=='invert'
+    assert sprite_frame(b) in look.parts.motion['web-invert']
     assert math.dist(s.grip(),look.parts.point('invert','ankle'))<1e-5
     assert not (s.things or s.strings or s.pivot or s.ground_rows or s.wings or s.theatre or s.grab)
     assert (s.left,s.right)==(0,960)
@@ -100,6 +105,84 @@ def check_crawl():
             s.deleteLater()
 
 
+def check_transfer():
+    hook=(400.,10.)
+    for floor in (800.,360.):
+        low=spider.sweep((100.,160.),(700.,160.),hook,.5,floor)
+        assert 160<low[1]<=floor-65
+        if floor==800:
+            assert abs(math.dist(low,hook)-math.dist((100.,160.),hook))<.01
+    for vertical in (False,True):
+        for sign in (-1,1):
+            s,d=stage(),stage()
+            # The two windows share only part of the same horizontal or vertical span.
+            d.area=s.area.translated(123,540*sign) if vertical else s.area.translated(960*sign,-85)
+            a,b=seam(s,d,sign,vertical,False)
+            assert math.dist((a[0]+s.area.x(),a[1]+s.area.y()),(b[0]+d.area.x(),b[1]+d.area.y()))<.01
+            s.suit_peer=d
+            scene=Story(s,'transfer')
+            exit,entry=seam(s,d,sign,vertical,True)
+            dx,dy=exit[0]-entry[0],exit[1]-entry[1]
+            x,y=d.anchor()
+            flight=cross(scene,scene.peer(d),d,True,sign,vertical)
+            last=None
+            latched=arrived=changed=False
+            for _ in range(400):
+                s.clock+=1/60
+                if next(flight,None) is None:break
+                assert s.hero.hidden!=d.hero.hidden
+                active=d if s.hero.hidden else s
+                b=active.hero
+                web,=[w for w in active.strings if isinstance(w,Webs)]
+                transform=b.picture_transform()
+                center=transform.map(QPointF(0,-7))
+                if active is d:
+                    assert latched and web.lines[0][1]==d.anchor()
+                    if not arrived:
+                        d.anchor=lambda:(480.,48.)
+                    arrived=True
+                    center+=QPointF(dx,dy)
+                elif len(web.lines)==2:
+                    _,target,u=web.lines[1]
+                    latched |= target==(x+dx,y+dy) and u==1
+                if last is not None:
+                    assert (center-last).manhattanLength()<32
+                last=center
+                frame=sprite_frame(b)
+                changed |= active is d and frame in spider.SWING[29:]
+                for j,(start,_,_) in enumerate(web.lines):
+                    joint='ankle' if frame.startswith('invert') else 'grip'
+                    if j or (active is d and frame in spider.SWING and b.face==sign):
+                        joint='carry'
+                    point=transform.map(QPointF(*b.art_point(joint)))
+                    assert math.dist(start,(point.x(),point.y()))<.01,(frame,j,joint)
+            assert arrived and changed and s.suit_peer is None and not d.strings
+            assert abs(last.y()-dy-(48+d.want+(look.parts.point('invert','ankle')[1]+7)*d.hero.u))<.01
+            home(s)
+            s.deleteLater()
+
+
+def check_poses():
+    parts=look.parts
+    for group in (spider.LOAD,spider.FLICK,spider.BRACE,spider.DRAW,spider.SWING):
+        for frame in group:
+            assert parts.point(frame,'carry') and parts.point(frame,'grip'),frame
+    for frame in look.parts.motion['web-invert']:
+        assert parts.point(frame,'grip')==parts.point(frame,'ankle')==parts.point('invert','ankle')
+    for frames in (spider.STRIDE,spider.LAND,spider.ALERT):
+        assert all(not parts.raw[k].isNull() for k in frames)
+        # Standing, landing and walking share one ground plane.
+        assert max(abs(parts.box[k].bottom()-parts.box['crouch'].bottom()) for k in frames)<.05
+    folder=Path('characters')/spider.ID/'parts'
+    for name,key,rect in [('landing','head',[0,0,8,8]),('../landing','new',[0,0,8,8]),
+                          ('landing','new',[0,0,9999,8]),('landing','new',[-1,0,8,8])]:
+        try:sheet_frames(folder,{name:{key:dict(rect=rect)}},{'head':{}})
+        except ValueError:continue
+        raise AssertionError((name,key,rect))
+
+
+check_poses()
+check_transfer()
 check_crawl()
 s=stage()
 home(s)
@@ -116,7 +199,7 @@ for _ in range(480):
     s.advance(1/60)
     scene=s.suit_scene
     if scene and scene.rig and abs(s.hero.turn.v)>=90:
-        assert scene.rig.key=='invert' and scene.rig.whole
+        assert scene.rig.key in look.parts.motion['web-invert'] and scene.rig.whole
         folded+=1
     if not s.performing:break
 assert folded>60
@@ -128,7 +211,8 @@ for _ in range(360):
     s.advance(1/60)
     mark.append(sprite_frame(s.hero))
     if s.hero.mode=='rope':break
-assert 'crouch' in mark and 'web-cast' in mark and 'stride-a' not in mark
+assert {'crouch','tuck-06','land-00','land-04','land-11','swing-28'}<=set(mark)
+assert not set(spider.STRIDE).intersection(mark) and 'stride-a' not in mark
 home(s)
 for key in ('wave','swing','climb'):
     assert s.perform(key)
@@ -139,7 +223,11 @@ for key in ('wave','swing','climb'):
         if not poses or poses[-1]!=frame:poses.append(frame)
         assert math.dist(s.grip(),look.parts.point('invert','ankle'))<1e-5
         if not s.performing:break
-    if key=='wave':assert tuple(poses)==greeting,poses
+    if key=='wave':
+        assert tuple(poses[:len(greeting)])==greeting,poses
+        assert set(poses[len(greeting):])<=set(look.parts.motion['web-invert'])
+    else:
+        assert len(set(poses))>=4 and set(poses)<=set(look.parts.motion['web-invert']),poses
     home(s)
 for key in spider.MOVES:
     assert s.perform(key)
@@ -152,7 +240,12 @@ for key in spider.MOVES:
         if not s.performing:break
     assert n<949 and len(seen)>1,(key,n,seen)
     if key=='web_greeting':assert set(greeting)<=seen
-    if key=='web_patrol':assert {*release,'invert-cast'}<=seen
+    if key=='web_patrol':
+        assert {*release,'invert-cast','land-04','land-11','swing-28'}<=seen
+        assert len(seen.intersection(spider.SWING))>=32
+    if key=='web_sling':
+        assert set(spider.BRACE)<=seen and set(spider.TUCK)<=seen
+    if key=='spider_sense':assert set(spider.DRAW)<=seen
     home(s)
     print(key,round(n/60,2),'seconds',flush=True)
 for mode in ('On events','Off','Often'):
@@ -212,13 +305,14 @@ for other,attempts in (
             if ball.fixed:
                 if catch is None:catch=n
                 net+=any(w.net is not None for w in s.strings)
-                if b.clip_frame in ('web-carry','web-zip') and n>catch+40:
+                if b.clip_frame in (*spider.LOAD,*spider.FLICK) and n>catch+40:
                     assert math.dist((ball.x,ball.y),b.hand())<ball.r+1
                     held+=1
                     if held>15 and math.dist((ball.x,ball.y),s.pointer())<115:break
             else:assert catch is None,'The actor must not throw the ball'
         assert catch is not None and catch>20 and held>15 and net>0 and n<1049,(frames,n,held)
         assert {'web-snag','web-carry'}<=frames
+        assert 'load-10' in frames and len(set(spider.LOAD)&frames)>=8
         if other:assert far>950 and 'web-zip' in frames,(other,far,frames)
         assert jump<50,(jump,other)
         print('caught',trial,'at',round(catch/60,2),'s, offered at',round(n/60,2),'s, max step',round(jump,2))

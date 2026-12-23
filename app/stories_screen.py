@@ -8,7 +8,7 @@ from PySide6.QtCore import QRectF, Qt
 from motion import clamp, smooth, lerp
 from art import col, mix
 from suit_fx import line, ring, tile, flare, burst
-from spider import wall_contact, wall_pose
+from spider import SWING, sample, wall_contact, wall_pose
 from stories_screen_art import (INK, NIGHT, ICE, BLUE, PINK, MINT, GOLD, CREAM, WHITE, PURPLE, RED,
     ease, gate, recoil, arc, gradient, oval, dot, ball, path, place, sparkle, stars, eyes, icon,
     lens, compass, power_cell, tape, atom, spray, balance, STONES, cobweb, brush)
@@ -222,10 +222,14 @@ def animate(s,t):
             _wall_crawl(s,t)
         elif s.slot==3 and 1.12<=t<4.55:
             # Three half-swings. Slow at the apex, fastest at the lowest point.
-            a=-.885*cos(3*pi*(t-1.12)/(4.55-1.12))
+            phase=3*pi*(t-1.12)/(4.55-1.12)
+            a=-.885*cos(phase)
             s.dx=88*sin(a)
             s.bob=88*cos(a)-115
             s.lean=-28*a
+            parts=s.body.c.parts
+            if parts:
+                s.pose=sample(parts,SWING,(20-6*cos(phase)-2*sin(phase))/35,s.pose)
         if s.pose=='crouch':s.squash=.13*recoil(t-start[0])
     elif s.actor=='thanos':
         beat=(2.56,1.72,4.09,3.18)[s.slot]
