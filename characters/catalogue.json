@@ -443,10 +443,10 @@
       "id": "spider-man-stark",
       "name": "Spider-Man",
       "collection": "Superheroes",
-      "version": 2,
-      "size": 2133643,
-      "sha256": "a991034eb480327103050200f6e8510a356e4b1cad36fc1889c6512c333f1352",
-      "file": "library/spider-man-stark-2-a991034eb480.zip",
+      "version": 3,
+      "size": 2162990,
+      "sha256": "5531876a6297cb8bf1bcbefc6aa093c9e66927478242a2efce4ee9f064ab2c71",
+      "file": "library/spider-man-stark-3-5531876a6297.zip",
       "look": "real",
       "previews": {
         "real": {

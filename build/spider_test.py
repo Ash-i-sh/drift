@@ -54,6 +54,21 @@ def repaint(web):
 
 s=stage()
 home(s)
+grip=look.parts.point('invert','grip')
+for key in ('invert','invert-cast',*look.parts.motion['invert-greeting']):
+    # The supporting hand stays between the boots while the other hand moves.
+    assert look.parts.point(key,'grip')==look.parts.point(key,'ankle')==grip,key
+assert s.perform('invert_suit')
+folded=0
+for _ in range(480):
+    s.advance(1/60)
+    scene=s.suit_scene
+    if scene and scene.rig and abs(s.hero.turn.v)>=90:
+        assert scene.rig.key=='invert' and scene.rig.whole
+        folded+=1
+    if not s.performing:break
+assert folded>60
+home(s)
 mark=[]
 s.release((360,0))
 s.begin(s.life())

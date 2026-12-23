@@ -79,6 +79,9 @@ def frame(b,pose,phase):
     """Use grounded poses here. A hanging high five would lift the feet."""
     parts=b.c.parts
     if not parts or not parts.motion:return
+    # Fold the knees for the inverted half of a flip, including arrivals and departures.
+    if (tuck:=parts.motion.get('web-invert')) and abs(b.turn.v)>=90:
+        return tuck[0]
     if pose=='walk':
         seq=parts.motion.get('walk') or parts.motion['idle']
         return seq[int((phase/(2*pi)%1)*len(seq))]
