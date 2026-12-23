@@ -143,6 +143,19 @@ with TemporaryDirectory() as temp:
     grip=parts.point('hang','grip')
     assert grip and all(parts.point(frame,'grip')==grip
                         for action in ('climb','greeting') for frame in parts.motion[action])
+    spidey=cards['Spider-Man']
+    assert spidey.isVisibleTo(pref) and spidey.entry['state']=='download'
+    click(spidey,QPoint(75,70))
+    wait_idle()
+    assert h.o['character']=='spider-man-stark' and spidey.caption()=='In use'
+    parts=h.packs.cast['spider-man-stark'].parts
+    assert parts.can('head','head-shut','wall-a','wall-b','act','leap','react')
+    assert parts.box['head']==parts.box['head-shut']
+    grip=parts.point('hang','grip')
+    assert grip and all(parts.point(frame,'grip')==grip
+                        for action in ('climb','greeting','web-cast') for frame in parts.motion[action])
+    assert parts.point('act','grip')==parts.point('act','carry') and parts.point('act','grip')
+    assert parts.point('invert','ankle') and parts.point('web-cast','carry')
     click(chips['All'])
 
     # An original switches to its realistic look, downloading it first.

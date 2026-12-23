@@ -190,7 +190,28 @@ def stones(p,t):
     sparkle(p,0,0,3.5)
 
 
-ICONS={'batman':lens,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
+def cobweb(p,t):
+    """Stitch the spokes first, then fill the scalloped rings from the centre."""
+    for i in range(8):
+        a=i*pi/4
+        s=9*ease(t,.05*i,.05*i+.48)
+        line(p,0,0,s*cos(a),s*sin(a),WHITE,.48)
+        for j in range(3):
+            u=ease(t,.81+j*.4+.05*i,.88+j*.4+.05*i)
+            if u<=0:continue
+            r=2.5+2.65*j
+            b=a+u*pi/4
+            mid=(a+b)/2
+            path(p,[(r*cos(a),r*sin(a)),(r*.68*cos(mid),r*.68*sin(mid),r*cos(b),r*sin(b))],None,ICE,.32)
+
+
+def web_badge(p,t):
+    dot(p,0,0,9.7,'#b51232',NIGHT)
+    cobweb(p,2.2)
+    sparkle(p,5,-5,1.8+.6*sin(t*5))
+
+
+ICONS={'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
        'marty-mcfly':tape,'walter-white':atom,'jesse-pinkman':spray,'saul-goodman':balance}
 
 

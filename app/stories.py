@@ -16,7 +16,7 @@ from suit_show import DESKTOP, PHYSICS, attach, take_off
 GROUPS = {
     'wild': 'echo fern gloop lupe moko pinch snowman sundae thimble wisp',
     'studio': 'chandler-bing dwight-schrute jim-halpert joey-tribbiani michael-scott monica-geller pam-beesly phoebe-buffay rachel-green ross-geller',
-    'screen': 'batman jesse-pinkman marty-mcfly princess-leia r2-d2 saul-goodman thanos walter-white',
+    'screen': 'batman jesse-pinkman marty-mcfly princess-leia r2-d2 saul-goodman spider-man-stark thanos walter-white',
 }
 PACKS={k:group for group,ids in GROUPS.items() for k in ids.split()}
 SLOTS=('craft','encounter','playtime','festival')
@@ -105,12 +105,15 @@ class Joints:
         self.brow=box.top()+(.21 if droid else .185)*box.height()
         self.neck=box.top()+(.34 if droid else .36)*box.height()
         self.skull=QTransform()
+        self.palm=self.parts.point(key,'carry') or (5.7,-7.)
+        # A raised arm can cross the neck seam in a climbing or swinging pose.
+        self.whole=key in self.parts.motion.get('whole',())
+        if self.whole:return
         angle=clamp(s.nod+2.8*s.look+1.6*sin(4*s.t),-11,11)
         if key in ('act','cheer','react','snap'):angle*=.42
         spin(self.skull,0,self.neck,angle if not droid else angle*.24)
         self.elbow=QTransform()
         self.wrist=QTransform()
-        self.palm=self.parts.point(key,'carry') or (5.7,-7.)
         self.reach=key=='offer' and self.palm[0]>7
         if self.reach:
             px,py=self.palm
@@ -126,6 +129,7 @@ class Joints:
     def draw(self,p):
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         def render():self.parts.draw(p,self.key)
+        if self.whole:return render()
         # Draw a small overlap at each hinge to keep the seam closed at 1x DPI.
         neck=self.neck
         end=self.joint if self.reach else 40

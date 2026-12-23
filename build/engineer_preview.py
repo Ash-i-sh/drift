@@ -21,7 +21,7 @@ from armour_preview import ACTIONS
 
 ORDER=('monica-geller joey-tribbiani phoebe-buffay ross-geller chandler-bing rachel-green '
        'pam-beesly dwight-schrute jim-halpert michael-scott '
-       'batman iron-man thanos princess-leia r2-d2 marty-mcfly '
+       'batman iron-man spider-man-stark thanos princess-leia r2-d2 marty-mcfly '
        'walter-white jesse-pinkman saul-goodman '
        'moko wisp fern thimble pinch gloop echo snowman sundae lupe').split()
 assert set(ORDER)==set(stories.PACKS)|{'iron-man'}

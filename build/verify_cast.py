@@ -4,6 +4,7 @@ sys.path[:0]=['app','build']
 from pathlib import Path
 import math,random
 from cast import Stage
+from kinds import sprite_frame
 from film import Film,finish,QPainter,QImage,QColor
 from PySide6.QtCore import QRectF
 from art import font,label,col
@@ -12,7 +13,7 @@ from plays import SMALL
 film=Film(size=(740,460),season='Off',updates='Off',themeSync=False,claude=False)
 hub=film.h
 picks=[look for look in hub.packs.cast.values() if look.collection!='Drift originals']
-assert len(picks)==19
+assert len(picks)==20
 out=Path(sys.argv[1]) if len(sys.argv)>1 else Path("dist/preview")
 out.mkdir(parents=True,exist_ok=True)
 sheet=QImage(960,187*(-(-len(picks)//3)),QImage.Format_RGB32)
@@ -26,7 +27,13 @@ for row,look in enumerate(picks):
         for trick in ordered+(['cast_ensemble'] if len(hub.packs.castmates(look))>=2 else [])+(['cast_visit'] if look.partner else []):
             random.seed(seed)
             s=Stage(hub,film.i,look)
-            s.setGeometry(0,0,940 if seed<2 else 620,580 if seed<2 else 425)
+            patrol=trick=='web_patrol' and look.id=='spider-man-stark'
+            if patrol and seed==0:
+                # The small Cast Studio stage has less room for the end of a swing.
+                s.setGeometry(0,0,480,272)
+                s.want=93
+                s.len.snap(s.want)
+            else:s.setGeometry(0,0,940 if seed<2 else 620,580 if seed<2 else 425)
             s.left,s.right,s.floor=0,s.width(),s.height()-2
             s.anchor=lambda:(s.width()*(.50 if seed==0 else .78 if seed==1 else .21),30.)
             s.gx,s.gy=s.anchor()
@@ -38,6 +45,7 @@ for row,look in enumerate(picks):
             travel=0.
             previous=(s.hero.x,s.hero.y)
             marked=False
+            targets=set()
             for n in range(1800):
                 s.advance(1/60)
                 travel+=math.dist(previous,(s.hero.x,s.hero.y))
@@ -45,6 +53,17 @@ for row,look in enumerate(picks):
                 if trick=='cast_ensemble' and len(s.visitors)==sum(
                     a.collection==look.collection for a in picks)-1:marked=True
                 if trick=='cast_visit' and len(s.visitors)==1:marked=True
+                if patrol:
+                    box=s.hero.picture_transform().mapRect(look.parts.box[sprite_frame(s.hero)])
+                    assert box.left()>=s.left and box.right()<=s.right,(seed,n,box)
+                    for shot in s.shots:
+                        # The last shot, fired from the floor, is the return line.
+                        if s.hero.mode=='rope' and not shot.hit:
+                            assert s.hero.art_point('carry')==look.parts.point('web-cast','carry')
+                            targets.add(shot.goal())
+                    if s.hero.stance=='invert' and s.hero.turn.v>=152:
+                        assert math.dist(s.grip(),look.parts.point('invert','ankle'))<1e-6
+                        marked=True
                 if seed==0 and trick==ordered[0] and n==88:
                     x=(row%3)*320;y=(row//3)*187
                     p.save()
@@ -67,6 +86,7 @@ for row,look in enumerate(picks):
             assert n<1799,(look.id,trick,seed,'timeout')
             assert s.hero.mode=='rope' and not (s.performing or s.pivot or s.visitors), (look.id,trick,seed,s.hero.mode)
             if trick in ('cast_visit','cast_ensemble','character_bit'):assert marked,look.id
+            if patrol:assert len(targets)==2 and marked
             if trick in ('web_patrol','cape_glide','hoverboard','repulsor','droid_scan','stone_balance'):assert travel>150,(look.id,travel)
             summary[trick]=summary.get(trick,0)+1
             s.deleteLater()

@@ -10,11 +10,13 @@ from art import col, mix
 from suit_fx import line, ring, tile, flare, burst
 from stories_screen_art import (INK, NIGHT, ICE, BLUE, PINK, MINT, GOLD, CREAM, WHITE, PURPLE, RED,
     ease, gate, recoil, arc, gradient, oval, dot, ball, path, place, sparkle, stars, eyes, icon,
-    lens, compass, power_cell, tape, atom, spray, balance, STONES)
+    lens, compass, power_cell, tape, atom, spray, balance, STONES, cobweb, brush)
 
 PROFILES={
     'batman':('Night detective','#ffd268',
               ('The missing pawprints','Night owl','Pocket labyrinth','Midnight skyline')),
+    'spider-man-stark':('Friendly neighborhood hero','#ff5266',
+              ('Spin a web','Rooftop kitten rescue','Wall crawl','Swing through the skyline')),
     'thanos':('The Mad Titan','#c59aff',
               ('The six-stone snap','A moon of his own','Perfect balance','The Titan constellation')),
     'princess-leia':('Flight commander','#f8c6ed',
@@ -34,6 +36,19 @@ PROFILES={
 # Blocking on the floor. Each cue specifies time, frame, horizontal travel,
 # height above the floor, and the body and head angles at that beat.
 CUES={
+'spider-man-stark':(
+    ((.24,'walk',0,0,-4,2),(.84,'react',-29,0,-6,-3),(1.2,'react',-29,0,4,5),
+     (3.45,'offer',-29,0,0,-6),(4.48,'react',-29,0,-4,4),(5.14,'walk',-29,0,3,0),(5.76,'idle',0,0,0,0)),
+    ((.3,'react',0,0,-6,-6),(1.24,'react',0,0,5,-8),(1.96,'react',0,0,-7,3),
+     (2.57,'offer',0,0,1,3),(3.35,'offer',0,0,4,6),(4.6,'offer',0,0,6,5),
+     (5.37,'cheer',0,0,-3,-2),(5.72,'idle',0,0,0,0)),
+    ((.29,'walk',0,0,3,0),(.85,'crouch',24,0,0,0),(1.02,'leap',24,4,5,-5),
+     (1.39,'wall-a',50,16,0,0),(3.77,'wall-b',50,84,0,0),(3.94,'leap',47,89,-8,0),
+     (4.34,'act',3,99,-18,0),(4.9,'crouch',-20,0,0,0),(5.3,'walk',-20,0,4,2),(5.84,'idle',0,0,0,0)),
+    ((.25,'crouch',0,0,0,0),(.53,'leap',0,4,-4,0),(1.12,'act',-68,59,25,0),
+     (4.55,'leap',68,59,-25,0),(4.86,'leap',41,73,-8,0),(5.34,'crouch',0,0,0,0),
+     (5.69,'idle',0,0,0,0)),
+),
 'thanos':(
     ((.38,'offer',0,0,5,7),(1.35,'react',0,0,-4,-6),(2.56,'snap',0,0,-3,-9),
      (2.69,'snap',0,0,4,2),(3.45,'offer',0,0,2,1),(4.88,'react',0,0,-5,-8),
@@ -166,7 +181,19 @@ def animate(s,t):
     if walking:
         s.bob-=2.5*abs(sin(s.phase*.5))
         s.lean+=1.5*sin(s.phase)
-    if s.actor=='thanos':
+    if s.actor=='spider-man-stark':
+        if s.slot==2 and 1.39<=t<3.77:
+            step=(t-1.39)*6/2.38
+            s.pose='wall-a' if int(step)%2==0 else 'wall-b'
+            s.bob-=1.6*sin(2*pi*step)
+        elif s.slot==3 and 1.12<=t<4.55:
+            # Three half-swings. Slow at the apex, fastest at the lowest point.
+            a=-.885*cos(3*pi*(t-1.12)/(4.55-1.12))
+            s.dx=88*sin(a)
+            s.bob=88*cos(a)-115
+            s.lean=-28*a
+        if s.pose=='crouch':s.squash=.13*recoil(t-start[0])
+    elif s.actor=='thanos':
         beat=(2.56,1.72,4.09,3.18)[s.slot]
         s.squash=.12*recoil(t-beat)
         s.swing+=gate(t,.6,5.1)*6*sin(t*4)
@@ -214,6 +241,102 @@ def draw(p,s,t,back):
         f(p,t,s.slot,(x+s.dx,y+s.bob-s.floor),back)
     finally:
         p.restore()
+
+
+def _silk(p,hand,target,progress=1.,slack=0.):
+    if progress<=0:return
+    hx,hy=hand
+    x,y=arc(hand,target,progress,0)
+    # The wave disappears at impact, leaving a taut strand.
+    bow=slack+10*sin(progress*pi)
+    pts=[hand,((hx+x)/2,(hy+y)/2+bow,x,y)]
+    path(p,pts,None,col(NIGHT,.58),2.3)
+    path(p,pts,None,WHITE,1.15)
+    dot(p,x,y,1.85,ICE)
+
+
+def _kitten(p,t,x,y):
+    place(p,x,y,4*sin(5*t))
+    fur='#f3a45e'
+    path(p,[(6,7),(19,9,15,-1,16+2*sin(6*t),-4)],None,fur,3.4)
+    oval(p,0,3,8,8,fur,NIGHT)
+    oval(p,0,5,4.8,5,CREAM)
+    for i in (-1,1):
+        path(p,[(i*9,-7),(i*9,-17),(i*2,-11)],fur,NIGHT)
+        oval(p,i*5,10,3,1.8,CREAM,NIGHT,.6)
+    oval(p,0,-6,10,8,fur,NIGHT)
+    for i in (-1,1):
+        dot(p,i*4,-7,1.74,INK)
+        dot(p,i*4-.4,-7.5,.51,WHITE)
+        oval(p,i*2,-3,2.5,1.8,CREAM)
+    dot(p,0,-4,1.25,'#8a3d48')
+    p.restore()
+
+
+def _tower(p,x,height,width):
+    brush(p,gradient(-height,0,'#425578','#17213a'),INK)
+    p.drawRoundedRect(QRectF(x,-height,width,height),2,2)
+    tile(p,x-2,-height-3,width+4,5,1,'#8797b1',NIGHT)
+    for j in range(int(height/14)):
+        for i in range(int(width/10)):
+            lit=(3*i+j*7+height)%5<2
+            tile(p,x+3+10*i,-height+6+14*j,4.5,6,1,GOLD if lit else '#1b2b47')
+
+
+def _spider_man(p,t,k,hand,back):
+    if k==0:
+        if back:return
+        x,y=78,-77
+        wind=gate(t,1.16,4.99,.41)
+        _silk(p,hand,(x,y),ease(t,.88,1.2)*ease(t,4.97,4.63),4*sin(9*t))
+        if wind:
+            place(p,x,y,3*sin(t*4),wind*5.7)
+            cobweb(p,t-1.13)
+            p.restore()
+            stars(p,t,x,y,38,34,ICE,8)
+    elif k==1:
+        fall=clamp((t-.84)/1.18)
+        catch=ease(t,2.06,3.14)
+        x,y=arc((123-36*fall,-139+99*fall**2), (hand[0],hand[1]-12),catch,36)
+        if back:
+            place(p,0,0,opacity=gate(t,.05,5.6,.5))
+            _tower(p,104,124,41)
+            p.restore()
+            return
+        _silk(p,hand,(x,y+7),ease(t,1.59,1.98)*ease(t,2.91,2.58))
+        if 1.94<t<3.1:
+            place(p,x,y+7,0,1.7,gate(t,1.94,3.1))
+            cobweb(p,2.2)
+            p.restore()
+        if t<5.35:
+            place(p,0,0,opacity=ease(t,5.35,4.87))
+            _kitten(p,t,x,y)
+            p.restore()
+        burst(p,x,y-10,t-3.24,GOLD,28,9)
+    elif k==2:
+        if back:
+            place(p,0,0,opacity=gate(t,.02,5.64,.56))
+            _tower(p,76,175,56)
+            line(p,76,-173,76,0,ICE,1.6)
+            p.restore()
+        elif 1.39<=t<3.77:
+            sparkle(p,76,hand[1],3.7,ICE)
+        elif 3.77<=t<4.45:
+            burst(p,76,-171,t-3.79,WHITE,25,9)
+    elif k==3:
+        if back:
+            place(p,0,0,opacity=gate(t,.02,5.94,.51))
+            for x,h,w in [(-142,69,29),(-113,37,37),(-76,55,29),(-47,28,49),
+                          (2,44,37),(39,26,49),(88,73,30),(118,53,26)]:
+                _tower(p,x,h,w)
+            dot(p,99,-153,16,CREAM)
+            stars(p,t,0,-135,128,46,WHITE,12)
+            p.restore()
+        elif .53<=t<4.55:
+            _silk(p,hand,(-38,-194),ease(t,.53,1.03))
+            sparkle(p,-38,-194,4,ICE)
+        elif 5.34<=t<5.95:
+            burst(p,0,-4,t-5.34,ICE,36,13)
 
 
 def _thanos(p,t,k,hand,back):
@@ -1024,6 +1147,7 @@ def _saul_goodman(p,t,k,hand,back):
             p.restore()
 
 
-_PAINTERS={'batman':_batman,'thanos':_thanos,'princess-leia':_princess_leia,'r2-d2':_r2_d2,
+_PAINTERS={'batman':_batman,'spider-man-stark':_spider_man,'thanos':_thanos,
+           'princess-leia':_princess_leia,'r2-d2':_r2_d2,
            'marty-mcfly':_marty_mcfly,'walter-white':_walter_white,
            'jesse-pinkman':_jesse_pinkman,'saul-goodman':_saul_goodman}

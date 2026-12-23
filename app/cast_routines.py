@@ -44,6 +44,7 @@ PROPS.update(SPECIAL_PROPS)
 CAST_BITS = {
     'iron-man': ('meter','punch','Run diagnostics','Boots, check. Landing software, optimistic.'),
     'batman': ('meter','sneak','Sweep the rooftop','Scanning the skyline. Just one suspicious pigeon.'),
+    'spider-man-stark': ('camera','reach','Take a rooftop photo','Hold still. The timer is stuck to my glove.'),
     'thanos': ('stone','reach','Inspect a seventh stone','A seventh stone? Oh. Just a pebble.'),
     'marty-mcfly': ('guitar','pour','Tune a guitar','This string is definitely from the right decade.'),
     'rachel-green': ('mug','reach','Coffee break','That cup is exactly the color I was looking for.'),
@@ -107,10 +108,15 @@ class CharacterRoutines(SpecialRoutines):
         hero = self.hero
         side, _ = self.route(200)
         x,y = self.anchor()
+        # Leave space beyond the second attachment for the pendulum and the flip.
+        room = self.right-x if side>0 else x-self.left
+        scale = clamp(room/(190+self.want+32*hero.u))
         for reach in (105,190):
-            target = (clamp(x+side*reach,48,self.right-48),y+8)
+            target = (x+side*reach*scale,y+8)
             self.towards(side)
             hero.aim(target)
+            if hero.c.parts and 'web-cast' in hero.c.parts.motion:
+                hero.sprite_action=('web-cast',0.)
             yield .18
             web = self.shoot(target,1700)
             yield lambda: web.hit
@@ -118,7 +124,7 @@ class CharacterRoutines(SpecialRoutines):
             self.pivot = target
             self.len.snap(max(30,math.hypot(self.gx-target[0],self.gy-target[1])))
             self.len.to = self.want
-            self.gvx += side*245
+            self.gvx += side*245*scale
             self.gvy -= 120
             hero.stand('reach')
             yield .72

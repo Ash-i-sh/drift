@@ -440,6 +440,23 @@
       }
     },
     {
+      "id": "spider-man-stark",
+      "name": "Spider-Man",
+      "collection": "Superheroes",
+      "version": 1,
+      "size": 1588288,
+      "sha256": "aa619db0b8f6bf48c456e23debd0f5bfbc9378d56df3cf6f2edea67264a03485",
+      "file": "library/spider-man-stark-1-aa619db0b8f6.zip",
+      "look": "real",
+      "previews": {
+        "real": {
+          "file": "library/previews/spider-man-stark-real-699e4aa1ea21.webp",
+          "size": 11422,
+          "sha256": "699e4aa1ea21318defbde4c284027eee32d593333caecc52ca27f4c236bb1179"
+        }
+      }
+    },
+    {
       "id": "sundae",
       "name": "Sundae the Ice Cream",
       "collection": "Drift originals",

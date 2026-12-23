@@ -1,0 +1,86 @@
+{
+  "id": "spider-man-stark",
+  "name": "Spider-Man",
+  "version": 1,
+  "collection": "Superheroes",
+  "role": "Friendly neighborhood hero",
+  "routine": "Web patrol",
+  "partner": "iron-man",
+  "body": "climber",
+  "upright": true,
+  "scale": 3.1,
+  "colors": {
+    "K": "#131326",
+    "R": "#d41d36",
+    "D": "#841429",
+    "L": "#ff5961",
+    "B": "#1c5083",
+    "N": "#112441",
+    "W": "#f5fcff",
+    "S": "#abcfed"
+  },
+  "blink": {
+    "W": "#131326",
+    "S": "#131326"
+  },
+  "head": {
+    "rows": [
+      "....DRRRD....",
+      "..DRLLDRRRD..",
+      ".DRRDRRRDRRD.",
+      ".RLRRDRDRRRD.",
+      "DKRRRRDRRRRKD",
+      "DKWKRRDRRKWKD",
+      "DKWWKRDRKWWKD",
+      ".DKSWKDKWSKD.",
+      ".DRKKRDRKKRD.",
+      "..DRRDRDRRD..",
+      "...DDRRRDD...",
+      ".....DDD....."
+    ]
+  },
+  "face": {
+    "eye": 6,
+    "mouth": 9
+  },
+  "torso": {
+    "x": -5,
+    "y": -7,
+    "rows": [
+      ".DRLRRRRD.",
+      "RRRKRRKRRR",
+      "KRRRKKRRRK",
+      "NBRKKKKRBN",
+      ".BRRKKRRB.",
+      ".NRKRRKRN.",
+      "..DRRRRD..",
+      "..NBBBBN.."
+    ]
+  },
+  "limbs": {
+    "arm": "#cb1933",
+    "hand": "#f02b3c",
+    "leg": "#1c5083",
+    "foot": "#d41d36"
+  },
+  "rope": {
+    "style": "silk",
+    "color": "#daf2ff",
+    "length": 126
+  },
+  "physics": {
+    "gravity": 1.04,
+    "tension": 1.08,
+    "damping": 0.94,
+    "swing": 1.12
+  },
+  "tempo": 1.06,
+  "tricks": [
+    "wave",
+    "climb",
+    "swing",
+    "web_patrol",
+    "character_bit"
+  ],
+  "parts": "parts"
+}
