@@ -10,6 +10,7 @@ from real import sheet_frames
 import spider
 from spider_travel import cross,seam
 from spider_web import Webs
+from spider_games import WebPlayer,AIM,PITCH,ready
 from stories import Story
 
 random.seed(374)
@@ -181,7 +182,58 @@ def check_poses():
         raise AssertionError((name,key,rect))
 
 
+def check_games():
+    assert ready(look)
+    for key,game in WebPlayer.games.items():
+        s=stage()
+        s.pointer=lambda:(480+215*math.sin(1.5*s.clock),270+110*math.cos(1.9*s.clock))
+        assert s.perform(key)
+        frames=set()
+        anchors=set()
+        show=None
+        for n in range(2200):
+            s.advance(1/60)
+            if not s.performing:break
+            if not s.spectacle:continue
+            show=s.spectacle
+            assert isinstance(show,game) and s.rope is None
+            rider=show.actor.rider
+            frames.add(sprite_frame(s.hero))
+            assert math.dist(show.hand,rider.joint('carry'))<.01
+            for start,end,progress in rider.web.lines:
+                assert 0<=progress<=1
+                assert min(math.dist(start,rider.joint(k)) for k in ('grip','carry'))<.01
+                if progress==1:anchors.add(end)
+        assert not s.performing and show and len(anchors)>=2
+        assert len(frames)>50 and set(spider.TUCK).intersection(frames),(key,frames)
+        if key=='bubbles':
+            assert show.count==len(show.rows) and show.shots
+            assert len(frames.intersection(AIM))>=7
+        if key=='stars':
+            assert len(show.picture.lines)==24 and all(show.picture.sent)
+            assert frames.intersection(PITCH) and frames.intersection(AIM)
+        if key=='planes':
+            assert all(b['sent'] for b in show.rows)
+            assert len(frames.intersection(PITCH))>=8
+        if key=='ribbon':
+            assert show.path and show.tip and len(frames.intersection(AIM))>=7
+        home(s)
+        print(key,len(frames),'poses,',len(anchors),'web anchors',flush=True)
+        # Cutting a show short must also remove the rider's web and its overlay.
+        assert s.perform(key)
+        for _ in range(105):s.advance(1/60)
+        assert s.strings and s.spectacle
+        show=None
+        s.clear()
+        s.begin(s.life())
+        s.advance(1/60)
+        assert s.spectacle is None
+        home(s)
+        s.deleteLater()
+
+
 check_poses()
+check_games()
 check_transfer()
 check_crawl()
 s=stage()

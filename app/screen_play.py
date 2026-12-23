@@ -392,17 +392,17 @@ WIDE = dict(
 
 class Picture:
     """The star picture and its timetable. Over several displays it is one long picture, and goes across all of them."""
-    def __init__(self, show, arrive):
+    def __init__(self, show, arrive, pattern=None):
         r = show.rng
         if show.many == 1:
             left,top,w,h = show.screens[0]
-            points,self.lines = PICTURES[r.choice(sorted(PICTURES))]
+            points,self.lines = pattern or PICTURES[r.choice(sorted(PICTURES))]
             size = min(h*.56,w*.42)
             x,y = left+w/2-size/2,top+h*.55-size/2
             self.points = [(x+a*size,y+b*size) for a,b in points]
             order = range(len(points))
         else:
-            points,self.lines = WIDE['rocket' if show.tall else r.choice(sorted(WIDE))]
+            points,self.lines = pattern or WIDE['rocket' if show.tall else r.choice(sorted(WIDE))]
             # It throws from its own end of the field to the far one, and draws on the way back.
             near = 1. if show.own >= .5 else 0.
             self.points = []
@@ -802,9 +802,10 @@ def perform(stage, key):
     hero = stage.hero
     actor = performer(stage)
     screens = [area for _,area in stage.displays()]
-    show = stage.spectacle = KINDS[key](stage.right,stage.floor,random.randrange(1<<30),actor,screens)
-    open_window(stage,True)
     try:
+        game = getattr(actor,'games',KINDS)[key]
+        show = stage.spectacle = game(stage.right,stage.floor,random.randrange(1<<30),actor,screens)
+        open_window(stage,True)
         while show.t < show.life:
             show.step(stage.dt,stage.pointer())
             hero.look.to = clamp((show.gaze()[0]-hero.x)/260,-1,1)

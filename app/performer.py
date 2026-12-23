@@ -2,7 +2,7 @@
 
 A show says where the companion is and what its arms do (`Pose`). A performer turns that into the companion's own
 movement and answers with the place of the working hand, from which everything in the show starts. Iron Man flies there
-on his jets. Everyone else swings there on the line it already hangs from, which moves on to the notch of each display."""
+on his jets, Spider-Man casts webs and the other companions swing from the notch of each display."""
 from math import ceil, atan2, cos, degrees, hypot, radians, sin
 from types import SimpleNamespace
 from PySide6.QtCore import QPointF, QRectF
@@ -28,6 +28,9 @@ class Pose:
 
 
 def performer(stage):
+    if stage.c.id=='spider-man-stark':
+        from spider_games import WebPlayer, ready
+        if ready(stage.c):return WebPlayer(stage)
     return Flyer(stage) if stage.hero.armour and stage.hovers else Swinger(stage)
 
 

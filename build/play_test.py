@@ -92,7 +92,13 @@ def stage(look,two=False):
     return s
 def settled(s):return s.hero.mode=='rope' and not s.performing and not s.things and s.spectacle is None and math.dist((s.gx,s.gy),(480,31+s.want))<45
 kinds={}
-for k,look in f.h.packs.cast.items():kinds.setdefault((look.body,bool(look.upright),len(look.clips)>0,bool(armour.layers(look))),look)
+for k,look in f.h.packs.cast.items():
+    # The web games use a different performer from other climbers.
+    kinds.setdefault((look.body,bool(look.upright),len(look.clips)>0,bool(armour.layers(look)),k=='spider-man-stark'),look)
+
+def position(s):
+    h=s.hero
+    return (h.x,h.y) if h.armour or s.c.id=='spider-man-stark' else (s.gx,s.gy)
 for look in kinds.values():
     for key in PLAY:
         random.seed(6);s=stage(look);start=s.perform(key);t=0;ball=None;throws=caught=loose=flown=0;low=0;was=False
@@ -138,9 +144,10 @@ def starts(key,z):
     return z.picture.sent if key=='stars' else []
 for look in kinds.values():
     for key in KINDS:
-        random.seed(8);s=stage(look);h=s.hero;s.perform(key);screen=Screen(s);spot=lambda:(h.x,h.y) if h.armour else (s.gx,s.gy);home=before=spot();far=jump=worst=wide=late=high=0;sent=set();n=0;count=None
+        random.seed(8);s=stage(look);h=s.hero;s.perform(key);screen=Screen(s);home=before=position(s);far=jump=worst=wide=late=high=0;sent=set();n=0;count=None
+        compare=look.id in ('iron-man','moko','spider-man-stark')
         while s.performing and n<60*40:
-            s.advance(1/60);n+=1;z=s.spectacle;jump=max(jump,math.dist(before,spot()));before=spot();far=max(far,math.dist(home,before));high=min(high,h.y)
+            s.advance(1/60);n+=1;z=s.spectacle;jump=max(jump,math.dist(before,position(s)));before=position(s);far=max(far,math.dist(home,before));high=min(high,h.y)
             assert not h.hidden and h.scale.v>.5,(look.id,key)
             if z:
                 hand=z.hand;wide=max(wide,math.dist(hand,h.hand()) if not h.armour else min(math.dist(hand,s.suit_scene.world(s.suit_scene.hand(k))) for k in (-1,1)) if abs(z.actor.side)>.95 else 0)
@@ -149,32 +156,34 @@ for look in kinds.values():
                     if at and i not in sent:sent.add(i);late=max(late,math.dist(at,hand)-24*z.k)
                 count=len(rows)
                 if key=='stars' and any(a+.1<z.t<b for a,b in z.picture.draws):far=max(far,far if math.dist(hand,z.picture.pen(z.t))<150 else 1e9)
-            if look.id in ('iron-man','moko'):
+            if compare:
                 screen.frame()
                 if n%20==0:worst=max(worst,screen.wrong())
         check(f'{look.id}: {key} is performed away from the notch',100<far<1e9,round(far));check(f'{look.id}: {key} starts at the hand',wide<4 and late<14 and len(sent)==count,(round(wide,1),round(late,1),len(sent),count))
         check(f'{look.id}: {key} moves without jumps',jump<34 and high>=0,(round(jump,1),high))
-        if look.id in ('iron-man','moko'):check(f'{look.id}: {key} repaints what it paints',worst<=5,worst)  # a clip alone changes some pixels by up to 4
+        if compare:check(f'{look.id}: {key} repaints what it paints',worst<=5,worst)  # a clip alone changes some pixels by up to 4
         s.deleteLater()
 # With two displays, it goes over to the other one and comes back to its notch.
 for look in kinds.values():
     for key in PLAY:
-        random.seed(5);s=stage(look,True);h=s.hero;s.pointer=lambda:(-500.,900.);s.perform(key);ball=None;there=t=jump=0;spot=lambda:(h.x,h.y) if h.armour else (s.gx,s.gy);before=spot();below=0;dropped=False
+        random.seed(5);s=stage(look,True);h=s.hero;s.pointer=lambda:(-500.,900.);s.perform(key);ball=None;there=t=jump=0;before=position(s);below=0;dropped=False
+        web=look.id=='spider-man-stark'
         while s.performing and t<110:
             if key=='fetch':
                 ball=ball or next((a for a in s.things if a.grab),None)
-                if ball and h.mode=='floor' and ball.landed and not dropped and not ball.held and not ball.fixed and t>2.5:
+                if ball and (h.mode=='floor' or web) and ball.landed and not dropped and not ball.held and not ball.fixed and t>2.5:
                     # Carried over to the other display and dropped there.
                     dropped=True
                     ball.held=True;s.grab=ball;ball.x,ball.y=-600,200;ball.vx=ball.vy=0.
                     for _ in range(6):s.advance(1/60)
                     ball.held=False;s.grab=None
                 if h.mode=='floor' and -900<h.x<-60:below=max(below,h.y+h.foot*h.u*h.scale.v-480)
-            s.advance(1/60);t+=1/60;there+=h.x<-100;jump=max(jump,math.dist(before,spot()));before=spot()
+            s.advance(1/60);t+=1/60;there+=h.x<-100;jump=max(jump,math.dist(before,position(s)));before=position(s)
         for _ in range(150):s.advance(1/60)
         check(f'{look.id}: {PLAY[key]} uses the other display',there>90,there);check(f'{look.id}: {PLAY[key]} ends at its own notch',settled(s) and s.pivot is None and (s.left,s.right)==(0,W) and s.ground(-500)==H-2,(round(t),h.mode,s.gx,s.gy,s.pivot))
         # A fall and the reeling in after it are physics, and as fast as on one display.
-        check(f'{look.id}: {PLAY[key]} stands on the floor of that display',below<34,below) if key=='fetch' else check(f'{look.id}: {PLAY[key]} crosses without jumps',jump<48,round(jump))
+        if key=='fetch' and not web:check(f'{look.id}: {PLAY[key]} stands on the floor of that display',below<34,below)
+        else:check(f'{look.id}: {PLAY[key]} crosses without jumps',jump<48,round(jump))
         s.deleteLater()
 # Iron Man and a throw: it gets its time, and he moves without a jolt from the throw to his place. Only the landing hits the floor.
 import suit_ball
