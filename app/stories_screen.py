@@ -8,13 +8,15 @@ from PySide6.QtCore import QRectF, Qt
 from motion import clamp, smooth, lerp
 from art import col, mix
 from suit_fx import line, ring, tile, flare, burst
-import doom_stories, scarlet_stories, strange_stories, super_stories
+import doom_stories, scarlet_stories, strange_stories, super_stories, thor_stories
 from spider import SWING, sample, wall_contact, wall_pose
 from stories_screen_art import (INK, NIGHT, ICE, BLUE, PINK, MINT, GOLD, CREAM, WHITE, PURPLE, RED,
     ease, gate, recoil, arc, gradient, oval, dot, ball, path, place, sparkle, stars, eyes, icon,
     lens, compass, power_cell, tape, atom, spray, balance, STONES, cobweb, brush)
 
 PROFILES={
+    'thor':('God of Thunder','#65d9ff',
+            ('Awaken the lightning rune','Catch a star from Asgard','Split the storm clouds','Ride the northern lights')),
     'superman':('Man of Steel','#feb956',
               ('Listen for a distress call','Save a falling satellite','Freeze a comet','Race the sunrise')),
     'doctor-strange':('Master of the Mystic Arts','#ffae46',
@@ -208,6 +210,7 @@ def _wall_crawl(s,t):
 
 
 def animate(s,t):
+    if s.actor=='thor':return thor_stories.animate(s,t)
     if s.actor=='superman':return super_stories.animate(s,t)
     if s.actor=='doctor-strange':return strange_stories.animate(s,t)
     if s.actor=='scarlet-witch':return scarlet_stories.animate(s,t)
@@ -1198,7 +1201,7 @@ def _saul_goodman(p,t,k,hand,back):
             p.restore()
 
 
-_PAINTERS={'superman':super_stories.paint,'doctor-strange':strange_stories.paint,'scarlet-witch':scarlet_stories.paint,'doctor-doom':doom_stories.paint,'batman':_batman,'spider-man-stark':_spider_man,'thanos':_thanos,
+_PAINTERS={'thor':thor_stories.paint,'superman':super_stories.paint,'doctor-strange':strange_stories.paint,'scarlet-witch':scarlet_stories.paint,'doctor-doom':doom_stories.paint,'batman':_batman,'spider-man-stark':_spider_man,'thanos':_thanos,
            'princess-leia':_princess_leia,'r2-d2':_r2_d2,
            'marty-mcfly':_marty_mcfly,'walter-white':_walter_white,
            'jesse-pinkman':_jesse_pinkman,'saul-goodman':_saul_goodman}

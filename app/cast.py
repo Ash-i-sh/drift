@@ -11,7 +11,7 @@ from plays import Plays,TRICKS,SMALL
 from performer import hoverer
 from cast_routines import PROPS,JOB_STYLES
 from suit_idle import GESTURES,flames,readable
-import random,re,time,acts,real,armour,stories,report,native,screen_play,spider,doom,scarlet,strange,superman
+import random,re,time,acts,real,armour,stories,report,native,screen_play,spider,doom,scarlet,strange,superman,thor
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
@@ -108,6 +108,8 @@ class Character:
         if armour.layers(self):
             from suit_show import SCENES
             self.tricks.extend(('patrol','meteor',*SCENES))
+        if thor.ready(self):
+            self.tricks[0:0]=thor.MOVES
         if superman.ready(self):
             self.tricks[0:0]=superman.MOVES
         if strange.ready(self):
@@ -235,7 +237,7 @@ class Body:
         self.look.step(dt,'settle');self.scale.step(dt,'pop');self.open.step(dt,'soft');self.shy.step(dt,'settle');self.blink=max(0,self.blink-dt);self.dazed=max(0,self.dazed-dt)
         if not self.blink and random.random()<dt/3.3:self.blink=.14
     def rect(self):
-        r=30*self.u*max(.4,self.scale.v)
+        r=(35 if self.hoverer is thor.Asgardian else 30)*self.u*max(.4,self.scale.v)
         bounds=QRectF(self.x-r,self.y-r,2*r,2*r)
         if self.kind=='sprite' and self.c.clips:
             key=sprite_frame(self)
@@ -268,6 +270,8 @@ class Body:
             return
         if self.hoverer and self.mode in ('rope','fly'):self.hoverer.support(p,self)
         if self.aperture is not None:p.setClipPath(self.aperture,Qt.IntersectClip)
+        if self.hoverer is thor.Asgardian and (actor:=getattr(self,'thunder',None)):
+            p.setOpacity(p.opacity()*actor.visibility())
         p.setWorldTransform(self.picture_transform(),True)
         p.setPen(Qt.NoPen)
         story=getattr(self.s,'suit_scene',None)
@@ -283,6 +287,8 @@ class Body:
             draw(self,p)
         if self.hoverer is scarlet.Witch:
             scarlet.enchant(p,self,story)
+        if self.hoverer is thor.Asgardian:
+            thor.equip(p,self,story)
         if self.wrap>0:self.bound(p)
         p.restore()
     def skull(self,p):
@@ -646,6 +652,9 @@ class Stage(QWidget,Plays):
             elif trick in screen_play.PLAY:
                 yield from screen_play.perform(self,trick)
                 return
+            elif trick in thor.MOVES:
+                if thor.ready(self.c):yield from thor.perform(self,trick)
+                else:yield from self.do_wave()
             elif trick in superman.MOVES:
                 if superman.ready(self.c):yield from superman.perform(self,trick)
                 else:yield from self.do_wave()

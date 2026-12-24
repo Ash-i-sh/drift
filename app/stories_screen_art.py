@@ -232,7 +232,12 @@ def shield(p,t):
     sparkle(p,7,-9,2+sin(t*4))
 
 
-ICONS={'superman':shield,'doctor-strange':mandala,'scarlet-witch':butterfly,'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
+def thunderbolt(p,t):
+    path(p,[(-1,-12),(8,-12),(2,-2),(9,-2),(-6,13),(-2,2),(-10,2),(-1,-12)],'#63dcff',CREAM,1.3)
+    sparkle(p,7,-9,2+sin(t*4))
+
+
+ICONS={'thor':thunderbolt,'superman':shield,'doctor-strange':mandala,'scarlet-witch':butterfly,'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
        'marty-mcfly':tape,'walter-white':atom,'jesse-pinkman':spray,'saul-goodman':balance}
 
 

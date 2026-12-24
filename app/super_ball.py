@@ -1,48 +1,17 @@
 """Fly into the bounce, gather the ball with both hands, then offer it back."""
-from math import cos, dist, pi, radians, sin
-from airborne import inside, mix, rounds
-from motion import clamp, smooth
+from math import cos, dist, radians, sin
+from airborne import deliver, inside, mix, palm, rounds, wait, watch
+from motion import smooth
 from suit_ball import ahead
 from superman import BLUE, GOLD, RED, Kryptonian
 
 COLOURS = [BLUE,GOLD,RED]
 
 
-def palm(g,ball):
-    x,y = g.hand()
-    return x+4,y-ball.r-2
-
-
 def cradle(g,ball,index):
     between = mix(g.hand(),g.socket('other'),.5)
     scoop = mix(g.hand(),palm(g,ball),smooth((index-4)/4))
     return mix(scoop,between,smooth((index-6)/4)*smooth((15-index)/4))
-
-
-def wait(g):
-    t = g.stage.clock-g.since
-    u = clamp(t/.88)
-    center = inside(g,g.start[0]-90,g.stage.floor*.46)
-    x,y = mix(g.start,center,smooth(u))
-    g.pose(g.launch(u) if u<1 else g.hover(t),(x,y+5*sin(t*3)),4*sin(pi*u),u)
-
-
-def watch(g,ball):
-    ball.fixed = ball.front = False
-    x,y = g.center
-    start,angle = g.stage.clock,g.angle
-    # A mid-delivery grab can start with either a cupped or an extended hand.
-    # Start the tracking sweep at the closest wrist pose, then follow the pointer.
-    hand = g.body.art_point('carry') or g.body.c.parts.point(g.frame('drift',0),'carry')
-    def error(i):
-        return dist(g.body.c.parts.point(g.frame('sweep',i),'carry'),hand)
-    g.aim.now = (min(range(25),key=error),)
-    g.aim.speed = (0.,)
-    while ball.held:
-        age = g.stage.clock-start
-        key = g.aim_at((ball.x,ball.y))
-        g.pose(key,(x,y+4*sin(3*age)),angle*(1-smooth(age/.23)))
-        yield 0
 
 
 def chase(g,ball):
@@ -88,30 +57,7 @@ def chase(g,ball):
 
 
 def offer(g,ball):
-    s = g.stage
-    start = s.clock
-    goal = None
-    rest = 0.
-    while rest<7 and s.clock-start<15:
-        if goal is None or dist(s.pointer(),goal)>114:
-            origin = g.center
-            goal = s.pointer()
-            dx,dy = g.body.c.parts.point(g.frame('channel',15),'carry')
-            scale = g.body.u*g.full
-            dest = inside(g,goal[0]-dx*scale-4,goal[1]-(6+dy)*scale+ball.r+2)
-            angle = clamp((dest[0]-origin[0])*.055,-20,20)
-            first = rest==0.
-            for u in g.frames(.78+dist(origin,dest)/990):
-                x,y = mix(origin,dest,smooth(u))
-                lift = sin(pi*u)**2
-                i = 10+5*smooth((u-.52)/.48) if first else 15-5*lift
-                g.pose(g.frame('channel',i),(x,y-lift*34),angle*lift)
-                ball.x,ball.y = cradle(g,ball,i)
-                yield 0
-        g.pose(g.frame('channel',15),(dest[0],dest[1]+3*sin(3*rest)))
-        ball.x,ball.y = palm(g,ball)
-        rest += s.dt
-        yield 0
+    yield from deliver(g,ball,cradle)
 
 
 def game(stage,ball,islands):

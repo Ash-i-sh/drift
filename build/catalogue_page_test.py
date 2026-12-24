@@ -164,6 +164,13 @@ with TemporaryDirectory() as temp:
     import strange
     assert h.o['character']==strange.ID and sorcerer.caption()=='In use'
     assert strange.ready(h.packs.cast[strange.ID])
+    asgardian=cards['Thor']
+    assert asgardian.isVisibleTo(pref) and asgardian.entry['state']=='download'
+    click(asgardian,QPoint(75,70))
+    wait_idle()
+    import thor
+    assert h.o['character']==thor.ID and asgardian.caption()=='In use'
+    assert thor.ready(h.packs.cast[thor.ID])
     kryptonian=cards['Superman']
     assert kryptonian.isVisibleTo(pref) and kryptonian.entry['state']=='download'
     click(kryptonian,QPoint(75,70))

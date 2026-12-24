@@ -92,7 +92,8 @@ def drop(s):
         assert not s.loose and not s.shots
         poses.add(s.hero.clip_frame)
         if s.hero.mode=='rope':break
-    if s.c.id=='superman':assert {'flight-13','rise-13'} & poses,poses
+    if s.c.id=='thor':assert any(key and key.startswith(('east-','west-')) for key in poses),poses
+    elif s.c.id=='superman':assert {'flight-13','rise-13'} & poses,poses
     else:assert casting(s) in poses
     assert s.hero.mode=='rope' and not s.strings
     print(s.c.id,'drop and recovery passed')
@@ -127,6 +128,7 @@ def visit(s):
 def free_flight(s):
     # Both travel directions keep the shield upright in the texture and the actor on screen.
     for x,lead in ((158.,'flight-13'),(790.,'rise-13')):
+        if s.c.id=='thor':lead='east-08' if x<480 else 'west-08'
         g = performer(s)
         g.pose('idle',(x,355.))
         frames = set()
@@ -143,10 +145,11 @@ def free_flight(s):
     print(s.c.id,'returns in both flight directions')
 
 
-for check in (hover,free_flight,drop,cursor,visit):
-    s = stage('superman')
-    check(s)
-    s.deleteLater()
+for name in ('superman','thor'):
+    for check in (hover,free_flight,drop,cursor,visit):
+        s = stage(name)
+        check(s)
+        s.deleteLater()
 
 
 for name in ('thanos','doctor-doom','scarlet-witch','doctor-strange'):

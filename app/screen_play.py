@@ -868,6 +868,10 @@ def catch(stage, width, islands):
     ball = Ball(stage,clamp(h.x+side*70,60,width-60),max(60,h.y))
     stage.things.append(ball)
     ball.vx,ball.vy,ball.spin = side*120,-120,side*160
+    if stage.c.id=='thor' and stage.hoverer:
+        from thor_ball import game
+        yield from game(stage,ball,islands)
+        return
     if stage.c.id=='superman' and stage.hoverer:
         from super_ball import game
         yield from game(stage,ball,islands)
@@ -1049,8 +1053,9 @@ def menu(stage):
     m = QMenu(stage)
     for key,name in PLAY.items():
         m.addAction(name,lambda checked=False,key=key:stage.request_trick(key))
-    import spider, strange, superman
+    import spider, strange, superman, thor
     for actor,ready,transfer in ((strange,strange.ready,'Portal to the next notch'),
+                                 (thor,thor.ready,thor.TRANSFER),
                                  (superman,superman.ready,superman.TRANSFER),
                                  (spider,spider.available,spider.TRANSFER)):
         if not ready(stage.c):continue

@@ -586,6 +586,23 @@
       }
     },
     {
+      "id": "thor",
+      "name": "Thor",
+      "collection": "Superheroes",
+      "version": 6,
+      "size": 14160257,
+      "sha256": "8d8325d591061bd86ff39606544e562d1550dd2c6fa291bf2e63e2f40355f2cd",
+      "file": "library/thor-6-8d8325d59106.zip",
+      "look": "real",
+      "previews": {
+        "real": {
+          "file": "library/previews/thor-real-4374e7bbe61f.webp",
+          "size": 11436,
+          "sha256": "4374e7bbe61f200d59d88425f395602d56068589902d2389c70d50745033871f"
+        }
+      }
+    },
+    {
       "id": "walter-white",
       "name": "Walter White",
       "collection": "Breaking Bad",
