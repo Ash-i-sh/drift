@@ -1,10 +1,10 @@
 """Asgardian feats and reactions for Drift's short character routines."""
 from math import cos, pi, sin, tau
 from stories_screen_art import ease, gate, place, sparkle, thunderbolt
-from suit_fx import flare, ring
+from suit_fx import flare, line, ring
 from screen_play import ink
 from thor import glide, sample
-from thunder import GOLD, HOT, ICE, SKY, bridge, flash, lightning
+from thunder import GOLD, HOT, ICE, SKY, aurora, bolt, bridge, flash, lightning, sky, storm
 
 
 def animate(s,t):
@@ -18,10 +18,8 @@ def animate(s,t):
         name,index = 'bolt',8+3*sin(t*3)
     elif s.slot==1:
         name,index = 'channel',15*ease(t,.32,2.24)-5*ease(t,2.64,4.24)
-        s.bob += 13*gate(t,2,3,.48)
     elif s.slot==2:
         name,index = 'ward',9*ease(t,.3,1.8)+5*ease(t,2.4,3.11)+4*ease(t,3.51,4.9)
-        s.bob += 33*gate(t,2.8,3.72,.26)
     else:
         # Four banking passes. Let the legs drop as horizontal speed falls
         # to zero, then turn the shoulders into the next reach.
@@ -30,10 +28,15 @@ def animate(s,t):
         f = u%1
         lift = min(1.,min(f,1-f)/.28)*k
         s.pose = glide(s.body.c.parts,side,lift,(f-.28)*16/.44,f>.5)
-        s.bob -= k*(26+18*sin(pi*f)**2)
-        s.dx = -81*k*cos(pi*u)
+        s.bob -= k*(26+min(74,s.surface*.13)*sin(pi*f)**2)
+        x = s.base[0]
+        reach = min(x-s.stage.left,s.stage.right-x)*.72
+        s.dx = -reach*k*cos(pi*u)
         s.lean = side*lift*(71+9*sin(tau*f))
         return
+    # Shift weight over the supporting boot while the weapon moves.
+    s.dx = -3*k*sin(3*t)
+    s.bob = 0.
     s.pose = sample(s.body.c.parts,name,index*k)
 
 
@@ -57,20 +60,43 @@ def react(s,t):
     s.pose = sample(s.body.c.parts,name,index*k)
 
 
+def backdrop(p,s):
+    """Project the four stories in display coordinates behind the character."""
+    t,w,h = s.t,s.stage.right,s.stage.floor
+    power = gate(t,.48,5.38,.52)
+    if not power:return
+    sky(p,w,h,t,power)
+    if s.slot==3:
+        at = s.base[0],h-72
+        aurora(p,w,h,at,t,power)
+        bridge(p,at,t,power,87)
+    elif s.slot==2:
+        point = s.rig and s.rig.parts.point(s.rig.key,'blade')
+        at = s.body.spot(*point) if point else (s.body.x,s.body.y-42)
+        storm(p,w,h,at,t,power)
+        # Split the discharge outwards as the axe comes down.
+        f = ease(t,2.64,3.84)
+        for side,edge in enumerate((0,w)):
+            target = at[0]+(edge-at[0])*(.09+.91*f),s.surface
+            bolt(p,at,target,t+side,power*(.38+.62*f),1.05)
+            flash(p,target,47,t,power)
+    elif s.slot==1:
+        star = s.base[0]+s.body.face*143,s.surface-196
+        f = ease(t,.5,1.89)
+        a,b = w*.06+(star[0]-w*.06)*f,star[1]*f*f
+        if f<1:
+            line(p,a,b,a-42,b-42*f,ink(ICE,power),2.1)
+            flare(p,a,b,44,ICE,power)
+            sparkle(p,a,b,14*power,HOT)
+    else:
+        storm(p,w,h,(s.base[0]+101*s.body.face,s.surface-121),t,power*.72)
+
+
 def paint(p,t,k,hand,back):
     power = gate(t,.48,5.38,.52)
     if not power:return
-    if k==3:
-        if back:bridge(p,(0,-70),t,power,87)
-    elif k==2:
-        if not back:return
-        for j in (-1,1):
-            f = ease(t,2.64,3.84)
-            end = j*(29+105*f),-36
-            lightning(p,(j*124,-202),end,t,power,1.2)
-            flash(p,end,47,t,power)
-    elif back:return
-    elif k==0:
+    if back or k>=2:return
+    if k==0:
         at = 101,-121
         place(p,*at,10*sin(5*t),power)
         thunderbolt(p,t)
@@ -79,7 +105,8 @@ def paint(p,t,k,hand,back):
         p.restore()
         lightning(p,hand,at,t,power,.74)
     else:
-        f = ease(t,.66,2.17)
+        if t<1.89:return
+        f = ease(t,1.89,2.61)
         x = 143*(1-f)+hand[0]*f
         y = -196*(1-f)+(hand[1]-12)*f
         flare(p,x,y,34,SKY,power)

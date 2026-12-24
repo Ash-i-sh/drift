@@ -276,7 +276,7 @@ class Body:
         p.setPen(Qt.NoPen)
         story=getattr(self.s,'suit_scene',None)
         if story and story.body is self and not self.armour:
-            p.setOpacity(clamp(story.alpha))
+            p.setOpacity(p.opacity()*clamp(story.alpha))
             p.scale(story.direction,1.)
         if story and story.body is self and getattr(story,'rig',None):
             story.rig.draw(p)
@@ -835,6 +835,10 @@ class Stage(QWidget,Plays):
         if h.mode=='air':yield lambda:h.mode=='floor'
         if h.mode=='floor' and spider.available(self.c):
             yield from spider.recover(self)
+            return
+        if self.hoverer is thor.Asgardian and h.mode=='floor':
+            h.slow=0.;h.bounce=self.c.rebound;h.running=False
+            yield from thor.take_off(self,self.ground(h.x)-6)
             return
         if self.hoverer:
             from airborne import recover

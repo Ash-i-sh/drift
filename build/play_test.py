@@ -51,7 +51,7 @@ def play(key,where,seed=4):
 z=play('bubbles',still);check('the beam pops every bubble',z.count==len(z.rows)==len(z.shots),(z.count,len(z.rows),len(z.shots)))
 z=play('bubbles',circle);check('bubbles pop at the pointer too',len(z.rows)==z.count>len(z.shots)+3,(z.count,len(z.shots)))
 check('bubbles appear all over the display',all(sum(a<b['spot'][0]<a+W/3 and c<b['spot'][1]<c+H/2 for b in z.rows)>1 for a in (0,W/3,W*2/3) for c in (0,H/2)))
-# Two displays are one field: every show is a single game over both.
+# The complete picture stays on the host even when the pointer is on a neighbour.
 for key in KINDS:
     z=show(key,3,BOTH);been=[0,0];thrown=[0,0];crossed=both=0;last=None
     while z.t<z.life:
@@ -61,14 +61,18 @@ for key in KINDS:
             thrown[i]+=any(within((r.center().x(),r.center().y()),q) for r in z.rects())
         now=z.actor.pose.x<0;crossed+=last is not None and now!=last;last=now
         if key=='bubbles' and z.READY<z.t<z.sweep:both+=min(sum(b['popped'] is None and b['born']<z.t and within(b['spot'],q) for b in z.rows) for q in BOTH)>1
+    if key=='stars':
+        v=z.picture
+        check('all stars and dust stay together',z.screens==BOTH[:1] and all(v.sent) and
+              all(within(p,BOTH[0],-5) for p in [*v.points,*v.sent,*v.dust]) and not crossed and not thrown[1],(been,thrown))
+        check('the picture fades away',off(grey(image(z)),blank)<14)
+        continue
     check(f'{key} visits both displays',min(been)>240 and sum(been)>.9*z.life*60-90,(been,z.life))
     check(f'{key} fills both displays',min(thrown)>240,thrown)
     check(f'{key} goes to and fro between them',crossed>=2,crossed)
     if key=='bubbles':
         check('there are bubbles on both displays all the time',both>.95*60*(z.sweep-z.READY)-5,both)
         check('bubbles appear on both and all are popped',min(sum(within(b['spot'],q) for b in z.rows) for q in BOTH)>14 and z.count==len(z.rows),(z.count,len(z.rows)))
-    if key=='stars':
-        v=z.picture;check('one picture lies over both displays',min(sum(within(p,q,-10) for p in v.points) for q in BOTH)>3 and any((v.points[a][0]<0)!=(v.points[b][0]<0) for a,b in v.lines) and all(v.sent))
     check(f'{key} fades out on both displays',off(grey(image(z)),blank)<14)
 a,b=show('planes'),show('planes');close=[1e9,1e9]
 while b.rows[3]['sent'] is None:a.step(1/60,still(0));b.step(1/60,still(0))
@@ -166,7 +170,7 @@ for look in kinds.values():
         check(f'{look.id}: {key} moves without jumps',jump<34 and high>=0,(round(jump,1),high))
         if compare:check(f'{look.id}: {key} repaints what it paints',worst<=5,worst)  # a clip alone changes some pixels by up to 4
         s.deleteLater()
-# With two displays, it goes over to the other one and comes back to its notch.
+# Check every character-specific show with a second display and a pointer on it.
 for look in kinds.values():
     for key in PLAY:
         random.seed(5);s=stage(look,True);h=s.hero;s.pointer=lambda:(-500.,900.);s.perform(key);ball=None;there=t=jump=0;before=position(s);below=0;dropped=False
@@ -183,7 +187,9 @@ for look in kinds.values():
                 if h.mode=='floor' and -900<h.x<-60:below=max(below,h.y+h.foot*h.u*h.scale.v-480)
             s.advance(1/60);t+=1/60;there+=h.x<-100;jump=max(jump,math.dist(before,position(s)));before=position(s)
         for _ in range(150):s.advance(1/60)
-        check(f'{look.id}: {PLAY[key]} uses the other display',there>90,there);check(f'{look.id}: {PLAY[key]} ends at its own notch',settled(s) and s.pivot is None and (s.left,s.right)==(0,W) and s.ground(-500)==H-2,(round(t),h.mode,s.gx,s.gy,s.pivot))
+        if key=='stars':check(f'{look.id}: draws on the home display only',there==0,there)
+        else:check(f'{look.id}: {PLAY[key]} uses the other display',there>90,there)
+        check(f'{look.id}: {PLAY[key]} ends at its own notch',settled(s) and s.pivot is None and (s.left,s.right)==(0,W) and s.ground(-500)==H-2,(round(t),h.mode,s.gx,s.gy,s.pivot))
         # A fall and the reeling in after it are physics, and as fast as on one display.
         if key=='fetch' and not airborne:check(f'{look.id}: {PLAY[key]} stands on the floor of that display',below<34,below)
         else:check(f'{look.id}: {PLAY[key]} crosses without jumps',jump<48,round(jump))
@@ -283,6 +289,12 @@ def window(kind):
     try:w.__init__(s,left)
     finally:kind.setScreen=ask
     return w
+from unittest.mock import patch
+with patch.object(suit_display,'open_window') as opened:
+    s.perform('stars');s.advance(1/60)
+    opened.assert_called_once_with(s,False)
+    check('star drawing ignores displays beside and above',s.spectacle.screens==[rows[0][1]])
+    s.clear();s.begin(s.life())
 random.seed(3);s.displays=lambda:[(s.i,BOTH[0]),(left,LEFT)];s.perform('bubbles')
 for _ in range(700):s.advance(1/60)
 w=window(suit_display.Theatre);a=QImage(960,480,QImage.Format_RGB32);a.fill(QColor('#7a8494'));w.setGeometry(0,0,960,480);w.render(a)

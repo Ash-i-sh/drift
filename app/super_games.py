@@ -63,10 +63,7 @@ LINES = [(i,(i+1)%5) for i in range(5)]+[(i,i+1) for i in range(5,len(POINTS)-1)
 
 class HouseOfEl(Stars):
     def prepare(self):
-        points = POINTS
-        # Picture normally reflects a drawing when the player starts on the left.
-        if self.many>1 and self.own<.5:points = [(1-x,y) for x,y in points]
-        self.picture = Picture(self,1.5,(points,LINES))
+        self.picture = Picture(self,1.5,(POINTS,LINES))
         self.done = self.picture.done
         self.life = self.done+3.6
 

@@ -100,13 +100,15 @@ Turn on animation and keep a notch visible at the top of a display. Right-click 
 | Paper planes | Move the pointer into a plane’s path to make it swerve. |
 | Light ribbon | Lead the ribbon with the pointer. Hold still to watch the companion draw a pattern. |
 
-The game spans displays with a visible top notch. The four screen effects let clicks pass through to your apps. Set **Screen effects** to **When asked** to start them yourself or **Sometimes** to include them between adventures.
+**Star picture** stays on the display where your companion starts. The other games can span displays with a visible top notch. The four screen effects let clicks pass through to your apps. Set **Screen effects** to **When asked** to start them yourself or **Sometimes** to include them between adventures.
 
 ### Superheroes
 
 Pick a card in **Settings → Characters → Superheroes**. Try the same game with different companions. Spider-Man swings on webs, Thanos uses his Infinity Gauntlet, Doctor Doom casts shields, Scarlet Witch uses chaos magic, Doctor Strange opens portals, Superman flies and Thor calls lightning.
 
-Use **Try an adventure** for individual moves. Thor flies behind Mjolnir and raises Stormbreaker to open the Bifrost. With another top notch available, right-click him and choose **Ride the Bifrost to the next notch**.
+Use **Try an adventure** for individual moves. Thor lands at the bottom of the display to call lightning, throw Mjolnir or open the Bifrost with Stormbreaker. The storm fills that display. He spins Mjolnir to fly back to the notch. With another top notch available, right-click him and choose **Ride the Bifrost to the next notch**.
+
+In **Bubble pop**, Thor charges Stormbreaker for the last group of bubbles. Lightning forks from the axe and jumps between bubbles. You can still pop them with the pointer while he charges.
 
 **Display actions** controls automatic reactions to events such as timers and meetings for supported companions. For Iron Man, set **Portal fights** separately and use **Opponents** to choose who can appear. Turning portal fights off leaves his other display actions available.
 

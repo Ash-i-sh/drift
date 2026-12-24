@@ -56,7 +56,7 @@ The source tree includes **45 companions**. Nine pixel originals come with Drift
 
 ### Play with a companion
 
-Right-click a companion to choose **Throw a ball**, **Bubble pop**, **Star picture**, **Paper planes** or **Light ribbon**. Double-click for the ball, then drag and release it. Your companion brings it back to the pointer. One game can span several displays with a visible top notch.
+Right-click a companion to choose **Throw a ball**, **Bubble pop**, **Star picture**, **Paper planes** or **Light ribbon**. Double-click for the ball, then drag and release it. Your companion brings it back to the pointer. **Star picture** stays on your companion’s display. The other games can span several displays with a visible top notch.
 
 In **Settings → Characters → Superheroes**, try Spider-Man’s webs, Thanos’s Infinity Gauntlet, Doctor Doom’s force field, Scarlet Witch’s chaos magic, Doctor Strange’s portals, Superman’s flight or Thor’s hammer and lightning. [See the controls and automatic actions](app/README.md#play-together).
 

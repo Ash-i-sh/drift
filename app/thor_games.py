@@ -1,35 +1,134 @@
 """Four field games driven by Mjolnir and Stormbreaker. A throw follows the same clock on every display."""
-from math import atan2, degrees, hypot, pi, sin
-from airborne import around, span
+from collections import deque
+from math import atan2, degrees, dist, hypot, pi, sin
+from PySide6.QtCore import QRectF, Qt
+from airborne import around, mix, span
 from motion import clamp, smooth
 from screen_play import Bubbles, Picture, Planes, Ribbon, Stars, fade, ink
 from suit_fx import flare, line, ring
-from thunder import GOLD, HOT, ICE, SKY, flash, lightning
+from thunder import GOLD, HOT, ICE, SKY, bolt, flash, impact, lightning, sky, storm
 
 
 class ChainLightning(Bubbles):
+    """Land, charge Stormbreaker and let each struck bubble light the next pair."""
     CHARGE = .36
     REACH = .095
 
+    def prepare(self):
+        super().prepare()
+        self.release = self.sweep+2.72
+        self.arcs = []
+        for b in self.rows:
+            x,y = b['spot']
+            b['screen'] = next(q for q in self.screens if q[0]<=x<=q[0]+q[2] and q[1]<=y<=q[1]+q[3])
+
+    def place(self,b,t=None):
+        # A late target should still be visible when the chain reaches it.
+        x,y,age = super().place(b,t)
+        left,top,w,h = b['screen']
+        def reflect(v,start,length):
+            margin = b['size']+8
+            span = max(1.,length-2*margin)
+            return start+margin+span-abs((v-start-margin)%(2*span)-span)
+        return reflect(x,left,w),reflect(y,top,h),age
+
+    def choose(self):
+        # Finish the last aimed shot before bringing the axe overhead.
+        if self.t<self.sweep-.65:return super().choose()
+
+    def steer(self,dt):
+        if self.t<self.sweep:return super().steer(dt)
+        self.shot = None
+        self.power = self.recoil = 0.
+        f = smooth((self.t-self.sweep)/1.28)
+        self.body = mix(self.course(),(.5*self.w,self.h-60),f)
+
     def action(self,pose):
-        if self.over:
-            f = smooth((self.t-self.over)/2.3)
-            return self.actor.frame('ward',18*f),0.
+        if self.t>=self.sweep:
+            from thor import touchdown
+            u = self.t-self.sweep
+            if u<.28:return self.actor.lower(u/.28),0.
+            if u<1.38:return touchdown(self.actor.body.c.parts,1,(u-.28)/1.1),0.
+            i = 9*smooth((u-1.38)/.79)+5*smooth((self.t-self.release+.33)/.33)
+            if self.over:i += 4*smooth((self.t-self.over)/1.2)
+            return self.actor.frame('ward',i),0.
         if self.t<1.49:return self.actor.frame('ward',9*smooth((self.t-.86)/.63)),0.
         return self.actor.aim_at(self.aim),self.side*(4*self.charge()-self.recoil/self.k*.37)
 
+    def surge(self):
+        k = smooth((self.t-self.sweep-1.24)/.94)
+        return k*smooth((self.over+1.12-self.t)/1.12) if self.over else k
+
     def power_up(self):
-        self.actor.charge = .19+.81*self.charge()
+        if self.t>self.sweep+1.02:
+            self.actor.plant(self.h-6,weight=smooth((self.t-self.sweep-1.02)/.36))
+        self.actor.charge = .19+.81*max(self.charge(),self.surge())
+
+    def fork(self):
+        """Schedule a tree of strikes. Each hop starts after its parent has burst."""
+        remaining = self.targets()
+        queue = deque([(None,self.t)])
+        while remaining:
+            source,at = queue.popleft()
+            start = self.beam_origin() if source is None else self.place(source,at)[:2]
+            for i in range(min(len(remaining),3 if source is None else 2)):
+                launch = at+.075*i
+                def distance(b):return dist(start,self.place(b,launch)[:2])
+                target = min(remaining,key=distance)
+                remaining.remove(target)
+                hit = launch+.18+min(.33,distance(target)/1750)
+                self.arcs.append((source,target,launch,hit))
+                queue.append((target,hit+.06))
+
+    def follow(self,dt):
+        super().follow(dt)  # The pointer may beat a bolt to its target.
+        if self.t<self.release or self.over:return
+        if not self.arcs:self.fork()
+        for source,b,_,hit in self.arcs:
+            if b['popped'] is None and self.t>=hit:
+                b['popped'] = self.t
+                self.count += 1
+                if source is None:self.shots.append((self.beam_origin(),self.place(b)[:2]))
+        if self.count==len(self.rows):
+            self.over = self.t
+            self.life = self.t+2.6
+            self.actor.project()
 
     def beam_origin(self):
         return self.actor.blade()
 
     def rects(self):
+        if self.surge():
+            for screen in self.screens:yield QRectF(*screen)
         yield from super().rects()
         yield around(self.beam_origin(),44)
         if self.power:yield span(*self.beam(),47)
 
+    def paint(self,p):
+        if k:=self.surge():
+            for x,y,w,h in self.screens:
+                p.save()
+                p.translate(x,y)
+                p.setClipRect(QRectF(0,0,w,h),Qt.IntersectClip)
+                sky(p,w,h,self.t,k)
+                p.restore()
+            age = self.t-self.release
+            storm(p,self.w,self.h,self.beam_origin(),self.t,k*(1-.88*smooth(age/.28)))
+            lightning(p,self.actor.head(),self.beam_origin(),self.t,.78*k)
+            if 0<=age<1:impact(p,self.w,self.h,(self.body[0],self.h-6),self.t,age)
+        super().paint(p)
+
     def front(self,p):
+        if k:=self.surge():
+            for source,b,start,hit in self.arcs:
+                if not start<=self.t<hit+.39:continue
+                if b['popped'] is not None and b['popped']<hit:continue
+                a = self.beam_origin() if source is None else self.place(source,source['popped'])[:2]
+                end = self.place(b,b['popped'])[:2]
+                tip = mix(a,end,smooth((self.t-start)/(hit-start)))
+                strength = k*smooth((hit+.39-self.t)/.39)
+                bolt(p,a,tip,self.t+start,strength,1.34 if source is None else .96)
+                flare(p,*tip,25,HOT,strength)
         if k:=self.charge():flash(p,self.beam_origin(),24,self.t,k)
         if self.power:
             a,b = self.beam()
@@ -65,7 +164,11 @@ class RuneSmith(Stars):
     def power_up(self):
         self.actor.charge = .24+.74*max(self.beam(),smooth((self.t-self.done)/.7)*self.on())
 
+    def reveal(self):
+        return smooth((self.t-self.done)/.58)*smooth((self.life-self.t)/1.22)
+
     def rects(self):
+        if self.reveal():yield QRectF(0,0,self.w,self.h)
         yield from super().rects()
         yield around(self.hand,36)
         if self.beam():
@@ -75,8 +178,11 @@ class RuneSmith(Stars):
             for a,b in LINES:yield span(self.picture.points[a],self.picture.points[b],45)
 
     def paint(self,p):
+        k = self.reveal()
+        if k:
+            sky(p,self.w,self.h,self.t,k)
+            storm(p,self.w,self.h,self.picture.points[12],self.t,.82*k)
         self.sky(p,self.picture,fade(self.t,self.life,.8,1.2))
-        k = smooth((self.t-self.done)/.58)*smooth((self.life-self.t)/1.22)
         if k:
             for j,(a,b) in enumerate(LINES):
                 a,b = self.picture.points[a],self.picture.points[b]

@@ -330,7 +330,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         play=Choice(list(PLAY.items()),'fetch',222);play.setAccessibleName('Something to play')
         self.group.add('Something to play',play,'Double-click the companion for the ball, stroke it with the pointer, or right-click it for this list.')
         play_now=self.button('Play it now','Start',lambda:perform(play_now,play.choices[play.currentIndex()][0]),' ',prime=True)
-        self.segments('Screen effects','screenPlay',list(LEVELS),'The companion leaves the notch and performs them, as one game across every display with a notch. Sometimes also plays them between adventures. Clicks go through to your apps.',True)
+        self.segments('Screen effects','screenPlay',list(LEVELS),'Star picture stays on the companion’s display. Other effects span displays with a notch. Choose Sometimes for automatic play. Clicks go through to your apps.',True)
         clip_card=self.card()
         clip_picker=Choice([('none','Choose an action')],'none',312)
         clip_picker.view().setMinimumWidth(390)

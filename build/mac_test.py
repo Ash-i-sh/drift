@@ -24,7 +24,9 @@ cast.Stage.__init__=count
 app=QApplication([]);app.setApplicationName('Drift');app.setQuitOnLastWindowClosed(False)
 AppKit.NSApplication.sharedApplication().setActivationPolicy_(AppKit.NSApplicationActivationPolicyAccessory)
 d=tempfile.TemporaryDirectory();spot=Path(d.name)/'preferences.json'
-spot.write_text(json.dumps(dict(look=2,claude=False,updates='Off',themeSync=False,askedStart=True,season='Off',character='moko',fullscreen=False)))
+# A pointer on another monitor would trigger an automatic transfer mid-check.
+spot.write_text(json.dumps(dict(look=2,claude=False,updates='Off',themeSync=False,askedStart=True,season='Off',
+                                character='moko',fullscreen=False,react=False)))
 h=Hub(app,spot);h.studio.media=lambda k,*a:songs.append(k);wait(1500)
 front=subprocess.run(['lsappinfo','info','-only','bundleid',subprocess.run(['lsappinfo','front'],capture_output=True,text=True).stdout.strip()],capture_output=True,text=True).stdout
 for _ in range(4):
@@ -84,6 +86,20 @@ if games:
     m=screen_play.menu(s);m.popup(s.mapToGlobal(QPoint(int(s.hero.x),int(s.hero.y))));wait(500)
     check('the play menu opens',m.isVisible() and len(m.actions())==7,len(m.actions()))
     m.close();wait(200)
+    if 'thor' in h.packs.cast:
+        h.change('character','thor');wait(900);s=h.cast.stage;s.next=1e9
+        s.perform('stars');wait(1300)
+        check('star drawing opens just the home window',s.theatre and s.theatre.ready and not s.wings and
+              s.spectacle and s.spectacle.many==1)
+        s.clear();s.begin(s.life());wait(500)
+        s.perform('sky_strike');wait(2450)
+        point=s.mapToGlobal(QPoint(s.width()//4,120))
+        hit=under(point.x(),point.y())
+        check('the storm stays on one display and lets clicks through',s.theatre and not s.wings and
+              hit is not None and hit not in {frame(w).windowNumber() for w in (s.i,s,s.theatre)})
+        s.clear();s.begin(s.life());wait(500)
+        check('interrupting the storm clears the whole display',not s.theatre and not s.wings and
+              not s.leaving and not s.strings and s.hero.mode=='rope')
 h.o['positions'][i.name]=['Right',1,0];i.refresh();wait(300);check('a notch at the side stays below the menu bar',i.island().top()>=i.scr.availableGeometry().top(),i.island())
 h.o['positions'].clear();i.refresh();wait(300);i.showpanel('Home');wait(400)
 c=QPointF(i.mapFromGlobal(i.island().center()+QPoint(0,20)))

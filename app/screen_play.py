@@ -1,7 +1,10 @@
 """Playing with a companion: a ball to throw, a stroke, and performances that fill the display.
 
-The companion on the stage does all of it. In a show it leaves the notch, and effects follow the actor’s pose (`performer`). A show is one game on all displays with a notch, which are one long field for it
-(`Show.field`). Shows are drawn in the click-through windows of `suit_display.Theatre`, all in the coordinates of the stage. They follow the stage clock and keep their own seeded random numbers; only the pointer changes what happens."""
+The companion leaves the notch and effects follow its pose (`performer`).
+Star pictures stay on the companion’s display. Other shows share a field
+across the visible notches. The click-through windows of `suit_display.Theatre`
+draw in stage coordinates. Shows follow the stage clock and use their own
+seeded random numbers so only the pointer changes what happens."""
 from math import acos, atan2, cos, degrees, hypot, pi, sin
 import random
 from PySide6.QtCore import QPointF, QRectF, Qt
@@ -33,12 +36,14 @@ def stick(p, start, end, colour='#9a6234', width=3.2):
 
 
 class Show:
-    """One game for all displays: they are one long field, and the companion goes to and fro over the whole of it."""
+    """One game over the participating displays, starting on the companion’s own display."""
     life = 12.
+    single_display = False
 
     def __init__(self, width, height, seed, actor, screens=None):
         self.w, self.h = width, height
         self.screens = screens or [(0.,0.,width,height)]  # the display of the companion comes first
+        if self.single_display:self.screens = self.screens[:1]
         self.rng = random.Random(seed)
         self.left,self.right = min(q[0] for q in self.screens),max(q[0]+q[2] for q in self.screens)
         self.top,self.bottom = min(q[1] for q in self.screens),max(q[1]+q[3] for q in self.screens)
@@ -385,7 +390,7 @@ PICTURES = dict(
            [(0,1),(1,2),(2,3),(3,4),(4,5),(5,6),(6,7),(7,4),(4,8),(8,9),(9,10),(10,0),(2,12),(12,13),(12,14)]))
 
 
-# Long ones for several displays in a row, from the far end to the near one.
+# Long silhouettes for a wide screen.
 WIDE = dict(
     train=([(.02,.86),(.02,.40),(.20,.40),(.20,.86),(.27,.86),(.27,.40),(.45,.40),(.45,.86),(.52,.86),(.52,.20),(.68,.20),(.68,.46),(.80,.46),(.80,.18),(.88,.18),(.88,.46),(.97,.60),(.97,.86)],
            [(0,1),(1,2),(2,3),(3,0),(3,4),(4,5),(5,6),(6,7),(7,4),(7,8),(8,9),(9,10),(10,11),(11,12),(12,13),(13,14),(14,15),(15,16),(16,17),(17,8)]),
@@ -396,52 +401,31 @@ WIDE = dict(
 
 
 class Picture:
-    """The star picture and its timetable. Over several displays it is one long picture, and goes across all of them."""
+    """Draw the whole constellation within the display where the companion began."""
     def __init__(self, show, arrive, pattern=None):
         r = show.rng
-        if show.many == 1:
-            left,top,w,h = show.screens[0]
-            points,self.lines = pattern or PICTURES[r.choice(sorted(PICTURES))]
-            size = min(h*.56,w*.42)
-            x,y = left+w/2-size/2,top+h*.55-size/2
-            self.points = [(x+a*size,y+b*size) for a,b in points]
-            order = range(len(points))
-        else:
-            points,self.lines = pattern or WIDE['rocket' if show.tall else r.choice(sorted(WIDE))]
-            # It throws from its own end of the field to the far one, and draws on the way back.
-            near = 1. if show.own >= .5 else 0.
-            self.points = []
-            for a,b in points:
-                a = .1+.8*(a if near else 1-a)
-                if show.many*a%1 < .035 or show.many*a%1 > .965:
-                    a += .04  # not across the edge of two displays
-                self.points.append(show.field(a,.25+.55*b))
-            order = sorted(range(len(points)),key=lambda i:-points[i][0])
-        self.order = list(order)
+        left,top,w,h = show.screens[0]
+        wide = not pattern and w>=2*h and r.random()<.5
+        patterns = WIDE if wide else PICTURES
+        points,self.lines = pattern or patterns[r.choice(sorted(patterns))]
+        size = min(h*.56,w*.42)
+        width = size*(1.55 if wide else 1)
+        x,y = left+(w-width)/2,top+h*.55-size/2
+        self.points = [(x+a*width,y+b*size) for a,b in points]
         xs,ys = zip(*self.points)
         self.box = min(xs),min(ys),max(xs)-min(xs),max(ys)-min(ys)
         self.warm = [0.]*len(points)
         self.sent = [None]*len(points)
-        self.dust = [(r.uniform(.04,.96)*w+left,r.uniform(.12,.94)*h+top,r.uniform(.8,2.1),r.uniform(0,6.3)) for left,top,w,h in show.screens for _ in range(46)]
-        # When each star leaves the hand, and when each line is drawn. A line that starts elsewhere needs a hop first.
-        far = lambda a,b:hypot(a[0]-b[0],a[1]-b[1])
-        self.throws = [0.]*len(points)
-        t = arrive+.2
-        last = None
-        for i in self.order:
-            t += .2 if last is None or show.many == 1 else max(.18,abs(self.points[i][0]-last[0])/1250)
-            self.throws[i] = t
-            last = self.points[i]
-        self.thrown = t
-        t += .95
+        self.dust = [(r.uniform(.04,.96)*w+left,r.uniform(.12,.94)*h+top,r.uniform(.8,2.1),r.uniform(0,6.3)) for _ in range(46)]
+        self.throws = [arrive+.4+i*.2 for i in range(len(points))]
+        self.thrown = self.throws[-1]
+        t = self.thrown+.95
         self.draws = []
         last = None
         for a,b in self.lines:
-            if last is not None and a != last:
-                t += .3 if show.many == 1 else max(.22,far(self.points[last],self.points[a])/2600)
-            long = .42 if show.many == 1 else clamp(far(self.points[a],self.points[b])/1100,.3,.75)
-            self.draws.append((t,t+long))
-            t += long
+            if last is not None and a!=last:t += .3  # Hop to a new starting point.
+            self.draws.append((t,t+.42))
+            t += .42
             last = b
         self.done = t
 
@@ -464,6 +448,8 @@ class Stars(Show):
     """The companion throws the stars into place, then goes from one to the next and draws the picture. They glow near the
     pointer."""
 
+    single_display = True
+
     def prepare(self):
         self.picture = Picture(self,1.5)
         self.done = self.picture.done
@@ -476,19 +462,9 @@ class Stars(Show):
         end = smooth((t-z.done-.1)/.9)
         k = smooth((t-z.thrown-.2)/.8)*(1-end)
         left,top,w,h = z.box
-        if self.many == 1:
-            # Below the picture to throw, beside every line while it is drawn, and on the other side to look at it.
-            _,_,_,high = self.screens[0]
-            size = max(w,h)
-            rest = left+w/2+size*lerp(-.75,.78,end),lerp(min(high-110,top+h*.8),top+h*.55,end)
-        else:
-            # Along the picture while it throws, a little ahead of the next star.
-            row = [(z.throws[i],z.points[i]) for i in z.order]
-            place = [next((lerp(a[1][0],b[1][0],smooth((q-a[0])/(b[0]-a[0]))) for a,b in zip(row,row[1:]) if q < b[0]),row[-1][1][0]) for q in (t-.2,t-.05,t+.1,t+.25)]
-            high = [next((lerp(a[1][1],b[1][1],smooth((q-a[0])/(b[0]-a[0]))) for a,b in zip(row,row[1:]) if q < b[0]),row[-1][1][1]) for q in (t-.4,t-.15,t+.1,t+.35)]
-            u,v = self.inside(sum(place)/4,lerp(sum(high)/4,top+h*.5,.45)+70*self.k)
-            last = z.points[z.lines[-1][1]]
-            rest = lerp(u,last[0]-150*self.k,end),lerp(v,last[1]+40*self.k,end)
+        # Throw from one side, trace each line, then admire the picture from the other side.
+        size = max(w,h)
+        rest = left+w/2+size*lerp(-.75,.78,end),lerp(min(self.bottom-110,top+h*.8),top+h*.55,end)
         return lerp(rest[0],x-58*self.k,k),lerp(rest[1],y+30*self.k,k)+4*sin(t*2.3)
 
     def pose(self):
@@ -811,7 +787,7 @@ def perform(stage, key):
     try:
         game = getattr(actor,'games',KINDS)[key]
         show = stage.spectacle = game(stage.right,stage.floor,random.randrange(1<<30),actor,screens)
-        open_window(stage,True)
+        open_window(stage,show.many>1)
         while show.t < show.life:
             show.step(stage.dt,stage.pointer())
             hero.look.to = clamp((show.gaze()[0]-hero.x)/260,-1,1)

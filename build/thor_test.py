@@ -3,8 +3,8 @@ import random, sys
 from math import dist
 from types import SimpleNamespace
 sys.path[:0] = ['app','build']
-from PySide6.QtCore import QEvent, QPointF, Qt
-from PySide6.QtGui import QMouseEvent
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+from PySide6.QtGui import QImage, QMouseEvent, QPainter
 from cast import Stage
 from film import Film, finish
 from kinds import sprite_frame
@@ -200,6 +200,124 @@ for key in (*MOVES,*GAMES):
     reset(s)
 
 
+# The storm occupies the display while the character stays on its floor.
+# A repaint must give the same image until the stage clock advances.
+def check_storm(s):
+    def draw():
+        image = QImage(s.size(),QImage.Format_ARGB32_Premultiplied)
+        image.fill(0)
+        with QPainter(image) as p:s.paint(p)
+        return image
+    image = draw()
+    assert image==draw()
+    s.redraw()
+    for x in (8,s.width()-9):
+        for y in (8,s.height()-9):
+            assert image.pixelColor(x,y).alpha()>0 and s.dirty.contains(QPoint(x,y))
+
+
+# Stormbreaker starts several branches. A pointer can beat the lightning to
+# a bubble, including one that was about to set off the next branch.
+for fps,dual in ((30,False),(60,True)):
+    s = stage()
+    if dual:s.displays = lambda:[(s.i,(0,0,960,538)),('left',(-960,0,960,478))]
+    s.pointer = lambda:(-2000.,-2000.)
+    assert s.perform('bubbles')
+    s.advance(1/fps)
+    game = s.spectacle
+    checked = False
+    stolen = None
+    while game.t<game.life and not game.over:
+        s.advance(1/fps)
+        if game.t<game.sweep:continue
+        assert game.shot is None and not game.power
+        if game.t>game.sweep+1.4:
+            actor = s.hero.thunder
+            assert abs(max(actor.socket(f)[1] for f in ('left','right'))-s.floor+6)<.1
+        if game.arcs and not checked:
+            check_storm(s)
+            roots = [b for source,b,_,_ in game.arcs if source is None]
+            assert len(roots)==3 and any(source in roots for source,_,_,_ in game.arcs)
+            assert len({id(b) for _,b,_,_ in game.arcs})==len(game.arcs)
+            assert len({b['screen'] for _,b,_,_ in game.arcs})==game.many
+            if dual:
+                stolen = roots[0]
+                s.pointer = lambda:game.place(stolen)[:2]
+            checked = True
+        elif stolen:s.pointer = lambda:(-2000.,-2000.)
+    assert checked and game.over and game.count==len(game.rows)
+    for source,b,start,hit in game.arcs:
+        if source:assert source['popped']<=start
+        if b is stolen:assert b['popped']<hit
+        else:assert hit<=b['popped']<=hit+1/fps
+    for _ in range(8*fps):
+        s.advance(1/fps)
+        if not s.performing:break
+    reset(s)
+
+
+for width,height in ((960,540),(1440,900)):
+    for key in ('sky_strike','hammer_recall','bifrost'):
+        s = stage()
+        s.resize(width,height)
+        s.right,s.floor = width,height-2
+        s.anchor = lambda:(width/2,30.)
+        s.gx = width/2
+        s.hang()
+        assert s.perform(key)
+        planted = lit = False
+        for _ in range(330):
+            s.advance(1/30)
+            g = getattr(s.hero,'thunder',None)
+            if not g:break
+            if g.strike or (g.gate and g.ground is not None):
+                soles = max(g.socket(foot)[1] for foot in ('left','right'))
+                assert s.floor-8<soles<=s.floor,(key,soles,s.floor)
+                planted = True
+                if not lit and (g.rainbow>.72 or g.strike and g.charge>.9):
+                    check_storm(s)
+                    lit = True
+        assert planted and lit and not s.performing,key
+        s.redraw()
+        assert not s.dirty.contains(QPoint(8,height-9))
+        reset(s)
+
+# Each grounded story must wind up, lift off, change flight poses and brake.
+# Inspect the visible frame after the story rig has handed back the body.
+film.h.tops = lambda _:[]  # Exercise the shelf above the Dock regardless of open windows.
+for key in ('craft','encounter','playtime','festival','patrol','ledge','perch_edge','delivery'):
+    s = stage()
+    assert s.perform(key)
+    wind,climb,brake = set(),set(),set()
+    lit = False
+    low = 0
+    for _ in range(900):
+        s.advance(1/60)
+        if not s.performing:break
+        b = s.hero
+        low = max(low,b.y)
+        story = s.suit_scene
+        if story and story.storm and story.t>=0:
+            if story.slot!=3:
+                transform = b.picture_transform()
+                soles = [transform.map(QPointF(*parts.point(story.rig.key,foot))).y() for foot in ('left','right')]
+                assert abs(max(soles)-story.surface)<.1,(key,soles,story.surface)
+            if not lit and story.t>2:
+                check_storm(s)
+                lit = True
+        if not getattr(b,'thunder',None):continue
+        assert not s.suit_scene and not s.rope
+        frame = sprite_frame(b)
+        if frame.startswith('bolt-'):wind.add(frame)
+        if frame.startswith(('east-','west-')):
+            if b.thunder.drive>.95:climb.add(frame)
+            if int(frame[-2:])>=24:brake.add(frame)
+    assert low>s.floor*.74 and not s.performing,(key,low,s.floor,s.performing)
+    if key in ('craft','encounter','playtime','festival'):assert lit,key
+    assert len(wind)>=12 and len(climb)>=12 and len(brake)>=6,(key,wind,climb,brake)
+    reset(s)
+
+
 def throw(s,ball,vx):
     pt = QPointF(ball.x,ball.y)
     s.mousePressEvent(QMouseEvent(QEvent.MouseButtonPress,pt,pt,Qt.LeftButton,Qt.LeftButton,Qt.NoModifier))
@@ -234,7 +352,7 @@ throw(s,ball,935.)
 s.clear()
 s.begin(s.life())
 reset(s)
-for key in (*GAMES,*MOVES):
+for key in (*GAMES,*MOVES,'craft','festival'):
     s = stage()
     assert s.perform(key)
     for _ in range(137):s.advance(1/60)

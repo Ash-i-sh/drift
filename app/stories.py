@@ -8,6 +8,7 @@ from math import sin, cos, pi, radians, hypot, atan2, degrees
 from importlib import import_module
 from PySide6.QtCore import QPointF,QRectF,Qt
 from PySide6.QtGui import QPainter,QTransform,QColor,QPen
+from shiboken6 import isValid
 from motion import clamp, lerp, smooth
 from armour import interval
 from suit_fx import line, flare, tile, ring, burst
@@ -206,6 +207,7 @@ class Story:
         self.key=key
         self.duration=DURATIONS[key]
         self.slot=SLOTS.index(key) if key in SLOTS else -1
+        self.storm=self.actor=='thor' and self.slot>=0
         self.t=0.
         self.floor=b.foot*b.u
         self.extra={}
@@ -281,9 +283,18 @@ class Story:
             joint.step(self.stage.dt,'settle')
         key=frame(b,self.pose,self.phase)
         self.rig=Joints(self,key) if key else None
+        if self.storm and self.asgardian and self.slot!=3 and self.t>=0:
+            # Keep a sole in contact through the landing squash and weapon swing.
+            feet=(b.c.parts.point(key,foot) for foot in ('left','right'))
+            sole=max((screen_point(b,*pt)[1] for pt in feet if pt),default=self.floor)
+            shift=self.surface-b.y-sole
+            self.bob+=shift
+            b.y+=shift
 
     def bounds(self):
         r=QRectF(self.body.x-305,self.body.y-245,610,474)
+        if self.storm and self.t>=0:
+            r=r.united(QRectF(0,0,self.stage.right,self.stage.floor+2))
         if 'gate' in self.extra:
             x,y=self.extra['gate']
             r=r.united(QRectF(x-76,y-108,152,216))
@@ -304,6 +315,9 @@ class Story:
         p.save()
         try:
             p.setRenderHint(QPainter.Antialiasing)
+            if not front and self.storm:
+                from thor_stories import backdrop
+                backdrop(p,self)
             p.translate(self.body.x,self.body.y)
             p.scale(self.body.face,1.)
             if self.key in ('transfer','portal'):
@@ -331,6 +345,7 @@ class Story:
 
 def land(s):
     b,stage=s.body,s.stage
+    grounded_thor=s.asgardian and s.key in GROUND
     x0,y0=b.x,b.y
     # On a distant monitor, keep the activity on this stage and leave space
     # on both sides for its visitor. Only use exposed edges.
@@ -354,8 +369,14 @@ def land(s):
         if s.key=='cursor' and not getattr(stage,'suit_preview',False):
             mx,my=stage.mouse
             if hypot(mx-x0,my-y0)<102:s.extra['target']=stage.mouse
+    if grounded_thor:
+        from thor import touchdown
+        # Leave room for the soles even in the stretched contact pose.
+        s.surface-=6
+        s.floor=max(b.c.parts.point(stage.hoverer.rest_frame(b),foot)[1] for foot in ('left','right'))*b.u
     y=s.surface-s.floor
     length=clamp(hypot(x-x0,y-y0)/980,.42,1.2)
+    if grounded_thor:length=.76+min(.65,abs(y-y0)/1400)
     then=stage.clock
     angle=180 if stage.top else 0
     while (u:=(stage.clock-then)/length)<1:
@@ -368,6 +389,10 @@ def land(s):
             if s.hover:s.pose=stage.hoverer.rest_frame(b)
         s.turn=angle*(1-smooth(u))
         s.lean=8*sin(pi*u)
+        if grounded_thor:
+            s.pose=touchdown(b.c.parts,1 if x>=x0 else -1,u)
+            s.base=lerp(x0,x,smooth(u)),lerp(y0,y,smooth(u/.83))
+            s.lean*=1-smooth((u-.6)/.3)
         s.set_pose()
         yield 0
     s.base=x,y
@@ -408,6 +433,12 @@ def catch(stage):
 
 def return_home(s):
     b,stage=s.body,s.stage
+    if s.asgardian and s.key in GROUND:
+        # Release the story rig so the hammer pull can drive the visible pose.
+        import thor
+        attach(stage,None)
+        yield from thor.take_off(stage,s.surface)
+        return
     start=b.x,b.y
     end=catch(stage)
     then=stage.clock
@@ -439,6 +470,9 @@ def play(stage,key):
     take_off(stage)
     b.hop=0.
     attach(stage,s)
+    if s.storm:
+        from suit_display import open_window,close_window
+        open_window(stage)
     try:
         yield from land(s)
         if s.monarch:s.hover=0.  # Doom's signals have their own jets and inversion seal.
@@ -472,6 +506,9 @@ def play(stage,key):
         yield from return_home(s)
     finally:
         attach(stage,None)
+        if s.storm and isValid(stage):
+            close_window(stage)
+            if b.mode=='show':rope_pose(stage)
         b.snap=False
         b.running=False
         b.shy.to=b.open.to=b.squash.to=0.
