@@ -1,6 +1,6 @@
 <p align="center"><img src="website/assets/icon.png" width="84" alt=""></p>
 <h1 align="center">Drift</h1>
-<p align="center">Music, timers, files and alerts at the top of your Windows PC or Mac.<br>Hover to open the notch. Pick a companion to hang from it.</p>
+<p align="center">Music, timers, files and alerts at the top of your Windows PC or Mac.<br>Hover to open the notch. Pick a companion to join you.</p>
 
 <p align="center"><img src="media/notch.webp" width="820" alt="The Drift notch opens to its music player over a desktop wallpaper, then shows a Claude Code alert beside it"></p>
 
@@ -48,15 +48,21 @@ Hover at the top of the screen to open Drift. Right-click the notch for **Settin
 
 [<img src="website/assets/cast/stories.webp" width="738" alt="Twelve scenes from Drift, including Monica decorating a cake, Wisp meeting a mouse, R2-D2 projecting a hologram and Moko jumping between lily pads">](https://drift.shutterisland.in/#stories)
 
-[Watch the 60 fps highlights](https://drift.shutterisland.in/#stories) · [Explore all 38 companions](https://drift.shutterisland.in/#gallery) · [Watch group visits](https://drift.shutterisland.in/#visits)
+[Watch the 60 fps highlights](https://drift.shutterisland.in/#stories) · [Explore the companion gallery](https://drift.shutterisland.in/#gallery) · [Watch group visits](https://drift.shutterisland.in/#visits)
 
-**108 stories** give 27 companions four scenes each. Pinch builds a sand fort, tries to catch a bucket thief, hides a pearl under a shell and lights a lighthouse. Try Pam’s glass garden or take a ride on a koi with Moko.
+The source tree includes **45 companions**. Nine pixel originals come with Drift. You can download their realistic looks, 26 miniatures and ten members of the Straw Hat crew. The 1.6.2 downloads above can load the seven new superheroes. Run Drift from source to try their special moves and the games below.
 
-**Iron Man** has his own set of adventures. Watch him turn mid-stride, put the suit together, dodge a meteor or chase a little robot that’s stolen his helmet. Hover over his portrait to lift the faceplate.
+**136 stories** give 34 companions four scenes each. Try Pam’s glass garden, take a ride on a koi with Moko or help Spider-Man rescue a rooftop kitten. Iron Man has his own adventures. Hover over his portrait to lift the faceplate or play **Suit assembly** to see Tony Stark put on the armour.
+
+### Play with a companion
+
+Right-click a companion to choose **Throw a ball**, **Bubble pop**, **Star picture**, **Paper planes** or **Light ribbon**. Double-click for the ball, then drag and release it. Your companion brings it back to the pointer. One game can span several displays with a visible top notch.
+
+In **Settings → Characters → Superheroes**, try Spider-Man’s webs, Thanos’s Infinity Gauntlet, Doctor Doom’s force field, Scarlet Witch’s chaos magic, Doctor Strange’s portals, Superman’s flight or Thor’s hammer and lightning. [See the controls and automatic actions](app/README.md#play-together).
 
 ### Play a story with the original cast
 
-1. Open **Settings → Characters**. Nine pixel companions come with Drift. Download a realistic look for any of them or pick one of 29 optional miniatures. A size on a card tells you how much artwork Drift will fetch.
+1. Open **Settings → Characters** and pick a card. Its size tells you how much artwork Drift will fetch.
 2. In **Settings → Companion**, choose **Try an adventure → Play** to see any scene straight away. **Surprise me** picks one for you. Turn on animation and keep a notch visible at the top of a display.
 3. Choose **Calm**, **Playful**, **Mischievous** or **Cinematic** for each companion. Drift remembers energy, curiosity, confidence, friendship and recent activities separately. As friendship grows, more stories enter automatic rotation. **Adventures** sets how often they happen.
 4. Turn on **Reactions** to keep the companion moving while music plays or a focus timer runs. Drag and release to swing from the notch. With two visible top notches, try **Display flight** or **Portal crossing**.
@@ -150,7 +156,7 @@ python drift.py
 | --- | --- |
 | `app/` | The app. [User guide](app/README.md) |
 | `themes/` | Weekly themes. [How to make one](themes/README.md) |
-| `characters/` | Characters that hang from the notch. [How to make one](characters/README.md) |
+| `characters/` | Companion artwork and packs. [How to make one](characters/README.md) |
 | `extension/` | The Chrome and Edge extension for download progress and live video |
 | `website/` | The website |
 | `build/` | Recording, testing and packaging. [How to publish](PUBLISHING.md) |

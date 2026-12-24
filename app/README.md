@@ -15,7 +15,7 @@
 - **Volume:** scroll over the notch. Hold Shift to change the brightness where the screen supports it.
 - **Files:** drag them onto the notch to park them. Drag them out, show them in their folder, copy the path or make a ZIP. Removing one from the shelf never deletes the file.
 - **Pet:** pat it, feed it or play. It wears headphones when music plays and gets a book, a pencil or an umbrella when it fits.
-- **Hanging character:** grab it and throw it. A click makes it wave.
+- **Companion** — Click to wave, double-click for a ball or right-click to choose a game. Stroke the companion with the pointer to see hearts.
 - **Clipboard:** switch on the history in Settings, Features. Pinned items stay after a restart, everything else goes after a day or when Drift closes. Clear history also removes the pinned ones.
 - **Start at sign-in:** on Windows, Drift asks soon after the first start. If nobody answers, it asks again next time. You can change it in Settings, General.
 
@@ -84,9 +84,31 @@ In **Settings → Companion → Character actions**, choose a routine and press 
 - **Upgrades** — Existing 1.3.0 pixel selections move to the Pixel switch on the same character. The app checks GitHub on the first visit to Characters and at startup when theme sync is enabled. It updates installed packs with newer versions. An interrupted download leaves your last working copy in place.
 - **Offline** — The catalog pictures, original pixel looks and previous downloads stay available. Reopen Characters when connected to retry a failed catalog check.
 - **Import artwork** — Choose **Import ZIP** or **Import folder** on Characters and select a Shimeji set with numbered PNGs such as `shime1.png`. Look under Imported sprites. Drift supplies its own movement and rope physics. Packs with an optional [drift-actions.json](../characters/SPRITE_ACTIONS.md) also appear under **Settings → Companion → Imported actions**. Pick a routine and choose **Play action**. Existing sprite sets still work without this file.
-- **Stories** — In **Settings → Companion**, choose a scene under **Try an adventure** and press **Play**. The original 28 companions each have their own selection. The ten One Piece companions use **Character actions** instead. With a top notch on two displays, try a flight between them.
+- **Stories** — In **Settings → Companion**, choose a scene under **Try an adventure** and press **Play**. Iron Man has a separate set of suit adventures. The ten One Piece companions use **Character actions**. With a visible top notch on two displays, try a transfer between them.
 - **Personality** — Choose **Calm**, **Playful**, **Mischievous** or **Cinematic**. Drift remembers recent adventures and friendship for each companion. New adventures join the automatic rotation as friendship grows. You can play them manually from the start.
 - **Companion** — Set an outfit and adventure frequency. Choose **Play routine** for the signature action, **Play moment** for the second one, or **Surprise me** to mix things up. If a routine is playing, the newest request waits its turn. **Invite** needs a partner and **Gather the cast** needs at least three available characters in a supported collection.
+
+## Play together
+
+Turn on animation and keep a notch visible at the top of a display. Right-click the companion, or open **Settings → Companion → Play together**, choose a game under **Something to play** and press **Start**.
+
+| Game | What to do |
+| --- | --- |
+| Throw a ball | Drag the ball and release it. Your companion catches it and holds it out near your pointer. Grab it again for another throw. |
+| Bubble pop | Move the pointer through the bubbles to pop them before your companion does. |
+| Star picture | Move near the stars as your companion draws a constellation. |
+| Paper planes | Move the pointer into a plane’s path to make it swerve. |
+| Light ribbon | Lead the ribbon with the pointer. Hold still to watch the companion draw a pattern. |
+
+The game spans displays with a visible top notch. The four screen effects let clicks pass through to your apps. Set **Screen effects** to **When asked** to start them yourself or **Sometimes** to include them between adventures.
+
+### Superheroes
+
+Pick a card in **Settings → Characters → Superheroes**. Try the same game with different companions. Spider-Man swings on webs, Thanos uses his Infinity Gauntlet, Doctor Doom casts shields, Scarlet Witch uses chaos magic, Doctor Strange opens portals, Superman flies and Thor calls lightning.
+
+Use **Try an adventure** for individual moves. Thor flies behind Mjolnir and raises Stormbreaker to open the Bifrost. With another top notch available, right-click him and choose **Ride the Bifrost to the next notch**.
+
+**Display actions** controls automatic reactions to events such as timers and meetings for supported companions. For Iron Man, set **Portal fights** separately and use **Opponents** to choose who can appear. Turning portal fights off leaves his other display actions available.
 
 ## Character visits
 
@@ -119,7 +141,7 @@ If a character cannot be drawn, the standard pet stands in for a minute and Drif
 
 ## Where things are kept
 
-Settings, tasks, notes and downloaded themes are in the Drift folder of your user profile (`%LOCALAPPDATA%\Drift` on Windows). Pinned clipboard items are in `pins.dat`, which on Windows is encrypted for your user account. Errors are in `drift.log`. Delete the folder to start over.
+Settings, tasks, notes, downloaded themes and characters are in `%LOCALAPPDATA%\Drift` on Windows or `~/Library/Application Support/Drift` on macOS. Pinned clipboard items are in `pins.dat`, which on Windows is encrypted for your user account. Errors are in `drift.log`. To start over, quit Drift and move the folder to a backup location.
 
 ## Good to know
 

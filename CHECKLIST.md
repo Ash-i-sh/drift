@@ -1,24 +1,32 @@
-# Where Drift stands
+# Drift release checklist
 
-Version 1.0.1, 14 December 2026.
+Record the commit, operating system, display setup and results with each release. See [Publishing Drift](PUBLISHING.md) for commands and packaging order.
 
-## Tested on Windows 11 with two 1920 x 1080 screens
+## Companions and displays
 
-- [x] The packaged app starts from the ZIP and shows a notch at the top of both screens
-- [x] Claude alerts: finished sessions, requests with Allow and Deny, connecting and disconnecting with temporary settings
-- [x] Updates: finding, downloading, checking and replacing an installed copy, with a local server in place of GitHub
-- [x] Themes and characters: downloading, changing and removing packs, with local files in place of GitHub
-- [x] Every week of twenty years has a theme, and festivals show on their day in their own region
-- [x] Every trick of every character ends back at the notch
-- [x] Grabbing and throwing a character, with simulated mouse events
-- [x] Website in light, dark and reduced motion, at 390, 820, 1024 and 1440 pixels
+- [ ] Start with an offline profile. Check the nine pixel originals, then download a miniature, switch characters and remove the download.
+- [ ] Try all five games. Catch a second throw, interrupt an effect and check that the companion returns to the notch.
+- [ ] Check a transfer between top notches, including a display to the left or above the primary one. Try different scaling on each screen. Disconnect and reconnect a display during play.
+- [ ] On Windows, move a companion window and check that it returns. On macOS, switch apps and confirm the companion stays visible without taking keyboard focus.
+- [ ] Check the top edge on a MacBook with a camera housing. Verify that the notch stays below the camera and that clicks pass through effects.
+- [ ] Run the catalogue and gallery checks. Compare the card pictures, names, routines and download sizes.
 
-## Still open
+## Packaging and updates
 
-- [ ] Anything on a real Mac. The Mac packages were put together on Windows and never started
-- [ ] Signing for Windows and Mac. Until then both systems warn at the first start
-- [x] The first real update from GitHub, from 1.0.0 to 1.0.1
-- [ ] Approval requests from the Claude desktop app. Tested with the same messages Claude Code sends, not inside the desktop app
-- [ ] Screens with different scaling side by side, and plugging a screen in while Drift runs
-- [ ] Notifications of other apps need a packaged (MSIX) version of Drift on Windows
-- [ ] A licence for the source code. Without one, others may look but not reuse it
+- [ ] Start the packaged Windows app and both Mac builds. Test upgrading an existing installation with settings and downloaded characters.
+- [ ] Verify release assets and checksums, then check the README and website links against the published release.
+- [ ] Test the website in light, dark and reduced motion modes at 390, 820, 1024 and 1440 pixels.
+
+## Regression checks
+
+- [ ] Check alert delivery, permission prompts and reconnecting with temporary settings.
+- [ ] Use a local server to exercise update discovery, verification and replacement.
+- [ ] Verify theme coverage, regional festival dates and pack updates.
+- [ ] Grab and throw a companion. Check that each trick ends back at the notch.
+- [ ] Test notifications from other apps in a packaged Windows build.
+
+## Open items
+
+- [ ] Check signing for Windows and macOS before distribution.
+- [ ] Test approval prompts in the Claude desktop app.
+- [ ] Choose a source licence.

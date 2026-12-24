@@ -1,13 +1,17 @@
 # Publishing Drift
 
-Run every command in this folder. `python` here means `toolchain/py/python.exe`, which is not part of the repository.
+Run the commands below from the repository root. Windows releases use `toolchain/py/python.exe`. The release toolchain is separate from the repository. Set `DRIFT_TOOLS` to its location if it lives elsewhere. Some visual tests load `icons/assets/fill/cursor-fill.svg` from that directory.
 
-## Once
+## Before opening a pull request
 
-1. Create an empty public repository on GitHub.
-2. `python build/release.py repo your-name/drift` writes its address into the app, and into the download links and the preview picture of the website. Until you do this, Drift never looks for updates.
-3. Commit and push this folder. `.gitignore` leaves out `toolchain/`, `dist/` and the downloads, which are too big for Git.
-4. In the repository settings, open Pages and choose GitHub Actions. `.github/workflows/website.yml` then publishes `website/` after every push.
+1. Start from the latest upstream `main`. Keep the upstream repository and release version in `app/channel.json` for feature changes.
+2. Run the relevant checks below. For character changes, follow the [character guide](characters/README.md) and run `node build/downloads-site.mjs --gallery` to refresh just the gallery. Use `node --test build/downloads-site.test.mjs` to compare it with the catalogue and published download snapshot.
+3. Review the diff for unrelated pack rebuilds. Include the changed source, tests, artwork, matching previews, archives and catalogue together. Keep local toolchains, recordings and installers out of the pull request.
+4. Describe the behavior, how to try it, which platforms you tested and any remaining gaps. The [release checklist](CHECKLIST.md) covers manual checks.
+
+## What goes live
+
+Installed copies read pack data from the configured repository’s default branch. Merging a catalogue change makes the new artwork available to existing clients before the next app release. Keep older archives and provide a fallback for clients without the new movement code. The [website workflow](.github/workflows/website.yml) publishes changes under `website/` on `main` and can also run manually.
 
 ## A new version
 
@@ -19,7 +23,7 @@ Run every command in this folder. `python` here means `toolchain/py/python.exe`,
 
 ## A new theme or character
 
-For themes, see the [theme guide](themes/README.md). For characters, see the [character guide](characters/README.md). Add a miniature’s gallery pose to `build/miniatures.json`, bump the pack version, then rebuild the previews and catalog. Keep referenced archives available for older clients. An artwork change can ship independently when it only uses motion supported by the installed runtime.
+For themes, see the [theme guide](themes/README.md). For characters, see the [character guide](characters/README.md). Add a miniature’s gallery pose to `build/miniatures.json`, bump the pack version, then rebuild the previews and catalogue. Keep referenced archives available for older clients. An artwork change can ship independently when it only uses motion supported by the installed runtime.
 
 ## New recordings
 
@@ -38,10 +42,16 @@ For themes, see the [theme guide](themes/README.md). For characters, see the [ch
 | `python app/test_core.py` | Timers, files, displays, logs |
 | `python build/theme_test.py` | Every week of twenty years, festivals on their day, every toy |
 | `python build/cast_test.py` | Every trick of every character gets back home |
+| `python build/verify_cast.py` | Miniature routines, group visits and settings across three stage layouts |
+| `python build/play_test.py` | Ball retrieval, pointer input, screen effects and multiple displays |
+| `python build/stories_test.py` | Story titles, scenes, memory and return to the notch |
+| `python build/iron_display_test.py` | Portal fights, display actions, repaint areas and interruptions |
+| `python build/placement_test.py` | Top edge, camera clearance and companion window placement |
+| `python build/mac_test.py app` | Real Mac windows, focus, clicks and swipes with Finder in front |
 | `python build/drag_test.py` | Grabbing and throwing a character, with simulated mouse events |
 | `python build/alerts.py` | Claude alerts from start to finish, with temporary settings |
 | `python build/update_test.py` | Finding, checking and installing an update |
-| `python build/sync_test.py` | Downloading themes and characters |
+| `python build/sync_test.py` | Theme downloads, the legacy character index and current miniature packs |
 | `python build/dial_test.py` | Connecting when one of GitHub's addresses does not answer |
 | `python build/perf.py` | How evenly frames arrive on this screen |
 
