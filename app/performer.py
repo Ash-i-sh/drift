@@ -79,6 +79,10 @@ class Flyer:
     def __init__(self, stage):
         import suit_display
         import suit_show
+        if stage.c.id=='iron-man':
+            from gadget_games import Salvo
+            from screen_play import KINDS
+            self.games = dict(KINDS,bubbles=Salvo)
         self.stage,self.body = stage,stage.hero
         self.start = self.body.x,self.body.y
         suit_show.take_off(stage)
@@ -180,6 +184,10 @@ class Swinger:
     glow = '#fff0b8'
 
     def __init__(self, stage):
+        if stage.c.id=='batman':
+            from gadget_games import Ricochet
+            from screen_play import KINDS
+            self.games = dict(KINDS,bubbles=Ricochet)
         self.stage,self.body = stage,stage.hero
         b = self.body
         self.full = clamp(stage.floor*TALL/(24*b.u),1.,1.5)

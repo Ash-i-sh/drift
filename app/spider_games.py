@@ -1,13 +1,14 @@
 """Spider-Man's four screen games. The show owns the targets and clock, the player owns the wrists and support web."""
 from math import atan2, cos, degrees, dist, hypot, pi, sin
 from PySide6.QtCore import QPointF, QRectF
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QPainterPath, QPen
 from motion import clamp, lerp, smooth
 from performer import Follow
-from screen_play import Bubbles, Picture, Planes, Ribbon, Stars, fade, ink
+from bubble_finale import Finale
+from screen_play import Picture, Planes, Ribbon, Stars, fade, ink
 from spider import DRAW, SWING, TUCK, Swing, available, mix
 from spider_web import strand
-from suit_fx import flare, line
+from suit_fx import burst, flare, line
 
 AIM = tuple(f'thwip-{n:02}' for n in range(12))
 PITCH = tuple(f'sling-{n:02}' for n in range(12))
@@ -34,7 +35,73 @@ def sight(player, goal, lift=0):
     return clamp((a+66)/144+lift)
 
 
-class WebBubbles(Bubbles):
+class WebBubbles(Finale):
+    """Pin an orb web, pull its centre, then flip clear of the collapsing silk."""
+    station = (.32,.66)
+    accent = '#aadfff'
+
+    def hub(self,screen,t):
+        x,y,w,h = screen
+        pull = smooth((t-1.94)/1.13)
+        return x+w*(.55-.14*pull),y+h*(.43+.18*pull)
+
+    def arrange(self):
+        for b in self.last:
+            _,_,w,h = b['screen']
+            d = dist(b['spot'],self.hub(b['screen'],0))/hypot(w,h)
+            b['hit'] = 2.16+1.03*clamp(1-1.7*d)
+
+    def place(self,b,t=None):
+        x,y,age = super().place(b,t)
+        if 'hit' in b:
+            u = (self.t if t is None else t)-self.sweep
+            f = smooth((u-1.94)/1.13)
+            x,y = mix((x,y),self.hub(b['screen'],u),.76*f)
+        return x,y,age
+
+    def finale(self,p,k):
+        u = self.beat
+        if u<.65:return
+        for screen in self.screens:
+            x,y,w,h = screen
+            hub = self.hub(screen,u)
+            f = smooth((u-.65)/.43)
+            pull = smooth((u-1.94)/1.13)
+            opacity = k*(1-smooth((u-2.96)/.55))
+            p.save()
+            p.setOpacity(opacity)
+            strand(p,self.hand,hub,f,self.t)
+            if f==1:
+                flare(p,*hub,27,self.accent,k)
+                reach = smooth((u-1.08)/.66)*(1-.87*pull)
+                # Each strand ends at a fixed anchor. The inner rings bow
+                # towards the centre, then tighten as he takes up the slack.
+                ends = []
+                for j in range(16):
+                    a = j*pi/8
+                    d = .5/max(abs(cos(a)),abs(sin(a)))
+                    end = x+w*(.5+d*cos(a)),y+h*(.5+d*sin(a))
+                    ends.append(end)
+                    line(p,*hub,*mix(hub,end,reach),ink(self.accent,.81),1.35)
+                for j in range(1,6):
+                    r = j*.176*(1-.87*pull)
+                    if reach<r:continue
+                    path = QPainterPath(QPointF(*mix(hub,ends[0],r)))
+                    for a,b in zip(ends,ends[1:]+ends[:1]):
+                        control = mix(hub,mix(a,b,.5),r*(.84+.15*pull))
+                        path.quadTo(*control,*mix(hub,b,r))
+                    p.strokePath(path,QPen(ink('#e5faff',.76),1.25))
+                if u>1.57:
+                    for b in self.last:
+                        if b['screen']!=screen or b['popped'] is not None:continue
+                        end = self.place(b)[:2]
+                        strand(p,hub,end,smooth((u-1.57)/.34),self.t)
+            p.restore()
+
+    def burst(self,p,b,x,y,r,gone,left):
+        if 'hit' not in b:return super().burst(p,b,x,y,r,gone,left)
+        burst(p,x,y,gone*.5,'#d8f6ff',r*1.41,10,.5)
+
     def flip(self):
         return -1. if self.over is None else (self.t-self.over-.54)/.8
 
@@ -43,6 +110,15 @@ class WebBubbles(Bubbles):
         if self.over is not None:
             # The tension drops out as the last bubble bursts.
             return frame(SWING[11:28],.5+.5*cos((t-self.over)*5)),0
+        if self.beat>=0:
+            u = self.beat
+            pose.side = 1
+            pull = smooth((u-1.87)/.66)
+            pose.x += 43*sin(pi*clamp(u/1.7))-59*pull
+            pose.y -= 52*sin(pi*clamp(u/1.84))
+            if u<.74:
+                return frame(AIM,sight(self.actor,self.hub(self.screens[0],u))),-13*sin(pi*u/.74)
+            return frame(DRAW,.14+.8*pull),-18+42*pull
         shot = self.shot
         wind = self.charge()
         recoil = self.recoil/(15*self.k)

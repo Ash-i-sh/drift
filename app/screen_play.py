@@ -179,6 +179,10 @@ class Bubbles(Show):
         """The bubbles that can be shot."""
         return [b for b in self.rows if b['popped'] is None and self.t-b['born'] > .4]
 
+    def radius_of(self,b):
+        """The pointer and the painter use the same target size."""
+        return b['size']
+
     def choose(self):
         rows = self.targets()
         x,y = self.hand
@@ -262,7 +266,7 @@ class Bubbles(Show):
             self.recoil = max(self.recoil,(5. if z['going'] else 15.)*self.k)
         for b in self.rows:
             x,y,age = self.place(b)
-            if b['popped'] is None and age > 0 and hypot(x-self.pointer[0],y-self.pointer[1]) < b['size']+8:
+            if b['popped'] is None and age > 0 and hypot(x-self.pointer[0],y-self.pointer[1]) < self.radius_of(b)+8:
                 b['popped'] = t
                 self.count += 1
 
@@ -316,7 +320,7 @@ class Bubbles(Show):
         for b,x,y,age,gone in self.shown():
             # It swells up a little too far and settles.
             grow = clamp(age/.5)
-            r = b['size']*(smooth(grow)+.16*sin(pi*grow))
+            r = self.radius_of(b)*(smooth(grow)+.16*sin(pi*grow))
             if gone:
                 self.burst(p,b,x,y,r,gone,left)
                 continue

@@ -3,19 +3,63 @@ from math import cos, sin, pi
 from airborne import around, mix, span
 from motion import clamp, smooth
 from scarlet_fx import LIGHT, RED, ROSE, hexagon, thread, wings, wisp
-from screen_play import Bubbles, Picture, Planes, Ribbon, Stars, fade, ink
+from bubble_finale import Finale
+from screen_play import Picture, Planes, Ribbon, Stars, fade, ink
 from suit_fx import flare, line
 
 
-class Metamorphosis(Bubbles):
+class Metamorphosis(Finale):
+    """Wind the bubbles into two spirals and release them as butterflies."""
+    accent = RED
+    station = (.5,.63)
+
+    def arrange(self):
+        self.last.sort(key=lambda b:b['phase'])
+        for i,b in enumerate(self.last):
+            b['hit'] = 1.87+1.52*i/len(self.last)
+            b['turn'] = 1 if i%2 else -1
+
     def action(self,pose):
-        if self.over:
-            u = self.t-self.over
-            if u<.4:return self.actor.lower(u/.4),0.
-            return self.actor.frame('ward',18*smooth((u-.4)/2.1)),0.
+        u = self.beat
+        if u>=0:
+            if u<.42:return self.actor.lower(u/.42),0.
+            self.actor.power = self.power_level()
+            pose.y -= 48*sin(pi*clamp((u-.42)/3.03))
+            if u<2.15:return self.actor.frame('ward',10*smooth((u-.42)/1.73)),5*sin(3*u)
+            return self.actor.frame('ward',10+8*smooth((u-2.15)/1.84)),0.
         if self.t<1.3:return self.actor.frame('channel',5*smooth((self.t-.86)/.44)),0.
         pull = self.charge()-self.recoil/(7*self.k)
         return self.actor.aim_at(self.aim,self.side*pull),-4*self.side*pull
+
+    def place(self,b,t=None):
+        x,y,age = super().place(b,t)
+        if 'hit' in b:
+            u = (self.t if t is None else t)-self.sweep
+            f = smooth((u-b['hit']+1.32)/1.32)
+            left,top,w,h = b['screen']
+            a = b['phase']+b['turn']*f*3.8
+            goal = left+w*(.5+.23*cos(a)),top+h*(.45+.26*sin(a))
+            x,y = mix((x,y),goal,f)
+        return x,y,age
+
+    def finale(self,p,k):
+        hexagon(p,self.actor.center,min(159,self.h*.23)*k,self.t*.43,k*.8)
+        other = self.actor.point(*self.actor.body.art_point('other'))
+        for hand in (self.hand,other):wisp(p,hand,39,self.t,k)
+        for b in self.last:
+            side = b['turn']
+            x,y,_ = self.place(b,b['popped'])
+            if b['popped'] is None:
+                u = clamp(1+(self.beat-b['hit'])/1.32)
+                if u:
+                    thread(p,self.hand if side>0 else other,(x,y),self.t+b['phase'],k*sin(pi*u)*.65)
+                    wisp(p,(x,y),b['size'],self.t,u)
+                continue
+            u = (self.t-b['popped'])/1.65
+            if u>=1:continue
+            angle = 32*sin(self.t*5+b['phase'])
+            pt = x+side*(u*190+18*sin(9*u)),y-u*203+27*sin(8*u+b['phase'])*u
+            wings(p,pt,26+9*sin(b['phase']),self.t+b['phase'],k*(1-smooth((u-.6)/.4)),angle)
 
     def burst(self,p,b,x,y,r,gone,left):
         k = left*(1-gone)

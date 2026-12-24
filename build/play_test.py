@@ -95,6 +95,40 @@ def stage(look,two=False):
     for _ in range(30):s.advance(1/60)
     return s
 def settled(s):return s.hero.mode=='rope' and not s.performing and not s.things and s.spectacle is None and math.dist((s.gx,s.gy),(480,31+s.want))<45
+
+# Let a player take one of the final targets on the second display. No new
+# ordinary shots should be needed, and a scheduled hit must never score twice.
+def finale(key):
+    random.seed(40)
+    s=stage(f.h.packs.cast[key],True)
+    s.pointer=lambda:still(0)
+    assert s.perform('bubbles')
+    s.advance(1/30)
+    game=s.spectacle
+    while s.spectacle and game.t<game.sweep+.25:s.advance(1/30)
+    shots=len(game.shots)
+    target=next(b for b in game.last if b['screen']==LEFT)
+    s.pointer=lambda:game.place(target)[:2]
+    s.advance(1/30)
+    taken=game.t
+    s.pointer=lambda:still(0)
+    while s.spectacle and game.t<game.sweep+1.8:s.advance(1/30)
+    region=game.region()
+    check(f'{key}: finale paints across both displays',all(region.contains(QPointF(x+w/2,y+h/2).toPoint()) for x,y,w,h in BOTH))
+    check(f'{key}: drawing the finale twice gives the same picture',grey(image(game))==grey(image(game))!=blank)
+    for _ in range(30*12):
+        if not s.performing:break
+        s.advance(1/30)
+    check(f'{key}: the pointer wins the race',target['popped']==taken)
+    check(f'{key}: the final wave needs no beam',shots==len(game.shots)>0 and not game.power)
+    check(f'{key}: every target scores once',game.count==len(game.rows) and all(b['popped'] for b in game.rows))
+    check(f'{key}: the last effect fades and the companion returns',settled(s) and grey(image(game))==blank)
+    s.deleteLater()
+    return type(game)
+
+heroes=('iron-man','batman','spider-man-stark','doctor-doom','scarlet-witch','doctor-strange','superman','thanos')
+check('each superhero has a different finale',len(set(map(finale,heroes)))==len(heroes))
+
 kinds={}
 for k,look in f.h.packs.cast.items():
     # Web and gauntlet games each have their own performer.

@@ -1,46 +1,62 @@
 """Doom directs the four display games with his gauntlets."""
-from math import cos, sin, pi, dist, hypot
+from math import cos, sin, pi, hypot
+from PySide6.QtCore import QRectF, Qt
 from airborne import around, mix, span
 from doom_fx import JADE, GOLD, ICE, seal, lightning
 from motion import clamp, smooth
-from screen_play import Bubbles, Stars, Picture, Planes, Ribbon, fade, ink
+from bubble_finale import Finale
+from screen_play import Stars, Picture, Planes, Ribbon, fade, ink
 from suit_fx import disk, flare, line, ring
 
 
-class Storm(Bubbles):
-    """Let sparks jump between nearby bubbles at the end of a round."""
-    def prepare(self):
-        super().prepare()
-        self.arcs = []
-        self.next_arc = self.sweep
-
-    def choose(self):
-        return super().choose() if self.t<self.sweep-.7 else None
+class Storm(Finale):
+    """Doom brings two walls of his force field together on each display."""
+    accent = JADE
+    station = (.5,.79)
 
     def action(self,pose):
-        if self.over:
-            age = self.t-self.over
-            if age<.44:return self.actor.lower(age/.44),0.
-            return self.actor.frame('channel',18*smooth((age-.44)/1.86)),0.
+        u = self.beat
+        if u>=0:
+            if u<.4:return self.actor.lower(u/.4),0.
+            close = smooth((u-1.4)/1.88)
+            self.actor.shield = self.power_level()*.83
+            pose.y -= 35*sin(pi*close)
+            return self.actor.frame('ward',9*smooth((u-.4)/.84)+9*close),0.
         if self.t<1.26:return self.actor.frame('channel',4*smooth((self.t-.86)/.4)),0.
         kick = self.recoil/(15*self.k)
         return self.actor.aim_at(self.aim,self.side*(self.charge()-kick*2)),self.side*(6*kick-2*self.charge())
 
-    def follow(self,dt):
-        super().follow(dt)
-        if self.t<self.sweep:return
-        self.arcs[:] = [q for q in self.arcs if self.t-q[0]<.26]
-        if self.t>=self.next_arc and self.count<len(self.rows):
-            origin = self.arcs[-1][2] if self.arcs else self.hand
-            b = min((b for b in self.rows if b['popped'] is None),key=lambda b:dist(origin,self.place(b)[:2]))
-            b['popped'] = self.t
-            self.count += 1
-            self.aim = self.place(b)[:2]
-            self.arcs.append((self.t,origin,self.aim))
-            self.next_arc = self.t+.095
-        if self.count==len(self.rows) and self.over is None:
-            self.over = self.t
-            self.life = self.t+2.65
+    def closing(self):
+        return smooth((self.beat-1.4)/1.88)
+
+    def reached(self,b):
+        left,_,w,_ = b['screen']
+        gap = abs(self.place(b)[0]-left-w/2)+b['size']
+        return self.beat>=1.4 and gap>=w*.5*(1-self.closing())
+
+    def finale(self,p,k):
+        for left,top,w,h in self.screens:
+            p.save()
+            p.setClipRect(QRectF(left,top,w,h),Qt.IntersectClip)
+            radius = max(23.,h/19)
+            for side in (-1,1):
+                edge = left+w*.5*(1+side*(1-self.closing()))
+                y = top+h*.48
+                glow = k*smooth((self.beat-.56)/.62)
+                for dx,width,alpha in ((0,31,.1),(0,7,.36),(0,2.2,1.),(9*side,1.,.67)):
+                    line(p,edge+dx,top,edge+dx,top+h,ink(ICE if width<3 else JADE,glow*alpha),width)
+                for j in range(4):
+                    x = edge+side*(.61+1.5*j)*radius
+                    for i in range(-1,14):
+                        cy = top+(i+.5*(j%2))*1.732*radius
+                        points = [(x+radius*cos(n*pi/3),cy+radius*sin(n*pi/3)) for n in range(6)]
+                        colour = ink(JADE,glow*(.42-.086*j)*(.8+.2*sin(self.t*5+i)))
+                        for a,b in zip(points,points[1:]+points[:1]):line(p,*a,*b,colour,1.4)
+                seal(p,(edge,y),radius*1.35,self.t*side,glow)
+                if left==top==0:
+                    hand = self.hand if side>0 else self.actor.point(*self.actor.body.art_point('other'))
+                    lightning(p,hand,(edge,y),self.t+side,glow*.71)
+            p.restore()
 
     def burst(self,p,b,x,y,r,gone,left):
         seal(p,(x,y),r*(1+gone*.45),self.t+gone,left*(1-gone))
@@ -51,13 +67,11 @@ class Storm(Bubbles):
 
     def rects(self):
         yield from super().rects()
-        for _,a,b in self.arcs:yield span(a,b,23)
+        if self.power:yield span(*self.beam(),23)
 
     def front(self,p):
         if self.power:lightning(p,*self.beam(),self.t,self.power)
         if self.charge():seal(p,self.hand,22*self.k,self.t,self.charge())
-        for at,a,b in self.arcs:
-            lightning(p,a,b,self.t,1-(self.t-at)/.26)
 
 
 # Trace a peaked hood, both angled eye slots, the nose bridge and the grille.

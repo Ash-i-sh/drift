@@ -1,7 +1,8 @@
 """The Power, Mind and Reality Stones, then a ribbon woven from all six colours."""
 from math import cos, sin, pi, hypot, dist
 from motion import clamp, smooth
-from screen_play import Bubbles, Picture, Planes, Ribbon, Stars, fade, ink
+from bubble_finale import Finale
+from screen_play import Picture, Planes, Ribbon, Stars, fade, ink
 from suit_fx import burst, flare, line, ring
 from airborne import around, span, mix
 from thanos_fx import POWER, MIND, REALITY, SOUL, TIME, SPACE, STONES, stone, stream, facet
@@ -12,48 +13,72 @@ def reach(actor,t):
     return actor.frame('reach',6*smooth((t-.85)/.32)),0.
 
 
-class Power(Bubbles):
+class Power(Finale):
     colour = POWER
 
     def prepare(self):
         super().prepare()
         self.origin = None
 
-    def choose(self):
-        # Reserve the final wave for one snap. Touching a bubble still pops it first.
-        return super().choose() if self.t<self.sweep-1.55 else None
+    accent = POWER
+    snap = 1.72
 
     def action(self,pose):
-        t = self.t
-        if t<1.17:return reach(self.actor,t)
-        beat = t-self.sweep
-        if beat>.7:
-            return self.actor.frame('draw',3*sin(pi*(beat-.7)/2.65)**2),0.
-        if beat>=-.55:
-            pose.y -= 11*sin(pi*clamp((beat+.55)/1.25))
-            return self.actor.frame('snap',16*(beat+.55)/1.25),0.
-        wind = 1-self.charge()
-        recoil = self.recoil/(15*self.k)
-        if beat>-1.12:
-            return self.actor.retract((beat+1.12)/.57),0.
-        return self.actor.aim_at(self.aim,self.side*(wind-2.8*recoil)),self.side*(5*recoil-3*wind)
+        if self.t<1.17:return reach(self.actor,self.t)
+        u = self.beat
+        if u<0:
+            wind = 1-self.charge()
+            recoil = self.recoil/(15*self.k)
+            return self.actor.aim_at(self.aim,self.side*(wind-2.8*recoil)),self.side*(5*recoil-3*wind)
+        if u<.56:return self.actor.retract(u/.56),0.
+        if u<2.42:
+            f = clamp((u-.67)/1.75)
+            pose.y -= 19*sin(pi*f)
+            return self.actor.frame('snap',16*f),-4*sin(2*pi*f)
+        return self.actor.frame('draw',3*sin(pi*clamp((u-2.42)/2.2))**2),0.
 
-    def follow(self,dt):
-        super().follow(dt)
-        if self.t<self.sweep+.2:return
-        if not self.origin:
+    def advance(self):
+        if self.beat>=self.snap and self.origin is None:
             self.origin = self.hand
             self.actor.pulse()
-        for b in self.rows:
-            if b['popped'] is None and dist(self.origin,self.place(b)[:2])<=self.radius():
-                b['popped'] = self.t
-                self.count += 1
-        if self.count==len(self.rows) and self.over is None:
-            self.over = self.t
-            self.life = self.t+2.6
 
     def radius(self):
-        return max(self.right-self.left,self.bottom-self.top)*(self.t-self.sweep-.2)*1.4
+        return self.farthest(self.origin)*max(0.,self.beat-self.snap)/1.37
+
+    def reached(self,b):
+        return self.origin and dist(self.origin,self.place(b)[:2])<=self.radius()
+
+    def finale(self,p,k):
+        if not self.origin:
+            # Six lights spiral into the fingers, meeting on the snap frame.
+            u = smooth((self.beat-.47)/(self.snap-.47))
+            x,y = self.hand
+            for j,colour in enumerate(STONES):
+                a = j*pi/3+u*4.8
+                for n in range(12):
+                    r = self.h*(.33-.31*u+.006*n)
+                    pt = x+1.45*r*cos(a-.068*n),y+r*sin(a-.068*n)
+                    flare(p,*pt,16-n,colour,k*(1-n/12))
+                    if not n:stone(p,*pt,8*k,colour)
+            return
+        r = self.radius()
+        flare(p,*self.origin,self.h*.51,MIND,k*(1-smooth((self.beat-self.snap)/.51)))
+        for j,colour in enumerate(STONES):
+            angle = self.t*33+60*j
+            for width,opacity in ((27,.15),(9,.31),(2.7,1.)):
+                ring(p,*self.origin,r,ink(colour,k*opacity),width,angle,61)
+            ring(p,*self.origin,r*.94,ink(colour,.6*k),1.4,angle-11,46)
+        # The dust keeps moving after the original skin has disappeared.
+        for b in self.last:
+            if b['popped'] is None:continue
+            u = (self.t-b['popped'])/1.34
+            if u>=1:continue
+            x,y,_ = self.place(b,b['popped'])
+            for n in range(14):
+                a = n*2.4+b['phase']
+                d = b['size']*(.61+u)
+                pt = x+d*cos(a)+65*u*u,y+d*sin(a)-u*(48+70*sin(n)**2)
+                flare(p,*pt,2+3*sin(a)**2,STONES[n%6],(1-u)*k)
 
     def burst(self,p,b,x,y,r,gone,left):
         # Flakes drift upwards like ash, with a small glowing edge.
@@ -66,22 +91,10 @@ class Power(Bubbles):
             s = (2.6+sin(n*5))*(1-.6*gone)
             facet(p,[(u-s,v),(u+s,v-s),(u+s*.6,v+s)],ink((POWER,'#f4dcff',b['hue'])[n%3],k))
 
-    def wave(self):
-        return self.origin and self.over is None
-
-    def rects(self):
-        yield from super().rects()
-        if self.wave():
-            yield around(self.origin,self.radius()+10)
-
     def front(self,p):
-        super().front(p)
         if self.power:
             stream(p,*self.beam(),self.t,POWER,self.power,self.k)
-        if self.wave():
-            r = self.radius()
-            for w,alpha in ((14,.14),(3,.68),(1.,.96)):
-                ring(p,*self.origin,r,ink(POWER if w>1 else '#f5e3ff',alpha),w)
+        if self.charge():flare(p,*self.hand,23,POWER,self.charge())
 
 
 # A left gauntlet, from its flared cuff to the four knuckles and folded thumb.

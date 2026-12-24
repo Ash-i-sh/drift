@@ -4,12 +4,13 @@ from math import atan2, degrees, dist, hypot, pi, sin
 from PySide6.QtCore import QRectF, Qt
 from airborne import around, mix, span
 from motion import clamp, smooth
-from screen_play import Bubbles, Picture, Planes, Ribbon, Stars, fade, ink
+from bubble_finale import BoundedBubbles
+from screen_play import Picture, Planes, Ribbon, Stars, fade, ink
 from suit_fx import flare, line, ring
 from thunder import GOLD, HOT, ICE, SKY, bolt, flash, impact, lightning, sky, storm
 
 
-class ChainLightning(Bubbles):
+class ChainLightning(BoundedBubbles):
     """Land, charge Stormbreaker and let each struck bubble light the next pair."""
     CHARGE = .36
     REACH = .095
@@ -18,19 +19,6 @@ class ChainLightning(Bubbles):
         super().prepare()
         self.release = self.sweep+2.72
         self.arcs = []
-        for b in self.rows:
-            x,y = b['spot']
-            b['screen'] = next(q for q in self.screens if q[0]<=x<=q[0]+q[2] and q[1]<=y<=q[1]+q[3])
-
-    def place(self,b,t=None):
-        # A late target should still be visible when the chain reaches it.
-        x,y,age = super().place(b,t)
-        left,top,w,h = b['screen']
-        def reflect(v,start,length):
-            margin = b['size']+8
-            span = max(1.,length-2*margin)
-            return start+margin+span-abs((v-start-margin)%(2*span)-span)
-        return reflect(x,left,w),reflect(y,top,h),age
 
     def choose(self):
         # Finish the last aimed shot before bringing the axe overhead.

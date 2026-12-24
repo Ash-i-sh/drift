@@ -3,23 +3,71 @@ from math import atan2, cos, degrees, pi, sin
 from airborne import around, mix, span
 from motion import clamp, smooth
 from portal_fx import AMBER, CORE, compass, crossing, gate, gate_box, strand
-from screen_play import Bubbles, Picture, Planes, Ribbon, Stars, fade, ink
+from bubble_finale import Finale
+from screen_play import Picture, Planes, Ribbon, Stars, fade, ink
 from suit_fx import flare, line, ring
 
 
-class Refraction(Bubbles):
+class Refraction(Finale):
     """Bend the shot through paired openings. The pointer can still beat the shot."""
     CHARGE = .34
     REACH = .10
 
+    accent = AMBER
+    station = (.5,.63)
+
+    def arrange(self):
+        # Trace a circle. A separate sling ring opens beneath each bubble in turn.
+        def angle(b):
+            x,y,_ = self.place(b)
+            return atan2(y-self.h*.5,x-self.w*.5)
+        self.last.sort(key=angle)
+        for i,b in enumerate(self.last):b['hit'] = 1.93+1.71*i/len(self.last)
+
     def action(self,pose):
-        if self.over:
-            age = self.t-self.over
-            if age<.33:return self.actor.lower(age/.33),0.
-            return self.actor.frame('ward',18*smooth((age-.33)/2.2)),0.
+        u = self.beat
+        if u>=0:
+            if u<.34:return self.actor.lower(u/.34),0.
+            self.actor.power = self.power_level()
+            spin = smooth((u-.34)/2.6)
+            pose.y -= 32*sin(spin*pi)
+            return self.actor.frame('bolt',16*spin),-8*sin(2*pi*spin)
         if self.t<1.44:return self.actor.frame('channel',7*smooth((self.t-.86)/.58)),0.
         kick = self.charge()-self.recoil/(6*self.k)
         return self.actor.aim_at(self.aim,self.side*kick),self.side*4*kick
+
+    def opening(self,b):
+        x,y,age = super().place(b,b['popped'])
+        _,top,_,h = b['screen']
+        return x,y+min(37,top+h-y-18)
+
+    def place(self,b,t=None):
+        x,y,age = super().place(b,t)
+        if 'hit' in b:
+            u = (self.t if t is None else t)-self.sweep-b['hit']
+            x,y = mix((x,y),self.opening(b),smooth(1+u/.52))
+        return x,y,age
+
+    def radius_of(self,b):
+        if 'hit' not in b:return b['size']
+        t = self.t if b['popped'] is None else b['popped']
+        return b['size']*(1-.89*smooth((t-self.sweep-b['hit']+.44)/.44))
+
+    def finale(self,p,k):
+        u = self.beat
+        at = self.actor.center
+        compass(p,at,min(self.h*.28,175)*smooth(u/.98),self.t*.6,k*.87)
+        for i,b in enumerate(self.last):
+            age = u-b['hit']
+            if not -1.02<age<.5:continue
+            if b['popped'] and b['popped']<self.sweep+b['hit']:continue
+            pt = self.opening(b)
+            strength = smooth((age+1.02)/.41)*smooth(1-age/.5)
+            if age<-.58:
+                f = smooth((age+1.02)/.44)
+                strand(p,self.hand,mix(self.hand,pt,f),self.t,.63*sin(pi*f))
+            gate(p,pt,1.08*b['size']+6,self.t,strength,angle=90,width=.72,spin=1 if i%2 else -1)
+            if age>=0:flare(p,*pt,54,CORE,(1-age/.5)**3)
 
     def mouths(self):
         x,y = self.hand

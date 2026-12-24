@@ -1,24 +1,97 @@
 """Heat vision, a constellation, freeze breath and a high-speed ribbon."""
-from math import atan2, cos, degrees, pi, sin
+from math import atan2, cos, degrees, dist, pi, sin
 from airborne import around, mix, span
 from motion import clamp, smooth
-from screen_play import Bubbles, Picture, Planes, Ribbon, Stars, fade, ink
+from bubble_finale import Finale
+from screen_play import Picture, Planes, Ribbon, Stars, fade, ink
 from suit_fx import flare, line, ring
-from superman import BLUE, GOLD, RED, solar
+from superman import BLUE, GOLD, RED, shock, solar
 
 
-class HeatVision(Bubbles):
+class HeatVision(Finale):
     CHARGE = .31
     REACH = .09
 
+    accent = BLUE
+    station = (.5,.8)
+    clap = 2.95
+
+    def arrange(self):
+        self.origin = None
+        for b in self.last:
+            x,_,_ = self.place(b)
+            # The breath travels left to right, including across a second screen.
+            b['ice'] = .82+1.32*(x-self.left)/(self.right-self.left)
+
     def action(self,pose):
-        if self.over:
-            age = self.t-self.over
-            if age<.32:return self.actor.lower(age/.32),0.
-            return self.actor.frame('ward',18*smooth((age-.32)/2.2)),0.
+        u = self.beat
+        if u>=0:
+            if u<.36:return self.actor.lower(u/.36),0.
+            if u<2.14:
+                turn = smooth((u-.36)/1.78)
+                return self.actor.frame('channel',18*turn),11*sin(2*pi*turn)
+            pose.y -= 34*sin(pi*clamp((u-2.14)/1.65))
+            index = 12*smooth((u-2.14)/.81)+6*smooth((u-self.clap)/1.03)
+            return self.actor.frame('ward',index),0.
         if self.t<1.32:return self.actor.frame('channel',15*smooth((self.t-.86)/.46)),0.
         kick = self.charge()-self.recoil/(6*self.k)
         return self.actor.aim_at(self.aim),self.side*4*kick
+
+    def advance(self):
+        if self.beat>=self.clap and not self.origin:
+            self.origin = mix(self.hand,self.actor.socket('other'),.5)
+
+    def radius(self):
+        return self.farthest(self.origin)*max(0.,self.beat-self.clap)/.94
+
+    def reached(self,b):
+        return self.origin and dist(self.origin,self.place(b)[:2])<=self.radius()
+
+    def breath(self,p,mouth,goal,f,k):
+        # A tapering cloud and flakes carried along the same air current.
+        a = atan2(goal[1]-mouth[1],goal[0]-mouth[0])
+        dx,dy = -sin(a),cos(a)
+        def gust(v,n):
+            x,y = mix(mouth,goal,v)
+            drift = (5+29*v)*sin(pi*v)**.6*sin(v*9-self.t*8+n*1.4)
+            return x+dx*drift,y+dy*drift
+        for n in range(4):
+            last = mouth
+            for i in range(1,15):
+                v = i*f/14
+                pt = gust(v,n)
+                if n==0:flare(p,*pt,13+33*v,BLUE,.27*k)
+                line(p,*last,*pt,ink('#c5efff',.4*k),1.3+n*.87)
+                last = pt
+            for offset in (0,.5):
+                v = f*((self.t*1.91+.16*n+offset)%1)
+                line(p,*gust(v,n),*gust(min(f,v+.013),n),ink('#ffffff',.9*k),2.4)
+        flare(p,*last,32,BLUE,k)
+
+    def finale(self,p,k):
+        mouth = self.actor.socket('mouth')
+        for b in self.last:
+            if b['popped'] is not None:continue
+            x,y,_ = self.place(b)
+            age = self.beat-b['ice']
+            if -.44<age<.17:
+                self.breath(p,mouth,(x,y),smooth(1+age/.44),k*smooth(1-age/.17))
+            if age<0:continue
+            # Six arms grow out of the ice before the pressure front reaches it.
+            r = b['size']*smooth(age/.24)
+            flare(p,x,y,1.57*r,BLUE,.6)
+            for i in range(6):
+                a = i*pi/3+b['phase']
+                dx,dy = r*cos(a),r*sin(a)
+                line(p,x,y,x+dx,y+dy,'#ddfbff',1.6)
+                for d in (-1,1):
+                    line(p,x+.51*dx,y+.51*dy,x+.72*dx-d*.23*dy,y+.72*dy+d*.23*dx,'#c3f4ff',1.5)
+        if self.origin:
+            shock(p,self.origin,self.radius(),k)
+            flare(p,*self.origin,133,BLUE,1-smooth((self.beat-self.clap)/.46))
+        elif self.beat>2.14:
+            for hand in (self.hand,self.actor.socket('other')):
+                flare(p,*hand,30,GOLD,smooth((self.beat-2.14)/.75))
 
     def beam_origin(self):
         return mix(*self.eyes(),.5)
@@ -47,6 +120,14 @@ class HeatVision(Bubbles):
 
     def burst(self,p,b,x,y,r,gone,left):
         k = left*(1-gone)
+        if 'ice' in b and b['popped']>=self.sweep+b['ice']:
+            for n in range(14):
+                a = n*2.4+b['phase']
+                d = r*(.65+1.94*gone)*(.74+.26*sin(n))
+                ax,ay = x+d*cos(a),y+d*sin(a)+39*gone**2
+                line(p,ax,ay,ax+9*cos(a+gone),ay+9*sin(a+gone),ink('#d4f9ff',k),3)
+            flare(p,x,y,1.69*r,BLUE,k)
+            return
         ring(p,x,y,r*(1+gone*.67),ink(RED,k),2)
         for j in range(10):
             a = b['phase']+j*pi/5
