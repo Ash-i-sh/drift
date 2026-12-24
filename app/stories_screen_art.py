@@ -226,7 +226,13 @@ def mandala(p,t):
     compass(p,(0,0),11,t)
 
 
-ICONS={'doctor-strange':mandala,'scarlet-witch':butterfly,'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
+def shield(p,t):
+    path(p,[(-14,-4),(-8,-10),(8,-10),(14,-4),(0,12),(-14,-4)],RED,GOLD,1.5)
+    path(p,[(7,-5),(-4,-6),(-6,-3),(5,0),(0,5),(-3,3)],None,CREAM,2)
+    sparkle(p,7,-9,2+sin(t*4))
+
+
+ICONS={'superman':shield,'doctor-strange':mandala,'scarlet-witch':butterfly,'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
        'marty-mcfly':tape,'walter-white':atom,'jesse-pinkman':spray,'saul-goodman':balance}
 
 

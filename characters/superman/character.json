@@ -1,0 +1,85 @@
+{
+  "id": "superman",
+  "name": "Superman",
+  "version": 1,
+  "collection": "Superheroes",
+  "role": "Man of Steel",
+  "routine": "Break the sound barrier",
+  "partner": "batman",
+  "body": "climber",
+  "upright": true,
+  "scale": 3.1,
+  "colors": {
+    "K": "#161627",
+    "V": "#14192a",
+    "P": "#19121a",
+    "M": "#b68064",
+    "L": "#f6c9a3",
+    "W": "#cdf1ff",
+    "T": "#a31931",
+    "N": "#1b3c67",
+    "G": "#e8b654",
+    "Y": "#56fbbc"
+  },
+  "blink": {
+    "W": "#b68064"
+  },
+  "head": {
+    "rows": [
+      "...PPPPPP....",
+      "..PPPPPPPPP..",
+      ".PPPPPLPLPPP.",
+      ".VPLPLLLLLPV.",
+      ".VLLLLLLLLLV.",
+      ".MLKKMLMKKLM.",
+      ".MLWKLMLKWLM.",
+      "..MLLLLLLLM..",
+      "..MLLMMMLLM..",
+      "...MLLLLLM...",
+      "....MMMMM...."
+    ]
+  },
+  "face": {
+    "eye": 5,
+    "mouth": 7
+  },
+  "torso": {
+    "x": -5,
+    "y": -7,
+    "rows": [
+      "TTT....TTT",
+      "TNTTGGTTNT",
+      "TNNTTTTNNT",
+      "TNNNGTNNNT",
+      "TNNNGGNNNT",
+      "TNNNNNNNNT",
+      "TNNN..NNNT",
+      "TN......NT"
+    ]
+  },
+  "limbs": {
+    "arm": "#1b3c67",
+    "hand": "#e9af88",
+    "leg": "#1b3c67",
+    "foot": "#971730"
+  },
+  "rope": {
+    "style": "tether",
+    "color": "#ffb341",
+    "length": 113
+  },
+  "physics": {
+    "gravity": 0.88,
+    "tension": 0.96,
+    "damping": 1.1,
+    "swing": 1.02
+  },
+  "tempo": 1.03,
+  "tricks": [
+    "wave",
+    "climb",
+    "swing",
+    "character_bit"
+  ],
+  "parts": "parts"
+}

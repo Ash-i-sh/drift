@@ -11,7 +11,7 @@ from plays import Plays,TRICKS,SMALL
 from performer import hoverer
 from cast_routines import PROPS,JOB_STYLES
 from suit_idle import GESTURES,flames,readable
-import random,re,time,acts,real,armour,stories,report,native,screen_play,spider,doom,scarlet,strange
+import random,re,time,acts,real,armour,stories,report,native,screen_play,spider,doom,scarlet,strange,superman
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
@@ -108,6 +108,8 @@ class Character:
         if armour.layers(self):
             from suit_show import SCENES
             self.tricks.extend(('patrol','meteor',*SCENES))
+        if superman.ready(self):
+            self.tricks[0:0]=superman.MOVES
         if strange.ready(self):
             self.tricks[0:0]=strange.MOVES
         if scarlet.ready(self):
@@ -644,6 +646,9 @@ class Stage(QWidget,Plays):
             elif trick in screen_play.PLAY:
                 yield from screen_play.perform(self,trick)
                 return
+            elif trick in superman.MOVES:
+                if superman.ready(self.c):yield from superman.perform(self,trick)
+                else:yield from self.do_wave()
             elif trick in strange.MOVES:
                 if strange.ready(self.c):yield from strange.perform(self,trick)
                 else:yield from self.do_wave()

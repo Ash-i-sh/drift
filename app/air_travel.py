@@ -128,13 +128,13 @@ def journey(g,h=None,side=None):
         g.travelling = h.travelling = False
 
 
-def cross(scene,second,peer,demo,sign):
+def cross(scene,second,peer,demo,sign,vertical=False):
     """Drive the peer from the source until the director promotes its window."""
     s = scene.stage
     director = s.director
     g = s.hoverer(s)
     h = peer.hoverer(peer) if peer else g
-    trip = journey(g,h,sign)
+    trip = g.transfer(h,sign,vertical,scene.key=='portal') if hasattr(g,'transfer') else journey(g,h,sign)
     completed = False
     try:
         for unit in (scene,second) if peer else (scene,):

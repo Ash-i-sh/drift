@@ -92,7 +92,8 @@ def drop(s):
         assert not s.loose and not s.shots
         poses.add(s.hero.clip_frame)
         if s.hero.mode=='rope':break
-    assert casting(s) in poses
+    if s.c.id=='superman':assert {'flight-13','rise-13'} & poses,poses
+    else:assert casting(s) in poses
     assert s.hero.mode=='rope' and not s.strings
     print(s.c.id,'drop and recovery passed')
 
@@ -121,6 +122,31 @@ def visit(s):
     assert not empty(int(b.x)-36,int(b.y+10*b.u)+3,72,10)
     for _ in range(120):s.advance(1/60)
     assert not s.visitors
+
+
+def free_flight(s):
+    # Both travel directions keep the shield upright in the texture and the actor on screen.
+    for x,lead in ((158.,'flight-13'),(790.,'rise-13')):
+        g = performer(s)
+        g.pose('idle',(x,355.))
+        frames = set()
+        for _ in g.home():
+            s.clock += 1/60
+            frames.add(s.hero.clip_frame)
+            assert not s.hero.hidden and s.hero.face==1
+            if s.hero.clip_frame==lead:
+                draw(s.hero.draw)
+                assert not empty(0,0,960,540)
+        assert lead in frames
+        g.done()
+        assert not s.strings and s.hero.mode=='rope'
+    print(s.c.id,'returns in both flight directions')
+
+
+for check in (hover,free_flight,drop,cursor,visit):
+    s = stage('superman')
+    check(s)
+    s.deleteLater()
 
 
 for name in ('thanos','doctor-doom','scarlet-witch','doctor-strange'):

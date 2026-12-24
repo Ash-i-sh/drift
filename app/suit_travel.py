@@ -103,7 +103,7 @@ def travel(scene):
     if not b.armour:
         if s.hoverer:
             from air_travel import cross
-            return (yield from cross(scene,second,peer,demo,sign))
+            return (yield from cross(scene,second,peer,demo,sign,vertical))
         import spider
         if spider.available(s.c):
             from spider_travel import cross

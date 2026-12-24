@@ -1,7 +1,6 @@
 """Playing with a companion: a ball to throw, a stroke, and performances that fill the display.
 
-The companion on the stage does all of it. In a show it leaves the notch, and every beam, star, plane and ribbon comes
-from its hand (`performer`). A show is one game on all displays with a notch, which are one long field for it
+The companion on the stage does all of it. In a show it leaves the notch, and effects follow the actor’s pose (`performer`). A show is one game on all displays with a notch, which are one long field for it
 (`Show.field`). Shows are drawn in the click-through windows of `suit_display.Theatre`, all in the coordinates of the stage. They follow the stage clock and keep their own seeded random numbers; only the pointer changes what happens."""
 from math import acos, atan2, cos, degrees, hypot, pi, sin
 import random
@@ -254,7 +253,7 @@ class Bubbles(Show):
             z['hit'] = t
             z['b']['popped'] = t
             self.count += 1
-            self.shots.append((self.hand,self.place(z['b'],t)[:2]))
+            self.shots.append((self.beam_origin(),self.place(z['b'],t)[:2]))
             self.recoil = max(self.recoil,(5. if z['going'] else 15.)*self.k)
         for b in self.rows:
             x,y,age = self.place(b)
@@ -272,11 +271,17 @@ class Bubbles(Show):
             if age > 0 and gone < 1:
                 yield b,x,y,age,gone
 
+    def beam_origin(self):
+        return self.hand
+
+    def beam_reach(self):
+        z = self.shot
+        return clamp((self.t-z['fire'])/self.REACH) if z and not z['going'] and z['hit'] is None else 1.
+
     def beam(self):
         """Start and end of the beam, which needs a moment to reach the first bubble."""
-        x,y = self.hand
-        z = self.shot
-        k = clamp((self.t-z['fire'])/self.REACH) if z and not z['going'] and z['hit'] is None else 1.
+        x,y = self.beam_origin()
+        k = self.beam_reach()
         return (x,y),(lerp(x,self.end[0],k),lerp(y,self.end[1],k))
 
     def charge(self):
@@ -851,7 +856,7 @@ def fetch(stage):
 
 def catch(stage, width, islands):
     """The ball goes back and forth between the user and the companion. It brings the ball and holds it out; only the user
-    throws. Iron Man flies, Spider-Man swings, Doom raises a shield, Doctor Strange redirects the fall, Scarlet Witch uses telekinesis and Thanos uses the gauntlet."""
+    throws. Superman intercepts the bounce, Iron Man flies, Spider-Man swings, Doom raises a shield, Doctor Strange redirects the fall, Scarlet Witch uses telekinesis and Thanos uses the gauntlet."""
     from play_ball import Ball
     import spider
     h = stage.hero
@@ -863,6 +868,10 @@ def catch(stage, width, islands):
     ball = Ball(stage,clamp(h.x+side*70,60,width-60),max(60,h.y))
     stage.things.append(ball)
     ball.vx,ball.vy,ball.spin = side*120,-120,side*160
+    if stage.c.id=='superman' and stage.hoverer:
+        from super_ball import game
+        yield from game(stage,ball,islands)
+        return
     if portals:
         yield from portal_game(stage,ball,islands)
         return
@@ -1040,18 +1049,15 @@ def menu(stage):
     m = QMenu(stage)
     for key,name in PLAY.items():
         m.addAction(name,lambda checked=False,key=key:stage.request_trick(key))
-    import spider, strange
-    if strange.ready(stage.c):
+    import spider, strange, superman
+    for actor,ready,transfer in ((strange,strange.ready,'Portal to the next notch'),
+                                 (superman,superman.ready,superman.TRANSFER),
+                                 (spider,spider.available,spider.TRANSFER)):
+        if not ready(stage.c):continue
         m.addSeparator()
         if stage.director and stage.director.destination() is not None:
-            m.addAction('Portal to the next notch',lambda checked=False:stage.request_trick('transfer'))
-        for key,name in strange.MOVES.items():
-            m.addAction(name,lambda checked=False,key=key:stage.request_trick(key))
-    if spider.available(stage.c):
-        m.addSeparator()
-        if stage.director and stage.director.destination() is not None:
-            m.addAction(spider.TRANSFER,lambda checked=False:stage.request_trick('transfer'))
-        for key,name in spider.MOVES.items():
+            m.addAction(transfer,lambda checked=False:stage.request_trick('transfer'))
+        for key,name in actor.MOVES.items():
             m.addAction(name,lambda checked=False,key=key:stage.request_trick(key))
     m.addSeparator()
     m.addAction('Companion settings…',lambda checked=False:stage.h.settings('Companion'))

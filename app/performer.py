@@ -29,6 +29,9 @@ class Pose:
 
 def hoverer(look):
     """The same painted suit or platform supports these actors between shows."""
+    if look.id=='superman':
+        from superman import Kryptonian, ready
+        if ready(look):return Kryptonian
     if look.id=='doctor-strange':
         from strange import Sorcerer, ready
         if ready(look):return Sorcerer

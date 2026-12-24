@@ -530,6 +530,23 @@
       }
     },
     {
+      "id": "superman",
+      "name": "Superman",
+      "collection": "Superheroes",
+      "version": 1,
+      "size": 9896969,
+      "sha256": "aceabd8cbb67131cd6f5af92d810ffcfbb10d7567d0c7852983c4cd28f0ed8cd",
+      "file": "library/superman-1-aceabd8cbb67.zip",
+      "look": "real",
+      "previews": {
+        "real": {
+          "file": "library/previews/superman-real-92c3e9be2baf.webp",
+          "size": 10612,
+          "sha256": "92c3e9be2baf2e8a8931af68f42686f96f854469cf3b306e071187166d296d7a"
+        }
+      }
+    },
+    {
       "id": "thanos",
       "name": "Thanos",
       "collection": "Superheroes",

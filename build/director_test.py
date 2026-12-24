@@ -169,7 +169,7 @@ def transfers(h,i,clone):
         d=s.director
         before=d.snapshot()
         assert d.destination() is dest
-        if key=='transfer' and actor in ('thanos','doctor-doom','scarlet-witch','doctor-strange'):
+        if key=='transfer' and actor in ('superman','thanos','doctor-doom','scarlet-witch','doctor-strange'):
             # Hold the pointer over the second notch without moving the user's cursor.
             from unittest.mock import patch
             d._next=0.
@@ -209,6 +209,9 @@ def transfers(h,i,clone):
                         with QPainter(image) as p:window.paint(p)
                         assert any(image.constBits()),(actor,key,'missing portal')
                     passed=True
+            if actor=='superman':
+                assert not s.loose and not peer.loose
+                gate_poses.add(visible.hero.clip_frame)
             if actor=='spider-man-stark':
                 from spider_web import Webs
                 webs,=[w for w in visible.strings if isinstance(w,Webs)]
@@ -229,6 +232,9 @@ def transfers(h,i,clone):
             required={'snap-09','reach-04'} if actor=='thanos' else {'ward-09','flight-13'}
             if actor=='doctor-strange':required={'channel-15','flight-13'}
             assert passed and required<=gate_poses and 'hang' not in gate_poses,gate_poses
+            assert not s.strings and not peer.strings and not peer.hero.clip_frame
+        if actor=='superman':
+            assert {'flight-13','rise-13'} & gate_poses and 'hang' not in gate_poses,gate_poses
             assert not s.strings and not peer.strings and not peer.hero.clip_frame
         if actor=='spider-man-stark':
             assert {'invert-cast','swing-14','swing-28','invert'}<=web_poses,web_poses
@@ -266,7 +272,7 @@ def cast_controls(h,i,clone,choices,style):
     """One persistent personality per actor, independent of who wore the last look."""
     from stories import SLOTS, names
     saved={'iron-man':profile(h.o)}
-    for actor,mode in [('wisp',2),('monica-geller',0),('echo',3),('batman',1),('thanos',3),('doctor-doom',3),('scarlet-witch',3),('doctor-strange',3),('spider-man-stark',3)]:
+    for actor,mode in [('wisp',2),('monica-geller',0),('echo',3),('batman',1),('thanos',3),('doctor-doom',3),('scarlet-witch',3),('doctor-strange',3),('superman',3),('spider-man-stark',3)]:
         # Use installed artwork only. An update must not replace the actor during this test.
         h.packs.wear(actor,'real')
         s=h.cast.stage
@@ -280,6 +286,9 @@ def cast_controls(h,i,clone,choices,style):
         if actor=='scarlet-witch':
             import scarlet
             assert scarlet.MOVES.items()<=actions.items()
+        if actor=='superman':
+            import superman
+            assert superman.MOVES.items()<=actions.items()
         if actor=='doctor-strange':
             import strange
             assert strange.MOVES.items()<=actions.items()
@@ -296,7 +305,7 @@ def cast_controls(h,i,clone,choices,style):
         assert s.director.snapshot()['behaviour']==BEHAVIOURS[mode]
         h.windows[clone.name]=clone
         try:
-            if actor in ('spider-man-stark','doctor-doom','thanos','scarlet-witch','doctor-strange'):
+            if actor in ('spider-man-stark','superman','doctor-doom','thanos','scarlet-witch','doctor-strange'):
                 interrupted_teardown(h,i,s.c,dual=True)
                 before=s.director.snapshot()
                 assert s.perform('transfer')
@@ -324,7 +333,7 @@ def cast_controls(h,i,clone,choices,style):
         assert h.cast.stage.director.snapshot()==data and h.cast.stage.i is i
     h.packs.wear('iron-man','real')
     assert style.at==3 and 'assembly' in dict(choices.choices)
-    print('Wisp, Monica, Echo, Batman, Thanos, Doctor Doom, Scarlet Witch, Doctor Strange and Spider-Man passed both flights, saved personalities, unlocks, grips and inverted turns.')
+    print('Wisp, Monica, Echo, Batman, Thanos, Doctor Doom, Scarlet Witch, Doctor Strange, Superman and Spider-Man passed both flights, saved personalities, unlocks, grips and inverted turns.')
 
 
 def controls_and_handoff():

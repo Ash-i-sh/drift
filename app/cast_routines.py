@@ -51,6 +51,7 @@ CAST_BITS = {
     'iron-man': ('meter','punch','Run diagnostics','Boots, check. Landing software, optimistic.'),
     'batman': ('meter','sneak','Sweep the rooftop','Scanning the skyline. Just one suspicious pigeon.'),
     'spider-man-stark': ('camera','reach','Take a rooftop photo','Hold still. The timer is stuck to my glove.'),
+    'superman': ('camera','reach','Take a photo for the Daily Planet','Tomorrow’s front page.'),
     'doctor-strange': ('amulet','reach','Inspect the Eye of Agamotto','A moment worth keeping.'),
     'scarlet-witch': ('rune','reach','Study a rune','A little chaos can be useful.'),
     'doctor-doom': ('crown','reach','Inspect the crown','I left Latveria in charge of the Doombots. Or was it the other way around?'),
