@@ -3,7 +3,7 @@ from math import sin, cos, pi, atan2, degrees, hypot, exp, floor, sqrt
 from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import QColor, QRadialGradient, QPainter
 from motion import clamp, lerp, smooth
-from armour import UNIT, hinge, offset, joint
+from armour import UNIT, hinge, offset, joint, shoulder, ELBOW_RADIUS, WRIST_RADIUS
 from suit_views import views, disk
 
 STEP = 40.  # distance between consecutive contacts, in model pixels
@@ -279,12 +279,12 @@ class Walk:
             upper,lower = uppers[side],lowers[side]
             elbow = offset(root,24,upper)
             wrist = offset(elbow,25,lower)
-            joint(p,root,12)
+            shoulder(p,root,side,lean)
+            joint(p,elbow,ELBOW_RADIUS)
+            joint(p,wrist,WRIST_RADIUS)
             plates.place(p,'bicep',root,15*side-upper,side>0)
             plates.place(p,'cap',root,-upper*.32,side>0)
-            joint(p,elbow,9)
             plates.place(p,'gauntlet',elbow,31*side-lower,side>0)
-            joint(p,wrist,8)
             p.save()
             p.translate(*wrist)
             p.rotate(-lower)

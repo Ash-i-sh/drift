@@ -13,6 +13,8 @@ UNIT = 32.6938 / 240
 ORIGIN = (84, 168)
 LEFT, RIGHT = -1, 1
 GRIP = (17, 51)
+# Keep the bearings inside the edges of the bicep, gauntlet and palm.
+ELBOW_RADIUS, WRIST_RADIUS = 8.3, 6.6
 
 
 def offset(point, length, angle):
@@ -232,8 +234,12 @@ class Armour:
         climb = clamp(-b.s.gvy/155,-1.,1.)*(1-air)
         # Seen from the side, shoulders and hips lie behind each other.
         depth = abs(scene.turn) if scene else 0.
+        # Tony's jacket sits inside the shoulder caps. Move the whole arm
+        # into its socket as the breastplate arrives, before either cap locks.
+        jacket = 1-interval(scene.assembly,.38,.60) if scene and scene.assembly is not None else 0.
+        self.shoulder_offset = 39-33*depth-6.5*jacket
         for side, name in ((LEFT,'left'),(RIGHT,'right')):
-            root = pin((84+side*(39-33*depth),98),self.lean)
+            root = pin((84+side*self.shoulder_offset,98+1.2*jacket),self.lean)
             upper = side*(14+breath*3) + 12*sway
             lower = side*(21+3*after) + 19*sway
             hand = lower+4*side
@@ -377,12 +383,12 @@ class Armour:
         place(p,'chest',(84,144),self.lean)
         for side,(root,upper,elbow,lower,wrist,hand,palm) in self.arms.items():
             right = side == RIGHT
-            joint(p,root,12)
-            joint(p,elbow,10)
+            shoulder(p,root,side,self.lean)
+            joint(p,elbow,ELBOW_RADIUS)
+            joint(p,wrist,WRIST_RADIUS)
             place(p,'bicep',root,side*15-upper,right)
             place(p,'cap',root,self.lean*.6-upper*.21,right)
             place(p,'gauntlet',elbow,side*31-lower,right)
-            joint(p,wrist,8)
             if self.seal and not right:
                 place(p,'fist',wrist,-165-hand)
             else:
@@ -410,14 +416,37 @@ class Armour:
         return x-dx*b.face*b.u, y+b.s.want-dy*b.u+self.bob()
 
 
+def shoulder(p,root,side,lean):
+    # The cap turns with the arm. A recessed socket on the chest side
+    # stays under its inner edge, including when the bicep is raised.
+    p.save()
+    p.translate(*root)
+    p.rotate(lean)
+    p.scale(-side,1)
+    socket = QPainterPath(QPointF(-7,-3))
+    socket.cubicTo(-6,-12,5,-14,11.5,-13.5)
+    socket.cubicTo(14,-7,14,2,12,9)
+    socket.cubicTo(10,5,5,10,0,10)
+    socket.quadTo(-8,8,-7,-3)
+    metal = QLinearGradient(0,0,13,0)
+    for at,colour in ((0,'#240c0f'),(.58,'#3b1219'),(.77,'#53141c'),(1,'#0053141c')):
+        metal.setColorAt(at,QColor(colour))
+    p.fillPath(socket,metal)
+    p.restore()
+
+
 def joint(p,point,radius):
     # Recessed bearings cover the slivers exposed when a plate turns. They are shaded like the plates around them.
     x,y = point
     ball = QRadialGradient(QPointF(x-radius*.3,y-radius*.4),radius*1.35)
     for at,colour in ((0,'#a32228'),(.45,'#7c171c'),(.8,'#4d1015'),(1,'#2b0a0f')):
         ball.setColorAt(at,QColor(colour))
+    # A caller's pen must not outline the bearing through the plate seam.
+    p.save()
+    p.setPen(Qt.NoPen)
     p.setBrush(ball)
     p.drawEllipse(QPointF(*point),radius,radius)
+    p.restore()
 
 
 def hologram(p,palm,power,t):

@@ -1,8 +1,8 @@
 """Moving suit fittings, articulated glove inserts, and the pilot who shows while plates are away."""
 from math import sin, cos, pi
-from PySide6.QtCore import Qt, QPointF, QRectF
-from PySide6.QtGui import QColor, QPen, QLinearGradient, QPainter
-from armour import joint, glow, interval, offset, pin
+from PySide6.QtCore import QRectF
+from PySide6.QtGui import QColor, QPen
+from armour import joint, shoulder, ELBOW_RADIUS, WRIST_RADIUS, glow, interval, offset, pin
 from suit_views import views, disk, metal, panel, RUBY
 from motion import clamp
 import suit_pilot as pilot
@@ -45,6 +45,9 @@ def render(p,rig,s):
     building = s.assembly is not None
     def closed(index):
         return building and s.assembly>=index*.057+.255
+    exposed = s.helmet<1 or building and not closed(13)
+    if exposed:
+        pilot.neck(p,rig)
     if building:
         pilot.body(p,rig,closed)
     def plate(name,at,angle,flip=False,index=0):
@@ -64,7 +67,6 @@ def render(p,rig,s):
     def bearing(at,radius,index):
         # Bare arms and legs have no bearings. They arrive with the plate that hides them.
         if not building or closed(index):joint(p,at,radius)
-    if s.helmet<1 or building and not closed(13):pilot.head(p,rig.neck,rig.head,t)
     def leg(side):
         hip,thigh,knee,shin,ankle,toe = rig.legs[side]
         suffix = '-r' if side==1 else ''
@@ -90,20 +92,18 @@ def render(p,rig,s):
         root,upper,elbow,lower,wrist,hand,palm = rig.arms[side]
         right = side>0
         n = int(right)
-        bearing(root,12,7+n)
+        if not building or closed(7+n):
+            shoulder(p,root,side,rig.lean)
+        bearing(elbow,ELBOW_RADIUS,9+n)
         plate('bicep',root,side*15-upper,right,7+n)
         plate('cap',root,rig.lean*.6-upper*.21,right,7+n)
-        bearing(elbow,10,9+n)
         p.save()
         if right:
             if s.glove < 1:
-                p.setPen(QPen(QColor(pilot.SKIN[1]),10,Qt.SolidLine,Qt.RoundCap))
-                p.drawLine(QPointF(*elbow),QPointF(*wrist))
-                p.setPen(Qt.NoPen)
-                disk(p,wrist,8,8,QColor(pilot.SKIN[1]))
+                pilot.forearm(p,rig.arms[side],side)
             p.setOpacity(p.opacity()*clamp(s.glove))
+        bearing(wrist,WRIST_RADIUS,9+n)
         plate('gauntlet',elbow,side*31-lower,right,9+n)
-        if not building:joint(p,wrist,8-1.5*min(1.,abs(s.turn)))
         if rig.seal and not right:
             plate('fist',wrist,-165-hand)
         elif right and (s.fold or s.fingers is not None):
@@ -130,6 +130,8 @@ def render(p,rig,s):
         leg(-1)
         leg(1)
         plate('chest',(84,144),rig.lean,index=6)
+        if exposed:
+            pilot.head(p,rig)
         arm(-1)
         arm(1)
     else:
@@ -139,6 +141,8 @@ def render(p,rig,s):
         arm(far)
         leg(far)
         trunk(p,views(rig.parts),rig.plates,84,144,rig.lean,s.turn)
+        if exposed:
+            pilot.head(p,rig)
         leg(-far)
         arm(-far)
     p.save()
