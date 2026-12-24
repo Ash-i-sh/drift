@@ -435,6 +435,23 @@
       }
     },
     {
+      "id": "scarlet-witch",
+      "name": "Scarlet Witch",
+      "collection": "Superheroes",
+      "version": 2,
+      "size": 10973522,
+      "sha256": "80f941fffb490eedb391dac00d437865274575175112eaa82267c223329e504f",
+      "file": "library/scarlet-witch-2-80f941fffb49.zip",
+      "look": "real",
+      "previews": {
+        "real": {
+          "file": "library/previews/scarlet-witch-real-0213afb8a2f9.webp",
+          "size": 12894,
+          "sha256": "0213afb8a2f9924c86541b6d60dfc9ba97cea9af25f1dc7a28259b8408a8bc4f"
+        }
+      }
+    },
+    {
       "id": "snowman",
       "name": "Snowman",
       "collection": "Drift originals",

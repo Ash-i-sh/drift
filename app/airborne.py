@@ -1,4 +1,5 @@
 """Clock, hand sockets and handoff rules shared by companions with rendered flying poses."""
+from math import atan2, pi, sin
 from PySide6.QtCore import QPointF, QRectF
 from shiboken6 import isValid
 from motion import clamp, lerp, smooth
@@ -71,6 +72,71 @@ class Airborne:
         if b.mode=='show' and isValid(s):
             from stories import rope_pose
             rope_pose(s)
+
+
+LENGTHS = dict(rise=14, drift=16, flight=14, channel=19, ward=19, bolt=17, sweep=25)
+
+
+def spell_tracks(look,actor,prefix):
+    if not look or look.id!=actor or not look.parts:return False
+    p = look.parts
+    if not p.point('hang','grip'):return False
+    for name,count in LENGTHS.items():
+        seq = p.motion.get(prefix+name,())
+        if len(seq)!=count or not all(p.point(key,'carry') and p.point(key,'other') for key in seq):
+            return False
+    return True
+
+
+def spell_frame(parts,prefix,name,index):
+    seq = parts.motion[prefix+name]
+    return seq[round(clamp(index,0,len(seq)-1))]
+
+
+class Conjurer(Airborne):
+    """The two sorcerers use matching pose tracks and a hand that sweeps across the body."""
+    def frame(self,name,index):
+        return spell_frame(self.body.c.parts,self.prefix,name,index)
+
+    def hover(self,t):
+        return self.frame('drift',int(t*9)%16)
+
+    def launch(self,u):
+        return self.frame('rise',13-4*sin(pi*u))
+
+    def aim_at(self,target,kick=0.):
+        dx = target[0]-self.center[0]
+        dy = target[1]-self.center[1]+6*self.body.u
+        # The right arm crosses the chest and reaches round the far shoulder.
+        goal = 12+clamp(dx/44,-1,1)*clamp(6-4.3*atan2(dy,abs(dx)+3),0,12)
+        previous, = self.aim.now
+        index, = self.aim.step((clamp(goal+kick,0,24),),self.stage.dt)
+        limit = 70*self.stage.dt
+        index = clamp(index,previous-limit,previous+limit)
+        self.aim.now = (index,)
+        return self.frame('sweep',index)
+
+    def lower(self,u):
+        return self.frame('sweep',lerp(self.aim.now[0],14,smooth(u)))
+
+    def take(self,pose,t,dt):
+        show = self.stage.spectacle
+        u = clamp(t/.86)
+        if u<1:
+            key,lean = self.launch(u),-6*sin(pi*u)
+        else:
+            key,lean = show.action(pose)
+        target = show.inside(pose.x,pose.y+4*sin(3*t))
+        x,y = self.place.step(mix(self.start,target,smooth((t-.09)/.6)),dt)
+        vx,_ = self.place.speed
+        self.wind = clamp(vx*.04,-20,20)
+        bank, = self.roll.step((clamp(lean+.014*vx,-15,15),),dt)
+        self.pose(key,(x,y+8*sin(pi*u)),bank,u)
+
+    def transit(self,u,side,center,amount):
+        self.wind = side*16*u
+        self.pose(self.frame('flight',13*smooth(u/.78)),center,side*7*sin(pi*u),amount)
+        self.body.face = side
 
 
 def recover(stage):

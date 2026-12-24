@@ -150,6 +150,13 @@ with TemporaryDirectory() as temp:
     import doom
     assert h.o['character']==doom.ID and monarch.caption()=='In use'
     assert doom.ready(h.packs.cast[doom.ID])
+    witch=cards['Scarlet Witch']
+    assert witch.isVisibleTo(pref) and witch.entry['state']=='download'
+    click(witch,QPoint(75,70))
+    wait_idle()
+    import scarlet
+    assert h.o['character']==scarlet.ID and witch.caption()=='In use'
+    assert scarlet.ready(h.packs.cast[scarlet.ID])
     spidey=cards['Spider-Man']
     assert spidey.isVisibleTo(pref) and spidey.entry['state']=='download'
     click(spidey,QPoint(75,70))

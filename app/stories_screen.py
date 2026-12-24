@@ -8,13 +8,15 @@ from PySide6.QtCore import QRectF, Qt
 from motion import clamp, smooth, lerp
 from art import col, mix
 from suit_fx import line, ring, tile, flare, burst
-import doom_stories
+import doom_stories, scarlet_stories
 from spider import SWING, sample, wall_contact, wall_pose
 from stories_screen_art import (INK, NIGHT, ICE, BLUE, PINK, MINT, GOLD, CREAM, WHITE, PURPLE, RED,
     ease, gate, recoil, arc, gradient, oval, dot, ball, path, place, sparkle, stars, eyes, icon,
     lens, compass, power_cell, tape, atom, spray, balance, STONES, cobweb, brush)
 
 PROFILES={
+    'scarlet-witch':('Chaos magic','#ff365b',
+              ('Read the Darkhold','A butterfly familiar','Catch a falling star','Dance of the fireflies')),
     'doctor-doom':('Monarch of Latveria','#35ffa0',
               ('Raise Castle Doom','Summon a Doombot','Deflect a meteor shower','Doom’s time platform')),
     'batman':('Night detective','#ffd268',
@@ -202,6 +204,7 @@ def _wall_crawl(s,t):
 
 
 def animate(s,t):
+    if s.actor=='scarlet-witch':return scarlet_stories.animate(s,t)
     if s.actor=='doctor-doom':return doom_stories.animate(s,t)
     start=(0,'idle',0,0,0,0)
     for end in (*CUES[s.actor][s.slot],(5.95,'idle',0,0,0,0)):
@@ -1189,7 +1192,7 @@ def _saul_goodman(p,t,k,hand,back):
             p.restore()
 
 
-_PAINTERS={'doctor-doom':doom_stories.paint,'batman':_batman,'spider-man-stark':_spider_man,'thanos':_thanos,
+_PAINTERS={'scarlet-witch':scarlet_stories.paint,'doctor-doom':doom_stories.paint,'batman':_batman,'spider-man-stark':_spider_man,'thanos':_thanos,
            'princess-leia':_princess_leia,'r2-d2':_r2_d2,
            'marty-mcfly':_marty_mcfly,'walter-white':_walter_white,
            'jesse-pinkman':_jesse_pinkman,'saul-goodman':_saul_goodman}

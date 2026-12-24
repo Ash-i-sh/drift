@@ -216,7 +216,12 @@ def signet(p,t):
     seal(p,(0,0),11,t)
 
 
-ICONS={'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
+def butterfly(p,t):
+    from scarlet_fx import wings
+    wings(p,(0,0),11,t)
+
+
+ICONS={'scarlet-witch':butterfly,'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
        'marty-mcfly':tape,'walter-white':atom,'jesse-pinkman':spray,'saul-goodman':balance}
 
 

@@ -8,6 +8,8 @@ from cast_specials import SpecialRoutines,ART as SPECIAL_PROPS,BITS as SPECIAL_B
 from motion import clamp, lerp, smooth
 
 PROPS = {
+    'rune': ('....R.... .RRR.RRR. R..R.R..R R.R.L.R.R R..R.R..R .RRR.RRR. ....R....',
+             {'R':'#ff365b','L':'#ffe6c1'}),
     'lookbook': ('.BBBBBBB. BWWWBWWWB BWPWBWPWB BWPWBWPWB BWWWBWWWB .BBBBBBB.',
                  {'B':'#735da3','W':'#fff2dd','P':'#e786a6'}),
     'pan': ('.GGGGGG...... GGYYYYGGGGGGG .GGGGGG..GGG.', {'G':'#465067','Y':'#f4bd72'}),
@@ -47,6 +49,7 @@ CAST_BITS = {
     'iron-man': ('meter','punch','Run diagnostics','Boots, check. Landing software, optimistic.'),
     'batman': ('meter','sneak','Sweep the rooftop','Scanning the skyline. Just one suspicious pigeon.'),
     'spider-man-stark': ('camera','reach','Take a rooftop photo','Hold still. The timer is stuck to my glove.'),
+    'scarlet-witch': ('rune','reach','Study a rune','A little chaos can be useful.'),
     'doctor-doom': ('crown','reach','Inspect the crown','I left Latveria in charge of the Doombots. Or was it the other way around?'),
     'thanos': ('stone','reach','Inspect a seventh stone','A seventh stone? Oh. Just a pebble.'),
     'marty-mcfly': ('guitar','pour','Tune a guitar','This string is definitely from the right decade.'),

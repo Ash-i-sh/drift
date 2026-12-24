@@ -11,7 +11,7 @@ from plays import Plays,TRICKS,SMALL
 from performer import hoverer
 from cast_routines import PROPS,JOB_STYLES
 from suit_idle import GESTURES,flames,readable
-import random,re,time,acts,real,armour,stories,report,native,screen_play,spider,doom
+import random,re,time,acts,real,armour,stories,report,native,screen_play,spider,doom,scarlet
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
@@ -108,6 +108,8 @@ class Character:
         if armour.layers(self):
             from suit_show import SCENES
             self.tricks.extend(('patrol','meteor',*SCENES))
+        if scarlet.ready(self):
+            self.tricks[0:0]=scarlet.MOVES
         if doom.ready(self):
             self.tricks[0:0]=doom.MOVES
         if spider.available(self):
@@ -275,6 +277,8 @@ class Body:
         else:
             draw=sprite_character if not self.foe and self.c.parts and self.c.parts.motion.get('idle') else DRAW[self.kind]
             draw(self,p)
+        if self.hoverer is scarlet.Witch:
+            scarlet.enchant(p,self,story)
         if self.wrap>0:self.bound(p)
         p.restore()
     def skull(self,p):
@@ -638,6 +642,9 @@ class Stage(QWidget,Plays):
             elif trick in screen_play.PLAY:
                 yield from screen_play.perform(self,trick)
                 return
+            elif trick in scarlet.MOVES:
+                if scarlet.ready(self.c):yield from scarlet.perform(self,trick)
+                else:yield from self.do_wave()
             elif trick in doom.MOVES:
                 if doom.ready(self.c):yield from doom.perform(self,trick)
                 else:yield from self.do_wave()

@@ -1,4 +1,4 @@
-"""Paired portals for Thanos and Doctor Doom. Both windows sample the source stage clock."""
+"""Paired portals for hovering companions. Both windows sample the source stage clock."""
 from math import cos, dist, pi, sin
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainterPath

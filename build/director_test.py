@@ -169,7 +169,7 @@ def transfers(h,i,clone):
         d=s.director
         before=d.snapshot()
         assert d.destination() is dest
-        if key=='transfer' and actor in ('thanos','doctor-doom'):
+        if key=='transfer' and actor in ('thanos','doctor-doom','scarlet-witch'):
             # Hold the pointer over the second notch without moving the user's cursor.
             from unittest.mock import patch
             d._next=0.
@@ -197,7 +197,7 @@ def transfers(h,i,clone):
             left |= not s.hero.hidden
             arrived |= not peer.hero.hidden
             visible=peer if s.hero.hidden else s
-            if actor in ('thanos','doctor-doom'):
+            if actor in ('thanos','doctor-doom','scarlet-witch'):
                 assert not s.loose and not peer.loose
                 gate_poses.add(visible.hero.clip_frame)
                 if s.hero.hidden and not passed:
@@ -225,7 +225,7 @@ def transfers(h,i,clone):
                 with QPainter(image) as p:
                     visible.paint(p)
         assert left and arrived and d._commit and s.hero.hidden
-        if actor in ('thanos','doctor-doom'):
+        if actor in ('thanos','doctor-doom','scarlet-witch'):
             required={'snap-09','reach-04'} if actor=='thanos' else {'ward-09','flight-13'}
             assert passed and required<=gate_poses and 'hang' not in gate_poses,gate_poses
             assert not s.strings and not peer.strings and not peer.hero.clip_frame
@@ -265,7 +265,7 @@ def cast_controls(h,i,clone,choices,style):
     """One persistent personality per actor, independent of who wore the last look."""
     from stories import SLOTS, names
     saved={'iron-man':profile(h.o)}
-    for actor,mode in [('wisp',2),('monica-geller',0),('echo',3),('batman',1),('thanos',3),('doctor-doom',3),('spider-man-stark',3)]:
+    for actor,mode in [('wisp',2),('monica-geller',0),('echo',3),('batman',1),('thanos',3),('doctor-doom',3),('scarlet-witch',3),('spider-man-stark',3)]:
         # Use installed artwork only. An update must not replace the actor during this test.
         h.packs.wear(actor,'real')
         s=h.cast.stage
@@ -276,6 +276,9 @@ def cast_controls(h,i,clone,choices,style):
         assert style.accessibleName()==s.c.name+' personality'
         assert choices.isVisible() and choices.accessibleName()==s.c.name+' adventure'
         actions=dict(choices.choices)
+        if actor=='scarlet-witch':
+            import scarlet
+            assert scarlet.MOVES.items()<=actions.items()
         if actor=='doctor-doom':
             import doom
             assert doom.MOVES.items()<=actions.items()
@@ -289,7 +292,7 @@ def cast_controls(h,i,clone,choices,style):
         assert s.director.snapshot()['behaviour']==BEHAVIOURS[mode]
         h.windows[clone.name]=clone
         try:
-            if actor in ('spider-man-stark','doctor-doom','thanos'):
+            if actor in ('spider-man-stark','doctor-doom','thanos','scarlet-witch'):
                 interrupted_teardown(h,i,s.c,dual=True)
                 before=s.director.snapshot()
                 assert s.perform('transfer')
@@ -317,7 +320,7 @@ def cast_controls(h,i,clone,choices,style):
         assert h.cast.stage.director.snapshot()==data and h.cast.stage.i is i
     h.packs.wear('iron-man','real')
     assert style.at==3 and 'assembly' in dict(choices.choices)
-    print('Wisp, Monica, Echo, Batman, Thanos, Doctor Doom and Spider-Man passed both flights, saved personalities, unlocks, grips and inverted turns.')
+    print('Wisp, Monica, Echo, Batman, Thanos, Doctor Doom, Scarlet Witch and Spider-Man passed both flights, saved personalities, unlocks, grips and inverted turns.')
 
 
 def controls_and_handoff():

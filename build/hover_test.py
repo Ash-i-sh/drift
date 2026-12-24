@@ -119,7 +119,7 @@ def visit(s):
     assert not s.visitors
 
 
-for name in ('thanos','doctor-doom'):
+for name in ('thanos','doctor-doom','scarlet-witch'):
     for check in (hover,home,drop,cursor,visit):
         s = stage(name)
         check(s)

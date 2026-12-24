@@ -1,34 +1,27 @@
 """Doctor Doom. The cape, gaze and joints move together in each rendered pose."""
-from math import atan2, cos, pi, sin
+from math import cos, pi, sin
 from PySide6.QtCore import QPointF, Qt
-from airborne import Airborne, around, inside, mix, span
+from airborne import Conjurer, spell_frame, spell_tracks, around, inside, mix, span
 from doom_fx import JADE, jets, lightning, seal, shield
-from motion import clamp, lerp, smooth
+from motion import smooth
 from suit_fx import flare
 
 ID = 'doctor-doom'
 MOVES = dict(mirror_gate='Open the Mirror Gate', iron_ward='Cast a force field', gauntlet_charge='Charge the gauntlets')
 EVENTS = dict(timer_done='gauntlet_charge',needs_you='iron_ward',meeting='iron_ward',returned='mirror_gate',hour='gauntlet_charge')
-LENGTHS = dict(rise=14, drift=16, flight=14, channel=19, ward=19, bolt=17, sweep=25)
+PREFIX = 'doom-'
 
 
 def ready(look):
-    if not look or look.id!=ID or not look.parts:return False
-    p = look.parts
-    if not p.point('hang','grip'):return False
-    for name,count in LENGTHS.items():
-        seq = p.motion.get('doom-'+name,())
-        if len(seq)!=count or not all(p.point(key,'carry') and p.point(key,'other') for key in seq):
-            return False
-    return True
+    return spell_tracks(look,ID,PREFIX)
 
 
 def sample(parts,name,index):
-    seq = parts.motion['doom-'+name]
-    return seq[round(clamp(index,0,len(seq)-1))]
+    return spell_frame(parts,PREFIX,name,index)
 
 
-class Monarch(Airborne):
+class Monarch(Conjurer):
+    prefix = PREFIX
     glow = JADE
     portal_colour = JADE
 
@@ -45,12 +38,6 @@ class Monarch(Airborne):
         super().__init__(stage)
         self.field = self.double = None
         self.power = self.shield = self.wind = 0.
-
-    def frame(self,name,index):
-        return sample(self.body.c.parts,name,index)
-
-    def hover(self,t):
-        return self.frame('drift',int(t*9)%16)
 
     @staticmethod
     def rest_frame(b):
@@ -69,38 +56,6 @@ class Monarch(Airborne):
         jets(p,[(pt.x(),pt.y()) for pt in feet],b.s.clock,lift*min(1.,b.scale.v),wind)
         p.restore()
 
-    def launch(self,u):
-        return self.frame('rise',13-4*sin(pi*u))
-
-    def aim_at(self,target,kick=0.):
-        dx = target[0]-self.center[0]
-        dy = target[1]-self.center[1]+6*self.body.u
-        # The right arm crosses the chest and reaches round the far shoulder.
-        goal = 12+clamp(dx/44,-1,1)*clamp(6-4.3*atan2(dy,abs(dx)+3),0,12)
-        previous, = self.aim.now
-        index, = self.aim.step((clamp(goal+kick,0,24),),self.stage.dt)
-        limit = 70*self.stage.dt
-        index = clamp(index,previous-limit,previous+limit)
-        self.aim.now = (index,)
-        return self.frame('sweep',index)
-
-    def lower(self,u):
-        return self.frame('sweep',lerp(self.aim.now[0],14,smooth(u)))
-
-    def take(self,pose,t,dt):
-        show = self.stage.spectacle
-        u = clamp(t/.86)
-        if u<1:
-            key,lean = self.launch(u),-6*sin(pi*u)
-        else:
-            key,lean = show.action(pose)
-        target = show.inside(pose.x,pose.y+4*sin(3*t))
-        x,y = self.place.step(mix(self.start,target,smooth((t-.09)/.6)),dt)
-        vx,_ = self.place.speed
-        self.wind = clamp(vx*.04,-20,20)
-        bank, = self.roll.step((clamp(lean+.014*vx,-15,15),),dt)
-        self.pose(key,(x,y+8*sin(pi*u)),bank,u)
-
     def home(self):
         self.field = self.double = None
         self.wind = self.power = 0.
@@ -113,11 +68,6 @@ class Monarch(Airborne):
 
     def ignite(self):
         self.power = 1.
-
-    def transit(self,u,side,center,amount):
-        self.wind = side*16*u
-        self.pose(self.frame('flight',13*smooth(u/.78)),center,side*7*sin(pi*u),amount)
-        self.body.face = side
 
     def step(self,dt):
         if self.travelling:self.power = max(0.,self.power-dt*3)

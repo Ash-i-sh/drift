@@ -1,0 +1,85 @@
+{
+  "id": "scarlet-witch",
+  "name": "Scarlet Witch",
+  "version": 2,
+  "collection": "Superheroes",
+  "role": "The Scarlet Witch",
+  "routine": "Weave the Hex",
+  "partner": "doctor-doom",
+  "body": "climber",
+  "upright": true,
+  "scale": 3.1,
+  "colors": {
+    "K": "#251421",
+    "V": "#6e2520",
+    "P": "#bd5328",
+    "M": "#e39373",
+    "L": "#ffcb9e",
+    "W": "#eafffb",
+    "T": "#a4203b",
+    "N": "#201d2b",
+    "G": "#e94850",
+    "Y": "#ff808c"
+  },
+  "blink": {
+    "W": "#e39373"
+  },
+  "head": {
+    "rows": [
+      "..T.PPPPP.T..",
+      "..TGPPPPPGT..",
+      ".PVGGTTTGGVP.",
+      ".PVMMTGTMMVP.",
+      "PVVMMLTLLMVVP",
+      "PVMLKWLWKLMVP",
+      "PVMLLLLLLLMVP",
+      "PVVMLTTTLMVVP",
+      "VPVVMLLLMVVPV",
+      "VPPVVMMMVVPPV",
+      "PVPV.....VPVP"
+    ]
+  },
+  "face": {
+    "eye": 5,
+    "mouth": 7
+  },
+  "torso": {
+    "x": -5,
+    "y": -7,
+    "rows": [
+      ".MMTKKTMM.",
+      "MMTTGGTTMM",
+      ".MTTGGTTM.",
+      "..VTTTTV..",
+      "..VTTTTV..",
+      "..TNYYNT..",
+      ".VTNNNNTV.",
+      ".VTNNNNTV."
+    ]
+  },
+  "limbs": {
+    "arm": "#982139",
+    "hand": "#ffb699",
+    "leg": "#282234",
+    "foot": "#1b1620"
+  },
+  "rope": {
+    "style": "tether",
+    "color": "#ff345b",
+    "length": 113
+  },
+  "physics": {
+    "gravity": 0.88,
+    "tension": 0.96,
+    "damping": 1.1,
+    "swing": 1.02
+  },
+  "tempo": 1.03,
+  "tricks": [
+    "wave",
+    "climb",
+    "swing",
+    "character_bit"
+  ],
+  "parts": "parts"
+}
