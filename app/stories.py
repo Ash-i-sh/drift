@@ -16,7 +16,7 @@ from suit_show import DESKTOP, PHYSICS, attach, take_off
 GROUPS = {
     'wild': 'echo fern gloop lupe moko pinch snowman sundae thimble wisp',
     'studio': 'chandler-bing dwight-schrute jim-halpert joey-tribbiani michael-scott monica-geller pam-beesly phoebe-buffay rachel-green ross-geller',
-    'screen': 'batman doctor-doom jesse-pinkman marty-mcfly princess-leia r2-d2 saul-goodman scarlet-witch spider-man-stark thanos walter-white',
+    'screen': 'batman doctor-doom doctor-strange jesse-pinkman marty-mcfly princess-leia r2-d2 saul-goodman scarlet-witch spider-man-stark thanos walter-white',
 }
 PACKS={k:group for group,ids in GROUPS.items() for k in ids.split()}
 SLOTS=('craft','encounter','playtime','festival')
@@ -49,7 +49,9 @@ def names(look):
     titles={**dict(zip(SLOTS,profile(look.id)[2])),**EXTRA}
     from performer import hoverer
     if hoverer(look):
-        if look.id=='scarlet-witch':
+        if look.id=='doctor-strange':
+            titles.update(transfer='Portal to the next notch',portal='Step through the sling ring')
+        elif look.id=='scarlet-witch':
             titles.update(transfer='Fold space to the next notch',portal='Step through the Hex')
         elif look.id=='doctor-doom':
             titles.update(transfer='Gate to the next notch',portal='Cross a sorcerer’s gate')
@@ -129,7 +131,7 @@ class Joints:
             if s.slot==3 and key.startswith('swing-'):
                 self.palm=self.parts.point(key,'grip') or self.palm
             self.whole |= key.startswith(('invert-','swing-','stride-','tuck-','land-','alert-'))
-        self.whole |= b.c.id in ('doctor-doom','scarlet-witch')
+        self.whole |= b.c.id in ('doctor-doom','doctor-strange','scarlet-witch')
         if self.whole:return
         angle=clamp(s.nod+2.8*s.look+1.6*sin(4*s.t),-11,11)
         if key in ('act','cheer','react','snap'):angle*=.42
@@ -186,6 +188,7 @@ class Story:
         self.body=b=stage.hero
         self.actor=b.c.id
         self.script=module(self.actor)
+        self.sorcerer=self.actor=='doctor-strange' and bool(stage.hoverer)
         self.witch=self.actor=='scarlet-witch' and bool(stage.hoverer)
         self.monarch=False
         if self.actor=='doctor-doom':
@@ -439,6 +442,9 @@ def play(stage,key):
             else:
                 import story_signals
                 story_signals.animate(s,s.t)
+                if s.sorcerer:
+                    from strange_stories import react
+                    react(s,s.t)
                 if s.witch:
                     from scarlet_stories import react
                     react(s,s.t)

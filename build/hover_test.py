@@ -47,13 +47,17 @@ def hover(s):
                 if key is None:
                     heights.append(b.y)
                     assert empty(474,32,12,20),(s.c.id,'visible rope')
-                    # Both the slab and the jets extend below the toes.
+                    # All hover effects extend below the toes.
                     assert not empty(455,int(b.y+10*b.u)+3,50,8),(s.c.id,'missing support')
             if not s.performing and n>=90:break
         assert not s.performing
     assert max(heights)-min(heights)>2
     assert poses.isdisjoint(s.c.parts.motion['hang']) and len(poses)>4,poses
     print(s.c.id,'hover and gestures passed')
+
+
+def casting(s):
+    return {'thanos':'snap-09','doctor-strange':'channel-15'}.get(s.c.id,'ward-09')
 
 
 def home(s):
@@ -72,7 +76,7 @@ def home(s):
             assert not empty(0,240,253,268) and not empty(390,12,370,230),(s.c.id,'missing gate')
             assert empty(260,0,108,540),(s.c.id,'support or trail leaked between gates')
             vanished += 1
-    assert vanished>=3 and ('snap-09' if s.c.id=='thanos' else 'ward-09') in poses,poses
+    assert vanished>=3 and casting(s) in poses,poses
     g.done()
     draw(s.paint)
     assert empty(0,0,360,540) and not empty(448,72,64,96)
@@ -88,7 +92,7 @@ def drop(s):
         assert not s.loose and not s.shots
         poses.add(s.hero.clip_frame)
         if s.hero.mode=='rope':break
-    assert ('snap-09' if s.c.id=='thanos' else 'ward-09') in poses
+    assert casting(s) in poses
     assert s.hero.mode=='rope' and not s.strings
     print(s.c.id,'drop and recovery passed')
 
@@ -119,7 +123,7 @@ def visit(s):
     assert not s.visitors
 
 
-for name in ('thanos','doctor-doom','scarlet-witch'):
+for name in ('thanos','doctor-doom','scarlet-witch','doctor-strange'):
     for check in (hover,home,drop,cursor,visit):
         s = stage(name)
         check(s)

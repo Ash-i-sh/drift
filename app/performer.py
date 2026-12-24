@@ -2,7 +2,7 @@
 
 A show says where the companion is and what its arms do (`Pose`). A performer turns that into the companion's own
 movement and answers with the place of the working hand, from which everything in the show starts. Iron Man flies there
-on his jets, Spider-Man casts webs, Thanos rides a shard of rock, Doctor Doom and Scarlet Witch levitate and the other companions swing from the notch."""
+on his jets, Spider-Man casts webs, Thanos rides a shard of rock, Doctor Strange, Doctor Doom and Scarlet Witch levitate and the other companions swing from the notch."""
 from math import ceil, atan2, cos, degrees, hypot, radians, sin
 from types import SimpleNamespace
 from PySide6.QtCore import QPointF, QRectF
@@ -29,6 +29,9 @@ class Pose:
 
 def hoverer(look):
     """The same painted suit or platform supports these actors between shows."""
+    if look.id=='doctor-strange':
+        from strange import Sorcerer, ready
+        if ready(look):return Sorcerer
     if look.id=='scarlet-witch':
         from scarlet import Witch, ready
         if ready(look):return Witch

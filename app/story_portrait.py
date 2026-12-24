@@ -133,7 +133,7 @@ def miniature(p,look,x,base,unit,phase,turn,kinds,t,side,outfit,options):
     p.translate(-box.center().x(),-box.center().y())
     parts.draw(p,'head-shut' if shut else 'head')
     p.restore()
-    eye={'scarlet-witch':.06,'doctor-doom':-.036,'batman':.22,'princess-leia':.13,'ross-geller':0,'marty-mcfly':.14,
+    eye={'doctor-strange':.03,'scarlet-witch':.06,'doctor-doom':-.036,'batman':.22,'princess-leia':.13,'ross-geller':0,'marty-mcfly':.14,
          'dwight-schrute':.06,'michael-scott':-.01,'r2-d2':-.05}.get(look.id,.075)
     f=acts.Face(-w/2,w/2,-h/2,h*eye,1.4,h*.30,h/2)
     if hat:

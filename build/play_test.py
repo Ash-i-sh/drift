@@ -94,12 +94,12 @@ def settled(s):return s.hero.mode=='rope' and not s.performing and not s.things 
 kinds={}
 for k,look in f.h.packs.cast.items():
     # Web and gauntlet games each have their own performer.
-    special=k if k in ('spider-man-stark','thanos','doctor-doom','scarlet-witch') else None
+    special=k if k in ('spider-man-stark','thanos','doctor-doom','scarlet-witch','doctor-strange') else None
     kinds.setdefault((look.body,bool(look.upright),len(look.clips)>0,bool(armour.layers(look)),special),look)
 
 def position(s):
     h=s.hero
-    return (h.x,h.y) if h.armour or s.c.id in ('spider-man-stark','thanos','doctor-doom','scarlet-witch') else (s.gx,s.gy)
+    return (h.x,h.y) if h.armour or s.c.id in ('spider-man-stark','thanos','doctor-doom','scarlet-witch','doctor-strange') else (s.gx,s.gy)
 for look in kinds.values():
     for key in PLAY:
         random.seed(6);s=stage(look);start=s.perform(key);t=0;ball=None;throws=caught=loose=flown=0;low=0;was=False
@@ -146,7 +146,7 @@ def starts(key,z):
 for look in kinds.values():
     for key in KINDS:
         random.seed(8);s=stage(look);h=s.hero;s.perform(key);screen=Screen(s);home=before=position(s);far=jump=worst=wide=late=high=0;sent=set();n=0;count=None
-        compare=look.id in ('iron-man','moko','spider-man-stark','thanos','doctor-doom','scarlet-witch')
+        compare=look.id in ('iron-man','moko','spider-man-stark','thanos','doctor-doom','scarlet-witch','doctor-strange')
         while s.performing and n<60*40:
             s.advance(1/60);n+=1;z=s.spectacle;jump=max(jump,math.dist(before,position(s)));before=position(s);far=max(far,math.dist(home,before));high=min(high,h.y)
             assert not h.hidden and h.scale.v>.5,(look.id,key)
@@ -168,7 +168,7 @@ for look in kinds.values():
 for look in kinds.values():
     for key in PLAY:
         random.seed(5);s=stage(look,True);h=s.hero;s.pointer=lambda:(-500.,900.);s.perform(key);ball=None;there=t=jump=0;before=position(s);below=0;dropped=False
-        airborne=look.id in ('spider-man-stark','thanos','doctor-doom','scarlet-witch')
+        airborne=look.id in ('spider-man-stark','thanos','doctor-doom','scarlet-witch','doctor-strange')
         while s.performing and t<110:
             if key=='fetch':
                 ball=ball or next((a for a in s.things if a.grab),None)
@@ -295,7 +295,8 @@ got=[];s.mousePressEvent=lambda e:got.append((e.position().x(),e.position().y(),
 left.seen=False;s.wings=[w];w.refresh(s.dirty);check('a display that goes away shows nothing',not w.isVisible());suit_display.close_window(s);check('the windows are closed',s.wings==() and w.stage is None)
 f.h.windows,f.h.cast.stage=kept
 # The mouse.
-look=next(iter(kinds.values()));s=stage(look);h=s.hero
+# Use a companion with the standard menu. Some companions add their own moves.
+look=f.h.packs.cast['moko'];s=stage(look);h=s.hero
 for n in range(40):s.mouseMoveEvent(mouse(s,QEvent.MouseMove,h.x+24*math.sin(n*.6),h.y,Qt.NoButton));s.advance(1/30)
 check('stroking with the mouse gives hearts',len(s.things)==5,len(s.things))
 for _ in range(180):s.advance(1/60)

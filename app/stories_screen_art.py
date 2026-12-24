@@ -221,7 +221,12 @@ def butterfly(p,t):
     wings(p,(0,0),11,t)
 
 
-ICONS={'scarlet-witch':butterfly,'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
+def mandala(p,t):
+    from portal_fx import compass
+    compass(p,(0,0),11,t)
+
+
+ICONS={'doctor-strange':mandala,'scarlet-witch':butterfly,'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
        'marty-mcfly':tape,'walter-white':atom,'jesse-pinkman':spray,'saul-goodman':balance}
 
 

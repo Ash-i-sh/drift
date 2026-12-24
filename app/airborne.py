@@ -94,7 +94,7 @@ def spell_frame(parts,prefix,name,index):
 
 
 class Conjurer(Airborne):
-    """The two sorcerers use matching pose tracks and a hand that sweeps across the body."""
+    """The sorcerers use matching pose tracks and a hand that sweeps across the body."""
     def frame(self,name,index):
         return spell_frame(self.body.c.parts,self.prefix,name,index)
 

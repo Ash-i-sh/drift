@@ -49,7 +49,7 @@ class Gate:
         pass  # The source advances both gates, even on an unticked peer.
 
     def rect(self):
-        box = around(self.center,self.radius*self.open*1.3+3)
+        box = around(self.center,self.radius*self.open*getattr(self.actor,'gate_extent',1.3)+5)
         if self.beam:box = box.united(span(self.actor.hand(),self.center,23))
         return box
 

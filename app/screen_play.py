@@ -851,15 +851,21 @@ def fetch(stage):
 
 def catch(stage, width, islands):
     """The ball goes back and forth between the user and the companion. It brings the ball and holds it out; only the user
-    throws. Iron Man flies, Spider-Man swings, Doom raises a shield, Scarlet Witch uses telekinesis and Thanos uses the gauntlet."""
+    throws. Iron Man flies, Spider-Man swings, Doom raises a shield, Doctor Strange redirects the fall, Scarlet Witch uses telekinesis and Thanos uses the gauntlet."""
     from play_ball import Ball
     import spider
     h = stage.hero
     flies = bool(h.armour and stage.hovers)
     side = 1 if h.x < width/2 else -1
+    portals = stage.c.id=='doctor-strange' and stage.hoverer
+    if portals:
+        from strange_ball import PortalBall as Ball, game as portal_game
     ball = Ball(stage,clamp(h.x+side*70,60,width-60),max(60,h.y))
     stage.things.append(ball)
     ball.vx,ball.vy,ball.spin = side*120,-120,side*160
+    if portals:
+        yield from portal_game(stage,ball,islands)
+        return
     if stage.c.id=='scarlet-witch':
         from scarlet import ready
         if ready(stage.c):
@@ -1034,7 +1040,13 @@ def menu(stage):
     m = QMenu(stage)
     for key,name in PLAY.items():
         m.addAction(name,lambda checked=False,key=key:stage.request_trick(key))
-    import spider
+    import spider, strange
+    if strange.ready(stage.c):
+        m.addSeparator()
+        if stage.director and stage.director.destination() is not None:
+            m.addAction('Portal to the next notch',lambda checked=False:stage.request_trick('transfer'))
+        for key,name in strange.MOVES.items():
+            m.addAction(name,lambda checked=False,key=key:stage.request_trick(key))
     if spider.available(stage.c):
         m.addSeparator()
         if stage.director and stage.director.destination() is not None:

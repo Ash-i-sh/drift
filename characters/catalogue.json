@@ -53,6 +53,23 @@
       }
     },
     {
+      "id": "doctor-strange",
+      "name": "Doctor Strange",
+      "collection": "Superheroes",
+      "version": 3,
+      "size": 10945441,
+      "sha256": "85b10b09d9b4c1a65a84a734bd77cc6497b2d4dab15c94bc605834848d6621a6",
+      "file": "library/doctor-strange-3-85b10b09d9b4.zip",
+      "look": "real",
+      "previews": {
+        "real": {
+          "file": "library/previews/doctor-strange-real-699e591c248d.webp",
+          "size": 13282,
+          "sha256": "699e591c248dbb9ebc873c8e288b83af2fce7d14868bc143b6140768338dae19"
+        }
+      }
+    },
+    {
       "id": "dwight-schrute",
       "name": "Dwight Schrute",
       "collection": "The Office",

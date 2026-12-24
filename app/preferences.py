@@ -228,7 +228,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         from cast_routines import CAST_BITS
         from armour import layers
         from suit_director import BEHAVIOURS, UNLOCKS, CAST_UNLOCKS, profile, remember
-        import stories,spider,doom,scarlet
+        import stories,spider,doom,scarlet,strange
         from performer import hoverer
         from suit_show import SCENES, GESTURES
         def current():return packs.cast.get(o['character'])
@@ -393,10 +393,13 @@ class Preferences(CataloguePage,MorePages,QWidget):
             webs=spider.available(look)
             monarch=doom.ready(look)
             witch=scarlet.ready(look)
-            actions_row.setVisible(iron or webs or monarch or witch)
+            sorcerer=strange.ready(look)
+            actions_row.setVisible(iron or webs or monarch or witch or sorcerer)
             actions_row.note.setText('Spider-Sense warns you about meetings and requests. Spider-Man slingshots when a timer ends, climbs the wall on the hour and waves when you return. Often adds more between events.' if webs else suit_note)
             if monarch:
                 actions_row.note.setText('Doom raises a force field for meetings and requests, charges his gauntlets on the hour or when a timer ends, and summons a double when you return.')
+            if sorcerer:
+                actions_row.note.setText('Doctor Strange opens portals for meetings and when you return, summons shields for requests, and rewinds time on the hour or when a timer ends.')
             if witch:
                 actions_row.note.setText('Scarlet Witch weaves a hex for meetings and requests, releases butterflies on the hour or when a timer ends, and dreamwalks when you return.')
             fights_row.setVisible(iron)
@@ -406,6 +409,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
                 explain_foes()
             names=suit_names if iron else {**stories.names(look),**{k:k.replace('_',' ').capitalize() for k in look.tricks}}
             if webs:names.update(spider.MOVES)
+            if sorcerer:names.update(strange.MOVES,character_bit='Inspect the Eye of Agamotto')
             if witch:names.update(scarlet.MOVES,character_bit='Study a rune')
             if monarch:names.update(doom.MOVES,character_bit='Inspect the crown')
             if not iron and look.routine:

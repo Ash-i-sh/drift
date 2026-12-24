@@ -157,6 +157,13 @@ with TemporaryDirectory() as temp:
     import scarlet
     assert h.o['character']==scarlet.ID and witch.caption()=='In use'
     assert scarlet.ready(h.packs.cast[scarlet.ID])
+    sorcerer=cards['Doctor Strange']
+    assert sorcerer.isVisibleTo(pref) and sorcerer.entry['state']=='download'
+    click(sorcerer,QPoint(75,70))
+    wait_idle()
+    import strange
+    assert h.o['character']==strange.ID and sorcerer.caption()=='In use'
+    assert strange.ready(h.packs.cast[strange.ID])
     spidey=cards['Spider-Man']
     assert spidey.isVisibleTo(pref) and spidey.entry['state']=='download'
     click(spidey,QPoint(75,70))

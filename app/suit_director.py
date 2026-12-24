@@ -7,9 +7,9 @@ uses the options supplied by its own hub and never opens a second live overlay.
 import random
 import time
 from suit_idle import GESTURES
-import spider, doom, scarlet
+import spider, doom, scarlet, strange
 
-COMPANION_EVENTS = {spider.ID:spider.EVENTS, doom.ID:doom.EVENTS, scarlet.ID:scarlet.EVENTS}
+COMPANION_EVENTS = {spider.ID:spider.EVENTS, doom.ID:doom.EVENTS, scarlet.ID:scarlet.EVENTS, strange.ID:strange.EVENTS}
 
 BEHAVIOURS = ('Calm', 'Playful', 'Mischievous', 'Cinematic')
 CAST_UNLOCKS = {'encounter':4, 'playtime':10, 'festival':18, 'portal':28}
