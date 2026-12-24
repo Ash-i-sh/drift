@@ -99,8 +99,15 @@ class Views:
                                               (40,149),(41,142),(41,134),(39,128),(38,120),(40,112),(42,98)])
         self.boot = cutout(parts.raw['idle'],[(73,211),(101,209),(118,224),(118,236),(76,236)])
         self.torsos = {}
-        # The hand of a trailing arm, seen from the side. Its wrist is at (25,7).
-        self.hand = cutout(parts.raw['act'],[(2,137),(15,126),(34,121),(37,130),(42,137),(37,149),(34,157),(28,157),(28,148),(10,149),(2,143)])
+        # The palm seen from behind. Keep the thumb on its own hinge so
+        # it can tuck beside the fingers, clear of the repulsor.
+        self.hand = cutout(parts.raw['act'],[(2,137),(15,126),(34,121),(37,130),(40,137),(35,142),(26,141),(10,149),(2,143)])
+        self.thumb = cutout(parts.raw['act'],[(29,137),(36,139),(35,157),(28,157),(28,145)])
+        # The loose hand in hang.png is already rolled in, with the thumb
+        # beside the leg. The other views show the knuckles and the emitter.
+        self.emitter = cutout(parts.raw['react'],[(16,139),(27,139),(33,144),(30,156),(17,157),(11,151)])
+        self.back = cutout(parts.raw['act'],[(17,130),(31,122),(35,128),(28,137),(19,136)])
+        self.relaxed = cutout(parts.raw['hang'],[(117,147),(130,141),(136,141),(141,153),(141,174),(117,174)])
         self.fist = cutout(parts.raw['idle'],[(1,150),(18,151),(31,160),(31,177),(1,177)])
 
     def body(self,yaw):

@@ -181,6 +181,7 @@ class CharacterRoutines(SpecialRoutines):
         if rig:
             # Turning the entire sprite here would move the grip across the rope.
             rig.side = side * hero.face
+            rig.target = None
         else:
             hero.face = side
 
@@ -199,9 +200,7 @@ class CharacterRoutines(SpecialRoutines):
                 if rig and rig.active():
                     pose = rig.pose()
                     if not boot:
-                        thrust *= smooth((pose.air-.72)/.28)
-                        if name == ('palm-right' if pose.side > 0 else 'palm-left'):
-                            thrust *= 1-pose.aim
+                        thrust *= pose.power[1 if name == 'palm-right' else -1]
                     if thrust < .025:
                         continue
                 x, y = hero.art_point(name) or socket
@@ -250,10 +249,14 @@ class CharacterRoutines(SpecialRoutines):
         yield from self.fly_to(end, anchor_y + 66, 1.02, pose='jet-cruise')
 
         hero.jet = .76
+        if rig:
+            rig.target = (clamp(end+side*115,32,self.right-32),anchor_y+141)
         yield from self.fly_to(end, anchor_y + 101, .57, pose='jet-brake')
         if rig:
             hero.sprite_action = ('jet-brake',1.)
         target = (clamp(end+side*115, 32, self.right-32), hero.y+40)
+        if rig:
+            rig.target = target
         hero.aim(target)
         yield .32
         pulse = self.shoot(target,1200,False)

@@ -994,6 +994,12 @@ def animate(s, t):
             s.nod = 6*beat
     # The arm on the side of the opponent leads. His own left and right depend on how he is turned.
     side = f.d*s.body.face
+    s.work = side
+    if f.move == 'rockets':
+        s.push = smooth((t-f.T)/.28)*smooth((f.T+1.6-t)/.4)
+    s.fold = ready*(1-s.push)
+    if f.cheer == 'salute':
+        s.fold *= 1-smooth((t-f.party[0])/.15)
     s.right,s.left = (arm,rear) if side > 0 else (mirror(rear),mirror(arm))
     thigh,shin,toe = key(t,f.legs)
     s.legs = {1:(thigh,shin,toe),-1:(-thigh,-shin,-toe)}

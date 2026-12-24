@@ -104,6 +104,8 @@ class Flyer:
         s.base = self.place.step((pose.x,pose.y),dt)
         tilt,s.lean,s.nod,s.yaw = self.bearing.step((pose.tilt*pose.on,*(v*pose.side*pose.on for v in (pose.lean,pose.nod,pose.yaw))),dt)
         s.roll = tilt*(1-flight)
+        s.work = pose.side
+        s.push = pose.on if pose.aim is not None and not pose.grip else 0.
         s.fold = pose.grip*pose.on
         s.light = pose.light*pose.on
         s.thrust = .42
@@ -119,7 +121,10 @@ class Flyer:
         # He is seen from the front, so he works with the hand on the side he turns to.
         right,left = (rest if pose.side>0 else (tuple(-a for a in rest[1]),tuple(-a for a in rest[0])))
         right,left = self.wings.reach(1,right),self.wings.reach(-1,left)
-        arms = self.arms.step((*right,*left),dt)
+        # Limit the lead on a sudden hand-off. Keep the shoulder on its
+        # anatomical arc even if the target circles him repeatedly.
+        goal = tuple(a+clamp(b-a,-62,62) for a,b in zip(self.arms.now,(*right,*left)))
+        arms = self.arms.step(goal,dt)
         self.right,self.left = arms[:3],arms[3:]
         s.right,s.left = self.right,self.left
         self.side += (pose.side-self.side)*min(1.,dt*18)

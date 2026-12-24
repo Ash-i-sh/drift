@@ -1,47 +1,17 @@
 """Moving suit fittings, articulated glove inserts, and the pilot who shows while plates are away."""
-from math import sin, cos, pi
+import suit_hands
 from PySide6.QtCore import QRectF
-from PySide6.QtGui import QColor, QPen
+from PySide6.QtGui import QColor
 from armour import joint, shoulder, ELBOW_RADIUS, WRIST_RADIUS, glow, interval, offset, pin
-from suit_views import views, disk, metal, panel, RUBY
+from suit_views import views, disk, metal
 from motion import clamp
 import suit_pilot as pilot
 
 STEEL = ('#e6fcff','#526780','#20283b','#0a101c')
 
 
-def fingers(p,pivot,angle,side,amount,t,explicit):
-    """Three little red links curl around an object in sequence, thumb opposing."""
-    p.save()
-    p.translate(*pivot)
-    p.rotate(27*side-angle)
-    if side>0:p.scale(-1,1)
-    disk(p,(-4,8),12,12,metal((-8,1),21,RUBY),'#471016')
-    for j in range(5):
-        p.save()
-        p.translate(*[(-10,3),(-13,11),(-9,16),(-4,17),(2,15)][j])
-        p.rotate((110,41,25,9,-5)[j])
-        curl = explicit[j] if explicit else clamp(amount*1.3-.075*j+.035*sin(8*t+j))
-        for i in range(3):
-            p.rotate(-curl*(26+18*i))
-            length = (4.1,4.4,5.,4.8,3.6)[j]-i*.65
-            p.setPen(QPen(QColor('#4e0f19'),.7))
-            p.setBrush(metal((-1,1),6,RUBY))
-            p.drawRoundedRect(QRectF(-2.6,-1.6,5.2,length+2),1.8,1.8)
-            p.translate(0,length)
-        p.restore()
-    disk(p,(-4,8),5.2,5.2,metal((-4,7),6,('#ffffff','#acebff','#437192')))
-    p.restore()
-
-
-def trailing(s, hand):
-    """Seen from the side, a hand that hangs or points backwards shows its back and not the open palm."""
-    return abs(s.turn) > .4 and s.assembly is None and not s.light and sin(hand*pi/180)*(1 if s.turn > 0 else -1) < .35
-
-
 def render(p,rig,s):
     p.setOpacity(p.opacity()*clamp(s.alpha))
-    t=s.t
     building = s.assembly is not None
     def closed(index):
         return building and s.assembly>=index*.057+.255
@@ -61,7 +31,12 @@ def render(p,rig,s):
             p.save()
             p.setOpacity(p.opacity()*clamp((8 if far else 1.4)*(1-u)))
             if .035<u<.14:glow(p,at,31,.76)
-        rig.plates.place(p,name,at,angle,flip)
+        if name=='palm':
+            side = 1 if flip else -1
+            curls = s.fingers if side == s.work else None
+            suit_hands.draw(p,rig,at,-angle,side,curls)
+        else:
+            rig.plates.place(p,name,at,angle,flip)
         if building:p.restore()
 
     def bearing(at,radius,index):
@@ -106,8 +81,6 @@ def render(p,rig,s):
         plate('gauntlet',elbow,side*31-lower,right,9+n)
         if rig.seal and not right:
             plate('fist',wrist,-165-hand)
-        elif right and (s.fold or s.fingers is not None):
-            fingers(p,wrist,hand,side,s.fold,t,s.fingers)
         elif s.fist == side:
             p.save()
             p.translate(*wrist)
@@ -115,16 +88,8 @@ def render(p,rig,s):
             p.scale(1 if s.turn > 0 else -1,1)
             p.drawImage(QRectF(-14,-4,29,26),views(rig.parts).fist)
             p.restore()
-        elif trailing(s,hand):
-            p.save()
-            p.translate(*wrist)
-            facing = 1 if s.turn > 0 else -1
-            p.rotate(-66*facing-hand)
-            p.scale(facing,1)
-            p.drawImage(-36,-9,views(rig.parts).hand)
-            p.restore()
         else:
-            plate('palm',wrist,side*27-hand,right,9+n)
+            plate('palm',wrist,-hand,right,9+n)
         p.restore()
     if abs(s.turn) < .19:
         leg(-1)
@@ -164,4 +129,4 @@ def render(p,rig,s):
             disk(p,(side*16,-36),10,4,QColor('#201c26'))
         p.restore()
     if rig.charge:
-        glow(p,rig.arms[1][-1],26,clamp(rig.charge))
+        glow(p,rig.arms[s.work][-1],26,clamp(rig.charge))

@@ -12,7 +12,7 @@ from motion import clamp, lerp, smooth
 CRUISE = (-13,-19,-22), (-30,-34,-36), (-3,-13,-20), (9,-7,-15), 52     # palms and boots push
 FIST = (-16,-24,-28), (124,130,132), (-6,-20,-26), (13,-16,-22), 46     # one fist ahead
 DIVE = (-9,-13,-15), (-22,-25,-27), (-2,-7,-12), (4,-5,-10), 20
-LEAN = (-24,-8,14), (22,40,58), (-10,-34,-30), (19,-14,-14), 9          # a short way, more a glide than a flight
+LEAN = (-26,-31,-33), (-5,-9,-12), (-10,-34,-30), (19,-14,-14), 9          # a short way, more a glide than a flight
 BRAKE = (62,84,112), (78,96,124), (34,8,-4), (47,13,2), -4
 # From the front: the arms are mirrored, only one knee is raised.
 CLIMB = (13,18,20), (4,3,3), (4,2,2)
@@ -142,8 +142,24 @@ class Wings:
         s.nod = lerp(s.nod,-side*up*profile,k)
         s.yaw = lerp(s.yaw,self.turn*face,min(1.,k*1.4))
         s.thrust = max(s.thrust,clamp(.4+speed/1050,0.,1.25)*k*(1-.35*self.brake))
-        push = smooth((speed-240)/500)*profile*(1-self.dive)
-        s.palms = {one:k*max(push*.7,self.brake*1.1,sink*(1-profile)*.75) *(1-free if one == arm else 1.)*(1-profile if one == side and self.style == 'fist' else 1.) for one in (-1,1)}
+        # With both arms trailing the jets oppose travel. When slowing he
+        # rolls his wrists under, then forward to brake. In an upright
+        # descent he checks the fall with both palms facing the floor.
+        brake = smooth(self.brake*1.5)
+        down = sink*(1-profile)
+        length = max(1.,hypot(self.vx,self.vy))
+        dx = (2*brake-1)*self.vx/length
+        dy = lerp(-self.vy/length,.6,brake)+4*brake*(1-brake)
+        s.exhaust_direction = (dx*(1-down),lerp(dy,1.,down))
+        push = smooth((speed-210)/465)*(1-self.dive)
+        strength = k*max(push*.78,self.brake*1.1,down*.75)
+        s.palms = {}
+        for one in (-1,1):
+            # Stop the jet before the fingers close on the ball or a tool.
+            power = strength*(1-smooth(free/.3) if one == arm else 1.)
+            if one == side and self.style == 'fist':
+                power *= 1-smooth(profile/.6)
+            s.palms[one] = 0. if s.fist == one else power
 
 
 class Route:

@@ -6,7 +6,7 @@ place on its way (`plan`), best at the top of a bounce, and is there together wi
 
 Every part starts from the speed he has, and arms, view and posture are eased, so nothing about him jumps."""
 import random
-from math import atan2, cos, degrees, exp, hypot, pi, sin
+from math import atan2, cos, degrees, exp, hypot, pi, radians, sin
 from motion import clamp, lerp, smooth
 from suit_flight import Pilot, Wings, shortest
 from suit_idle import blend
@@ -97,6 +97,7 @@ class Glider:
         self.free += (arm-self.free)*soft
         self.sway = 3*sin(self.stage.clock*3.1)*(1-s.wings.amount)*self.limit
         s.base = x,y+self.sway
+        s.cup = self.free
         s.fly(self.limit,1,self.free)
         s.set_pose()
 
@@ -230,14 +231,24 @@ def clutch(g, ball, to, long=.2):
         g.pilot.x += g.pilot.vx*stage.dt
         g.pilot.y += g.pilot.vy*stage.dt
         g.pose(CARRY,SIDE,.9,1.)
-        x,y = b.hand()
+        x,y = cradle(b,ball)
         e,push = smooth(k),t*exp(-t/.05)
         ball.x,ball.y = lerp(b.x+from_[0]+v[0]*push,x,e),lerp(b.y+from_[1]+v[1]*push,y,e)
         yield 0
 
 
+def cradle(body, ball):
+    """The lower edge of the ball rests in the fingers, including through a roll."""
+    x,y = body.hand()
+    angle = body.armour.pose().arms[1][-2]
+    # Above shoulder height he balances it over the fingertips.
+    up = clamp(angle-9,25,90)
+    bearing = radians(body.face*(90-up)+body.turn.v+body.tilt.v)
+    return x+ball.r*sin(bearing),y-ball.r*cos(bearing)
+
+
 def hold(g, ball):
-    ball.x,ball.y = g.body.hand()
+    ball.x,ball.y = cradle(g.body,ball)
     ball.turn += (round(ball.turn/360)*360-ball.turn)*min(1.,g.stage.dt*5)
 
 

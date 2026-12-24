@@ -71,6 +71,7 @@ def animate(s,t):
         s.right = (14+13*flutter,9-21*droop,2)
         if failure:
             thanks = window(t,4.16,5.87,.36)
+            s.wave = thanks
             s.yaw = .44*thanks
             s.right = mix_arm(s.right,(88,149+21*sin(t*10),166+29*sin(t*10)),thanks)
             s.bob = -9*sin(pi*interval(t,4.,4.61))
@@ -90,6 +91,7 @@ def animate(s,t):
         s.yaw = .38*k
         s.right = mix_arm((51,102,84),(113,164,143),give)
         s.left = (-29-16*caught,-44,-36)
+        s.cup = k
         s.lean = -8*give
     elif key=='dance_music':
         s.nod = (10*sin(beat-.5)+4)*k
@@ -115,6 +117,7 @@ def animate(s,t):
     elif key=='wake_up':
         stretch = window(t,.58,2.51,.58)
         wave = window(t,1.92,3.66,.28)
+        s.wave = wave
         s.eyes_closed = t<1.52
         s.bob = -15*stretch
         s.nod = lerp(17,-14,stretch)*(1-wave)-6*wave
@@ -145,6 +148,7 @@ def animate(s,t):
         s.thrust = k*(.34+.42*dart)
         s.left = (-49-40*dart,-62-73*dart,-76)
         s.right = (58+42*dart,102+41*dart,81+31*dart)
+        s.cup = peace
         s.light = .8*peace
     elif key=='orrery':
         open_arms = window(t,.42,6.68,.9)
@@ -276,7 +280,7 @@ def delivery(p,s,t):
 
 def reach_over(p,s,side):
     """The prop sits in front of the torso but behind these moving gauntlets."""
-    from suit_detail import fingers
+    import suit_hands
     rig = s.body.armour.pose()
     _,_,elbow,lower,wrist,hand,_ = rig.arms[side]
     p.save()
@@ -284,10 +288,7 @@ def reach_over(p,s,side):
     p.scale(UNIT*s.body.u,UNIT*s.body.u)
     p.translate(-ORIGIN[0],-ORIGIN[1])
     rig.plates.place(p,'gauntlet',elbow,side*31-lower,side>0)
-    if side>0:
-        fingers(p,wrist,hand,side,s.fold,s.t,s.fingers)
-    else:
-        rig.plates.place(p,'palm',wrist,side*27-hand)
+    suit_hands.draw(p,rig,wrist,hand,side,s.fingers if side==s.work else None)
     p.restore()
 
 

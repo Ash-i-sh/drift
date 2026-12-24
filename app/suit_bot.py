@@ -211,6 +211,7 @@ def animate(s,t):
         s.right = _hand(_mix((45,95,58),(108,160,145),salute),reach)
         s.left = tuple(-a for a in _hand((25,-14,-21),reach))
         s.fold = .9*reach*(1-salute)
+        s.wave = salute
         s.light = .8*salute
         s.eyes_closed = weld>.72
     elif s.key=='catch_ball':
@@ -221,6 +222,7 @@ def animate(s,t):
         s.nod = active*(6-15*beat*beat)
         s.lean = active*5*swing
         s.right = _hand((64+17*swing,114+16*swing,72+31*swing),active)
+        s.cup = active
         s.fold = active*max(0,-swing)
     elif s.key=='guard':
         sleep = _window(t,.12,.9,4.1,5.13)

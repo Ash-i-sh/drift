@@ -84,6 +84,7 @@ def animate(s, t):
     # The head turns first. Shoulder, forearm and hand follow one after the other.
     look = window(t,0,.42,3.12,3.66)
     upper,lower,hand = (swing(t,delay) for delay in (0,.09,.17))
+    s.cup = hand
     drift = sin(t*1.7)
     s.thrust = THRUST*(1+.22*window(t,.1,.4,.5,.95))
     s.right = (lerp(s.right[0],48+1.5*drift,upper),lerp(s.right[1],104+2.5*sin(t*1.7-.4),lower),

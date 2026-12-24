@@ -53,6 +53,9 @@ class Scene:
         self.stride = self.legs = self.fingers = self.assembly = None
         self.eyes_closed = False
         self.jets = self.palms = None
+        self.exhaust_direction = (0.,1.)
+        self.work = 1   # hand acting on an object or target
+        self.cup = self.push = self.wave = 0.
         self.fist = 0   # the side whose hand is closed
         self.turn = 0.  # how far he shows his side, from -1 to 1
         self.wrist = self.toe = 0.
@@ -143,12 +146,19 @@ class Scene:
             direction = x*self.body.u-origin[0],y*self.body.u-origin[1]
             plume(p,QPointF(*origin),direction,(40+6*sin(self.t*39+side))*strength,
                   4.4*strength,self.t,side+1)
-        for side,strength in (self.palms or {}).items():
+        if not self.palms:
+            return
+        rig = self.body.armour.pose()
+        for side,strength in rig.power.items():
             if strength < .05:continue
-            points = self.body.armour.pose().points
+            points = rig.points
             name = 'palm-left' if side<0 else 'palm-right'
             (x,y),(u,v) = ((a*self.body.u for a in points[k]) for k in (name,name+'-tip'))
-            plume(p,QPointF(x,y),(u-x,v-y),(27+4*sin(self.t*43+side))*strength,3.*strength,self.t,side+4)
+            # At desktop size the first few pixels are behind the glove.
+            # Give the core enough length to clear the wrist even in a glide.
+            fire = smooth(strength/.18)
+            plume(p,QPointF(x,y),(u-x,v-y),fire*(7+(33+4*sin(self.t*43+side))*strength),
+                  fire*(.7+2.45*strength),self.t,side+4)
 
     def bounds(self):
         r = QRectF(self.body.x-242,self.body.y-206,484,398)

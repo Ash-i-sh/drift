@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import (QColor, QImage, QLinearGradient, QPainter, QPainterPath,
                           QPen, QPolygonF, QRadialGradient)
 from motion import Spring, clamp, lerp, smooth
+import suit_hands as hands
 
 UNIT = 32.6938 / 240
 ORIGIN = (84, 168)
@@ -136,6 +137,7 @@ class Armour:
         self.plates = plates
         self.stamp = None
         self.side = 1
+        self.target = None
 
     def active(self):
         b = self.body
@@ -163,7 +165,8 @@ class Armour:
 
     def pose(self):
         b = self.body
-        stamp = b.s.clock, b.mode, b.sprite_action, b.face, b.lag.v, b.tilt.v, b.look.v, b.s.gvy, self.side, self.float.v
+        stamp = (b.s.clock, b.mode, b.sprite_action, b.face, b.turn.v, b.vx, b.vy, b.lag.v, b.tilt.v,
+                 b.look.v, b.s.gvy, self.side, self.float.v, self.target)
         if stamp == self.stamp:
             return self
         self.stamp = stamp
@@ -230,7 +233,17 @@ class Armour:
             self.head -= 14+6*sin(t*12)
         self.neck = pin((84+2*b.look.v+scan*3,84+2*breath+5*tuck+3*scan),self.lean)
         self.points = {}
-        self.arms, self.legs = {}, {}
+        self.arms, self.legs, self.hands = {}, {}, {}
+        self.axes, self.power = {}, {}
+        # The short repulsor run is spring driven. A strong horizontal push
+        # brings one fist forward. The free palm and boots carry the load.
+        dash = smooth((abs(b.vx)-85)/255)*air if not scene else 0.
+        if action in ('jet-cruise','jet-home'):
+            dash *= interval(f,0,.24)
+        elif action == 'jet-lift':
+            dash *= interval(f,0,.6)
+        lead = RIGHT if b.face*b.vx>0 else LEFT
+        jet = -b.vx*dash,lerp(150,-b.vy,dash)
         climb = clamp(-b.s.gvy/155,-1.,1.)*(1-air)
         # Seen from the side, shoulders and hips lie behind each other.
         depth = abs(scene.turn) if scene else 0.
@@ -286,9 +299,20 @@ class Armour:
             upper = lerp(upper,side*(29+27*tuck+4*breath)-25*bank,air)
             lower = lerp(lower,side*(38+17*tuck-4*breath)-33*bank,air)
             hand = lerp(hand,side*(31+16*tuck)-27*bank,air)
-            upper = lerp(upper,side*79,reach)
-            lower = lerp(lower,side*73,reach)
-            hand = lerp(hand,side*86,reach)
+            forward = dash if side == lead else 0.
+            if dash:
+                upper = lerp(upper,side*(105 if forward else 59),dash)
+                lower = lerp(lower,side*(110 if forward else 68),dash)
+                hand = lerp(hand,side*(112 if forward else 69),dash)
+            if reach:
+                shot = side*73
+                if self.target and action in ('jet-brake','jet-home'):
+                    target = b.picture_transform().inverted()[0].map(QPointF(*self.target))
+                    dx,dy = target.x()/UNIT+ORIGIN[0]-root[0],target.y()/UNIT+ORIGIN[1]-root[1]
+                    shot = degrees(atan2(dx,dy))
+                upper = lerp(upper,shot-side*6,reach)
+                lower = lerp(lower,shot+side*5,reach)
+                hand = lerp(hand,shot,reach)
             if scene:
                 goal = scene.right if side==RIGHT else scene.left
                 k = 1-scene.hold*(1-free) if side==LEFT else 1.
@@ -299,12 +323,33 @@ class Armour:
                 hand=lower+9*side
             elif pulling and side==RIGHT:
                 upper,lower,hand = 84+30*sin(t*16),141+29*sin(t*16-.5),152+20*sin(t*14)
+            if scene:
+                power = (scene.palms or {}).get(side,0.)
+                direction = scene.exhaust_direction
+            else:
+                glove = hands.REST
+                if side == RIGHT:
+                    glove = glove.towards(hands.WAVE,wave)
+                    glove = glove.towards(hands.CUP,max(scan,catch))
+                    glove = glove.towards(hands.PUSH,brace)
+                glove = glove.towards(hands.PUSH,smooth(air/.8))
+                glove = glove.towards(hands.FIST,forward*(1-reach))
+                power = smooth((air-.72)/.28)*(1-smooth(forward/.4))*(1-smooth(reach/.5))
+                direction = jet
+            if self.seal and side == LEFT:
+                power = 0.
+            axis = hand
+            if power:
+                hand,axis,power = hands.steer(b,lower,hand,power,direction)
+            if scene:
+                glove = hands.gesture(scene,side,power)
+            self.hands[side],self.axes[side],self.power[side] = glove,axis,power
             elbow = offset(root,24,upper)
             wrist = offset(elbow,25,lower)
-            palm = offset(wrist,13 if side == LEFT and self.seal else 9,hand)
+            palm = offset(wrist,13 if side == LEFT and self.seal else glove.length(),hand)
             self.arms[side] = root,upper,elbow,lower,wrist,hand,palm
             self.points['palm-'+name] = local(palm)
-            self.points['palm-'+name+'-tip'] = local(offset(palm,10,hand))
+            self.points['palm-'+name+'-tip'] = local(offset(palm,10,axis))
             self.points['grip' if side == LEFT else 'carry'] = local(palm)
 
             # Knees lead the boots, with the raised knee changing on the return.
@@ -392,7 +437,7 @@ class Armour:
             if self.seal and not right:
                 place(p,'fist',wrist,-165-hand)
             else:
-                place(p,'palm',wrist,side*27-hand,right)
+                hands.draw(p,self,wrist,hand,side)
         if self.visor:
             from suit_views import views
             p.save()

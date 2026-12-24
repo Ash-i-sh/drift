@@ -45,6 +45,11 @@ def paint(p,s,t):gate(p,s,True)
 def path(scene,enter,start,end,sign,progress):
     scene.reset()
     scene.t=progress*scene.duration/2
+    # Previewing both halves on one stage teleports it to the other edge.
+    # Never feed that discontinuity to the flight velocity estimator.
+    if enter and scene.extra.get('enter') is False and scene.body.armour:
+        scene.wings = None
+        scene.flown = 0.
     scene.extra.update(enter=enter,age=progress,gate=start if enter else end)
     portal=scene.key=='portal'
     f=interval(progress,0 if enter else .12,.9 if enter else 1.)
@@ -60,7 +65,11 @@ def path(scene,enter,start,end,sign,progress):
         scene.thrust*=scene.alpha
         scene.size=.42+.58*scene.alpha
         scene.base=lerp(start[0],end[0],interval(progress,.32,.93) if enter else interval(progress,.11,.67)),scene.base[1]
-    if not scene.body.armour:
+    if scene.body.armour:
+        # Use the same bank, trailing arms and directional jets between displays.
+        scene.fly(sin(pi*f))
+        scene.lean *= 1-scene.wings.k
+    else:
         if scene.stage.top:
             scene.turn=180*(interval(progress,.65,.97) if enter else interval(progress,.29,0))
         scene.pose='offer' if enter else 'react'
