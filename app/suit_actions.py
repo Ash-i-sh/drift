@@ -116,19 +116,21 @@ def animate(s,t):
         s.right=(30+94*dive,35+126*dive,37+88*dive)
         s.left=(-43-39*dive,-46-72*dive,-37)
         s.thrust=.24+.75*window(t,.64,1.,2.3,3.1)
-        s.light=window(t,2.51,2.98,3.75,4.35)
+        s.push=s.light=window(t,2.51,2.98,3.75,4.35)
     elif k=='loop':
         u=interval(t,.36,3.75)
         a=2*pi*u
-        s.dx=min(720,room)*(.5-.5*cos(a))
-        s.bob=-min(54,s.base[1]-97)*sin(a)
-        s.roll=360*interval(t,1.03,2.52)
-        s.lean=25*sin(a)
-        s.thrust=.56+.43*sin(pi*u)
-        s.right=(25+56*sin(pi*u),38+49*sin(pi*u),42)
-        s.left=(-21-60*sin(pi*u),-29-56*sin(pi*u),-24)
-        s.legs={1:(37*sin(a),-20,3),-1:(-15,22*cos(a),6)}
-        s.yaw=.67*sin(a)
+        x,y=s.extra.setdefault('origin',s.base)
+        s.base=x+b.face*min(720,room)*(.5-.5*cos(a)),y-min(54,y-97)*sin(a)
+        # The two passes use the same jets as a flight across displays.
+        # Coast through the roll, so his hands never fire into his chest.
+        roll=interval(t,1.62,2.49)
+        s.roll=360*roll
+        s.thrust=.46+.53*sin(pi*u)
+        spread=sin(pi*roll)
+        s.right=(15+65*spread,22+65*spread,26+48*spread)
+        s.left=tuple(-v for v in s.right)
+        s.fly(1-window(t,1.48,1.82,2.29,2.63))
     elif k=='ledge':
         walk=b.armour.walk
         s.edge_walk=True
@@ -163,6 +165,7 @@ def animate(s,t):
     elif k=='boundary':
         u=window(t,0,1.22,2.95,4.07)
         press=window(t,.88,1.42,2.8,3.28)
+        s.push=press
         s.thrust=.46+press*.41
         s.lean=11*u+press*4*sin(12*t)
         s.right=(45+38*press,48+47*press,60+33*press)

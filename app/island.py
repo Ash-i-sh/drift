@@ -43,6 +43,8 @@ class Island(Overlay):
         self.setWindowTitle('Drift • '+self.name)
         self.setScreen(screen)
         self.setAcceptDrops(True)
+        # The notch is hardly ever the active window, and Qt shows hints only there unless told otherwise.
+        self.setAttribute(Qt.WA_AlwaysShowToolTips)
         self.selection=None
         self.video_rect=QRectF()
         self.panel=self.hud=self.hot=self.pressed=self.aiTool=''
@@ -130,7 +132,9 @@ class Island(Overlay):
         """Visible island in screen coordinates."""
         z=self.zoom
         return QRectF(self.x()+self.off.x()*z,self.y()+self.off.y()*z,self.w*z,self.ht*z).toAlignedRect()
-    def point(self,e):return e.position()/self.zoom-self.off
+    def point(self,e):
+        # The event of a hover hint is not a mouse event and has only whole pixels.
+        return (QPointF(e.pos()) if e.type()==QEvent.ToolTip else e.position())/self.zoom-self.off
     def repaint_area(self):
         """Repaint only what the notches cover now and covered in the last frame."""
         z=self.zoom;w,h=max(self.w,self.goal[0]),max(self.ht,self.goal[1])
@@ -579,9 +583,12 @@ class Island(Overlay):
         if e.type()==QEvent.ToolTip:
             k=self.hit(e)
             if k!='base' and k!='Scrub' and self.view!='Tools':
-                tip={'Home':'Music','Source':'Playback source','Output':'Audio output','Scrub':'Seek','Water':'Log a glass','Companion':'Companion','Play video':'Play or pause'}.get(k,k.split(':',1)[-1])
+                tip={'Home':'Music','Source':'Playback source','Output':'Audio output','Scrub':'Seek','Water':'Log a glass','Companion':'Companion','Play video':'Play or pause','previous':'Previous','play':'Play or pause','next':'Next'}.get(k,k.split(':',1)[-1])
                 if k.startswith('row:'):tip=k.split(':')[1].capitalize()
                 if k.startswith('file:'):tip='Right-click to convert or open'
+                if k.startswith('remove:'):tip='Remove from the shelf'
+                # These rows and tiles already say what they are.
+                if k.startswith(('ai:','alert:','player:','signal:')):tip='Back' if k=='ai:back' else ''
                 if k.startswith('join:'):tip='Join'
                 if k.startswith(('prompt:','phone:')):tip={'slower':'Slower','faster':'Faster','restart':'From the start','edit':'Edit the text','play':'Play or pause','link':'Copy the address'}.get(tip,tip.capitalize())
                 if k.startswith('Shortcut '):tip=(self.o['shortcuts'][int(k[-1])-1] or 'Add a shortcut')+' · Right-click to change'

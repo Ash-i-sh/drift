@@ -133,7 +133,7 @@ def miniature(p,look,x,base,unit,phase,turn,kinds,t,side,outfit,options):
     p.translate(-box.center().x(),-box.center().y())
     parts.draw(p,'head-shut' if shut else 'head')
     p.restore()
-    eye={'batman':.22,'princess-leia':.13,'ross-geller':0,'marty-mcfly':.14,
+    eye={'thor':.03,'superman':.03,'doctor-strange':.03,'scarlet-witch':.06,'doctor-doom':-.036,'batman':.22,'princess-leia':.13,'ross-geller':0,'marty-mcfly':.14,
          'dwight-schrute':.06,'michael-scott':-.01,'r2-d2':-.05}.get(look.id,.075)
     f=acts.Face(-w/2,w/2,-h/2,h*eye,1.4,h*.30,h/2)
     if hat:
@@ -186,5 +186,5 @@ def miniature(p,look,x,base,unit,phase,turn,kinds,t,side,outfit,options):
             for j in (-1,1):props.g('star',j*7,-4+sin(4*t+j),'#ffe67a',.6,1,(t*180)%360)
     badge(p,look,kinds,t,side)
     if phase and options.get('suit_mask',0)>.2:
-        ring(p,0,0,max(w,h)*.55,colour,.58,t*90,81)
+        ring(p,0,0,max(w,h)*.55,colour,.58,(t*90)%360,81)
     p.restore()

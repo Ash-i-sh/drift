@@ -69,7 +69,7 @@ for i,k in enumerate(ORDER):
     w.grab()
     w.zoom.click()
 w.close()
-print('Extracted package rendered all 28 actors and music portraits')"""
+print('Extracted package rendered all',len(ORDER),'actors and music portraits')"""
     subprocess.run([str((folder/'runtime/python.exe').resolve()),'-B','-X','utf8','-c',test],cwd=folder,check=True,env=env,timeout=55)
 
 

@@ -2,8 +2,10 @@
 from island import *
 from controls import *
 import relay,updater,random
+from screen_play import PLAY,LEVELS
 from more_settings import MorePages
 from catalogue import CataloguePage
+from foe_picker import FoePicker
 from PySide6.QtWidgets import QFileDialog,QScrollArea,QStackedWidget
 modes=['All displays','Primary only','Follow pointer','Follow active window','Custom']
 slots=['Time','Date','Weather','Battery','Water','Processor','Memory','Volume','Next task','Next meeting','Device battery','Companion','Music bars','Nothing']
@@ -32,6 +34,10 @@ class Preferences(CataloguePage,MorePages,QWidget):
         self.nav.picked.connect(self.turn)
         at=next((j for j,(k,_) in enumerate(pages) if k==index),0) if isinstance(index,str) else index
         self.nav.select(at,True)
+    def resizeEvent(self,e):
+        super().resizeEvent(e)
+        # The margins of the page and of a card.
+        self.foes.fit(self.stack.width()-80)
     def showEvent(self,e):
         super().showEvent(e)
         try:native.dark_title(self)
@@ -222,8 +228,9 @@ class Preferences(CataloguePage,MorePages,QWidget):
         from cast_routines import CAST_BITS
         from armour import layers
         from suit_director import BEHAVIOURS, UNLOCKS, CAST_UNLOCKS, profile, remember
-        import stories
-        from suit_show import SCENES
+        import stories,spider,doom,scarlet,strange,superman,thor
+        from performer import hoverer
+        from suit_show import SCENES, GESTURES
         def current():return packs.cast.get(o['character'])
         def tricks(look):
             choices=look.tricks
@@ -319,6 +326,11 @@ class Preferences(CataloguePage,MorePages,QWidget):
         ensemble=self.button('Group scene','Gather the cast',lambda:perform(ensemble,'cast_ensemble'),' ')
         surprise=self.button('More adventures','Surprise me',lambda:perform(surprise,'surprise'),' ')
         self.switch('Collection visits','castVisits','Sometimes a partner drops by between adventures.')
+        self.card('Play together')
+        play=Choice(list(PLAY.items()),'fetch',222);play.setAccessibleName('Something to play')
+        self.group.add('Something to play',play,'Double-click the companion for the ball, stroke it with the pointer, or right-click it for this list.')
+        play_now=self.button('Play it now','Start',lambda:perform(play_now,play.choices[play.currentIndex()][0]),' ',prime=True)
+        self.segments('Screen effects','screenPlay',list(LEVELS),'The companion leaves the notch and performs them, as one game across every display with a notch. Sometimes also plays them between adventures. Clicks go through to your apps.',True)
         clip_card=self.card()
         clip_picker=Choice([('none','Choose an action')],'none',312)
         clip_picker.view().setMinimumWidth(390)
@@ -348,8 +360,23 @@ class Preferences(CataloguePage,MorePages,QWidget):
             self.h.save()
             refresh_suit()
         modes.picked.connect(change_style)
+        actions=Segments(('Off','On events','Often'),o['displayActions'])
+        actions.setAccessibleName('Display actions')
+        actions.picked.connect(lambda level:self.set('displayActions',level))
+        suit_note='On events: the HUD on the hour, before a meeting or when Claude Code needs you, and a suit-up when you return. Often adds more in between. Clicks go through to your apps.'
+        actions_row=suit_card.add('Display actions',actions,suit_note,True)
+        fights=Segments(('Off','On events','Sometimes','Often'),o['portalFights'])
+        fights.setAccessibleName('Portal fights')
+        fights.picked.connect(lambda level:self.set('portalFights',level))
+        fights_row=suit_card.add('Portal fights',fights,'Someone steps out of a portal, on each display in turn. Iron Man notices, flies over and fights them. On events: when a timer ends. Sometimes: also after every two other adventures. Often: after every other adventure. Adventures sets the time in between.',True)
+        foes=self.foes=FoePicker(self.h)
+        foes.changed.connect(lambda rows:(self.set('battleFoes',rows),explain_foes()))
+        foes_row=suit_card.add('Opponents',foes,' ',True)
+        def explain_foes():
+            foes_row.note.setText('Who can come out of the portal. Characters you download join automatically.' if foes.on
+                                  else 'Nobody is selected, so there are no portal fights.')
         meters=suit_card.add('Suit memory',None,' ')
-        suit_names={**SCENES,'repulsor':'Repulsor test','character_bit':'Diagnostics',
+        suit_names={**SCENES,**GESTURES,'repulsor':'Repulsor test','character_bit':'Diagnostics',
                'patrol':'Walk and turn','meteor':'Meteor watch','wave':'Wave',
                'climb':'Climb','swing':'Swing'}
         select=Choice(list(suit_names.items()),'assembly',222)
@@ -363,7 +390,36 @@ class Preferences(CataloguePage,MorePages,QWidget):
             suit_card.setVisible(show)
             if not show:return
             iron=look.id=='iron-man'
+            webs=spider.available(look)
+            monarch=doom.ready(look)
+            witch=scarlet.ready(look)
+            asgardian=thor.ready(look)
+            kryptonian=superman.ready(look)
+            sorcerer=strange.ready(look)
+            actions_row.setVisible(iron or webs or monarch or witch or sorcerer or kryptonian or asgardian)
+            actions_row.note.setText('Spider-Sense warns you about meetings and requests. Spider-Man slingshots when a timer ends, climbs the wall on the hour and waves when you return. Often adds more between events.' if webs else suit_note)
+            if monarch:
+                actions_row.note.setText('Doom raises a force field for meetings and requests, charges his gauntlets on the hour or when a timer ends, and summons a double when you return.')
+            if asgardian:
+                actions_row.note.setText('Thor recalls Mjolnir for meetings and requests, calls thunder for timers, flies on the hour and opens the Bifrost when you return.')
+            elif kryptonian:
+                actions_row.note.setText('Superman stops a meteor for meetings and requests, claps when a timer ends and recharges in sunlight on the hour or when you return.')
+            if sorcerer:
+                actions_row.note.setText('Doctor Strange opens portals for meetings and when you return, summons shields for requests, and rewinds time on the hour or when a timer ends.')
+            if witch:
+                actions_row.note.setText('Scarlet Witch weaves a hex for meetings and requests, releases butterflies on the hour or when a timer ends, and dreamwalks when you return.')
+            fights_row.setVisible(iron)
+            foes_row.setVisible(iron)
+            if iron:
+                foes.refresh()
+                explain_foes()
             names=suit_names if iron else {**stories.names(look),**{k:k.replace('_',' ').capitalize() for k in look.tricks}}
+            if webs:names.update(spider.MOVES)
+            if asgardian:names.update(thor.MOVES,character_bit="Inspect an Asgardian rune")
+            if kryptonian:names.update(superman.MOVES,character_bit='Take a photo for the Daily Planet')
+            if sorcerer:names.update(strange.MOVES,character_bit='Inspect the Eye of Agamotto')
+            if witch:names.update(scarlet.MOVES,character_bit='Study a rune')
+            if monarch:names.update(doom.MOVES,character_bit='Inspect the crown')
             if not iron and look.routine:
                 main=next((k for k in look.tricks if k not in SMALL),None)
                 if main:names[main]=look.routine
@@ -388,9 +444,15 @@ class Preferences(CataloguePage,MorePages,QWidget):
         self.refresh_suit=refresh_suit
         def choose_suit():
             preview.row.title.setText(select.currentText())
-            preview.row.note.setText('On two visible top notches, fly to the other display.'
-                                     if select.choices[select.currentIndex()][0] in ('portal','transfer')
-                                     else 'Plays on this character’s display.')
+            key=select.choices[select.currentIndex()][0]
+            if key in ('portal','transfer') and current() and spider.available(current()):
+                note='Shoot a web and swing to the other notch when two displays are active.'
+            elif key in ('portal','transfer') and current() and hoverer(current()):
+                note='Open a pair of portals and cross to the other notch when two displays are active.'
+            elif key in ('portal','transfer'):
+                note='On two visible top notches, fly to the other display.'
+            else:note='Plays on this character’s display.'
+            preview.row.note.setText(note)
         select.picked.connect(lambda _:choose_suit())
         update_scene=self.scene_controls()
         def refresh():
@@ -412,7 +474,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         self.update_companion_library()
         self.refresh_catalogue()
     def scene_controls(self):
-        from cast_scenes import (SCENES,FREQUENCIES,TARGET_ANY,TARGET_PRIMARY,TARGET_POINTER,
+        from cast_scenes import (FREQUENCIES,TARGET_ANY,TARGET_PRIMARY,TARGET_POINTER,
                                  SCENE_POOL_ALL,SCENE_POOL_PACKS,SCENE_POOL_CROSSOVERS,SCENE_POOL_CLASSIC)
         director=self.h.cast.scenes
         SCENES=director.available()

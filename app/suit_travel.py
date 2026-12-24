@@ -45,6 +45,11 @@ def paint(p,s,t):gate(p,s,True)
 def path(scene,enter,start,end,sign,progress):
     scene.reset()
     scene.t=progress*scene.duration/2
+    # Previewing both halves on one stage teleports it to the other edge.
+    # Never feed that discontinuity to the flight velocity estimator.
+    if enter and scene.extra.get('enter') is False and scene.body.armour:
+        scene.wings = None
+        scene.flown = 0.
     scene.extra.update(enter=enter,age=progress,gate=start if enter else end)
     portal=scene.key=='portal'
     f=interval(progress,0 if enter else .12,.9 if enter else 1.)
@@ -60,7 +65,11 @@ def path(scene,enter,start,end,sign,progress):
         scene.thrust*=scene.alpha
         scene.size=.42+.58*scene.alpha
         scene.base=lerp(start[0],end[0],interval(progress,.32,.93) if enter else interval(progress,.11,.67)),scene.base[1]
-    if not scene.body.armour:
+    if scene.body.armour:
+        # Use the same bank, trailing arms and directional jets between displays.
+        scene.fly(sin(pi*f))
+        scene.lean *= 1-scene.wings.k
+    else:
         if scene.stage.top:
             scene.turn=180*(interval(progress,.65,.97) if enter else interval(progress,.29,0))
         scene.pose='offer' if enter else 'react'
@@ -91,6 +100,14 @@ def travel(scene):
         sign=1 if (d.y() if vertical else d.x())>=0 else -1
     portal=scene.key=='portal'
     sign=sign if peer else b.face
+    if not b.armour:
+        if s.hoverer:
+            from air_travel import cross
+            return (yield from cross(scene,second,peer,demo,sign,vertical))
+        import spider
+        if spider.available(s.c):
+            from spider_travel import cross
+            return (yield from cross(scene,second,peer,demo,sign,vertical))
     if portal:
         # Gate mouths always have room for the full helmet.
         sign=1 if b.x<(s.right+s.left)/2 else -1

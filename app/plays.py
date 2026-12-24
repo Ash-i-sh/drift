@@ -102,7 +102,7 @@ class Plays(CharacterRoutines):
         """One step of a run that is steered while it goes on."""
         h=self.hero;d=x-h.x;speed*=h.tempo
         if abs(d)<10:h.running=False;return True
-        h.running=True;h.face=1 if d>0 else -1;h.vx+=(math.copysign(min(speed,60+abs(d)*4),d)-h.vx)*.18;return False
+        h.running=True;self.stride(d,speed);return False
     def jump(self,x,y):
         """Leap so that the highest point is at x, y."""
         h=self.hero;up=clamp(h.y-y,20,620);v=math.sqrt(2*1900*up);t=v/1900;h.running=False;h.stand('up');h.squash.vel-=4;h.vx=clamp((x-h.x)/t,-900,900);h.vy=-v;h.mode='air'

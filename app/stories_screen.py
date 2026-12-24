@@ -8,13 +8,29 @@ from PySide6.QtCore import QRectF, Qt
 from motion import clamp, smooth, lerp
 from art import col, mix
 from suit_fx import line, ring, tile, flare, burst
+import doom_stories, scarlet_stories, strange_stories, super_stories, thor_stories
+from spider import SWING, sample, wall_contact, wall_pose
 from stories_screen_art import (INK, NIGHT, ICE, BLUE, PINK, MINT, GOLD, CREAM, WHITE, PURPLE, RED,
     ease, gate, recoil, arc, gradient, oval, dot, ball, path, place, sparkle, stars, eyes, icon,
-    lens, compass, power_cell, tape, atom, spray, balance)
+    lens, compass, power_cell, tape, atom, spray, balance, STONES, cobweb, brush)
 
 PROFILES={
+    'thor':('God of Thunder','#65d9ff',
+            ('Awaken the lightning rune','Catch a star from Asgard','Split the storm clouds','Ride the northern lights')),
+    'superman':('Man of Steel','#feb956',
+              ('Listen for a distress call','Save a falling satellite','Freeze a comet','Race the sunrise')),
+    'doctor-strange':('Master of the Mystic Arts','#ffae46',
+              ('Turn the Eye of Agamotto','A visitor through the ring','Mirror dimension','Spinning spell discs')),
+    'scarlet-witch':('Chaos magic','#ff365b',
+              ('Read the Darkhold','A butterfly familiar','Catch a falling star','Dance of the fireflies')),
+    'doctor-doom':('Monarch of Latveria','#35ffa0',
+              ('Raise Castle Doom','Summon a Doombot','Deflect a meteor shower','Doom’s time platform')),
     'batman':('Night detective','#ffd268',
               ('The missing pawprints','Night owl','Pocket labyrinth','Midnight skyline')),
+    'spider-man-stark':('Friendly neighborhood hero','#ff5266',
+              ('Spin a web','Rooftop kitten rescue','Wall crawl','Swing through the skyline')),
+    'thanos':('The Mad Titan','#c59aff',
+              ('The six-stone snap','A moon of his own','Perfect balance','The Titan constellation')),
     'princess-leia':('Flight commander','#f8c6ed',
               ('Clear for landing','Medal thief','Binary orbit','The northern garden')),
     'r2-d2':('Astromech mechanic','#75dcff',
@@ -32,6 +48,32 @@ PROFILES={
 # Blocking on the floor. Each cue specifies time, frame, horizontal travel,
 # height above the floor, and the body and head angles at that beat.
 CUES={
+'spider-man-stark':(
+    ((.24,'walk',0,0,-4,2),(.84,'react',-29,0,-6,-3),(1.2,'react',-29,0,4,5),
+     (3.45,'offer',-29,0,0,-6),(4.48,'react',-29,0,-4,4),(5.14,'walk',-29,0,3,0),(5.76,'idle',0,0,0,0)),
+    ((.3,'react',0,0,-6,-6),(1.24,'react',0,0,5,-8),(1.96,'react',0,0,-7,3),
+     (2.57,'offer',0,0,1,3),(3.35,'offer',0,0,4,6),(4.6,'offer',0,0,6,5),
+     (5.37,'cheer',0,0,-3,-2),(5.72,'idle',0,0,0,0)),
+    ((.29,'walk',0,0,3,0),(.85,'crouch',24,0,0,0),(1.02,'leap',24,4,5,-5),
+     (1.39,'wall-a',50,16,0,0),(3.77,'wall-b',50,84,0,0),(3.94,'leap',47,89,-8,0),
+     (4.34,'act',3,99,-18,0),(4.9,'crouch',-20,0,0,0),(5.3,'walk',-20,0,4,2),(5.84,'idle',0,0,0,0)),
+    ((.25,'crouch',0,0,0,0),(.53,'leap',0,4,-4,0),(1.12,'act',-68,59,25,0),
+     (4.55,'leap',68,59,-25,0),(4.86,'leap',41,73,-8,0),(5.34,'crouch',0,0,0,0),
+     (5.69,'idle',0,0,0,0)),
+),
+'thanos':(
+    ((.38,'offer',0,0,5,7),(1.35,'react',0,0,-4,-6),(2.56,'snap',0,0,-3,-9),
+     (2.69,'snap',0,0,4,2),(3.45,'offer',0,0,2,1),(4.88,'react',0,0,-5,-8),
+     (5.42,'idle',0,0,0,0)),
+    ((.33,'walk',0,0,3,0),(1.05,'offer',26,0,6,12),(1.72,'offer',26,0,8,12),
+     (2.25,'offer',26,0,-7,-6),(3.18,'react',26,0,-8,-9),(4.54,'offer',26,0,5,3),
+     (5.12,'walk',25,0,-3,0),(5.77,'idle',0,0,0,0)),
+    ((.45,'offer',0,0,5,3),(1.46,'react',0,0,-5,-9),(2.23,'offer',0,0,5,6),
+     (3.25,'react',0,0,-7,-3),(4.09,'snap',0,0,1,0),(5.18,'idle',0,0,0,3)),
+    ((.39,'react',0,0,-4,-9),(.96,'snap',0,0,1,-6),(1.38,'cheer',0,0,5,2),
+     (1.82,'act',0,26,-11,-8),(2.55,'act',43,65,8,2),(3.18,'cheer',76,0,5,10),
+     (3.72,'react',76,0,-4,-9),(4.68,'walk',76,0,-2,-7),(5.8,'idle',0,0,0,0)),
+),
 'batman':(
     ((.24,'walk',0,0,3,8),(.95,'offer',18,0,8,12),(2.55,'react',27,0,4,15),
      (3,'walk',36,0,5,9),(3.58,'cheer',57,0,1,10),(4.31,'react',58,0,-9,-10),
@@ -132,7 +174,47 @@ CUES={
 }
 
 
+def _wall_crawl(s,t):
+    parts,unit=s.body.c.parts,s.body.u
+    if not parts or 'wall-crawl' not in parts.motion:
+        if 1.39<=t<3.77:
+            step=(t-1.39)*6/2.38
+            s.pose='wall-a' if int(step)%2==0 else 'wall-b'
+            s.bob-=1.6*sin(2*pi*step)
+        return
+    # Align the same wall plane to the tower on either side of the character.
+    edge=76-parts.box['wall-a'].right()*unit
+    if t<1.39:
+        s.dx=lerp(24,edge,ease(t,1.02,1.39))
+        if t>1.16:
+            s.pose=wall_contact(parts,0)
+            s.lean=0
+        return
+    s.dx=edge
+    s.lean=0
+    cycles=2*clamp((t-1.59)/1.94)
+    s.pose,rise=wall_pose(parts,cycles)
+    s.bob=-16-rise*unit
+    if t<1.59:
+        s.pose=wall_contact(parts,.5*ease(t,1.39,1.59))
+    elif 3.53<=t<3.77:
+        s.pose=wall_contact(parts,.5+.5*ease(t,3.53,3.77))
+    elif t>=3.77:
+        s.pose=wall_contact(parts,1-ease(t,3.77,3.94))
+        u=ease(t,3.94,4.34)
+        s.dx=lerp(edge,3,u)
+        s.bob=lerp(s.bob,-99,u)
+        if t>4.04:
+            s.pose='act'
+            s.lean=-18*u
+
+
 def animate(s,t):
+    if s.actor=='thor':return thor_stories.animate(s,t)
+    if s.actor=='superman':return super_stories.animate(s,t)
+    if s.actor=='doctor-strange':return strange_stories.animate(s,t)
+    if s.actor=='scarlet-witch':return scarlet_stories.animate(s,t)
+    if s.actor=='doctor-doom':return doom_stories.animate(s,t)
     start=(0,'idle',0,0,0,0)
     for end in (*CUES[s.actor][s.slot],(5.95,'idle',0,0,0,0)):
         if t<end[0]:break
@@ -151,7 +233,25 @@ def animate(s,t):
     if walking:
         s.bob-=2.5*abs(sin(s.phase*.5))
         s.lean+=1.5*sin(s.phase)
-    if s.actor=='batman' and s.slot==3:
+    if s.actor=='spider-man-stark':
+        if s.slot==2 and 1.02<=t<4.34:
+            _wall_crawl(s,t)
+        elif s.slot==3 and 1.12<=t<4.55:
+            # Three half-swings. Slow at the apex, fastest at the lowest point.
+            phase=3*pi*(t-1.12)/(4.55-1.12)
+            a=-.885*cos(phase)
+            s.dx=88*sin(a)
+            s.bob=88*cos(a)-115
+            s.lean=-28*a
+            parts=s.body.c.parts
+            if parts:
+                s.pose=sample(parts,SWING,(20-6*cos(phase)-2*sin(phase))/35,s.pose)
+        if s.pose=='crouch':s.squash=.13*recoil(t-start[0])
+    elif s.actor=='thanos':
+        beat=(2.56,1.72,4.09,3.18)[s.slot]
+        s.squash=.12*recoil(t-beat)
+        s.swing+=gate(t,.6,5.1)*6*sin(t*4)
+    elif s.actor=='batman' and s.slot==3:
         s.squash=.13*gate(t,.8,1.26,.17)+.15*recoil(t-3.93)
     elif s.actor=='r2-d2':
         s.nod+=amp*6*sin(5*t)
@@ -195,6 +295,165 @@ def draw(p,s,t,back):
         f(p,t,s.slot,(x+s.dx,y+s.bob-s.floor),back)
     finally:
         p.restore()
+
+
+def _silk(p,hand,target,progress=1.,slack=0.):
+    if progress<=0:return
+    hx,hy=hand
+    x,y=arc(hand,target,progress,0)
+    # The wave disappears at impact, leaving a taut strand.
+    bow=slack+10*sin(progress*pi)
+    pts=[hand,((hx+x)/2,(hy+y)/2+bow,x,y)]
+    path(p,pts,None,col(NIGHT,.58),2.3)
+    path(p,pts,None,WHITE,1.15)
+    dot(p,x,y,1.85,ICE)
+
+
+def _kitten(p,t,x,y):
+    place(p,x,y,4*sin(5*t))
+    fur='#f3a45e'
+    path(p,[(6,7),(19,9,15,-1,16+2*sin(6*t),-4)],None,fur,3.4)
+    oval(p,0,3,8,8,fur,NIGHT)
+    oval(p,0,5,4.8,5,CREAM)
+    for i in (-1,1):
+        path(p,[(i*9,-7),(i*9,-17),(i*2,-11)],fur,NIGHT)
+        oval(p,i*5,10,3,1.8,CREAM,NIGHT,.6)
+    oval(p,0,-6,10,8,fur,NIGHT)
+    for i in (-1,1):
+        dot(p,i*4,-7,1.74,INK)
+        dot(p,i*4-.4,-7.5,.51,WHITE)
+        oval(p,i*2,-3,2.5,1.8,CREAM)
+    dot(p,0,-4,1.25,'#8a3d48')
+    p.restore()
+
+
+def _tower(p,x,height,width):
+    brush(p,gradient(-height,0,'#425578','#17213a'),INK)
+    p.drawRoundedRect(QRectF(x,-height,width,height),2,2)
+    tile(p,x-2,-height-3,width+4,5,1,'#8797b1',NIGHT)
+    for j in range(int(height/14)):
+        for i in range(int(width/10)):
+            lit=(3*i+j*7+height)%5<2
+            tile(p,x+3+10*i,-height+6+14*j,4.5,6,1,GOLD if lit else '#1b2b47')
+
+
+def _spider_man(p,t,k,hand,back):
+    if k==0:
+        if back:return
+        x,y=78,-77
+        wind=gate(t,1.16,4.99,.41)
+        _silk(p,hand,(x,y),ease(t,.88,1.2)*ease(t,4.97,4.63),4*sin(9*t))
+        if wind:
+            place(p,x,y,3*sin(t*4),wind*5.7)
+            cobweb(p,t-1.13)
+            p.restore()
+            stars(p,t,x,y,38,34,ICE,8)
+    elif k==1:
+        fall=clamp((t-.84)/1.18)
+        catch=ease(t,2.06,3.14)
+        x,y=arc((123-36*fall,-139+99*fall**2), (hand[0],hand[1]-12),catch,36)
+        if back:
+            place(p,0,0,opacity=gate(t,.05,5.6,.5))
+            _tower(p,104,124,41)
+            p.restore()
+            return
+        _silk(p,hand,(x,y+7),ease(t,1.59,1.98)*ease(t,2.91,2.58))
+        if 1.94<t<3.1:
+            place(p,x,y+7,0,1.7,gate(t,1.94,3.1))
+            cobweb(p,2.2)
+            p.restore()
+        if t<5.35:
+            place(p,0,0,opacity=ease(t,5.35,4.87))
+            _kitten(p,t,x,y)
+            p.restore()
+        burst(p,x,y-10,t-3.24,GOLD,28,9)
+    elif k==2:
+        if back:
+            place(p,0,0,opacity=gate(t,.02,5.64,.56))
+            _tower(p,76,175,56)
+            line(p,76,-173,76,0,ICE,1.6)
+            p.restore()
+        elif 1.39<=t<3.77 and hand[0]>74:
+            sparkle(p,76,hand[1],3.7,ICE)
+        elif 3.77<=t<4.45:
+            burst(p,76,-171,t-3.79,WHITE,25,9)
+    elif k==3:
+        if back:
+            place(p,0,0,opacity=gate(t,.02,5.94,.51))
+            for x,h,w in [(-142,69,29),(-113,37,37),(-76,55,29),(-47,28,49),
+                          (2,44,37),(39,26,49),(88,73,30),(118,53,26)]:
+                _tower(p,x,h,w)
+            dot(p,99,-153,16,CREAM)
+            stars(p,t,0,-135,128,46,WHITE,12)
+            p.restore()
+        elif .53<=t<4.55:
+            _silk(p,hand,(-38,-194),ease(t,.53,1.03))
+            sparkle(p,-38,-194,4,ICE)
+        elif 5.34<=t<5.95:
+            burst(p,0,-4,t-5.34,ICE,36,13)
+
+
+def _thanos(p,t,k,hand,back):
+    hx,hy=hand
+    if k==0:
+        # Draw the far half of the orbit first. All six paths meet the glove at the snap.
+        gather=ease(t,1.52,2.56)
+        scatter=ease(t,2.56,4.26)
+        for i,c in enumerate(STONES):
+            a=i*pi/3+2.4*t
+            if (sin(a)<0)!=back:continue
+            x=lerp(76*cos(a),hx,gather)
+            y=lerp(-60+24*sin(a)+12*cos(a),hy,gather)
+            x=lerp(x,102*cos(a),scatter)
+            y=lerp(y,-67+53*sin(a),scatter)
+            flare(p,x,y,15,c,.85)
+            ball(p,x,y,4.8*(1-scatter),c)
+            sparkle(p,x,y,scatter*8,c)
+        if not back:
+            burst(p,hx,hy,t-2.56,GOLD,55,22)
+    elif k==1:
+        if back:return
+        # Catch a falling moon and give it a small satellite.
+        caught=ease(t,.26,1.72)
+        lift=ease(t,1.85,2.9)
+        x=lerp(162,hx,caught)
+        y=lerp(-134,hy-11,caught*caught)
+        x,y=lerp(x,97,lift),lerp(y,-79,lift)
+        r=(9+9*lift)*ease(t,5.72,4.62)
+        if r<=0:return
+        ball(p,x,y,r,PURPLE)
+        for dx,dy,size in ((-.45,.2,.19),(.24,-.28,.24),(.31,.5,.16)):
+            dot(p,x+dx*r,y+dy*r,r*size,'#674b94')
+        oval(p,x,y,2*r*lift,.73*r*lift,None,col(ICE,.6))
+        ball(p,x+2*r*cos(t*5),y+.73*r*sin(t*5),r*.28*lift,ICE)
+    elif k==2:
+        if back:return
+        tilt=19*sin(4*t)*ease(t,4.1,2.7)
+        scale=2.45
+        place(p,102,-35,0,scale,gate(t,.32,5.65))
+        balance(p,t,tilt)
+        p.restore()
+        angle=tilt*pi/180
+        for side,c in ((-1,BLUE),(1,RED)):
+            x=102+side*7*scale*cos(angle)
+            y=-35+(1+side*7*sin(angle))*scale-7
+            u=ease(t,.6 if side<0 else 1.85,1.38 if side<0 else 2.65)
+            if u>0:
+                ball(p,*arc(hand,(x,y),u,50),7*gate(t,.62,5.65),c)
+        burst(p,102,-35,t-4.09,GOLD,33,12)
+    else:
+        if not back:
+            burst(p,hx,hy,t-.96,PURPLE,38,12,.4)
+            burst(p,76,-4,t-3.18,GOLD,43,19)
+            return
+        stars(p,t,19,-85,141,60,ICE,24)
+        # The leap traces a crown and the landing lights its points.
+        points=((-93,-87),(-103,-136),(-57,-104),(-22,-155),(14,-104),(58,-136),(48,-87),(-93,-87))
+        for i,(a,b) in enumerate(zip(points,points[1:])):
+            u=ease(t,1.08+i*.26,1.34+i*.26)
+            if not u:continue
+            line(p,*a,lerp(a[0],b[0],u),lerp(a[1],b[1],u),CREAM,1.6)
+            sparkle(p,*a,4+4*ease(t,3.18,3.53),STONES[i%6])
 
 
 def _batman(p,t,k,hand,back):
@@ -942,6 +1201,7 @@ def _saul_goodman(p,t,k,hand,back):
             p.restore()
 
 
-_PAINTERS={'batman':_batman,'princess-leia':_princess_leia,'r2-d2':_r2_d2,
+_PAINTERS={'thor':thor_stories.paint,'superman':super_stories.paint,'doctor-strange':strange_stories.paint,'scarlet-witch':scarlet_stories.paint,'doctor-doom':doom_stories.paint,'batman':_batman,'spider-man-stark':_spider_man,'thanos':_thanos,
+           'princess-leia':_princess_leia,'r2-d2':_r2_d2,
            'marty-mcfly':_marty_mcfly,'walter-white':_walter_white,
            'jesse-pinkman':_jesse_pinkman,'saul-goodman':_saul_goodman}

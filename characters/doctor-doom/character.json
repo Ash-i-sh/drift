@@ -1,0 +1,86 @@
+{
+  "id": "doctor-doom",
+  "name": "Doctor Doom",
+  "version": 1,
+  "collection": "Superheroes",
+  "role": "Monarch of Latveria",
+  "routine": "Open the Mirror Gate",
+  "partner": "iron-man",
+  "body": "climber",
+  "upright": true,
+  "scale": 3.1,
+  "colors": {
+    "K": "#0c191d",
+    "V": "#093d2d",
+    "P": "#156744",
+    "M": "#6d8082",
+    "L": "#dae6e7",
+    "W": "#81ffbb",
+    "T": "#284c3a",
+    "N": "#162628",
+    "G": "#cf9d49",
+    "Y": "#ffdd86"
+  },
+  "blink": {
+    "W": "#0c191d"
+  },
+  "head": {
+    "rows": [
+      "....PPPPP....",
+      "...PPPPVPP...",
+      "..PPKKKKKVP..",
+      ".PVKMLLMKKVV.",
+      ".VKMMLMLLMKV.",
+      "PVKWWKMKWWKVV",
+      "VVKMMKLMKMKVV",
+      "VVKKMMLMMKKVV",
+      "VKKKMLKKMKKKV",
+      "VKKKKMLMKKKKV",
+      "VVVVKKKKKVVVV"
+    ]
+  },
+  "face": {
+    "eye": 5,
+    "mouth": 7
+  },
+  "torso": {
+    "x": -5,
+    "y": -7,
+    "rows": [
+      "PPVVVVVVPP",
+      "LYGVVVVGYL",
+      "TVVGGGGVVT",
+      "VPTPTPTPPV",
+      "VPTPTPTPPV",
+      "VNNNGGNNNV",
+      "VPPPPPPPVP",
+      "VNTTTTTTNV"
+    ]
+  },
+  "limbs": {
+    "arm": "#84969a",
+    "hand": "#d7e2e3",
+    "leg": "#20392e",
+    "foot": "#b8c7c9"
+  },
+  "rope": {
+    "style": "tether",
+    "color": "#63f5af",
+    "length": 113
+  },
+  "physics": {
+    "gravity": 1.13,
+    "tension": 1.08,
+    "damping": 1.14,
+    "swing": 0.95
+  },
+  "tempo": 0.96,
+  "tricks": [
+    "wave",
+    "climb",
+    "swing",
+    "mirror_gate",
+    "character_bit"
+  ],
+  "parts": "parts"
+}

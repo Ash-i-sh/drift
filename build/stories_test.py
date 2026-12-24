@@ -1,9 +1,10 @@
 """Exercise the full cast with both art styles and replayable desktop events."""
-import os,sys,random,math
+import os,sys,random,math,json
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 os.environ['QT_QPA_PLATFORM']='offscreen'
 from engineer_preview import QApplication,QImage,QPainter,Theatre,ROOT,Character,fonts
+from cast import portrait
 from suit_director import profile
 import stories
 
@@ -14,12 +15,22 @@ image=QImage(480,272,QImage.Format_ARGB32_Premultiplied)
 random.seed(183)
 n=0
 selected=sys.argv[1:] or list(stories.PACKS)
+gallery=json.loads((ROOT/'website/stories.json').read_bytes())
 for key in selected:
     c=Character(ROOT/'characters'/key)
     preview.actor=c
     preview.hub.o['character']=key
     assert len(stories.names(c))==len(stories.ALL)
-    assert len(set(stories.profile(key)[2]))==4
+    role,_,titles=stories.profile(key)
+    assert len(set(titles))==4
+    assert gallery[key]==[role,*titles],f'Update the gallery stories for {key}'
+    if c.parts and c.parts.motion.get('idle'):
+        # The live notch passes Unix time when hovering over a miniature.
+        now=1_800_000_001.25
+        image.fill(0)
+        with QPainter(image) as p:
+            portrait(p,c,240,190,8,now*4,t=now,options={'suit_mask':1.})
+        assert any(image.constBits()),key
     for pixel in (False,True):
         c.parts=None if pixel else c.rendered
         for action in (stories.SLOTS if pixel else stories.ALL):

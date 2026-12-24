@@ -132,6 +132,72 @@ with TemporaryDirectory() as temp:
     assert h.o['character']=='batman',(h.o['character'],h.packs.library_status)
     assert batman.entry['state']=='ready' and batman.caption()=='In use'
 
+    click(chips['Superheroes'])
+    titan=cards['Thanos']
+    assert titan.isVisibleTo(pref) and titan.entry['state']=='download'
+    click(titan,QPoint(75,70))
+    wait_idle()
+    assert h.o['character']=='thanos' and titan.caption()=='In use'
+    parts=h.packs.cast['thanos'].parts
+    assert parts.can('idle','offer','react','snap') and parts.point('offer','carry')
+    grip=parts.point('hang','grip')
+    assert grip and all(parts.point(frame,'grip')==grip
+                        for action in ('climb','greeting') for frame in parts.motion[action])
+    monarch=cards['Doctor Doom']
+    assert monarch.isVisibleTo(pref) and monarch.entry['state']=='download'
+    click(monarch,QPoint(75,70))
+    wait_idle()
+    import doom
+    assert h.o['character']==doom.ID and monarch.caption()=='In use'
+    assert doom.ready(h.packs.cast[doom.ID])
+    witch=cards['Scarlet Witch']
+    assert witch.isVisibleTo(pref) and witch.entry['state']=='download'
+    click(witch,QPoint(75,70))
+    wait_idle()
+    import scarlet
+    assert h.o['character']==scarlet.ID and witch.caption()=='In use'
+    assert scarlet.ready(h.packs.cast[scarlet.ID])
+    sorcerer=cards['Doctor Strange']
+    assert sorcerer.isVisibleTo(pref) and sorcerer.entry['state']=='download'
+    click(sorcerer,QPoint(75,70))
+    wait_idle()
+    import strange
+    assert h.o['character']==strange.ID and sorcerer.caption()=='In use'
+    assert strange.ready(h.packs.cast[strange.ID])
+    asgardian=cards['Thor']
+    assert asgardian.isVisibleTo(pref) and asgardian.entry['state']=='download'
+    click(asgardian,QPoint(75,70))
+    wait_idle()
+    import thor
+    assert h.o['character']==thor.ID and asgardian.caption()=='In use'
+    assert thor.ready(h.packs.cast[thor.ID])
+    kryptonian=cards['Superman']
+    assert kryptonian.isVisibleTo(pref) and kryptonian.entry['state']=='download'
+    click(kryptonian,QPoint(75,70))
+    wait_idle()
+    import superman
+    assert h.o['character']==superman.ID and kryptonian.caption()=='In use'
+    assert superman.ready(h.packs.cast[superman.ID])
+    spidey=cards['Spider-Man']
+    assert spidey.isVisibleTo(pref) and spidey.entry['state']=='download'
+    click(spidey,QPoint(75,70))
+    wait_idle()
+    assert h.o['character']=='spider-man-stark' and spidey.caption()=='In use'
+    parts=h.packs.cast['spider-man-stark'].parts
+    assert parts.can('head','head-shut','wall-a','wall-b','act','leap','react')
+    assert parts.box['head']==parts.box['head-shut']
+    grip=parts.point('hang','grip')
+    assert grip and all(parts.point(frame,'grip')==grip
+                        for action in ('climb','greeting','web-cast') for frame in parts.motion[action])
+    assert parts.point('act','grip')==parts.point('act','carry') and parts.point('act','grip')
+    assert parts.point('invert','ankle') and parts.point('web-cast','carry')
+    assert all(parts.point(frame,'ankle')==parts.point('invert','ankle')
+               for frame in parts.motion['invert-greeting'])
+    assert parts.point('web-carry','carry')==parts.point('web-zip','carry')
+    assert all(parts.point(frame,'grip') and parts.point(frame,'carry')
+               for frame in ('web-snag','web-carry','web-zip','web-brace'))
+    click(chips['All'])
+
     # An original switches to its realistic look, downloading it first.
     moko=cards['Moko']
     assert moko.entry['looks']==('pixel','real') and moko.entry['look']=='pixel',moko.entry

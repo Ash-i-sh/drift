@@ -1,0 +1,85 @@
+{
+  "id": "thor",
+  "name": "Thor",
+  "version": 6,
+  "collection": "Superheroes",
+  "role": "God of Thunder",
+  "routine": "Call the thunder",
+  "partner": "iron-man",
+  "body": "climber",
+  "upright": true,
+  "scale": 3.1,
+  "colors": {
+    "K": "#161627",
+    "V": "#14192a",
+    "P": "#19121a",
+    "M": "#b68064",
+    "L": "#f6c9a3",
+    "W": "#cdf1ff",
+    "T": "#a31931",
+    "N": "#313742",
+    "G": "#e8b654",
+    "Y": "#56fbbc"
+  },
+  "blink": {
+    "W": "#b68064"
+  },
+  "head": {
+    "rows": [
+      "...PPPPPP....",
+      "..PPPPPPPPP..",
+      ".PPPPPLPLPPP.",
+      ".VPLPLLLLLPV.",
+      ".VLLLLLLLLLV.",
+      ".MLKKMLMKKLM.",
+      ".MLWKLMLKWLM.",
+      "..MLLLLLLLM..",
+      "..PMLMMMMP...",
+      "..PPMMLMPPP..",
+      "...PPPPPPP..."
+    ]
+  },
+  "face": {
+    "eye": 5,
+    "mouth": 7
+  },
+  "torso": {
+    "x": -5,
+    "y": -7,
+    "rows": [
+      "TTT....TTT",
+      "TNTTGGTTNT",
+      "TNNTTTTNNT",
+      "TNNNGTNNNT",
+      "TNNNGGNNNT",
+      "TNNNNNNNNT",
+      "TNNN..NNNT",
+      "TN......NT"
+    ]
+  },
+  "limbs": {
+    "arm": "#d99a78",
+    "hand": "#e9af88",
+    "leg": "#313742",
+    "foot": "#232635"
+  },
+  "rope": {
+    "style": "tether",
+    "color": "#61baff",
+    "length": 113
+  },
+  "physics": {
+    "gravity": 0.88,
+    "tension": 0.96,
+    "damping": 1.1,
+    "swing": 1.02
+  },
+  "tempo": 1.03,
+  "tricks": [
+    "wave",
+    "climb",
+    "swing",
+    "character_bit"
+  ],
+  "parts": "parts"
+}

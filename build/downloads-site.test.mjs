@@ -70,6 +70,12 @@ test('snapshot, release links, app version and gallery match',()=>{
   const {characters,companions}=read('characters/catalogue.json')
   const row=[...characters,...companions], web=read('website/library.json')
   assert.equal(row.length,web.length)
+  assert.deepEqual(web.map(e=>e.key).sort(),row.map(e=>e.id).sort())
+  const starters=web.filter(e=>e.starter).length
+  assert.ok(html.includes(`Choose from ${web.length} companions.`))
+  assert.ok(html.includes(`${starters} pixel originals`))
+  assert.ok(html.includes(`${web.length-starters} miniatures in Settings`))
+  assert.ok(html.includes(`${web.length-starters} optional miniatures`))
   for(const {key,bytes,looks} of web){
     const card=row.find(e=>e.id===key)
     assert.equal(card.size,bytes)
