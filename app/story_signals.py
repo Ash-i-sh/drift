@@ -5,7 +5,7 @@ from PySide6.QtGui import QColor,QPen,QPolygonF
 from motion import clamp,lerp,smooth
 from armour import interval
 from suit_fx import line,ring,flare,tile,burst
-from stories import item,OFFWHITE,SKY
+from stories import item,OFFWHITE,SKY,screen_point
 
 INK='#122038'
 PEACH='#ffb38b'
@@ -128,11 +128,15 @@ def paint(p,s,t,front):
             x,y=s.to_local(s.extra['shelf'],s.surface)
             tile(p,x-138,y,276,9,3,INK,c)
         if k in ('cursor','invert_suit','boundary'):
+            if s.stage.hoverer:return
             ax,ay=s.to_local(*s.stage.anchor())
             hx,hy=s.head()
             if k=='invert_suit':
-                hx=lerp(hx,0,interval(s.turn,60,132))
-                hy=lerp(hy,-s.floor,interval(s.turn,60,132))
+                if s.rig and (grip:=s.rig.parts.point(s.rig.key,'ankle')):
+                    hx,hy=screen_point(s.body,*grip)
+                else:
+                    hx=lerp(hx,0,interval(s.turn,60,132))
+                    hy=lerp(hy,-s.floor,interval(s.turn,60,132))
             line(p,ax,ay,hx,hy,c,1.7)
             flare(p,hx,hy,6,c)
         else:

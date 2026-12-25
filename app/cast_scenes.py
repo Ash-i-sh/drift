@@ -361,7 +361,7 @@ class SceneWindow(QWidget):
             self.scenery.paint(painter,self)
         for slug,body in self.actors.items():
             if body.scale.v>.035:
-                self.lines[slug].draw(painter)
+                if not body.hoverer:self.lines[slug].draw(painter)
                 body.draw(painter)
         if self.hologram:
             from PySide6.QtCore import QPointF

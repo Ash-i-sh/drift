@@ -7,12 +7,15 @@ from math import acos, atan2, cos, degrees, hypot, radians, sin, pi
 from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import (QColor, QImage, QLinearGradient, QPainter, QPainterPath,
                           QPen, QPolygonF, QRadialGradient)
-from motion import clamp, lerp, smooth
+from motion import Spring, clamp, lerp, smooth
+import suit_hands as hands
 
 UNIT = 32.6938 / 240
 ORIGIN = (84, 168)
 LEFT, RIGHT = -1, 1
 GRIP = (17, 51)
+# Keep the bearings inside the edges of the bicep, gauntlet and palm.
+ELBOW_RADIUS, WRIST_RADIUS = 8.3, 6.6
 
 
 def offset(point, length, angle):
@@ -57,10 +60,10 @@ PLATES = {
     'palm': ((27,140), [(0,133),(19,133),(32,138),(36,147),(34,171),(0,171)]),
     'fist': ((17,64), [(0,35),(34,35),(34,58),(25,64),(13,70),(0,68)]),
     'thigh': ((67,155), [(52,141),(80,151),(82,177),(75,186),(49,183),(48,156)]),
-    'shin': ((65,185), [(50,172),(64,174),(73,183),(80,179),(84,214),(56,214),(48,191)]),
+    'shin': ((65,185), [(50,174),(62,175),(69,185),(80,185),(84,214),(56,214),(48,191)]),
     'boot': ((69,210), [(53,207),(70,206),(81,206),(83,238),(52,238)]),
     'thigh-r': ((101,155), [(89,150),(115,144),(118,181),(92,188),(86,169)]),
-    'shin-r': ((100,185), [(87,183),(95,183),(103,176),(113,174),(114,213),(85,214)]),
+    'shin-r': ((100,185), [(87,184),(95,184),(101,179),(109,179),(112,186),(114,213),(85,214)]),
     'boot-r': ((99,210), [(85,208),(102,206),(114,208),(114,240),(85,240)]),
 }
 
@@ -128,10 +131,13 @@ class Armour:
         self.walk = Walk(self)
         self.scene = None
         self.recovery = -10.
+        # 1 while the boots carry him, 0 while he holds the line.
+        self.float = Spring(0,.002)
         self.parts = body.c.parts
         self.plates = plates
         self.stamp = None
         self.side = 1
+        self.target = None
 
     def active(self):
         b = self.body
@@ -142,15 +148,34 @@ class Armour:
             (b.mode == 'floor' and action == 'catch') or
             (b.mode == 'fly' and action.startswith('jet-'))))
 
+    def step(self,dt):
+        b = self.body
+        stage = b.s
+        trick = getattr(stage,'playing',None)
+        if getattr(stage,'hovers',False):
+            from suit_idle import hands_free
+            self.float.to = float(hands_free(trick))
+        # Letting go of the line, or reaching for it, is an unhurried movement of the whole arm.
+        self.float.step(dt,'soft',.55,'None')
+
+    def bob(self):
+        # Two slow waves that never line up, so the drift does not read as a loop.
+        t = self.body.s.clock
+        return self.float.v*(2.3*sin(t*1.45)+.9*sin(t*2.31+.8))
+
     def pose(self):
         b = self.body
-        stamp = b.s.clock, b.mode, b.sprite_action, b.face, b.lag.v, b.tilt.v, b.look.v, b.s.gvy, self.side
+        stamp = (b.s.clock, b.mode, b.sprite_action, b.face, b.turn.v, b.vx, b.vy, b.lag.v, b.tilt.v,
+                 b.look.v, b.s.gvy, self.side, self.float.v, self.target)
         if stamp == self.stamp:
             return self
         self.stamp = stamp
         t = b.s.clock
         action, f = b.sprite_action or ('',0.)
-        breath = sin(2.7*t)
+        free = clamp(self.float.v)
+        # On the line he works with his whole body. In the air everything follows the slow drift, a beat late.
+        breath = lerp(sin(2.7*t),.8*sin(1.45*t-.5),free)
+        after = lerp(sin(2.7*t-.65),.8*sin(1.45*t-1.1),free)
         scene = self.scene
         sway = clamp(b.lag.v*b.face/4,-1.,1.)
         wave = interval(f,0,.23)*interval(f,1,.76) if action == 'wave' else 0.
@@ -183,13 +208,13 @@ class Armour:
         recoil = interval(f,1.69,1.84)*interval(f,2.21,1.84) if tracking else 0.
         self.visor = tracking*(.78-.45*catch)
         self.charge = interval(f,1.04,1.55)*interval(f,2.14,1.79) if tracking else 0.
-        self.seal = air < .16
+        self.seal = max(air,free) < .16
         # The helmet leads the wave, then settles while the forearm is still moving.
         hello = interval(f,0,.12)*interval(f,.85,.60) if wave else 0.
         bank = self.side*cruise
-        self.lean = 2*breath - sway*4 - 5*wave + 6*scan + 20*bank - self.side*8*aim
+        self.lean = 2*breath - sway*(4+5*free) - 5*wave + 6*scan + 20*bank - self.side*8*aim
         self.lean += -5*brace-9*recoil+7*catch
-        self.head = (self.lean*.38 + 2.5*sin(t*2.7-.65) + 3*b.look.v + 9*hello
+        self.head = (self.lean*.38 + 2.5*after + 3*b.look.v + 9*hello
                      + 12*scan + 4*sin(f*6*pi)*self.holo - b.tilt.v*b.face*.24)
         self.head += -14*brace + (11+4*sin(f*7))*catch
         pulling = b.s.grab is b and b.mode=='rope'
@@ -199,21 +224,37 @@ class Armour:
             self.head=clamp(b.vx*.03,-13,13)*b.face+5*sin(t*12)
         if scene:
             self.lean = scene.lean + 1.35*breath
-            self.head = scene.nod + self.lean*.27 + 1.8*sin(2.7*t-.6)
+            self.head = scene.nod + self.lean*.27 + 1.8*after
             self.visor = scene.yaw
             self.charge = scene.light
-            self.seal = scene.hold>.62
+            self.seal = scene.hold*(1-free)>.62
         if pulling:
             self.lean += clamp(b.s.gvx*.026,-11,11)*b.face
             self.head -= 14+6*sin(t*12)
         self.neck = pin((84+2*b.look.v+scan*3,84+2*breath+5*tuck+3*scan),self.lean)
         self.points = {}
-        self.arms, self.legs = {}, {}
+        self.arms, self.legs, self.hands = {}, {}, {}
+        self.axes, self.power = {}, {}
+        # The short repulsor run is spring driven. A strong horizontal push
+        # brings one fist forward. The free palm and boots carry the load.
+        dash = smooth((abs(b.vx)-85)/255)*air if not scene else 0.
+        if action in ('jet-cruise','jet-home'):
+            dash *= interval(f,0,.24)
+        elif action == 'jet-lift':
+            dash *= interval(f,0,.6)
+        lead = RIGHT if b.face*b.vx>0 else LEFT
+        jet = -b.vx*dash,lerp(150,-b.vy,dash)
         climb = clamp(-b.s.gvy/155,-1.,1.)*(1-air)
+        # Seen from the side, shoulders and hips lie behind each other.
+        depth = abs(scene.turn) if scene else 0.
+        # Tony's jacket sits inside the shoulder caps. Move the whole arm
+        # into its socket as the breastplate arrives, before either cap locks.
+        jacket = 1-interval(scene.assembly,.38,.60) if scene and scene.assembly is not None else 0.
+        self.shoulder_offset = 39-33*depth-6.5*jacket
         for side, name in ((LEFT,'left'),(RIGHT,'right')):
-            root = pin((84+39*side,98),self.lean)
+            root = pin((84+side*self.shoulder_offset,98+1.2*jacket),self.lean)
             upper = side*(14+breath*3) + 12*sway
-            lower = side*(21+3*sin(t*2.7-.46)) + 19*sway
+            lower = side*(21+3*after) + 19*sway
             hand = lower+4*side
             if side == LEFT:
                 # Solve to the wrist, leaving 13 px from the cuff to the fist.
@@ -226,6 +267,10 @@ class Armour:
                     upper -= 360
                 if lower > 0:
                     lower -= 360
+                # Without the line this arm rests beside the body like the other one.
+                upper = lerp(upper,-16-3*breath-12*sway,free)
+                lower = lerp(lower,-25-4*after-19*sway,free)
+                hand = lerp(hand,-29,free)
                 if action == 'catch':
                     grip = smooth(f)
                     upper = lerp(-14,upper,grip)
@@ -254,12 +299,23 @@ class Armour:
             upper = lerp(upper,side*(29+27*tuck+4*breath)-25*bank,air)
             lower = lerp(lower,side*(38+17*tuck-4*breath)-33*bank,air)
             hand = lerp(hand,side*(31+16*tuck)-27*bank,air)
-            upper = lerp(upper,side*79,reach)
-            lower = lerp(lower,side*73,reach)
-            hand = lerp(hand,side*86,reach)
+            forward = dash if side == lead else 0.
+            if dash:
+                upper = lerp(upper,side*(105 if forward else 59),dash)
+                lower = lerp(lower,side*(110 if forward else 68),dash)
+                hand = lerp(hand,side*(112 if forward else 69),dash)
+            if reach:
+                shot = side*73
+                if self.target and action in ('jet-brake','jet-home'):
+                    target = b.picture_transform().inverted()[0].map(QPointF(*self.target))
+                    dx,dy = target.x()/UNIT+ORIGIN[0]-root[0],target.y()/UNIT+ORIGIN[1]-root[1]
+                    shot = degrees(atan2(dx,dy))
+                upper = lerp(upper,shot-side*6,reach)
+                lower = lerp(lower,shot+side*5,reach)
+                hand = lerp(hand,shot,reach)
             if scene:
                 goal = scene.right if side==RIGHT else scene.left
-                k = 1-scene.hold if side==LEFT else 1.
+                k = 1-scene.hold*(1-free) if side==LEFT else 1.
                 upper,lower,hand = (lerp(a,d,k) for a,d in zip((upper,lower,hand),goal))
             elif falling:
                 upper=side*(85+21*sin(t*12+side))
@@ -267,21 +323,46 @@ class Armour:
                 hand=lower+9*side
             elif pulling and side==RIGHT:
                 upper,lower,hand = 84+30*sin(t*16),141+29*sin(t*16-.5),152+20*sin(t*14)
+            if scene:
+                power = (scene.palms or {}).get(side,0.)
+                direction = scene.exhaust_direction
+            else:
+                glove = hands.REST
+                if side == RIGHT:
+                    glove = glove.towards(hands.WAVE,wave)
+                    glove = glove.towards(hands.CUP,max(scan,catch))
+                    glove = glove.towards(hands.PUSH,brace)
+                glove = glove.towards(hands.PUSH,smooth(air/.8))
+                glove = glove.towards(hands.FIST,forward*(1-reach))
+                power = smooth((air-.72)/.28)*(1-smooth(forward/.4))*(1-smooth(reach/.5))
+                direction = jet
+            if self.seal and side == LEFT:
+                power = 0.
+            axis = hand
+            if power:
+                hand,axis,power = hands.steer(b,lower,hand,power,direction)
+            if scene:
+                glove = hands.gesture(scene,side,power)
+            self.hands[side],self.axes[side],self.power[side] = glove,axis,power
             elbow = offset(root,24,upper)
             wrist = offset(elbow,25,lower)
-            palm = offset(wrist,13 if side == LEFT and self.seal else 9,hand)
+            palm = offset(wrist,13 if side == LEFT and self.seal else glove.length(),hand)
             self.arms[side] = root,upper,elbow,lower,wrist,hand,palm
             self.points['palm-'+name] = local(palm)
-            self.points['palm-'+name+'-tip'] = local(offset(palm,10,hand))
+            self.points['palm-'+name+'-tip'] = local(offset(palm,10,axis))
             self.points['grip' if side == LEFT else 'carry'] = local(palm)
 
             # Knees lead the boots, with the raised knee changing on the return.
-            hip = (84+side*17,155)
-            step = sin(3.6*t+side*pi/2)
+            hip = (84+side*(17-13*depth),155)
+            # In the air the legs hang close together and trail the drift, one knee a little higher.
+            hang = 1.45*t-1.2+side*.4
+            step = lerp(sin(3.6*t+side*pi/2),.4*sin(hang)+(.55 if side==RIGHT else -.5),free)
+            kick = lerp(sin(3.6*t+side*pi/2-.7),.5*sin(hang-.6)+(.9 if side==RIGHT else -.1),free)
+            flex = lerp(sin(3.6*t+side*pi/2-1.1),.6*sin(hang-1.),free)
             knee_up = max(0,side*bank)
             thigh = side*(6+4*step+32*tuck+22*knee_up+12*abs(climb)) + 13*sway-14*bank
-            shin = side*(2-7*sin(3.6*t+side*pi/2-.7)-12*tuck)-26*bank+22*sway-6*climb
-            toe = .55*shin + 3*side + 5*sin(3.6*t+side*pi/2-1.1)
+            shin = side*(2-7*kick-12*tuck)-26*bank+22*sway-6*climb
+            toe = .55*shin + 3*side + 5*flex
             if scene:
                 if scene.ground:
                     thigh,shin,toe = 9*side,-6*side,0.
@@ -313,6 +394,9 @@ class Armour:
             self.legs[side] = hip,thigh,knee,shin,ankle,toe
             self.points['boot-'+name] = local(sole)
             self.points['boot-'+name+'-tip'] = local(offset(sole,10,toe))
+        if free:
+            # The invisible line stays attached to one point of the picture while the arm moves.
+            self.points['grip'] = tuple(lerp(a,b,free) for a,b in zip(self.points['grip'],local(GRIP)))
         if aim:
             self.points['carry'] = self.points['palm-left' if self.side < 0 else 'palm-right']
         if scene and scene.key=='invert_suit':
@@ -344,16 +428,16 @@ class Armour:
         place(p,'chest',(84,144),self.lean)
         for side,(root,upper,elbow,lower,wrist,hand,palm) in self.arms.items():
             right = side == RIGHT
-            joint(p,root,12)
-            joint(p,elbow,10)
+            shoulder(p,root,side,self.lean)
+            joint(p,elbow,ELBOW_RADIUS)
+            joint(p,wrist,WRIST_RADIUS)
             place(p,'bicep',root,side*15-upper,right)
             place(p,'cap',root,self.lean*.6-upper*.21,right)
             place(p,'gauntlet',elbow,side*31-lower,right)
-            joint(p,wrist,8)
             if self.seal and not right:
                 place(p,'fist',wrist,-165-hand)
             else:
-                place(p,'palm',wrist,side*27-hand,right)
+                hands.draw(p,self,wrist,hand,side)
         if self.visor:
             from suit_views import views
             p.save()
@@ -374,13 +458,40 @@ class Armour:
         b = self.body
         x,y = b.s.anchor()
         dx,dy = local(GRIP)
-        return x-dx*b.face*b.u, y+b.s.want-dy*b.u
+        return x-dx*b.face*b.u, y+b.s.want-dy*b.u+self.bob()
+
+
+def shoulder(p,root,side,lean):
+    # The cap turns with the arm. A recessed socket on the chest side
+    # stays under its inner edge, including when the bicep is raised.
+    p.save()
+    p.translate(*root)
+    p.rotate(lean)
+    p.scale(-side,1)
+    socket = QPainterPath(QPointF(-7,-3))
+    socket.cubicTo(-6,-12,5,-14,11.5,-13.5)
+    socket.cubicTo(14,-7,14,2,12,9)
+    socket.cubicTo(10,5,5,10,0,10)
+    socket.quadTo(-8,8,-7,-3)
+    metal = QLinearGradient(0,0,13,0)
+    for at,colour in ((0,'#240c0f'),(.58,'#3b1219'),(.77,'#53141c'),(1,'#0053141c')):
+        metal.setColorAt(at,QColor(colour))
+    p.fillPath(socket,metal)
+    p.restore()
 
 
 def joint(p,point,radius):
-    # Dark recessed bearings cover the slivers exposed when a plate turns.
-    p.setBrush(QColor('#46131a'))
+    # Recessed bearings cover the slivers exposed when a plate turns. They are shaded like the plates around them.
+    x,y = point
+    ball = QRadialGradient(QPointF(x-radius*.3,y-radius*.4),radius*1.35)
+    for at,colour in ((0,'#a32228'),(.45,'#7c171c'),(.8,'#4d1015'),(1,'#2b0a0f')):
+        ball.setColorAt(at,QColor(colour))
+    # A caller's pen must not outline the bearing through the plate seam.
+    p.save()
+    p.setPen(Qt.NoPen)
+    p.setBrush(ball)
     p.drawEllipse(QPointF(*point),radius,radius)
+    p.restore()
 
 
 def hologram(p,palm,power,t):

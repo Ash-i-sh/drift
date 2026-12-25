@@ -24,7 +24,9 @@ cast.Stage.__init__=count
 app=QApplication([]);app.setApplicationName('Drift');app.setQuitOnLastWindowClosed(False)
 AppKit.NSApplication.sharedApplication().setActivationPolicy_(AppKit.NSApplicationActivationPolicyAccessory)
 d=tempfile.TemporaryDirectory();spot=Path(d.name)/'preferences.json'
-spot.write_text(json.dumps(dict(look=2,claude=False,updates='Off',themeSync=False,askedStart=True,season='Off',character='moko',fullscreen=False)))
+# A pointer on another monitor would trigger an automatic transfer mid-check.
+spot.write_text(json.dumps(dict(look=2,claude=False,updates='Off',themeSync=False,askedStart=True,season='Off',
+                                character='moko',fullscreen=False,react=False)))
 h=Hub(app,spot);h.studio.media=lambda k,*a:songs.append(k);wait(1500)
 front=subprocess.run(['lsappinfo','info','-only','bundleid',subprocess.run(['lsappinfo','front'],capture_output=True,text=True).stdout.strip()],capture_output=True,text=True).stdout
 for _ in range(4):
@@ -36,6 +38,12 @@ for w in (*h.windows.values(),h.cast.stage):
     n=frame(w);name=type(w).__name__
     check(name+' stays in sight while another app is active',n.windowNumber() in shown and not n.hidesOnDeactivate())
     check(name+' follows to every Space and over fullscreen apps',n.collectionBehavior()&257==257,n.collectionBehavior())
+# The workflow also runs this script on the last release, which may predate the games.
+games=hasattr(cast.Stage,'displays')
+if games:
+    h.cast.stop_host();h.cast.sync();wait(400)
+    check('a new companion does not take the keyboard',not AppKit.NSApp.isActive())
+    built[:]=built[-1:]
 wait(4000)
 check('the companion is built once',len(built)==1,f'{len(built)} times in a few seconds')
 check('its window fills the display',h.cast.stage.geometry()==native.area(h.cast.stage.i.scr),h.cast.stage.geometry())
@@ -47,6 +55,51 @@ def under(x,y):return AppKit.NSWindow.windowNumberAtPoint_belowWindowWithWindowN
 ours={frame(w).windowNumber() for w in (*h.windows.values(),h.cast.stage)}
 c=i.island().center();check('a click on the notch reaches it',under(c.x(),c.y())==frame(i).windowNumber())
 check('clicks on the menu bar and the desktop pass through',not ours&{under(edge.x()+x,edge.y()+y) for x,y in ((20,10),(200,10),(edge.width()-60,10),(300,600),(edge.width()-300,800))})
+if games and 'iron-man' in h.packs.cast:
+    # Battle effects must leave the keyboard and mouse with the app below.
+    h.change('character','iron-man');wait(900);s=h.cast.stage;s.next=1e9
+    subprocess.run(['open','-a','Finder']);wait(700)
+    started=s.perform('battle');wait(2100);z=s.suit_scene;hit=None
+    if z and s.theatre:
+        x,y=z.extra['fight'].F
+        hit=under(s.area.x()+x,s.area.y()+y)
+        above=[w['kCGWindowNumber'] for w in Quartz.CGWindowListCopyWindowInfo(Quartz.kCGWindowListOptionOnScreenOnly,0)]
+        check('the notch stays in front of a display action',above.index(frame(s.i).windowNumber())<above.index(frame(s.theatre).windowNumber()))
+    check('a display action lets clicks through',hit is not None and hit not in {frame(w).windowNumber() for w in (s.i,s,s.theatre) if w},(started,hit))
+    check('it leaves the keyboard to the app in use',not AppKit.NSApp.isActive())
+    wait(16000)
+    check('its window closes afterwards',not s.theatre and not s.leaving and not s.wings and s.hero.mode=='rope' and not s.performing)
+if games:
+    import screen_play
+    h.change('character','moko');wait(900);s=h.cast.stage;s.next=1e9
+    subprocess.run(['open','-a','Finder']);wait(700)
+    started=s.perform('bubbles');wait(4500)
+    other=sorted(native.area(w.scr).getRect() for w in h.windows.values() if w is not s.i and w.isVisible())
+    check('every other display has its own window',sorted(w.geometry().getRect() for w in s.wings)==other,len(s.wings))
+    points=[r.center() for r in s.spectacle.rects() if s.rect().contains(r.center().toPoint())] if s.spectacle else []
+    point=next((pt for pt in points if pt.y()>300),None)
+    hit=under(s.area.x()+point.x(),s.area.y()+point.y()) if point else None
+    check('a screen effect lets clicks through',bool(s.theatre) and hit is not None and hit not in {frame(w).windowNumber() for w in (s.i,s,s.theatre)},(started,hit))
+    check('it leaves the keyboard to the app in use',not AppKit.NSApp.isActive())
+    s.clear();s.begin(s.life());s.performing=False;wait(500)
+    check('it closes when it is interrupted',s.spectacle is None and not s.theatre and not s.leaving and not s.wings)
+    m=screen_play.menu(s);m.popup(s.mapToGlobal(QPoint(int(s.hero.x),int(s.hero.y))));wait(500)
+    check('the play menu opens',m.isVisible() and len(m.actions())==7,len(m.actions()))
+    m.close();wait(200)
+    if 'thor' in h.packs.cast:
+        h.change('character','thor');wait(900);s=h.cast.stage;s.next=1e9
+        s.perform('stars');wait(1300)
+        check('star drawing opens just the home window',s.theatre and s.theatre.ready and not s.wings and
+              s.spectacle and s.spectacle.many==1)
+        s.clear();s.begin(s.life());wait(500)
+        s.perform('sky_strike');wait(2450)
+        point=s.mapToGlobal(QPoint(s.width()//4,120))
+        hit=under(point.x(),point.y())
+        check('the storm stays on one display and lets clicks through',s.theatre and not s.wings and
+              hit is not None and hit not in {frame(w).windowNumber() for w in (s.i,s,s.theatre)})
+        s.clear();s.begin(s.life());wait(500)
+        check('interrupting the storm clears the whole display',not s.theatre and not s.wings and
+              not s.leaving and not s.strings and s.hero.mode=='rope')
 h.o['positions'][i.name]=['Right',1,0];i.refresh();wait(300);check('a notch at the side stays below the menu bar',i.island().top()>=i.scr.availableGeometry().top(),i.island())
 h.o['positions'].clear();i.refresh();wait(300);i.showpanel('Home');wait(400)
 c=QPointF(i.mapFromGlobal(i.island().center()+QPoint(0,20)))

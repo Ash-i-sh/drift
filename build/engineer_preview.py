@@ -21,7 +21,7 @@ from armour_preview import ACTIONS
 
 ORDER=('monica-geller joey-tribbiani phoebe-buffay ross-geller chandler-bing rachel-green '
        'pam-beesly dwight-schrute jim-halpert michael-scott '
-       'batman iron-man princess-leia r2-d2 marty-mcfly '
+       'batman iron-man spider-man-stark thanos doctor-doom thor superman doctor-strange scarlet-witch princess-leia r2-d2 marty-mcfly '
        'walter-white jesse-pinkman saul-goodman '
        'moko wisp fern thimble pinch gloop echo snowman sundae lupe').split()
 assert set(ORDER)==set(stories.PACKS)|{'iron-man'}
@@ -414,6 +414,21 @@ class Studio(QWidget):
         else:
             job,_,titles=stories.profile(key)
             originals={k:k.replace('_',' ').capitalize() for k in actor.tricks}
+            if key=='thor':
+                from thor import MOVES
+                originals.update(MOVES,character_bit='Inspect an Asgardian rune')
+            if key=='superman':
+                from superman import MOVES
+                originals.update(MOVES,character_bit='Take a photo for the Daily Planet')
+            if key=='doctor-strange':
+                from strange import MOVES
+                originals.update(MOVES,character_bit='Inspect the Eye of Agamotto')
+            if key=='scarlet-witch':
+                from scarlet import MOVES
+                originals.update(MOVES,character_bit='Study a rune')
+            if key=='doctor-doom':
+                from doom import MOVES
+                originals.update(MOVES,character_bit='Inspect the crown')
             if actor.routine:
                 main=next((k for k in actor.tricks if k not in ('climb','wave','swing')),None)
                 if main:originals[main]=actor.routine

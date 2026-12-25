@@ -9,7 +9,7 @@ import json,math,re
 from collections.abc import Mapping
 from collections import OrderedDict
 from PySide6.QtCore import QPointF,QRectF,Qt
-from PySide6.QtGui import QBrush,QColor,QImage,QLinearGradient,QPainter,QPainterPath,QTransform
+from PySide6.QtGui import QBrush,QColor,QImage,QImageReader,QLinearGradient,QPainter,QPainterPath,QTransform
 def affine(src,dst,turn=False):
     """The even stretch that takes three picture points to three points of the curve, or None if it would turn the
     picture over (unless turn allows it, as a folding wing does) or squash it flat."""
@@ -47,11 +47,42 @@ class SpriteImages(Mapping):
         return image
 
 
+def sheet_frames(folder,sheets,parts):
+    """Additional poses packed together. Older versions keep their standalone pictures."""
+    if not isinstance(sheets,dict) or len(sheets)>2:
+        raise ValueError('Invalid picture sheet count')
+    result={}
+    remaining=8_000_000
+    for name,frames in sheets.items():
+        if not re.fullmatch(r'[a-z0-9-]{1,40}',name) or not isinstance(frames,dict) or len(frames)>32:
+            raise ValueError('Invalid picture sheet')
+        reader=QImageReader(str(folder/f'{name}.png'),b'png')
+        size=reader.size()
+        if size.isEmpty() or max(size.width(),size.height())>2048:
+            raise ValueError('Invalid picture sheet size')
+        image=reader.read()
+        if image.isNull():raise ValueError('Missing picture sheet')
+        for key,spec in frames.items():
+            if key in parts or not re.fullmatch(r'[a-z0-9-]{1,40}',key) or not isinstance(spec,dict):
+                raise ValueError('Invalid sheet frame')
+            rect=spec.get('rect')
+            if not isinstance(rect,list) or len(rect)!=4 or not all(type(n) is int for n in rect):
+                raise ValueError('Missing sheet frame bounds')
+            x,y,w,h=rect
+            remaining-=w*h
+            if min(x,y)<0 or min(w,h)<=0 or x+w>image.width() or y+h>image.height() or remaining<0:
+                raise ValueError('Invalid sheet frame bounds')
+            parts[key]=spec
+            result[key]=image.copy(x,y,w,h)
+    return result
+
+
 class Parts:
     def __init__(self,folder):
         doc=json.loads((folder/'parts.json').read_text('utf-8'));d=doc['parts']
         d={k:v for k,v in list(d.items())[:160] if re.fullmatch(r'[a-z0-9-]{1,40}',k) and isinstance(v,dict)}
         if not {'head','head-shut'}<=d.keys():raise ValueError('A head picture is missing')
+        sheets=sheet_frames(folder,doc.get('sheets',{}),d)
         self.box={k:QRectF(*(float(v) for v in d[k]['box'])) for k in d}
         self.length={k:max(.1,float(d[k].get('length',1))) for k in d}
         # Anything else a part says about itself, such as how wide a tail is at its base.
@@ -68,10 +99,10 @@ class Parts:
                 if (re.fullmatch(r'[a-z][a-z-]{0,24}',action) and isinstance(frames,list)
                         and 0<len(frames)<=32 and all(isinstance(k,str) and k in d for k in frames)):
                     self.motion[action]=tuple(frames)
-        if self.clips and not doc.get('limbs') and 'frame-01' in d:
+        if self.clips and not sheets and not doc.get('limbs') and 'frame-01' in d:
             self.raw=SpriteImages(folder,d)
         else:
-            self.raw={k:QImage(str(folder/f'{k}.png')) for k in d}
+            self.raw={k:sheets[k] if k in sheets else QImage(str(folder/f'{k}.png')) for k in d}
             if any(i.isNull() for i in self.raw.values()):raise ValueError('A part picture is missing')
         self.rigs={}
         for k,r in dict(doc.get('limbs') or {}).items():

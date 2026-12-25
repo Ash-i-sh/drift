@@ -1,0 +1,85 @@
+{
+  "id": "doctor-strange",
+  "name": "Doctor Strange",
+  "version": 3,
+  "collection": "Superheroes",
+  "role": "Master of the Mystic Arts",
+  "routine": "Open the gates",
+  "partner": "doctor-doom",
+  "body": "climber",
+  "upright": true,
+  "scale": 3.1,
+  "colors": {
+    "K": "#161627",
+    "V": "#868793",
+    "P": "#342530",
+    "M": "#b68064",
+    "L": "#f6c9a3",
+    "W": "#cdf1ff",
+    "T": "#a31931",
+    "N": "#1b3c67",
+    "G": "#e8b654",
+    "Y": "#56fbbc"
+  },
+  "blink": {
+    "W": "#b68064"
+  },
+  "head": {
+    "rows": [
+      "...PPPPPP....",
+      "..PPPPPPPPP..",
+      ".PPPPPLPLPPP.",
+      ".VPLPLLLLLPV.",
+      ".VLLLLLLLLLV.",
+      ".MLKKMLMKKLM.",
+      ".MLWKLMLKWLM.",
+      "..MLLPPPLLM..",
+      "..PLPLLPLPP..",
+      "...PPLLLPP...",
+      "....PPPPP...."
+    ]
+  },
+  "face": {
+    "eye": 5,
+    "mouth": 7
+  },
+  "torso": {
+    "x": -5,
+    "y": -7,
+    "rows": [
+      "TTT....TTT",
+      "TNNGYYGNNT",
+      "TNNNGGNNNT",
+      "TNNNNNNNNT",
+      "TPPPPGPPPT",
+      "TNNNNNNNNT",
+      "TNNN..NNNT",
+      "TN......NT"
+    ]
+  },
+  "limbs": {
+    "arm": "#1b3c67",
+    "hand": "#e9af88",
+    "leg": "#1b2739",
+    "foot": "#141826"
+  },
+  "rope": {
+    "style": "tether",
+    "color": "#ffb341",
+    "length": 113
+  },
+  "physics": {
+    "gravity": 0.88,
+    "tension": 0.96,
+    "damping": 1.1,
+    "swing": 1.02
+  },
+  "tempo": 1.03,
+  "tricks": [
+    "wave",
+    "climb",
+    "swing",
+    "character_bit"
+  ],
+  "parts": "parts"
+}

@@ -27,5 +27,11 @@ spot.write_text(json.dumps(dict(season='Off',character='moko',hover=False,update
 h=Hub(app,spot);until(lambda:h.cast.stage);s=h.cast.stage;home=s.geometry()
 QTest.qWait(1800);check('a companion that stays in place is not rebuilt',h.cast.stage is s)
 s.move(300,200)
+if sys.platform=='darwin':
+    # macOS may move an overlay itself. Rebuilding it each time would restart the companion.
+    QTest.qWait(1800)
+    check('a Mac window adjustment keeps the same companion',h.cast.stage is s and not native.misplaced(s))
+    # Exercise the Windows recovery path on the offscreen Mac test runner too.
+    native.misplaced=lambda window:window.geometry()!=window.area
 check('a companion window that was moved goes back',until(lambda:h.cast.stage and h.cast.stage.geometry()==home,4),h.cast.stage and h.cast.stage.geometry())
 print(f'{len(bad)} failed' if bad else 'Everything stands where it should',flush=True);os._exit(bool(bad))

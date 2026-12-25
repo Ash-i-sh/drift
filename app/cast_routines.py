@@ -8,6 +8,10 @@ from cast_specials import SpecialRoutines,ART as SPECIAL_PROPS,BITS as SPECIAL_B
 from motion import clamp, lerp, smooth
 
 PROPS = {
+    'amulet': ('...GGG... .GG...GG. G..GEG..G .GG...GG. ...GGG...',
+               {'G':'#ffc465','E':'#73ffce'}),
+    'rune': ('....R.... .RRR.RRR. R..R.R..R R.R.L.R.R R..R.R..R .RRR.RRR. ....R....',
+             {'R':'#ff365b','L':'#ffe6c1'}),
     'lookbook': ('.BBBBBBB. BWWWBWWWB BWPWBWPWB BWPWBWPWB BWWWBWWWB .BBBBBBB.',
                  {'B':'#735da3','W':'#fff2dd','P':'#e786a6'}),
     'pan': ('.GGGGGG...... GGYYYYGGGGGGG .GGGGGG..GGG.', {'G':'#465067','Y':'#f4bd72'}),
@@ -32,6 +36,8 @@ PROPS = {
              {'N':'#3f2d44','L':'#8d603d','D':'#fbca77'}),
     'camera': ('.BBWWBB. BNNNNNNB BNCLLCNB BNCLLCNB .BBBBBB.',
                {'B':'#40506a','N':'#202438','C':'#6ba6fc','W':'#e0ebf8','L':'#b7e8ff'}),
+    'crown': ('Y...Y...Y YG.YGY.GY YGYGYGYGY YGGGGGGGY .YYYYYYY.',
+              {'Y':'#ffe8a6','G':'#c88a35'}),
     'meter': ('..WWW.. .WVVVW. WVVGVVW WGVGGVW .WWWWW.',
               {'W':'#9c9fbc','V':'#292740','G':'#a5e2d3'}),
     'mug': ('.CCCC... .CBBCHH. .CBBCH.H .CCCCHH. ..CCC...',
@@ -44,6 +50,13 @@ PROPS.update(SPECIAL_PROPS)
 CAST_BITS = {
     'iron-man': ('meter','punch','Run diagnostics','Boots, check. Landing software, optimistic.'),
     'batman': ('meter','sneak','Sweep the rooftop','Scanning the skyline. Just one suspicious pigeon.'),
+    'spider-man-stark': ('camera','reach','Take a rooftop photo','Hold still. The timer is stuck to my glove.'),
+    'thor': ('amulet','reach','Inspect an Asgardian rune','Only the worthy.'),
+    'superman': ('camera','reach','Take a photo for the Daily Planet','Tomorrow’s front page.'),
+    'doctor-strange': ('amulet','reach','Inspect the Eye of Agamotto','A moment worth keeping.'),
+    'scarlet-witch': ('rune','reach','Study a rune','A little chaos can be useful.'),
+    'doctor-doom': ('crown','reach','Inspect the crown','I left Latveria in charge of the Doombots. Or was it the other way around?'),
+    'thanos': ('stone','reach','Inspect a seventh stone','A seventh stone? Oh. Just a pebble.'),
     'marty-mcfly': ('guitar','pour','Tune a guitar','This string is definitely from the right decade.'),
     'rachel-green': ('mug','reach','Coffee break','That cup is exactly the color I was looking for.'),
     'monica-geller': ('mug','pour','Serve coffee','I measured the milk. Of course I measured the milk.'),
@@ -106,10 +119,15 @@ class CharacterRoutines(SpecialRoutines):
         hero = self.hero
         side, _ = self.route(200)
         x,y = self.anchor()
+        # Leave space beyond the second attachment for the pendulum and the flip.
+        room = self.right-x if side>0 else x-self.left
+        scale = clamp(room/(190+self.want+32*hero.u))
         for reach in (105,190):
-            target = (clamp(x+side*reach,48,self.right-48),y+8)
+            target = (x+side*reach*scale,y+8)
             self.towards(side)
             hero.aim(target)
+            if hero.c.parts and 'web-cast' in hero.c.parts.motion:
+                hero.sprite_action=('web-cast',0.)
             yield .18
             web = self.shoot(target,1700)
             yield lambda: web.hit
@@ -117,7 +135,7 @@ class CharacterRoutines(SpecialRoutines):
             self.pivot = target
             self.len.snap(max(30,math.hypot(self.gx-target[0],self.gy-target[1])))
             self.len.to = self.want
-            self.gvx += side*245
+            self.gvx += side*245*scale
             self.gvy -= 120
             hero.stand('reach')
             yield .72
@@ -171,6 +189,7 @@ class CharacterRoutines(SpecialRoutines):
         if rig:
             # Turning the entire sprite here would move the grip across the rope.
             rig.side = side * hero.face
+            rig.target = None
         else:
             hero.face = side
 
@@ -189,9 +208,7 @@ class CharacterRoutines(SpecialRoutines):
                 if rig and rig.active():
                     pose = rig.pose()
                     if not boot:
-                        thrust *= smooth((pose.air-.72)/.28)
-                        if name == ('palm-right' if pose.side > 0 else 'palm-left'):
-                            thrust *= 1-pose.aim
+                        thrust *= pose.power[1 if name == 'palm-right' else -1]
                     if thrust < .025:
                         continue
                 x, y = hero.art_point(name) or socket
@@ -240,10 +257,14 @@ class CharacterRoutines(SpecialRoutines):
         yield from self.fly_to(end, anchor_y + 66, 1.02, pose='jet-cruise')
 
         hero.jet = .76
+        if rig:
+            rig.target = (clamp(end+side*115,32,self.right-32),anchor_y+141)
         yield from self.fly_to(end, anchor_y + 101, .57, pose='jet-brake')
         if rig:
             hero.sprite_action = ('jet-brake',1.)
         target = (clamp(end+side*115, 32, self.right-32), hero.y+40)
+        if rig:
+            rig.target = target
         hero.aim(target)
         yield .32
         pulse = self.shoot(target,1200,False)

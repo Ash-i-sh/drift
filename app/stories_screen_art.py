@@ -1,4 +1,4 @@
-"""Small vector props for the seven screen stories, drawn in logical pixels."""
+"""Small vector props for the screen stories, drawn in logical pixels."""
 from math import sin, cos, pi, exp
 from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import QColor, QPainterPath, QPen, QLinearGradient, QRadialGradient
@@ -179,7 +179,65 @@ def balance(p,t,tilt=None):
     ball(p,0,-6.2,2.5,CREAM)
 
 
-ICONS={'batman':lens,'princess-leia':compass,'r2-d2':power_cell,
+STONES=(PURPLE,BLUE,RED,'#ff8c39',GOLD,MINT)
+
+
+def stones(p,t):
+    dot(p,0,0,8.5,NIGHT,GOLD)
+    for i,colour in enumerate(STONES):
+        a=i*pi/3+t
+        ball(p,7*cos(a),7*sin(a),2.6,colour)
+    sparkle(p,0,0,3.5)
+
+
+def cobweb(p,t):
+    """Stitch the spokes first, then fill the scalloped rings from the centre."""
+    for i in range(8):
+        a=i*pi/4
+        s=9*ease(t,.05*i,.05*i+.48)
+        line(p,0,0,s*cos(a),s*sin(a),WHITE,.48)
+        for j in range(3):
+            u=ease(t,.81+j*.4+.05*i,.88+j*.4+.05*i)
+            if u<=0:continue
+            r=2.5+2.65*j
+            b=a+u*pi/4
+            mid=(a+b)/2
+            path(p,[(r*cos(a),r*sin(a)),(r*.68*cos(mid),r*.68*sin(mid),r*cos(b),r*sin(b))],None,ICE,.32)
+
+
+def web_badge(p,t):
+    dot(p,0,0,9.7,'#b51232',NIGHT)
+    cobweb(p,2.2)
+    sparkle(p,5,-5,1.8+.6*sin(t*5))
+
+
+def signet(p,t):
+    from doom_fx import seal
+    seal(p,(0,0),11,t)
+
+
+def butterfly(p,t):
+    from scarlet_fx import wings
+    wings(p,(0,0),11,t)
+
+
+def mandala(p,t):
+    from portal_fx import compass
+    compass(p,(0,0),11,t)
+
+
+def shield(p,t):
+    path(p,[(-14,-4),(-8,-10),(8,-10),(14,-4),(0,12),(-14,-4)],RED,GOLD,1.5)
+    path(p,[(7,-5),(-4,-6),(-6,-3),(5,0),(0,5),(-3,3)],None,CREAM,2)
+    sparkle(p,7,-9,2+sin(t*4))
+
+
+def thunderbolt(p,t):
+    path(p,[(-1,-12),(8,-12),(2,-2),(9,-2),(-6,13),(-2,2),(-10,2),(-1,-12)],'#63dcff',CREAM,1.3)
+    sparkle(p,7,-9,2+sin(t*4))
+
+
+ICONS={'thor':thunderbolt,'superman':shield,'doctor-strange':mandala,'scarlet-witch':butterfly,'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
        'marty-mcfly':tape,'walter-white':atom,'jesse-pinkman':spray,'saul-goodman':balance}
 
 

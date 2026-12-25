@@ -6,10 +6,21 @@ uses the options supplied by its own hub and never opens a second live overlay.
 """
 import random
 import time
+from suit_idle import GESTURES
+import spider, doom, scarlet, strange, superman, thor
+
+COMPANION_EVENTS = {spider.ID:spider.EVENTS, doom.ID:doom.EVENTS, scarlet.ID:scarlet.EVENTS, strange.ID:strange.EVENTS, superman.ID:superman.EVENTS, thor.ID:thor.EVENTS}
 
 BEHAVIOURS = ('Calm', 'Playful', 'Mischievous', 'Cinematic')
 CAST_UNLOCKS = {'encounter':4, 'playtime':10, 'festival':18, 'portal':28}
 DEFAULT_BEHAVIOUR = 'Playful'
+# Scenes that use the whole display, and the event that calls for each. Without a reason they play only on Often.
+DISPLAY = {'suit_up','battle','hud'}
+# The portal fight has its own setting: how many other adventures come between two fights. The rest only fight on events.
+FIGHTS = {'Sometimes':2, 'Often':1}
+REASONS = {'timer_done':'battle', 'needs_you':'hud', 'meeting':'hud', 'hour':'hud', 'returned':'suit_up'}
+# Between events he does his work. Slapstick is for a mischievous or cinematic personality.
+WORK = {'workshop','tools','repair','service','guard','patrol','character_bit','orrery'}
 TRAITS = {'energy':78, 'curiosity':45, 'confidence':40, 'friendship':0}
 UNLOCKS = {'loop':4, 'orrery':10, 'fireworks':18, 'portal':28}
 EVENTS = {'charging','low_power','cooling','delivery','dance_music','terminal',
@@ -17,7 +28,7 @@ EVENTS = {'charging','low_power','cooling','delivery','dance_music','terminal',
 RARE = {'shower','invasion','blackout','portal','orrery','fireworks','festival'}
 BUDDY = {'tools','heist','foam','repair','catch_ball','guard','encounter'}
 QUIET = {'guard','service','repair','tools','workshop','perch_edge','character_bit','orrery','craft'}
-FLIGHT = {'repulsor','landing','misfire','escape','loop','transfer','portal','meteor','shower'}
+FLIGHT = {'repulsor','landing','misfire','escape','loop','transfer','portal','meteor','shower','web_patrol','web_sling','wall_run'}
 DISCOVERY = {'workshop','tools','ledge','patrol','perch_edge','assembly','cursor','craft','playtime'}
 PERSONAL = {'Calm':QUIET, 'Playful':BUDDY | {'patrol','wave','swing'},
             'Mischievous':{'misfire','heist','foam','cursor','boundary','invert_suit','playtime'},
@@ -25,7 +36,8 @@ PERSONAL = {'Calm':QUIET, 'Playful':BUDDY | {'patrol','wave','swing'},
 # Priority and minimum time before reacting to the same event again, in seconds.
 CUES = {'low_power':(9,240), 'charging':(8,40), 'focus_mode':(7,30), 'wake_up':(6,60),
         'delivery':(5,20), 'transfer':(4,35), 'cooling':(3,240),
-        'dance_music':(2,100), 'terminal':(1,150), 'cursor':(1,65), 'orrery':(2,3600)}
+        'dance_music':(2,100), 'terminal':(1,150), 'cursor':(1,65), 'orrery':(2,3600),
+        'needs_you':(12,45), 'timer_done':(11,20), 'meeting':(10,60), 'returned':(6,1800), 'hour':(4,3000)}
 
 
 def _number(value,default):
@@ -141,12 +153,15 @@ class Director:
         self._save()
 
     def complete(self,key):
-        if not isinstance(key,str) or getattr(self.stage,'guest',False):
+        # An idle gesture is no adventure. Counting them would keep him too tired to fly.
+        if not isinstance(key,str) or key in GESTURES or getattr(self.stage,'guest',False):
             return
         if self._commit and key in ('transfer','portal'):
             # The destination can still disappear before the queued Qt swap.
             self._arrival = key
             return
+        if key=='battle':
+            self.hub.since_fight = 0
         state = memory(character_options(self.o,self.actor))
         recent = state['recent']
         novel = key not in recent
@@ -171,6 +186,15 @@ class Director:
         if not candidates:
             return 'wave'
         if not small:
+            if 'battle' in candidates and self._fight_due():
+                return 'battle'
+            display = set(COMPANION_EVENTS[self.actor].values()) if self.actor in COMPANION_EVENTS else DISPLAY
+            fresh = [k for k in candidates if k in display-{'battle'} and k not in state['recent'][-2:]]
+            candidates = [k for k in candidates if k not in display] or ['wave']
+            if fresh and self.o.get('displayActions')=='Often' and self._shows() and random.random()<.5:
+                return random.choice(fresh)
+            if self.actor=='iron-man' and style in ('Calm','Playful'):
+                candidates = [k for k in candidates if k in WORK] or candidates
             if style=='Calm' or self.o.get('calm'):
                 candidates = [k for k in candidates if k in QUIET or k in ('assembly','patrol')] or candidates
             rare = [k for k in candidates if k in RARE]
@@ -191,6 +215,33 @@ class Director:
             return rate
         return random.choices(pool,weights=[weight(k) for k in pool])[0]
 
+
+    def _shows(self,key=None):
+        """Whether an action for the whole display is welcome. Fights have their own setting and need an opponent."""
+        if (self.actor not in ('iron-man',*COMPANION_EVENTS) or self.o.get('calm') or getattr(self.stage,'guest',False) or
+                self.snapshot()['behaviour']=='Calm'):
+            return False
+        if key=='battle':
+            from suit_foes import rivals
+            return self.actor=='iron-man' and self.o.get('portalFights','Sometimes')!='Off' and any(rivals(self.hub,self.actor))
+        return self.o.get('displayActions')!='Off'
+
+    def _fight_due(self):
+        """Fights take turns with everything else he does. The hub counts, because a stage lasts only as long as its display."""
+        gap = FIGHTS.get(self.o.get('portalFights','Sometimes'))
+        if gap is None or not self._shows('battle'):
+            return False
+        # The first one comes after a single adventure.
+        others = getattr(self.hub,'since_fight',gap-1)
+        self.hub.since_fight = 0 if others>=gap else others+1
+        return others>=gap
+
+    def _scene(self,key):
+        """The scene for an event, or None when there is none to play."""
+        reasons = COMPANION_EVENTS.get(self.actor,REASONS)
+        if key in reasons:
+            return reasons[key] if self._shows(reasons[key]) and reasons[key] in self.stage.c.tricks else None
+        return key if key in self.stage.c.tricks or key in getattr(self.stage,'stories',()) else None
 
     def _offer(self,key):
         now = self.stage.clock
@@ -214,17 +265,35 @@ class Director:
             'focus_mode':bool(hub.timer.until and hub.timer.label!='Break'),
             'delivery':getattr(hub,'suit_delivery',0),
             'asleep':hub.idle>=180,
+            'away':hub.idle>=900,
+            'hour':local.tm_hour,
+            'until':hub.timer.until or 0,
+            'asks':sum(getattr(s,'kind','')=='ask' for s in getattr(getattr(hub,'relay',None),'items',())),
+            'meetings':len(getattr(getattr(getattr(hub,'handy',None),'meet',None),'told',())),
         }
         self._previous = sample
         for key,value in sample.items():
-            if key in ('asleep','delivery','midnight'):
+            if key in ('asleep','delivery','midnight','away','hour','until','asks','meetings'):
                 continue
             if value and not old.get(key) and (key!='charging' or old):
                 self._offer(key)
             elif not value:
                 self._pending.pop(key,None)
         if old.get('asleep') and not sample['asleep']:
-            self._offer('wake_up')
+            # A long absence deserves the whole suit. A short one gets a greeting.
+            self._offer('returned' if old.get('away') and self._scene('returned') else 'wake_up')
+        if old:
+            # A timer that was stopped early changes before its time is up.
+            if old['until'] and sample['until']!=old['until'] and time.time()>=old['until']-.5:
+                self._offer('timer_done')
+            if sample['asks']>old['asks']:
+                self._offer('needs_you')
+            elif not sample['asks']:
+                self._pending.pop('needs_you',None)
+            if sample['meetings']>old['meetings']:
+                self._offer('meeting')
+            if sample['hour']!=old['hour'] and not sample['asleep']:
+                self._offer('hour')
         if sample['midnight'] and old.get('midnight') is False:
             state=self.snapshot()
             if 'orrery' in state['unlocked'] and 'orrery' not in state['recent'][-3:]:
@@ -281,12 +350,11 @@ class Director:
             self._pending = {k:v for k,v in self._pending.items() if k=='focus_mode'}
         if s.clock < self._next or s.pending_trick or s.performing or s.grab or self._peer is not None:
             return
-        self._pending = {k:v for k,v in self._pending.items() if v>s.clock and
-                         (k in s.c.tricks or k in getattr(s,'stories',()))}
+        self._pending = {k:v for k,v in self._pending.items() if v>s.clock and self._scene(k)}
         if not self._pending:
             return
         key = max(self._pending,key=lambda k:CUES[k][0])
-        if s.perform(key):
+        if s.perform(self._scene(key)):
             self._pending.pop(key)
             self._cooldown[key] = s.clock+CUES[key][1]
             self._next = s.clock+(14 if self.snapshot()['behaviour']=='Calm' else 7)

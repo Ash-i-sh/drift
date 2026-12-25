@@ -329,6 +329,7 @@ if WIN:
                 u.SetForegroundWindow(h);return True
         return False
     def overlay(window):pass
+    def lift(window):window.raise_()
     def area(screen):return screen.availableGeometry()
     def misplaced(window):return window.geometry()!=window.area
     def dark_title(window):
@@ -480,6 +481,13 @@ end tell''').splitlines()
                 if spot==tuple(map(round,(f.origin.x,high-f.origin.y-f.size.height,f.size.width,f.size.height))):
                     cameras[spot]=math.ceil(a.safeAreaInsets().top) if hasattr(a,'safeAreaInsets') else 0
         return cameras.get(spot,0)
+    def lift(window):
+        """Put a window of the notch above the others. Qt's raise_ would also take the keyboard from the app in use."""
+        from PySide6.QtGui import QGuiApplication
+        if QGuiApplication.platformName()!='cocoa':return window.raise_()
+        import objc
+        frame=objc.objc_object(c_void_p=int(window.winId())).window()
+        if frame:frame.orderFrontRegardless()
     def area(screen):
         """Over the menu bar, but not over the Dock."""
         return top_area(screen.availableGeometry(),screen.geometry(),camera(screen))

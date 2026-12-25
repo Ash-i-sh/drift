@@ -13,6 +13,20 @@
     "Breakroom pinball",
     "Midnight commute"
   ],
+  "doctor-doom": [
+    "Monarch of Latveria",
+    "Raise Castle Doom",
+    "Summon a Doombot",
+    "Deflect a meteor shower",
+    "Doom’s time platform"
+  ],
+  "doctor-strange": [
+    "Master of the Mystic Arts",
+    "Turn the Eye of Agamotto",
+    "A visitor through the ring",
+    "Mirror dimension",
+    "Spinning spell discs"
+  ],
   "dwight-schrute": [
     "Weekend farmer",
     "Instant greenhouse",
@@ -153,12 +167,26 @@
     "Spin to win",
     "Opening night"
   ],
+  "scarlet-witch": [
+    "Chaos magic",
+    "Read the Darkhold",
+    "A butterfly familiar",
+    "Catch a falling star",
+    "Dance of the fireflies"
+  ],
   "snowman": [
     "Ice sculptor",
     "Ice carving",
     "Sled hitchhiker",
     "Curling rink",
     "Northern lights"
+  ],
+  "spider-man-stark": [
+    "Friendly neighborhood hero",
+    "Spin a web",
+    "Rooftop kitten rescue",
+    "Wall crawl",
+    "Swing through the skyline"
   ],
   "sundae": [
     "Pastry chef",
@@ -167,12 +195,33 @@
     "Waffle tower",
     "Dessert wheel"
   ],
+  "superman": [
+    "Man of Steel",
+    "Listen for a distress call",
+    "Save a falling satellite",
+    "Freeze a comet",
+    "Race the sunrise"
+  ],
+  "thanos": [
+    "The Mad Titan",
+    "The six-stone snap",
+    "A moon of his own",
+    "Perfect balance",
+    "The Titan constellation"
+  ],
   "thimble": [
     "Silk tailor",
     "Patchwork",
     "Kitten tangle",
     "Button sling",
     "Dew chandelier"
+  ],
+  "thor": [
+    "God of Thunder",
+    "Awaken the lightning rune",
+    "Catch a star from Asgard",
+    "Split the storm clouds",
+    "Ride the northern lights"
   ],
   "walter-white": [
     "Science teacher",
