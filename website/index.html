@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drift, a notch for your desktop</title>
-<meta name="description" content="Drift puts music, timers, files, Claude alerts and animated companions at the top of your Windows or Mac desktop.">
-<meta property="og:title" content="Drift, a notch for your desktop"><meta property="og:description" content="Music, timers, files, alerts and animated companions at the top edge of your screen."><meta property="og:image" content="https://drift.shutterisland.in/assets/cast/straw-hats.webp"><meta property="og:type" content="website">
-<meta name="theme-color" content="#eceff2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17191c" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Drift is a free notch at the top of your Windows or Mac desktop. It holds music, timers, tasks and alerts, a character hangs from it, and on Windows it opens a planner for the whole year.">
+<meta property="og:title" content="Drift, a notch for your desktop"><meta property="og:description" content="Music, timers, tasks and alerts at the top edge of your screen. New for Windows: a planner for the whole year."><meta property="og:type" content="website"><meta property="og:url" content="https://drift.shutterisland.in/"><meta property="og:image" content="https://drift.shutterisland.in/assets/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Drift planner in a window below the notch: a meadow with kites, habits, water and a focus timer"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#eceff2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1b1e22" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/icon.png">
-<link rel="preload" href="assets/sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script defer src="icons.js"></script><script defer src="looks.js?v=141"></script><script defer src="site.js?v=141"></script><script defer src="notch.js"></script><script defer src="pal.js?v=141"></script>
 <link rel="canonical" href="https://drift.shutterisland.in/">
-<link rel="stylesheet" href="library.css?v=160">
-<script type="module" src="library.mjs?v=160"></script>
+<link rel="preload" href="assets/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=170"><link rel="stylesheet" href="library.css?v=170">
+<script defer src="icons.js?v=170"></script><script defer src="looks.js?v=170"></script><script defer src="site.js?v=170"></script><script defer src="notch.js?v=170"></script><script defer src="pal.js?v=170"></script>
+<script type="module" src="library.mjs?v=170"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar over" id="bar">
  <a class="brand" href="#main" aria-label="Drift home"><img src="assets/icon.png" width="28" height="28" alt="">Drift</a>
- <nav aria-label="Main"><a href="#alerts">Alerts</a><a href="#panels">Panels</a><a href="#characters">Characters</a><a href="#themes">Themes</a></nav>
+ <nav aria-label="Main"><a href="#planner">Planner</a><a href="#panels">Panels</a><a href="#characters">Characters</a><a href="#themes">Themes</a></nav>
+ <details class="menu"><summary aria-label="Menu"><i data-icon="list"></i></summary><nav aria-label="Menu"><a href="#planner">Planner</a><a href="#panels">Panels</a><a href="#characters">Characters</a><a href="#themes">Themes</a><a href="#download">Downloads</a></nav></details>
  <a class="button small" href="#download" aria-label="Downloads"><span>Downloads</span><i data-icon="download-simple"></i></a>
 </header>
 <div class="island" id="island">
@@ -31,61 +31,151 @@
 
 <main id="main">
 <section class="hero" id="top">
- <img class="wall" src="assets/dusk.jpg" alt="Pixel art of a train crossing a bridge at sunset" fetchpriority="high">
+ <picture><source media="(max-width:1099px) and (orientation:portrait)" srcset="assets/dusk-phone.jpg" width="900" height="809"><img class="wall" src="assets/dusk.jpg" width="1942" height="809" alt="Pixel art of a railway bridge over a lake at sunset" fetchpriority="high"></picture>
+ <img class="peek" src="assets/planner/today.webp" width="1600" height="1000" loading="lazy" alt="The planner of Drift in its window: a meadow with kites, habits, water and a focus timer">
  <div class="inner">
   <h1>Give your desktop a notch.</h1>
-  <p>Music, timers, files and Claude alerts live at the top edge. Hover to open it, move away and it folds.</p>
-  <div class="acts"><a class="button light" href="#download">Download Drift <span aria-hidden="true">↓</span></a><button class="button glass" data-notch type="button">Open the notch</button></div>
-  <div class="byline"><a href="#download">Drift 1.6.2</a><span><b data-stat="total">192</b> desktop downloads</span><a href="#characters">Meet the Straw Hats <span aria-hidden="true">↘</span></a></div>
+  <p>Drift is a free app that sits at the top edge of your screen. Hover and it opens to your music, timers, tasks and alerts. On Windows it also has a planner for the whole year.</p>
+  <div class="acts"><a class="button light" href="#download">Download Drift <span aria-hidden="true">↓</span></a><a class="button glass" href="planner/">Try the planner</a></div>
+  <div class="byline"><a href="#download">Drift 1.7.0</a><span><b data-stat="total">228</b> desktop downloads</span><button data-notch type="button">Open the notch</button></div>
  </div>
 </section>
 
-<section class="alerts" id="alerts">
- <div class="pin">
-  <div class="words">
-   <h2>A second notch when something needs you.</h2>
-   <ol id="story">
-    <li>Claude wants to run a command, so a notch slides out beside the first.</li>
-    <li>You read the exact command and click Allow or Deny.</li>
-    <li>It folds back in and Claude carries on.</li>
-   </ol>
-  </div>
-  <div class="screen"><img src="assets/alpine.jpg" alt="" loading="lazy"><canvas id="split" width="1680" height="500" role="img" aria-label="A second notch asks to run npm run deploy. The pointer clicks Allow and the notch closes."></canvas></div>
+<section class="bridge" id="year-tab" aria-labelledby="tab-title">
+ <div class="pair">
+  <figure class="film"><video data-play muted loop playsinline preload="none" width="1400" height="800" data-poster="assets/tab.jpg?v=170" src="assets/tab.mp4?v=170" aria-label="The notch opens on the tab named 2026. The pointer ticks a morning walk and its kite lifts, then logs a glass of water and looks through the week and the year."></video></figure>
+  <div><div class="chapter"><span>New in 1.7.0</span> Windows and Mac</div><h2 id="tab-title">The notch has a tab for your year.</h2>
+  <p>It is named after the year. You see what comes next, tick a habit, count a glass of water and look through the week.</p>
+  <p>On Windows the same year also opens as a planner, and what you tick in one is ticked in the other. On a Mac you get this tab and your tasks. The planner window needs a part of Windows called WebView2.</p></div>
  </div>
 </section>
 
-<section class="panels" id="panels">
- <h2>Hover and it opens.</h2>
- <p class="lead">Music, focus, tasks, notes, files and clipboard sit behind one small shape. These are recordings of the app.</p>
+<section class="planner" id="planner" aria-labelledby="planner-title">
+ <div class="opening">
+  <div><div class="chapter"><span>New in 1.7.0</span> For Windows 10 and 11</div><h2 id="planner-title">A planner for the whole year.</h2></div>
+  <div><p class="lead">Tasks, habits, health, goals, home, money, books and a journal, in a window of its own. Every habit is a kite, and it flies once you have done it today.</p>
+  <a class="button" href="planner/">Try the planner here</a>
+  <p class="note">It opens here with example data. Nothing leaves your browser. <span class="phone">It works best on a computer.</span></p></div>
+ </div>
+ <figure class="film" id="tour"><video data-play muted loop playsinline preload="none" width="1600" height="1000" data-poster="assets/planner/tour.jpg" src="assets/planner/tour.mp4" data-phone="assets/planner/tour-phone" aria-label="A tour of the planner. A habit is ticked and its kite rises over a meadow. A glass of water fills the carafe. Then the week on a washing line, balloons for goals, a watering can over the plants, a dandelion to breathe with and the days of the year as stems. At the end the meadow turns to night."></video></figure>
+ <p class="lead turn">There are twelve pages. Each of these opens in the demo.</p>
+ <div class="shots">
+  <figure class="shot s-week"><div><img src="assets/planner/week.webp" width="1600" height="1000" loading="lazy" alt="The Week page. Shirts, socks and ribbons hang on a line under the days, with the tasks of each day written below."></div><figcaption><h3>The week hangs on a line</h3><p>Tasks are clothes and meetings are ribbons. Carry a task to another day.</p><a href="planner/#week">Open Week <span aria-hidden="true">→</span></a></figcaption></figure>
+  <figure class="shot s-goals"><div><img src="assets/planner/goals.webp" width="1600" height="1000" loading="lazy" alt="The Goals page. Nine hot-air balloons float at different heights over green hills."></div><figcaption><h3>A goal is a balloon</h3><p>Every step you finish drops a sandbag, and the balloon climbs.</p><a href="planner/#goals">Open Goals <span aria-hidden="true">→</span></a></figcaption></figure>
+  <figure class="shot s-year"><div><img src="assets/planner/year.webp" width="1600" height="1000" loading="lazy" alt="The Year page. A strip of meadow with one stem for every day of the year, from January to December."></div><figcaption><h3>Every day of the year is a stem</h3><p>The more you did, the taller it stands. Press one to see what that day held.</p><a href="planner/#year">Open Year <span aria-hidden="true">→</span></a></figcaption></figure>
+  <figure class="shot s-home"><div><img src="assets/planner/home.webp" width="1600" height="1000" loading="lazy" alt="The Home page. Potted plants stand on a window sill, each with a note that says when it needs water."></div><figcaption><h3>Home sits on a window sill</h3><p>A plant lets its leaves hang when it needs water. Chores, bills, birthdays and calls are here too.</p><a href="planner/#home">Open Home <span aria-hidden="true">→</span></a></figcaption></figure>
+  <figure class="shot s-calm"><div><img src="assets/planner/calm.webp" width="1600" height="1000" loading="lazy" alt="The Calm page. A large glowing dandelion in front of a violet evening sky."></div><figcaption><h3>A few quiet minutes</h3><p>Breathe with the dandelion, or listen to piano, rain, sea, fire or night. Drift makes these sounds itself.</p><a href="planner/#calm">Open Calm <span aria-hidden="true">→</span></a></figcaption></figure>
+  <figure class="shot" id="evening"><div><img src="assets/planner/today.webp" width="1600" height="1000" loading="lazy" alt="The Today page by day, with kites in a blue sky and light cards."><img class="late" src="assets/planner/night.webp" width="1600" height="1000" loading="lazy" alt="The same page in the evening, with a moon, stars and dark cards."><input type="range" min="0" max="100" value="50" aria-label="Compare the planner by day and in the evening"></div><figcaption><h3>Dark by itself in the evening</h3><p>The planner follows the hour, or stays light or dark if you like. Pull the line to compare.</p><a href="planner/#today">Open Today <span aria-hidden="true">→</span></a></figcaption></figure>
+ </div>
+</section>
+
+<section class="panels" id="panels" aria-labelledby="panels-title">
+ <h2 id="panels-title">Hover and it opens.</h2>
+ <p class="lead">Everything sits behind one small shape at the top of the screen. These are recordings of the app.</p>
  <div class="grid">
-  <figure class="wide"><video data-play muted loop playsinline preload="none" poster="assets/player.jpg?v=130-demos2" src="assets/player.mp4?v=130-demos2" aria-label="The notch opens to a music player. The pointer likes the song, skips ahead and pauses it."></video><figcaption><h3>Whatever is playing</h3><p>Control Spotify, a browser tab or any player that talks to your system. The glow comes from the cover.</p></figcaption></figure>
-  <figure><video data-play muted loop playsinline preload="none" poster="assets/focus.jpg?v=130-demos2" src="assets/focus.mp4?v=130-demos2" aria-label="A 50 minute focus timer starts and keeps counting in the closed notch."></video><figcaption><h3>Focus that stays in sight</h3><p>Start a timer and it keeps counting in the closed notch.</p></figcaption></figure>
+  <figure><video data-play muted loop playsinline preload="none" width="1400" height="800" data-poster="assets/player.jpg?v=170" src="assets/player.mp4?v=170" aria-label="The notch opens to a music player. The pointer likes the song, skips ahead and pauses it."></video><figcaption><h3>Whatever is playing</h3><p>Control Spotify, a browser tab or any player that talks to your system. The glow comes from the cover.</p></figcaption></figure>
+  <figure class="wide"><video data-play muted loop playsinline preload="none" width="1400" height="800" data-poster="assets/tasks.jpg" src="assets/tasks.mp4" aria-label="The pointer opens a new task and Gym every Monday at 7am is typed. On Monday at seven a second notch asks, and the pointer presses Done."></video><figcaption><h3>Tasks that remind you</h3><p>Type “Gym every Monday at 7am”. When it is time, a second notch asks until you answer.</p></figcaption></figure>
+  <figure class="wide"><video data-play muted loop playsinline preload="none" width="1400" height="800" data-poster="assets/float.jpg?v=170" src="assets/float.mp4?v=170" aria-label="The pointer presses the arrow in the notch and the music player opens in a notch of its own. It is dragged across the desktop, while the first notch shows a focus timer."></video><figcaption><h3>Any widget in a notch of its own</h3><p>Press the arrow next to the pin and drag the widget where you want it, also to another monitor. Or pin it, and the notch always opens there.</p></figcaption></figure>
+  <figure><video data-play muted loop playsinline preload="none" width="1400" height="800" data-poster="assets/lyrics.jpg" src="assets/lyrics.mp4" aria-label="A small notch below the first shows each line of a song as it is sung. The pointer opens it and the whole text follows along."></video><figcaption><h3>Lyrics that follow the song</h3><p>The line being sung stays in sight, in a notch of its own.</p></figcaption></figure>
   <div class="more">
    <h3>Also inside</h3>
    <ul>
-    <li><i data-icon="tray"></i><span><b>File shelf</b> Drop files here, drag them out later.</span></li>
-    <li><i data-icon="monitor-play"></i><span><b>Live video</b> A small preview of a playing tab.</span></li>
+    <li><i data-icon="timer"></i><span><b>Focus timer</b> It keeps counting in the closed notch.</span></li>
+    <li><i data-icon="tray"></i><span><b>File shelf</b> Drop files here, drag them out later. Photos from your phone arrive over the same Wi-Fi.</span></li>
+    <li><i data-icon="note-pencil"></i><span><b>Notes</b> Type them right in the notch.</span></li>
     <li><i data-icon="clipboard-text"></i><span><b>Clipboard</b> Off until you switch it on. Pinned items stay.</span></li>
-    <li><i data-icon="check-square"></i><span><b>Tasks and notes</b> Type them right in the notch.</span></li>
+    <li><i data-icon="calendar-dots"></i><span><b>Calendar and meetings</b> See what is next and join from the notch.</span></li>
     <li><i data-icon="cloud-sun"></i><span><b>Weather</b> Today and the next five days.</span></li>
+    <li><i data-icon="monitor-play"></i><span><b>Live video</b> A small preview of a playing tab.</span></li>
     <li><i data-icon="monitor"></i><span><b>Every display</b> One notch on each, or only where you want it.</span></li>
-    <li id="usage"><i data-icon="monitor"></i><div><b>Claude Code &amp; Codex</b> Check local token counts and estimated API costs by model.
+    <li id="usage"><i data-icon="terminal-window"></i><div><b>Claude Code and Codex</b> Check local token counts and estimated API costs by model.
      <details><summary>Set up AI usage</summary><p>Enable Show limits and tokens in Settings → Activity. Open Tools → AI usage, pick a tool and choose Today, 7 days or 30 days. Your logs stay on this computer. Drift fetches public rates from LiteLLM and skips unpriced models. Your bill may differ.</p></details>
     </div></li>
-    <li><i data-icon="tray"></i><span><b>Files from your phone</b> Send photos to the Shelf over the same Wi-Fi.</span></li>
-    <li><i data-icon="check-square"></i><span><b>Meetings</b> See what’s next and join from the notch.</span></li>
-    <li><i data-icon="monitor"></i><span><b>Everyday tools</b> Track downloads, convert files, or open a teleprompter.</span></li>
+    <li><i data-icon="squares-four"></i><span><b>Small tools</b> Track downloads, convert files or open a teleprompter.</span></li>
    </ul>
   </div>
  </div>
 </section>
 
-<section class="feel" id="feel" aria-labelledby="feel-title">
- <div class="desk">
+<section class="alerts" id="alerts" aria-labelledby="alerts-title">
+ <div class="words">
+  <h2 id="alerts-title">A second notch when something needs you.</h2>
+  <ol id="story">
+   <li>Claude wants to run a command, so a notch slides out beside the first.</li>
+   <li>You read the exact command and click Allow or Deny.</li>
+   <li>It folds back in and Claude carries on.</li>
+  </ol>
+  <p>Task reminders, finished downloads and your next meeting come the same way.</p>
+  <button class="button" data-alert type="button">Show one at the top of this page</button>
+ </div>
+ <div class="screen"><video data-play muted loop playsinline preload="none" width="1400" height="962" data-poster="assets/alert.jpg?v=170" src="assets/alert.mp4?v=170" aria-label="A second notch slides out beside the first and asks to run npm run deploy. The pointer clicks Allow and it folds away."></video></div>
+</section>
+
+<section class="characters" id="characters" aria-label="Characters">
+ <div class="moko" id="gecko"><div id="pixel-demo">
+  <div class="chapter"><span>New in 1.7.0</span> Realistic look</div>
+  <h2>The new Moko hangs from your notch.</h2>
+  <p class="lead">He holds the rope with one hand, climbs hand over hand and trails behind when you pull it. He has a move of his own for music, work, a snack and a nap.</p>
+  <p class="grab"><span>Grab him, pull and let go. Press him and he gets a snack.</span> <button type="button" id="bring">Bring Moko down</button></p>
+  <div class="stage"><video id="actor" data-play muted loop playsinline preload="none" width="1200" height="720" data-poster="assets/cast/moko-real.jpg" src="assets/cast/moko-real.mp4" aria-label="The new Moko hangs from the notch by one hand, climbs his rope and swings when the pointer pulls him."></video></div>
+  <p id="plot" aria-live="polite">This is Moko’s realistic look. All nine originals have one, as a download in Settings → Characters. Pick one to hang it here.</p>
+  <div class="pick" id="cast" role="group" aria-label="Choose a character"></div>
+ </div></div>
+ <div class="cast-title"><h2 id="cast-title">29 characters to choose from.</h2><p>Drift comes with nine pixel originals. You can download a realistic look for each of them, or one of 20 miniatures. The ten Straw Hats alone have 196 routines.</p></div>
+ <div class="how reel-choice" role="group" aria-label="Choose a recording" hidden>
+  <button type="button" data-reel="one-piece" aria-controls="one-piece">One Piece · 43s</button>
+  <button type="button" data-reel="stories" aria-controls="stories">Stories · 12s</button>
+  <button type="button" data-reel="visits" aria-controls="visits">Heroes &amp; visits · 37s</button>
+ </div>
+ <figure class="lib-screen" id="one-piece">
+  <video id="crew-film" controls muted playsinline preload="none" width="960" height="600" data-poster="assets/cast/straw-hats.webp?v=170" aria-label="Each of the ten Straw Hats hangs from the notch and then shows a signature move. At the end Jinbe sails all of them into a squall"><source src="assets/cast/straw-hats.mp4?v=170" type="video/mp4"></video>
+  <figcaption aria-label="Play from a crew member’s routine"><span>Play from</span><button type="button" data-cue="0">Luffy</button><button type="button" data-cue="3.4">Zoro</button><button type="button" data-cue="6.9">Sanji</button><button type="button" data-cue="10.6">Nami</button><button type="button" data-cue="14.2">Usopp</button><button type="button" data-cue="18.2">Chopper</button><button type="button" data-cue="21.9">Robin</button><button type="button" data-cue="25.7">Franky</button><button type="button" data-cue="29.8">Brook</button><button type="button" data-cue="33.5">Jinbe</button><button type="button" data-cue="37.9">All ten</button></figcaption>
+ </figure>
+ <figure class="lib-screen" id="stories">
+  <video id="story-film" controls muted playsinline preload="none" width="1100" height="684" data-poster="assets/cast/stories-poster.webp?v=170" aria-label="Twelve companion stories, four at a time, from Batman above the city to Moko riding a koi"><source src="assets/cast/stories.mp4?v=170" type="video/mp4"></video>
+  <figcaption aria-label="Jump to a set of four stories"><span>Play from</span><button type="button" data-cue="0">Night skies</button><button type="button" data-cue="4">Kitten &amp; mouse</button><button type="button" data-cue="8">Waffles &amp; koi</button></figcaption>
+ </figure>
+ <figure class="lib-screen" id="visits">
+  <video id="mini-film" controls muted preload="none" width="1120" height="630" playsinline data-poster="assets/cast/miniatures.jpg?v=170" aria-label="Iron Man, Batman, Spider-Man, Doctor Doom, Thanos and Lupe each show a move beside the notch, then five friends visit Moko"><source src="assets/cast/miniatures.mp4?v=170" type="video/mp4"></video>
+  <figcaption aria-label="Jump to a clip"><span>Play from</span><button type="button" data-cue="0">Iron Man</button><button type="button" data-cue="5.4">Batman</button><button type="button" data-cue="11.4">Spider-Man</button><button type="button" data-cue="17.3">Doctor Doom</button><button type="button" data-cue="22.5">Thanos</button><button type="button" data-cue="28.4">Lupe</button><button type="button" data-cue="33.1">Moko and friends</button></figcaption>
+ </figure>
+ <div class="cast-shelf" id="gallery">
+  <div class="cast-shelf-top"><h3>Find your companion</h3>
+   <label class="lib-search"><span>Search characters</span><input type="search" placeholder="Name, collection or routine" autocomplete="off" id="cast-search"></label>
+  </div>
+  <div class="lib-filters" role="group" aria-label="Filter characters"></div>
+  <div class="cast-shelf-meta"><span id="found" role="status">Loading artwork…</span><div role="group" aria-label="Original artwork style" id="style-choice" hidden><span>Originals</span><button type="button" aria-pressed="true" data-look="pixel">Pixel</button><button type="button" aria-pressed="false" data-look="real">Realistic</button></div></div>
+  <ul id="artwork"></ul>
+  <button type="button" class="more-art" hidden>Show all</button>
+  <noscript><img src="assets/characters-page.webp?v=170" width="980" height="982" loading="lazy" alt="Drift’s Characters page and collection filters"></noscript>
+  <p class="cast-shelf-hint">The size on a card is what Drift downloads when you select that character.</p>
+  <p class="cast-shelf-hint">Want one of your own? <a href="https://github.com/Vijay-Janarthanan/drift/blob/main/characters/LIVING_CHARACTERS.md">Make a character that feels alive ↗</a> Tools, physics and a starter to copy.</p>
+ </div>
+ <ol class="instructions across">
+  <li><strong>Pick one.</strong> Open Settings → Characters and choose a card. <strong>Download crew</strong> gets all ten Straw Hats.</li>
+  <li><strong>Play a routine.</strong> Settings → Companion → All tricks lists everything it can do, also visits from others of its collection.</li>
+  <li><strong>Decide how often.</strong> Choose Never, Rarely, Sometimes or Often, and whether it reacts to your music and timers. <a href="https://github.com/Vijay-Janarthanan/drift/blob/main/app/README.md">Read the guide ↗</a></li>
+ </ol>
+</section>
+
+<section class="looks" id="themes">
+ <div class="words">
+  <h2>A new look every week.</h2>
+  <p class="lead">Drift follows the calendar, your region and the weather. Choose a theme and this page's notch wears it.</p>
+ </div>
+ <div class="year"><div class="weeks" id="wall" role="group" aria-label="Themes of the year"></div>
+ <p class="note" id="week" hidden></p>
+ <p class="note">Keep one you like, or switch themes off. New ones arrive from GitHub and hold pictures and colours only, never code.</p></div>
+ <figure class="wear"><div><video id="year" data-name="A new look every week" data-cues="lunar-new-year:0 blossom:3.45 holi:6.75 halloween:10.05 diwali:13.35 christmas:16.65" data-play muted loop playsinline preload="none" width="1400" height="800" data-poster="assets/year.jpg?v=170" src="assets/year.mp4?v=170" aria-label="The notch changes from Lunar New Year to Cherry Blossom, Holi, Halloween, Diwali and Christmas, and the gecko changes clothes with it."></video><img id="worn" alt="" hidden></div>
+ <figcaption id="worn-words"><h3 id="worn-name">Lunar New Year</h3><p id="worn-text"></p></figcaption></figure>
+</section>
+
+<section class="yours" id="settings" aria-labelledby="feel-title">
+ <div class="desk" id="feel">
  <svg id="pull" aria-hidden="true"><path/><text text-anchor="middle">Pull</text></svg>
  <div class="inner">
-  <h2 id="feel-title">Go on, pull it.</h2>
-  <p>Every move runs on springs, so it keeps its momentum when you interrupt it. These two choices are in the app's settings too.</p>
+  <h2 id="feel-title">Set it up your way.</h2>
+  <p>Every move runs on springs, so go on and pull it. Speed and bounce are settings in the app, like the clock, the width, the corners, the colours and which screens show a notch. There is no account and no telemetry.</p>
   <div class="dials">
    <fieldset><legend>Speed</legend><label><input type="radio" name="speed" value=".75">Relaxed</label><label><input type="radio" name="speed" value="1" checked>Normal</label><label><input type="radio" name="speed" value="1.35">Fast</label></fieldset>
    <fieldset><legend>Bounce</legend><label><input type="radio" name="bounce" value="none">None</label><label><input type="radio" name="bounce" value="subtle" checked>Subtle</label><label><input type="radio" name="bounce" value="playful">Playful</label></fieldset>
@@ -95,103 +185,31 @@
  </div>
 </section>
 
-<section class="characters" id="characters" aria-labelledby="cast-title">
- <div class="chapter"><span>Drift 1.6.2</span> Characters</div>
- <div class="cast-title"><h2 id="cast-title">Meet the Straw Hats.</h2><p>Ten One Piece companions bring 196 routines to Drift. Watch Sanji duel Zoro, send Chopper into Monster Point or let Jinbe take the whole crew out to sea.</p></div>
- <div class="how reel-choice" role="group" aria-label="Choose a recording" hidden>
-  <button type="button" data-reel="one-piece" aria-controls="one-piece">One Piece · 32s</button>
-  <button type="button" data-reel="stories" aria-controls="stories">Stories · 12s</button>
-  <button type="button" data-reel="visits" aria-controls="visits">Routines &amp; visits · 45s</button>
- </div>
- <figure class="lib-screen" id="one-piece">
-  <video id="crew-film" controls muted playsinline preload="none" width="960" height="600" poster="assets/cast/straw-hats.webp" aria-label="Each of the ten Straw Hats performs a signature move before Jinbe sails the crew into a squall"><source src="assets/cast/straw-hats.mp4" type="video/mp4"></video>
-  <figcaption aria-label="Play from a crew member’s routine"><span>Play from</span><button type="button" data-cue="0">Luffy</button><button type="button" data-cue="2.85">Zoro</button><button type="button" data-cue="5.55">Sanji</button><button type="button" data-cue="8.24">Nami</button><button type="button" data-cue="10.87">Usopp</button><button type="button" data-cue="13.7">Chopper</button><button type="button" data-cue="16.72">Robin</button><button type="button" data-cue="19.42">Franky</button><button type="button" data-cue="22.1">Brook</button><button type="button" data-cue="24.97">Jinbe</button><button type="button" data-cue="27.65">All ten</button></figcaption>
- </figure>
- <figure class="lib-screen" id="stories">
-  <video id="story-film" controls muted playsinline preload="none" width="1100" height="684" poster="assets/cast/stories-poster.webp" aria-label="Twelve companion stories, four at a time, from Monica decorating a cake to Moko hopping between lily pads"><source src="assets/cast/stories.mp4" type="video/mp4"></video>
-  <figcaption aria-label="Jump to a set of four stories"><span>Play from</span><button type="button" data-cue="0">Cake &amp; city lights</button><button type="button" data-cue="4">Music &amp; magic</button><button type="button" data-cue="8">Fossils &amp; frogs</button></figcaption>
- </figure>
- <figure class="lib-screen" id="visits">
-  <video id="mini-film" controls muted preload="none" width="1120" height="630" playsinline poster="assets/cast/miniatures.jpg" aria-label="Drift companion routines and captioned group visits"><source src="assets/cast/miniatures.mp4" type="video/mp4"></video>
-  <figcaption aria-label="Jump to a clip"><span>Play from</span><button type="button" data-cue="0">Iron Man</button><button type="button" data-cue="5.34">Batman</button><button type="button" data-cue="12.05">Marty</button><button type="button" data-cue="16.65">Friends</button><button type="button" data-cue="23.48">The Office</button><button type="button" data-cue="29.28">Breaking Bad</button><button type="button" data-cue="36.32">Leia</button><button type="button" data-cue="39.72">Lupe</button></figcaption>
- </figure>
- <div class="cast-shelf" id="gallery">
-  <div class="cast-shelf-top"><div><h3>Find your companion</h3><p>Choose from 45 companions. Drift includes 9 pixel originals. Download their realistic looks or any of the 36 miniatures in Settings → Characters. Drift 1.6.2 can load the new superheroes. Their special moves require the latest source build.</p></div>
-   <label class="lib-search"><span>Search characters</span><input type="search" placeholder="Name, collection or routine" autocomplete="off" id="cast-search"></label>
-  </div>
-  <div class="lib-filters" role="group" aria-label="Filter characters"></div>
-  <div class="cast-shelf-meta"><span id="found" role="status">Loading artwork…</span><div role="group" aria-label="Original artwork style" id="style-choice" hidden><span>Originals</span><button type="button" aria-pressed="true" data-look="pixel">Pixel</button><button type="button" aria-pressed="false" data-look="real">Realistic</button></div></div>
-  <ul id="artwork"></ul>
-  <button type="button" class="more-art" hidden>Show all</button>
-  <noscript><img src="assets/characters-page.webp?v=160" loading="lazy" alt="Drift’s Characters page and collection filters"></noscript>
-  <p class="cast-shelf-hint">Open a card’s list to see what the character can do. Each size shows the artwork Drift will download when you select that character.</p>
- </div>
- <div class="companion-update">
-  <div>
-   <div class="chapter">Drift 1.6.2 guide</div>
-   <h3>Pick a companion.<br>Play a story.</h3>
-   <ol class="instructions">
-    <li><strong>Pick a crew member.</strong> Right-click the notch and open Settings → Characters → One Piece. Pick one card or choose <strong>Download crew</strong> to get all ten.</li>
-    <li><strong>Play a routine.</strong> Under Settings → Companion → Character actions, choose a routine and press Play action. With all ten downloaded, select Jinbe and try “All ten · Into the squall”.</li>
-    <li><strong>Explore more stories.</strong> Choose a different collection to try Iron Man’s Helmet thief or ride a koi with Moko.</li>
-    <li><strong>Give them a personality.</strong> Choose Calm, Playful, Mischievous or Cinematic. Each companion remembers recent scenes. As friendship grows, more stories play automatically.</li>
-    <li><strong>Keep them moving.</strong> Turn on Reactions to see your companion respond throughout a song or focus session. With two visible top notches, try Display flight.</li>
-    <li><strong>Invite the cast.</strong> Under Visits and conversations, choose a scene, select Download cast if needed, then Play scene. Choose a display and how often to repeat it.</li>
-   </ol>
-   <a href="https://github.com/Vijay-Janarthanan/drift/blob/main/app/README.md">Read the complete guide ↗</a>
-  </div>
-  <img src="assets/characters-page.webp?v=160" width="980" height="982" loading="lazy" alt="Characters settings with the One Piece filter, crew portraits and download sizes">
- </div>
- <div class="try-pixels" id="pixel-demo"><h3>Try the pixel companions</h3>
- <p>Choose one to hang from this page’s notch. Grab it and give it a swing.</p>
-  <div class="pick" id="cast" role="group" aria-label="Choose a character"></div>
- <div class="stage"><video id="actor" data-play muted loop playsinline preload="none" poster="assets/cast/moko.jpg" src="assets/cast/moko.mp4" aria-label="Moko the gecko ties up an intruder, drops down, knocks it out and climbs back."></video></div>
- <p id="plot" aria-live="polite">Moko is a gecko with a climbing line. It grabs at things, sometimes misses, and deals with intruders.</p>
-</div>
-</section>
-
-<section class="looks" id="themes">
- <div class="words">
-  <h2>A new look every week.</h2>
-  <p class="lead">Drift follows the calendar, your region and the weather. Choose a theme and this page's notch wears it.</p>
- </div>
- <div class="year"><div class="weeks" id="wall" role="group" aria-label="Themes of the year"></div>
- <p class="note">Keep one you like, or switch themes off. New ones arrive from GitHub and hold pictures and colours only, never code.</p></div>
- <figure class="wear"><div><video id="year" data-play muted loop playsinline preload="none" poster="assets/year.jpg" src="assets/year.mp4" aria-label="The notch changes from Lunar New Year to Cherry Blossom, Holi, Halloween, Diwali and Christmas, and the gecko changes clothes with it."></video><img id="worn" alt="" hidden></div>
- <figcaption aria-live="polite"><h3 id="worn-name">This week</h3><p id="worn-text"></p></figcaption></figure>
-</section>
-
-<section class="yours" id="settings">
- <h2>Set it up your way.</h2>
- <p class="lead">12 or 24 hours, seconds, date style, width, corners, colours, speed and which screens. No account, no telemetry.</p>
- <div class="sheet"><img src="assets/settings.png" width="868" height="664" loading="lazy" alt="Drift settings showing time format, seconds, date style and weather units"></div>
-</section>
-
 <section id="download" class="downloads" aria-labelledby="download-title">
- <div class="chapter"><span>Drift 1.6.2</span> Windows &amp; macOS</div>
+ <div class="chapter"><span>Drift 1.7.0</span> Windows &amp; macOS</div>
  <h2 id="download-title">Download Drift</h2>
  <div class="download-board">
   <div class="builds">
-   <p>Includes 9 offline pixel companions. Add realistic looks or any of 36 optional miniatures, including the Straw Hats, from Settings → Characters.</p>
-   <a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Setup-x64.exe" data-platform="windows" data-file="Drift-Setup-x64.exe">
+   <p>Nine pixel companions are included. The planner window is part of the Windows version. On a Mac your year is in the notch, on the 2026 tab.</p>
+   <a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Setup-x64.exe" data-platform="windows" data-file="Drift-Setup-x64.exe">
    <i data-icon="windows-logo"></i><span><strong>Windows Setup</strong><small>10 or 11 · x64</small></span>
-   <span class="lib-format"><b>EXE</b><small>39.8 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Apple-Silicon.dmg" data-platform="apple" data-file="Drift-Apple-Silicon.dmg">
+   <span class="lib-format"><b>EXE</b><small>41.9 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Apple-Silicon.dmg" data-platform="apple" data-file="Drift-Apple-Silicon.dmg">
    <i data-icon="apple-logo"></i><span><strong>Mac</strong><small>Apple silicon · M series</small></span>
-   <span class="lib-format"><b>DMG</b><small>84.4 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Intel.dmg" data-platform="intel" data-file="Drift-Intel.dmg">
+   <span class="lib-format"><b>DMG</b><small>85.2 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Intel.dmg" data-platform="intel" data-file="Drift-Intel.dmg">
    <i data-icon="apple-logo"></i><span><strong>Mac</strong><small>Intel processor</small></span>
-   <span class="lib-format"><b>DMG</b><small>84.0 MB</small></span><i data-icon="download-simple"></i></a>
-   <div class="alt-links"><span>ZIP files</span><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Windows-x64.zip">Windows portable</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Apple-Silicon.zip">Mac · Apple silicon</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Intel.zip">Mac · Intel</a></div>
+   <span class="lib-format"><b>DMG</b><small>84.9 MB</small></span><i data-icon="download-simple"></i></a>
+   <div class="alt-links"><span>ZIP files</span><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Windows-x64.zip">Windows portable</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Apple-Silicon.zip">Mac · Apple silicon</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Intel.zip">Mac · Intel</a></div>
   </div>
   <aside class="receipt" aria-label="GitHub download activity">
     <div class="data-title"><i data-icon="download-simple"></i> Desktop downloads</div>
-    <strong data-stat="total">192</strong>
+    <strong data-stat="total">228</strong>
     <div class="lib-bars" aria-hidden="true"><i></i><i></i><i></i></div>
-    <dl><div><dt>Windows</dt><dd data-stat="windows">72</dd></div><div><dt>Mac · Apple silicon</dt><dd data-stat="apple">59</dd></div><div><dt>Mac · Intel</dt><dd data-stat="intel">61</dd></div></dl>
-    <p>EXE, ZIP and DMG downloads across <span data-stat="count">12</span> stable releases. Repeat downloads count. Character packs, browser files and checksums are excluded.</p>
+    <dl><div><dt>Windows</dt><dd data-stat="windows">87</dd></div><div><dt>Mac · Apple silicon</dt><dd data-stat="apple">69</dd></div><div><dt>Mac · Intel</dt><dd data-stat="intel">72</dd></div></dl>
+    <p>EXE, ZIP and DMG downloads across <span data-stat="count">13</span> stable releases. Repeat downloads count. Character packs, browser files and checksums are excluded.</p>
     <a href="https://github.com/Vijay-Janarthanan/drift/releases" id="stats-source">GitHub release snapshot ↗</a>
   </aside>
  </div>
- <div class="resources"><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/Drift-Browser.zip">Browser extension ↓</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.6.2/SHA256SUMS.txt">SHA-256 checksums ↗</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.6.2">Release notes ↗</a><a href="https://github.com/Vijay-Janarthanan/drift">Source code ↗</a></div>
+ <div class="resources"><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Browser.zip">Browser extension ↓</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/SHA256SUMS.txt">SHA-256 checksums ↗</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.7.0">Release notes ↗</a><a href="https://github.com/Vijay-Janarthanan/drift">Source code ↗</a></div>
  <div class="lib-manual" id="install">
   <div><h3>Up and running</h3><p>These builds are unsigned. Your system may show a warning. Check the source and file checksum before opening.</p>
   <div class="how" role="group" aria-label="Installation guide">
@@ -211,7 +229,7 @@
 </main>
 <footer>
  <p class="heart">Made with <i data-icon="heart-fill" aria-label="love" role="img"></i> by Vijay</p>
- <p><a href="https://shutterisland.in/#projects">Shutter Island projects</a><a href="assets/Phosphor-license.txt">Icon licence</a><a href="assets/DM-Sans-license.txt">Font licence</a></p>
+ <p><a href="https://shutterisland.in/#projects">Shutter Island projects</a><a href="https://github.com/Vijay-Janarthanan/drift/blob/main/characters/LIVING_CHARACTERS.md">Make a character</a><a href="assets/Phosphor-license.txt">Icon licence</a><a href="assets/DM-Sans-license.txt">Font licence</a></p>
 </footer>
 </body>
 </html>

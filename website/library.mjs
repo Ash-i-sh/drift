@@ -64,7 +64,7 @@ for(const panel of all('.lib-screen')){
 }
 function gallery(entries,stories){
   const list=q('#artwork'),filters=q('.lib-filters'),more=q('.more-art'),field=q('#cast-search')
-  const groups=new Set(['One Piece','Miniatures','Drift originals',...entries.filter(e=>!e.starter).map(e=>e.group),'All'])
+  const groups=new Set(['All','One Piece','Miniatures','Drift originals',...entries.filter(e=>!e.starter).map(e=>e.group)])
   let selected='One Piece',style='pixel',expanded=false
   const inGroup=(e,g)=>g==='All'||(g==='Miniatures'?!e.starter:e.group===g)
   function el(tag,txt){const x=document.createElement(tag);if(txt)x.textContent=txt;return x}
@@ -125,15 +125,25 @@ function gallery(entries,stories){
   more.onclick=()=>{expanded=!expanded;refresh();if(!expanded)q('.cast-shelf').scrollIntoView()}
   refresh()
 }
+// The list, and a picture or two, make the page longer after it has jumped to an address like #download. Whoever came for that place stands there again, unless he has moved on himself.
+let moved=false
+for(const k of ['wheel','touchmove','keydown','pointerdown'])addEventListener(k,e=>{if(!e.target.closest?.('a[href^="#"]'))moved=true},{passive:true})
+function land(){
+  const to=location.hash&&document.getElementById(location.hash.slice(1))
+  if(!to||moved)return
+  const eye=new ResizeObserver(()=>{if(moved)eye.disconnect();else to.scrollIntoView({behavior:'instant'})})
+  eye.observe(document.body);setTimeout(()=>eye.disconnect(),6000)
+}
 async function load(){
-  const r=await fetch('library.json?v=160')
+  const r=await fetch('library.json?v=170')
   if(!r.ok)throw Error('Catalog unavailable')
   const stories=await fetch('stories.json?v=160').then(r=>r.json()).catch(()=>({}))
   gallery(await r.json(),stories)
+  land()
 }
 load().catch(()=>{
   q('#found').textContent='Pictures are unavailable. Open Settings → Characters in Drift to browse the full catalog.'
   q('#cast-search').disabled=true
-  const image=new Image();image.src='assets/characters-page.webp?v=160';image.alt='Characters in Drift'
+  const image=new Image();image.src='assets/characters-page.webp?v=170';image.alt='Characters in Drift'
   q('#artwork').replaceWith(image)
 })

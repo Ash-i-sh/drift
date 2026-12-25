@@ -1,0 +1,71 @@
+/* Health. The widths of the cards come from health.js, so that every row is full: --w on a wide window, --m on a middle one. */
+#page-health .card{grid-column:1/-1}
+@media (min-width:901px){#page-health .card{grid-column:span var(--m,12)}}
+@media (min-width:1241px){#page-health .card{grid-column:span var(--w,12)}}
+#page-health .gone{display:none}#page-health .place[data-covered]>*{visibility:hidden}
+/* A button that takes something back is quieter than one that adds */
+#page-health .go.less{background:color-mix(in oklab,var(--ink) 11%,transparent);color:var(--ink)}#page-health .go.less:hover{background:color-mix(in oklab,var(--ink) 18%,transparent)}
+#page-health .round:disabled{opacity:1;color:var(--soft);background:color-mix(in oklab,var(--ink) 5%,transparent);box-shadow:none}
+#page-health .big{display:block;font-size:40px;line-height:1.1;margin-top:10px}
+#page-health .told{color:var(--soft);font-size:14px;line-height:1.42;font-variant-numeric:lining-nums}
+
+/* The night: words at the left on clear sky, the branch with its stars over the rest */
+#page-health .sleep{min-height:530px}#page-health .sleep>header{width:27%;min-width:250px;padding:26px 0 0 28px;flex:1}#page-health .sleep>header h2{font-size:34px}
+#page-health .sleep .when{font-size:17px;margin-top:8px;color:var(--ink);min-height:1.45em}#page-health .sleep .big{font-size:52px;margin-top:4px}#page-health .sleep .detail{margin-top:8px}#page-health .sleep .told{margin-top:18px;max-width:22em}
+#page-health .sleep>.body{display:none}#page-health .sleep>footer{padding:0 26px 26px;max-width:27%}#page-health .sleep[data-held],#page-health .sleep[data-held] *{cursor:grabbing}
+#page-health .over{position:absolute;left:29%;right:2.2%;top:0;bottom:0;pointer-events:none}#page-health .nights{position:absolute;inset:0;display:grid;grid-template-columns:repeat(13,minmax(0,1fr)) minmax(0,1.7fr)}
+#page-health .nights button{pointer-events:auto;align-self:end;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px;padding:0 0 14px;color:var(--soft);font-size:13.5px;line-height:1.3;border-radius:18px;cursor:grab;min-width:0;white-space:nowrap}
+#page-health .nights b{font-weight:600;font-size:13px;color:#fff;min-height:1.3em}#page-health .nights button[aria-pressed=true] span{color:#fff;font-weight:600}#page-health .nights button[aria-pressed=true]::after{content:"";width:22px;height:3px;border-radius:2px;background:#ffd98a;margin:3px 0 -6px}#page-health .nights button:focus-visible{outline-offset:-6px;outline-color:#ffd98a}
+
+/* A card whose thing takes the whole width: words above, the weeks at the right of them, buttons below */
+#page-health .broad{min-height:410px}#page-health .broad>header{max-width:56%}#page-health .broad .place{position:relative;flex:1;min-height:210px;margin:6px 20px 4px}
+#page-health .broad .past{position:absolute;right:58px;top:-52px;width:212px}#page-health .broad>footer{min-height:62px}
+/* A card with its thing in the right half */
+#page-health .tall{min-height:400px}#page-health .tall>header,#page-health .tall>.body>.past{max-width:47%}#page-health .tall>header{padding-right:0}#page-health .tall>.body{position:static!important}#page-health .tall .place{position:absolute;left:49%;right:14px;top:44px;bottom:14px;pointer-events:none}
+#page-health .tall>header{display:flex;flex-direction:column}#page-health .tall>header p{order:2}
+#page-health .tall .past{margin-top:auto;padding:14px 0 16px 22px;position:relative}#page-health .tall>footer{max-width:62%}#page-health .tall .big{font-size:36px}#page-health .tall[data-covered]>header{max-width:52%}
+#page-health .pointer{min-height:300px}
+
+/* The last four weeks: a stem for each day, in the colour of its card */
+#page-health .water{--t:#1f7f9b}#page-health .leaf{--t:#5b8c33}#page-health .mist{--t:#5b7fb3}#page-health .sky{--t:#4a68b8}#page-health .wood{--t:#b0713a}#page-health .lilac{--t:#8560b8}#page-health .sand{--t:#b98324}#page-health .blush{--t:#cf6248}
+[data-night] #page-health .water{--t:#6fd0e4}[data-night] #page-health .leaf{--t:#a9d67a}[data-night] #page-health .mist{--t:#93b8e6}[data-night] #page-health .sky{--t:#9fb4f2}[data-night] #page-health .wood{--t:#eeb878}[data-night] #page-health .lilac{--t:#c7a8f0}[data-night] #page-health .sand{--t:#f0c469}[data-night] #page-health .blush{--t:#f2a08c}
+#page-health .strip{display:flex;gap:2px;align-items:flex-end;width:100%;height:42px;border-radius:8px;cursor:pointer}#page-health .strip i{flex:1 1 0;min-width:0;height:calc(5px + 37px*var(--v,0));border-radius:3px;background:color-mix(in oklab,var(--t) 84%,transparent);transition:height .5s,background .2s}
+#page-health .strip i[data-none]{background:color-mix(in oklab,var(--t) 34%,transparent)}#page-health .strip i:last-child{background:var(--ink)}#page-health .strip i.week{margin-left:3px}#page-health .strip:hover i:not([data-on]){background:color-mix(in oklab,var(--t) 52%,transparent)}#page-health .strip i[data-on]{background:var(--ink)}
+#page-health .ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft);margin-top:3px}#page-health .past .told{margin-top:7px;min-height:2.84em}
+
+/* Water */
+#page-health [data-id=water] .past{right:auto;left:calc(100% - 100%*1.6/7.6 - 252px)}
+#page-health .water .place{width:calc(100% - 40px);max-width:1240px;margin-inline:auto}#page-health .days,#page-health .lids,#page-health .pegs{position:absolute;inset:0}#page-health .days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.6fr)}
+#page-health .days button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;color:var(--soft);font-size:13.5px;line-height:1.25;border-radius:18px;padding-bottom:3px;min-width:0}#page-health .days b{font-family:var(--head);font-weight:400;font-size:21px;color:var(--ink)}#page-health .days button:last-child{color:var(--ink);font-weight:600}
+/* Movement: how far the pegs are */
+#page-health .pegs{pointer-events:none;color:var(--soft);font-size:13px;top:auto;height:20px}#page-health .pegs span{position:absolute;bottom:0;translate:-50%;white-space:nowrap}#page-health .pegs span:last-child{color:var(--ink);font-weight:600;translate:-78%}
+/* The box: a button over every lid, its name below; the weeks stand beside it */
+#page-health .boxed .place{margin-right:204px;margin-bottom:14px}#page-health .boxed .past{top:auto;right:22px;bottom:44px;width:168px}#page-health .boxed>header{max-width:none;padding-right:60px}
+#page-health [data-id] .lids button{position:absolute;top:0;bottom:-2px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-radius:18px;font-weight:600;font-size:14.5px;line-height:1.2;padding:0 4px;min-width:0}#page-health .lids span{overflow-wrap:anywhere;text-align:center;max-width:100%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#page-health .lids button[aria-pressed=true]{color:var(--soft)}
+
+/* Four weeks as one band, and how it is now */
+#page-health .feelings{display:flex}#page-health .feelings .place{margin:0 24px 0 92px;min-height:172px}#page-health .feelings .ribbon{position:absolute;inset:0;border-radius:16px}#page-health .feelings .axis{position:absolute!important;left:24px;top:24px;height:124px;display:flex;flex-direction:column;justify-content:space-between;color:var(--soft);font-size:13px}
+#page-health .feelings>.body{position:relative}#page-health .feelings>.body>.ends{margin:2px 24px 0 92px}#page-health .feelings .told{padding:8px 24px 0 24px;min-height:2.1em}
+#page-health .groups{display:flex;flex-wrap:wrap;gap:10px 28px;padding:10px 22px 20px}#page-health .group{flex:1;min-width:250px}#page-health .group .name,#page-health .col .name{display:flex;align-items:baseline;gap:8px;min-height:34px}#page-health .name b{font-weight:600;font-size:16px}#page-health .name span{color:var(--soft);min-width:0}
+#page-health .more_{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;align-self:center;color:var(--soft);margin-left:auto}#page-health .more_:hover{background:var(--line);color:var(--ink)}#page-health .more_ .icon{width:20px;height:20px}
+#page-health .five{display:flex;gap:6px;justify-content:space-between;max-width:360px}#page-health .five button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;transition:scale .28s cubic-bezier(.3,1.7,.5,1),filter .2s;flex:0 1 52px;min-width:0}#page-health .ball{width:44px;height:44px;overflow:visible;filter:drop-shadow(0 4px 4px #3a20304d);transition:opacity .2s}
+#page-health .five button:hover{scale:1.1}#page-health .five button[aria-pressed=true]{scale:1.3}#page-health .five:has([aria-pressed=true]) button:not([aria-pressed=true]) .ball{opacity:.9}#page-health .five button:hover .ball{opacity:1!important}#page-health .shell{fill:color-mix(in oklab,var(--ink) 9%,var(--paper))}#page-health .edge_{fill:none;stroke:color-mix(in oklab,var(--ink) 26%,transparent);stroke-width:1.2}
+#page-health .feelings[data-plain]{min-height:0;container-type:inline-size}#page-health .feelings[data-plain] .groups{padding:14px 22px 26px;margin:auto 0}
+@container (max-width:720px){#page-health .feelings[data-plain] .groups{flex-flow:column;gap:34px;padding:6px 26px 34px}#page-health .feelings[data-plain] .group{flex:none}#page-health .feelings[data-plain] .five{max-width:none;margin-top:10px}#page-health .feelings[data-plain] .five button{width:66px;height:66px;flex-basis:66px}#page-health .feelings[data-plain] .ball{width:58px;height:58px}}
+
+/* One shelf for reading, focus and rest */
+#page-health .shelf .place{min-height:216px;margin:2px 22px 0}#page-health .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:14px 22px 20px}#page-health .cols[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}#page-health .cols[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+#page-health .col{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}#page-health .col .name{width:100%;flex-wrap:wrap;gap:0 8px}#page-health .col .name span{flex-basis:100%;order:3}#page-health .col .strip{height:30px}#page-health .col .strip i{height:calc(4px + 26px*var(--v,0))}#page-health .col .told{min-height:2.84em}#page-health .col .go,#page-health .col .soft{margin-top:auto}
+
+/* 1 to 5 */
+#page-health .scale{display:flex;gap:5px}#page-health .scale button{width:36px;height:40px;border-radius:14px;font-weight:600;background:color-mix(in oklab,var(--ink) 9%,transparent);transition:background .2s,color .2s}#page-health .scale button:hover{background:color-mix(in oklab,var(--ink) 17%,transparent)}#page-health .scale button[aria-pressed=true]{background:var(--main);color:var(--onmain)}
+
+/* All of them, with their switches */
+#page-health .all{min-height:0}#page-health .items{list-style:none;padding:14px 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:4px 18px}#page-health .item{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 8px;border-radius:16px;transition:background .2s}#page-health .item:hover{background:var(--line)}
+#page-health .item .words{flex:1;min-width:0;display:grid}#page-health .item b{font-weight:600;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}#page-health .item small{font-size:13.5px;color:var(--soft)}#page-health .sign_{width:36px;height:36px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--k);background:color-mix(in oklab,var(--k) 16%,var(--paper))}[data-night] #page-health .sign_{color:color-mix(in oklab,var(--k) 60%,#fff)}
+#page-health .item .switch{flex:none}#page-health .another{width:100%;height:58px;border-radius:16px;border:2px dashed color-mix(in oklab,var(--ink) 30%,transparent);display:flex;align-items:center;gap:14px;padding:0 16px;text-align:left;color:var(--soft);transition:background .2s,color .2s}#page-health .another:hover{background:var(--line);color:var(--ink)}#page-health .another .sign{font-size:28px;font-weight:300;line-height:1}#page-health .another b{font-weight:600}
+
+@media (max-width:1240px){#page-health .sleep>header{width:30%}#page-health .over{left:31%}#page-health .sleep>footer{max-width:32%}}
+@media (max-width:1100px){#page-health .nights b{visibility:hidden}}
+@media (max-width:900px){#page-health .sleep{min-height:640px}#page-health .sleep>header{width:auto;padding:22px 24px 0;flex:none}#page-health .sleep>footer{max-width:none;padding:14px 22px 0}#page-health .over{left:1.5%;right:1.5%;top:auto;height:360px}#page-health .sleep .big{font-size:44px}#page-health .sleep .told{margin-top:8px;max-width:none}}
+@media (max-width:660px){#page-health .broad>header{max-width:none}#page-health .broad .past{position:static;width:auto;margin:4px 22px 0}#page-health .nights button{font-size:12.5px}#page-health .nights button:nth-child(even):not(:last-child) span{visibility:hidden}#page-health .cols{grid-template-columns:minmax(0,1fr)!important}#page-health .col .told{min-height:0}#page-health .items{grid-template-columns:minmax(0,1fr)}#page-health .tall .big{font-size:30px}#page-health .group{min-width:0;flex-basis:100%}}

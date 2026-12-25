@@ -6,13 +6,13 @@ const el=(tag,cls='',props={},...kids)=>{const e=document.createElement(tag);if(
 const ic=name=>{const e=el('i','',{'aria-hidden':'true'});e.innerHTML=icons[name]||'';return e}
 const btn=(name,label,fn,cls='')=>el('button','icon '+cls,{type:'button','aria-label':label,title:label,onclick:fn},ic(name))
 const pad=n=>String(n).padStart(2,'0'),clock=s=>pad(Math.floor(s/60))+':'+pad(Math.floor(s%60))
-// The cat does what you do: it listens, reads, counts and so on. Each picture is a short loop drawn by the app.
-const film=(size,kind)=>`assets/pet/${size}-${kind}${calm?'-still':''}.webp`,cats=size=>el('img',size==='body'?'pet':'cat',{src:film(size,'rest'),alt:'',width:size==='body'?150:72,height:size==='body'?165:66})
 const set={h24:true,seconds:false,bounce:'subtle'}
 const days='Sun Mon Tue Wed Thu Fri Sat'.split(' '),months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 const now=()=>{const d=new Date(),h=set.h24?pad(d.getHours()):d.getHours()%12||12;return h+':'+pad(d.getMinutes())+(set.seconds?':'+pad(d.getSeconds()):'')}
 
-const pet=cats('body')
+/** Who lives in the notch: whoever hangs from it. That is Moko, until pal.js says it is somebody else. */
+let mate={name:'Moko',face:'assets/gecko/face.webp?v=170',body:'assets/gecko/still.webp?v=170'}
+const mug=()=>el('img','mug',{src:mate.face,alt:'',width:32,height:32}),whole=el('img','mate whole',{src:mate.body,alt:mate.name,width:150,height:165})
 // Songs. The covers are original art and nothing plays out loud.
 const songs=[
  {name:'City Lights',by:'Drift',kind:'Night drive',art:'assets/cover-lights.jpg',long:202,glow:'#4a1620',tone:'#ff8a5c'},
@@ -24,18 +24,19 @@ const tasks=[{t:'Review the new artwork'},{t:'Call Sam about Friday'},{t:'Export
 const notes=[{t:'Use the night cover for City Lights',pin:true},{t:'Book the train before Thursday'}]
 const files=[{t:'cover-lights.jpg'},{t:'Launch notes.md'}]
 const clips=[{t:'https://phosphoricons.com',pin:true},{t:'Meeting moved to Thursday 15:30'}]
-let water=3,muted=false,meals=0,fun=0,whim='',seenAt=Date.now()
+let water=3,muted=false,meals=0,fun=0
 
 // Closed notch
-const face={art:el('img','mini',{alt:'',width:22,height:22}),name:el('span','grow'),bars:el('span','bars','',...[0,1,2,3].map(()=>el('b'))),time:el('span','num'),cat:cats('head'),date:el('span','soft')}
+const face={art:el('img','mini',{alt:'',width:22,height:22}),name:el('span','grow'),bars:el('span','bars','',...[0,1,2,3].map(()=>el('b'))),time:el('span','num'),who:mug(),date:el('span','soft')}
 const lid=el('button','lid',{type:'button',id:'lid','aria-label':'Open the notch','aria-expanded':'false','aria-controls':'panels-open'})
 
 // Open notch
-const tabs=[['Music','music-notes'],['Focus','timer'],['Tasks','list-checks'],['Notes','note-pencil'],['Shelf','tray'],['Clipboard','clipboard-text'],['Tools','squares-four'],['Settings','gear-six']]
+const tabs=[['Music','music-notes'],['Year',''],['Focus','timer'],['Tasks','list-checks'],['Notes','note-pencil'],['Shelf','tray'],['Clipboard','clipboard-text'],['Tools','squares-four'],['Settings','gear-six']]
 const within={Weather:'Tools',Calendar:'Tools',Companion:'Tools'}
 const pill=el('span','pill',{'aria-hidden':'true'}),strip=el('div','strip',{role:'tablist','aria-label':'Drift panels'},pill)
-const tabOf={};for(const [name,icon] of tabs){const b=tabOf[name]=el('button','tab',{type:'button',role:'tab','aria-label':name,title:name,'aria-selected':'false',tabIndex:-1,onclick:()=>show(name)},ic(icon));strip.append(b)}
-const headCat=cats('head'),headDate=el('span','date'),body=el('div','open',{id:'panels-open',inert:true},el('div','head','',el('button','who',{type:'button','aria-label':'Open the companion',onclick:()=>show('Companion')},headCat),headDate,strip))
+const tabOf={};const thisYear=String(new Date().getFullYear())
+for(const [name,icon] of tabs){const said=icon?name:thisYear,b=tabOf[name]=el('button','tab'+(icon?'':' named')+(['Shelf','Clipboard'].includes(name)?' spare':''),{type:'button',role:'tab','aria-label':said,title:said,'aria-selected':'false',tabIndex:-1,onclick:()=>show(name)},icon?ic(icon):said);strip.append(b)}
+const headWho=mug(),headDate=el('span','date'),body=el('div','open',{id:'panels-open',inert:true},el('div','head','',el('button','who',{type:'button','aria-label':'Open the companion',onclick:()=>show('Companion')},headWho),headDate,strip))
 const panes={};const pane=(name,...kids)=>{const p=panes[name]=el('div','pane '+name.toLowerCase(),{role:'tabpanel','aria-label':name,inert:true},...kids);body.append(p);return p}
 shell.append(el('div','glow'),lid,body)
 
@@ -57,6 +58,18 @@ function drawTune(dir=0){
  root.style.setProperty('--glow',s.glow);root.style.setProperty('--tone',s.tone)
  if(dir&&!calm)for(const a of [m.art,m.name,m.by])a.animate([{opacity:0,transform:`translateX(${dir*18}px) scale(.96)`},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'})
  tickTune();idle()
+}
+
+// The year: a kite for every habit, as on the first page of the planner.
+{
+ const habits=[['Read 20 minutes',13,'#e0604c','M24 4L44 34 24 66 4 34Z',1],['Morning walk',5,'#e0a63c','M24 6L46 58 24 48 2 58Z'],['Water plants',9,'#2b9c8c','M12 8H36L46 34 36 60H12L2 34Z'],['Stretch',2,'#4f80d6','M24 4L42 24 24 66 6 24Z']],count=el('span','soft num')
+ const kite=(d,c)=>{const id='kite'+c.slice(1);return `<svg viewBox="0 0 48 96" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><path d="M24 56q9 11 1 20t2 17" fill="none" stroke="#f7f7fa" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/><g clip-path="url(#${id})"><path d="M0 0H48V70H0Z" fill="${c}"/><path d="M24 0H48V34H24ZM0 34H24V70H0Z" fill="#fff" fill-opacity=".62"/><path d="M24 0H48V70H24Z" fill="#000" fill-opacity=".1"/></g></svg>`}
+ const cards=habits.map(h=>{
+  const line=el('span','soft num'),b=el('button','kite',{type:'button',onclick:()=>{h[4]=!h[4];draw()}},el('span','tick','',ic('check')),el('span','words','',el('b','','',h[0]),line))
+  b.insertAdjacentHTML('afterbegin',kite(h[3],h[2]));b.style.setProperty('--c',h[2]);return [h,b,line]
+ })
+ function draw(){for(const [h,b,line] of cards){b.setAttribute('aria-pressed',String(!!h[4]));line.textContent=h[1]+(h[4]?1:0)+' in a row'}count.textContent=habits.filter(h=>h[4]).length+(innerWidth<541?' of 4 done':' of 4 done today')}
+ pane('Year',el('div','line top','',el('b','','','Habits'),count,el('span','grow'),el('a','plate',{href:'planner/'},'Try the planner')),el('div','kites','',cards.map(c=>c[1])));draw()
 }
 
 // Focus
@@ -97,7 +110,7 @@ const drawClips=list('Clipboard',clips,{empty:'Copy some text on this page and i
 
 // Tools and their pages
 const tile=(icon,name,note,fn)=>el('button','tile',{type:'button',onclick:fn},ic(icon),el('span','grow','',name),el('span','soft','',note))
-pane('Tools',el('div','tiles','',tile('cloud-sun','Weather','18°',()=>show('Weather')),tile('calendar-dots','Calendar',String(new Date().getDate()),()=>show('Calendar')),tile('paw-print','Companion','Miso',()=>show('Companion')),tile('bell','Try an alert','',()=>{notice(ask)})))
+pane('Tools',el('div','tiles','',tile('cloud-sun','Weather','18°',()=>show('Weather')),tile('calendar-dots','Calendar',String(new Date().getDate()),()=>show('Calendar')),tile('paw-print','Companion',mate.name,()=>show('Companion')),tile('bell','Try an alert','',()=>{notice(ask)})))
 {
  const t=[18,17,16,15,14,14,13,12,12],kind=['cloud-sun','cloud-sun','cloud-rain','cloud-rain','cloud','cloud','cloud-moon','moon-stars','moon-stars'],x=i=>i*50+25,y=v=>(18-v)*5+8,h=new Date().getHours()
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 450 56');svg.setAttribute('aria-hidden','true');svg.innerHTML=`<path class="under" d="M${x(0)} ${y(t[0])}${t.slice(1).map((v,i)=>`S${x(i+1)-25} ${y(v)} ${x(i+1)} ${y(v)}`).join('')}L${x(8)} 56L${x(0)} 56Z"/><path class="curve" d="M${x(0)} ${y(t[0])}${t.slice(1).map((v,i)=>`S${x(i+1)-25} ${y(v)} ${x(i+1)} ${y(v)}`).join('')}"/>`
@@ -105,34 +118,46 @@ pane('Tools',el('div','tiles','',tile('cloud-sun','Weather','18°',()=>show('Wea
  $('.sun',panes.Weather).innerHTML=icons['cloud-sun']
  const d=new Date(),first=(new Date(d.getFullYear(),d.getMonth(),1).getDay()+6)%7,n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()
  pane('Calendar',el('div','cal','',el('div','','',el('b','','',d.toLocaleString('en',{month:'long'})+' '+d.getFullYear()),el('div','dates num','',...'MTWTFSS'.split('').map(k=>el('span','soft','',k)),...Array(first).fill().map(()=>el('span')),...Array(n).fill().map((_,i)=>el('span',i+1===d.getDate()?'today':'','',String(i+1))))),el('div','next','',el('b','','','Up next'),...tasks.slice(0,2).map((k,i)=>el('p','','',k.t,el('span','soft','',days[d.getDay()]+' '+(set.h24?['19:00','20:30']:['7:00','8:30'])[i]))))))
- pet.alt='Miso, a pixel art cat';const bar=el('span','level'),say=el('span','soft')
- const act=(text,frames,kind)=>{fun=Math.min(100,fun+14);bar.style.setProperty('--k',fun/100);say.textContent=text;whim=kind;mood();clearTimeout(act.t);act.t=setTimeout(()=>{whim='';mood()},2600);if(!calm)pet.animate(frames,{duration:620,easing:'cubic-bezier(.3,1.5,.5,1)'})}
+ const nick=el('b','title'),bar=el('span','level'),say=el('span','soft')
+ const act=(text,frames)=>{fun=Math.min(100,fun+14);bar.style.setProperty('--k',fun/100);say.textContent=text;if(!calm)whole.animate(frames,{duration:620,easing:'cubic-bezier(.3,1.5,.5,1)'})}
  say.textContent='Level 1, waiting for a pat'
- pane('Companion',el('div','den','',pet,el('div','','',el('b','title','','Miso'),say,bar,el('div','line','',btn('heart-fill','Pat Miso',()=>act('Purring',[{transform:'none'},{transform:'scale(1.08,.94)'},{transform:'none'}],'happy'),'round'),btn('fish','Feed Miso',()=>act(++meals+(meals>1?' meals today':' meal today'),[{transform:'none'},{transform:'translateY(5px) scale(1.04,.97)'},{transform:'none'}],'eat'),'round'),btn('basketball','Play with Miso',()=>act('Again!',[{transform:'none'},{transform:'translateY(-22px) rotate(-5deg)'},{transform:'none'}],'play'),'round')))))
+ pane('Companion',el('div','den','',whole,el('div','','',nick,say,bar,el('div','line','',btn('heart-fill','Pat',()=>act('So nice!',[{transform:'none'},{transform:'scale(1.08,.94)'},{transform:'none'}]),'round'),btn('cookie','Feed',()=>act(++meals+(meals>1?' meals today':' meal today'),[{transform:'none'},{transform:'translateY(5px) scale(1.04,.97)'},{transform:'none'}]),'round'),btn('basketball','Play',()=>act('Again!',[{transform:'none'},{transform:'translateY(-22px) rotate(-5deg)'},{transform:'none'}]),'round')))))
+ /** m: {name, face, body, dots}, dots for pixel art. */
+ drift.mate=m=>{
+  mate=m;nick.textContent=whole.alt=$('.tile:nth-child(3) .soft',panes.Tools).textContent=m.name;whole.src=m.body;whole.className='mate'+(m.dots?'':' whole');for(const i of [face.who,headWho]){i.className='mug'+(m.dots?' dots':'');i.src=m.face}
+ }
+ nick.textContent=mate.name
  const pick=(label,opts,get,put)=>{const g=el('div','pick2',{role:'group','aria-label':label});const draw=()=>g.replaceChildren(...opts.map(([name,v])=>el('button',get()===v?'on':'',{type:'button','aria-pressed':String(get()===v),onclick:()=>{put(v);draw();beat()}},name)));draw();return el('div','line opt','',el('span','grow','',label),g)}
  pane('Settings',pick('Time',[['24 hours',true],['12 hours',false]],()=>set.h24,v=>set.h24=v),pick('Seconds',[['Off',false],['On',true]],()=>set.seconds,v=>set.seconds=v),pick('Bounce',[['None','none'],['Subtle','subtle'],['Playful','playful']],()=>set.bounce,v=>{set.bounce=v;H.vel+=420;wake()}),el('p','soft tiny','','A few of the choices in the app. Pause the song to see the clock.'))
 }
 
 // The second notch
-const second=$('.second',root),ask={icon:'terminal-window',who:'Claude Code',title:'Run a command',code:'npm run build',choose:true},done={icon:'check',who:'Claude Code',title:'Finished',text:'The login page is live and all 41 tests pass.'}
-const N={w:new Spring(120,230,23),h:new Spring(0,260,24),x:new Spring(0,230,24),y:new Spring(0,260,26)};let card=null,cardTimer=0
-function notice(n,hold=n.choose?16000:5200){
- const close=()=>{card=null;mood();second.inert=true;second.classList.remove('in');clearTimeout(cardTimer);wake()}
- const reply=t=>{notice({icon:'check',who:'Claude Code',title:t,text:t==='Allowed'?'Claude carries on.':'Claude was told no.'},1700)}
+const second=$('.second',root),ask={icon:'terminal-window',who:'Claude Code',title:'Run a command',code:'npm run build',choose:true}
+const N={w:new Spring(120,230,23),h:new Spring(0,260,24),x:new Spring(0,230,24),y:new Spring(0,260,26)};let card=null,cardTimer=0,caller=null,shutCard=()=>{}
+// It waits while the pointer or the focus is in it.
+const stay=()=>clearTimeout(cardTimer),go=()=>{stay();if(card&&!second.matches(':hover')&&!second.contains(document.activeElement))cardTimer=setTimeout(shutCard,2600)}
+second.addEventListener('pointerenter',stay);second.addEventListener('focusin',stay);second.addEventListener('pointerleave',go);second.addEventListener('focusout',()=>setTimeout(go))
+/** from: the button that was pressed with a key. Then the alert has the focus, and that button gets it back. */
+function notice(n,hold=n.choose?16000:5200,from=null){
+ if(from)caller=from
+ const home=()=>{const b=caller;caller=null;if(second.contains(document.activeElement))(b||lid).focus({preventScroll:true})},close=shutCard=()=>{home();card=null;second.inert=true;second.classList.remove('in');clearTimeout(cardTimer);wake()}
+ const reply=t=>{home();notice({icon:'check',who:'Claude Code',title:t,text:t==='Allowed'?'Claude carries on.':'Claude was told no.'},1700)}
  second.replaceChildren(el('div','card','',el('span','badge','',ic(n.icon)),el('div','grow','',el('span','soft tiny','',n.who),el('b','','',n.title),n.text&&el('p','soft','',n.text)),btn('x','Close the alert',close)),n.code?el('code','','',n.code):'',n.choose?el('div','line end','',el('button','plate no',{type:'button',onclick:()=>reply('Denied')},'Deny'),el('button','plate yes',{type:'button',onclick:()=>reply('Allowed')},'Allow')):'')
  if(!card){N.w.v=120;N.h.v=0;N.x.v=0;N.y.v=0}
- card={h:second.scrollHeight,ask:n.choose};mood();second.inert=false;second.classList.add('in');clearTimeout(cardTimer);cardTimer=setTimeout(close,hold);second.onpointerenter=()=>clearTimeout(cardTimer);second.onpointerleave=()=>{clearTimeout(cardTimer);if(card)cardTimer=setTimeout(close,2600)};wake()
+ card={h:second.scrollHeight,ask:n.choose};second.inert=false;second.classList.add('in');clearTimeout(cardTimer);cardTimer=setTimeout(close,hold)
+ second.style.visibility='visible';if(from)$('.plate',second)?.focus({preventScroll:true});wake()
 }
 
 // Shape and movement
+let opener=null,openAt=0
 const W=new Spring(176,250,25),H=new Spring(0,280,24),T=new Spring(0,420,32);let open=false,tab='Music',on=false,last=0,shut=0
 const full=()=>Math.min(500,innerWidth-2*ear-4)
 function hang(w,h,c){const r=Math.min(h*.46,w<260?16:32),a=c-w/2,b=c+w/2,e=Math.min(ear,Math.max(1,h-r));return `path('M${a-ear} 0C${a-3} 0 ${a} 3 ${a} ${e}L${a} ${h-r}C${a} ${h-r*.3} ${a+r*.3} ${h} ${a+r} ${h}L${b-r} ${h}C${b-r*.3} ${h} ${b} ${h-r*.3} ${b} ${h-r}L${b} ${e}C${b} 3 ${b+3} 0 ${b+ear} 0Z')`}
 function paint(){
- const w=Math.max(60,W.v),h=Math.max(0,H.v);shell.style.clipPath=hang(w,h,shell.clientWidth/2);pill.style.transform=`translateX(${T.v}px) scaleX(${1+Math.min(.35,Math.abs(T.vel)/2600)})`
+ const w=Math.max(60,W.v),h=Math.max(0,H.v);shell.style.clipPath=hang(w,h,shell.clientWidth/2);pill.style.width=tabOf[within[tab]||tab].offsetWidth+'px';pill.style.transform=`translateX(${T.v}px) scaleX(${1+Math.min(.35,Math.abs(T.vel)/2600)})`
  drift.follow?.(w,h)
  const c=second.clientWidth/2;second.style.transform=`translate(${N.x.v-c}px,${N.y.v}px)`
- second.style.clipPath=N.y.v>6?`inset(0 ${Math.max(0,c-N.w.v/2)}px ${Math.max(0,second.clientHeight-N.h.v)}px round 24px)`:hang(N.w.v,Math.max(0,N.h.v),c);second.style.visibility=N.h.v>1?'visible':'hidden'
+ second.style.clipPath=N.y.v>6?`inset(0 ${Math.max(0,c-N.w.v/2)}px ${Math.max(0,second.clientHeight-N.h.v)}px round 24px)`:hang(N.w.v,Math.max(0,N.h.v),c);second.style.visibility=card||N.h.v>1?'visible':'hidden'
 }
 function aim(){
  if(!card){N.h.to=0;N.w.to=120;N.x.to=0;N.y.to=0;return}
@@ -147,14 +172,10 @@ function wake(){if(!on){on=true;last=performance.now();requestAnimationFrame(fra
 function idle(){
  const run=timer.live;lid.classList.toggle('run',run)
  lid.classList.toggle('tune',!run&&tune.on)
- if(run)lid.replaceChildren(face.cat,el('span','soft grow','',timer.left<=0?'Done':timer.on?'Focus':'Paused'),el('span','num','',clock(timer.left)))
- else if(tune.on)lid.replaceChildren(face.art,face.cat,face.bars)
- else lid.replaceChildren(face.time,face.cat,face.date)
- mood();size()
-}
-function mood(){
- const page={Tasks:'tasks',Notes:'writing',Shelf:'files',Clipboard:'clip',Weather:'sun',Calendar:'calendar'}[tab],busy=timer.live&&timer.on?'focus':tune.on?'music':Date.now()-seenAt>60000?'nap':'rest',kind=whim||card?.ask&&'alert'||open&&page||busy
- for(const [img,size,k] of [[face.cat,'head',kind],[headCat,'head',kind],[pet,'body',whim||busy]]){const src=film(size,k);if(img.dataset.src!==src){img.dataset.src=src;img.src=src}}
+ if(run)lid.replaceChildren(face.who,el('span','soft grow','',timer.left<=0?'Done':timer.on?'Focus':'Paused'),el('span','num','',clock(timer.left)))
+ else if(tune.on)lid.replaceChildren(face.art,face.who,face.bars)
+ else lid.replaceChildren(face.time,face.who,face.date)
+ size()
 }
 function size(){
  if(!ready)return
@@ -164,21 +185,24 @@ function show(name){
  const order=[...tabs.map(t=>t[0])],a=order.indexOf(within[tab]||tab),b=order.indexOf(within[name]||name),dir=name===tab?0:b===a?(within[name]?1:-1):Math.sign(b-a)
  for(const [k,p] of Object.entries(panes)){const me=k===name;p.classList.toggle('on',me);p.inert=!me;p.style.setProperty('--dir',me?0:k===tab?-dir:dir)}
  if(dir&&!calm)panes[name].animate([{transform:`translateX(${dir*34}px)`,opacity:0,filter:'blur(7px)'},{transform:'none',opacity:1,filter:'blur(0)'}],{duration:400,easing:'cubic-bezier(.16,1,.3,1)'})
- tab=name;mood();for(const [k,t] of Object.entries(tabOf)){const me=k===(within[name]||name);t.setAttribute('aria-selected',String(me));t.tabIndex=me?0:-1}
+ tab=name;for(const [k,t] of Object.entries(tabOf)){const me=k===(within[name]||name);t.setAttribute('aria-selected',String(me));t.tabIndex=me?0:-1}
  root.classList.toggle('lit',name==='Music');size()
 }
 function setOpen(v,focus){
- clearTimeout(shut);if(v===open)return;open=v;seenAt=Date.now();mood();root.classList.toggle('is-open',v);body.inert=!v;lid.inert=v;lid.setAttribute('aria-expanded',String(v));for(const b of $$('[data-notch]'))b.textContent=v?'Close the notch':'Open the notch'
- if(v&&focus)tabOf[within[tab]||tab].focus({preventScroll:true});if(!v&&focus)lid.focus({preventScroll:true});size()
+ clearTimeout(shut);if(v===open)return;open=v;openAt=scrollY;root.classList.toggle('is-open',v);body.inert=!v;lid.inert=v;lid.setAttribute('aria-expanded',String(v));for(const b of $$('[data-notch]'))b.textContent=v?'Close the notch':'Open the notch'
+ if(v&&focus)tabOf[within[tab]||tab].focus({preventScroll:true});if(!v&&focus)(opener||lid).focus({preventScroll:true});if(!v)opener=null;size()
 }
 
 // Hover with a mouse, tap on a phone, keys everywhere.
 root.addEventListener('pointerenter',()=>clearTimeout(shut));shell.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')setOpen(true)})
 shell.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!shell.contains(document.activeElement?.closest('input[type=text]')))shut=setTimeout(()=>setOpen(false),320)})
 lid.addEventListener('click',e=>setOpen(true,e.detail===0));document.addEventListener('pointerdown',e=>{if(open&&!root.contains(e.target)&&!e.target.closest('[data-notch]'))setOpen(false)})
-for(const b of $$('[data-notch]'))b.addEventListener('click',()=>setOpen(!open))
-addEventListener('keydown',e=>{if(e.key==='Escape'&&open)setOpen(false,true)})
-strip.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const i=tabs.findIndex(t=>t[0]===(within[tab]||tab));show(tabs[(i+d+tabs.length)%tabs.length][0]);tabOf[tab].focus()}})
+for(const b of $$('[data-notch]'))b.addEventListener('click',e=>{const key=e.detail===0;setOpen(!open,key);if(open&&key)opener=b})
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(card&&(second.contains(document.activeElement)||!open))shutCard();else if(open)setOpen(false,true)})
+// It folds when somebody goes on: with the Tab key, or by scrolling away while neither the pointer nor the focus is in it.
+shell.addEventListener('focusout',e=>{if(open&&e.relatedTarget&&!root.contains(e.relatedTarget)&&!e.relatedTarget.closest('[data-notch]'))setOpen(false)})
+addEventListener('scroll',()=>{if(open&&Math.abs(scrollY-openAt)>300&&!shell.matches(':hover')&&!shell.contains(document.activeElement))setOpen(false)},{passive:true})
+strip.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const all=tabs.filter(t=>tabOf[t[0]].offsetWidth),i=all.findIndex(t=>t[0]===(within[tab]||tab));show(all[(i+d+all.length)%all.length][0]);tabOf[tab].focus()}})
 // Real files show up by name. Nothing is uploaded.
 const dragging=e=>[...(e.dataTransfer?.types||[])].includes('Files')
 root.addEventListener('dragover',e=>{if(dragging(e)){e.preventDefault();setOpen(true);if(tab!=='Shelf')show('Shelf')}})
@@ -193,7 +217,14 @@ let was=Date.now();setInterval(()=>{
 },1000)
 new ResizeObserver(()=>size()).observe(root);document.fonts?.ready.then(()=>size())
 drawTune();drawTasks();drawNotes();drawShelf();drawClips();show('Music');ready=true;beat();W.v=120;idle()
-// One alert, once, after the visitor has had time to look around.
-if(innerWidth>1180)setTimeout(()=>{if(!open&&!card&&!document.hidden)notice(done)},7000)
-Object.assign(drift,{show,open:setOpen,notice:()=>notice(ask),edge:()=>[Math.max(60,W.v),Math.max(0,H.v)],isOpen:()=>open,tug:n=>{H.vel+=n;wake()}})
+// It opens once by itself, so that one sees in a moment what it is. The first move of the visitor ends that.
+if(!calm&&innerWidth>999&&innerHeight>719&&!location.hash){
+ let mine=false;const steps=[],later=(ms,fn)=>steps.push(setTimeout(fn,ms)),stop=()=>steps.forEach(clearTimeout)
+ for(const k of ['pointerdown','keydown'])addEventListener(k,stop,{once:true,capture:true})
+ shell.addEventListener('pointerenter',stop,{once:true})
+ addEventListener('scroll',()=>{stop();if(mine){mine=false;setOpen(false)}},{once:true,passive:true})
+ later(3000,()=>{if(open||card||document.hidden||scrollY>40)return stop();mine=true;setOpen(true)})
+ later(4900,()=>show('Year'));later(7700,()=>{mine=false;setOpen(false)});later(8300,()=>show('Music'))
+}
+Object.assign(drift,{show,open:setOpen,notice:from=>notice(ask,undefined,from||null),edge:()=>[Math.max(60,W.v),Math.max(0,H.v)],isOpen:()=>open,tug:n=>{H.vel+=n;wake()}})
 }

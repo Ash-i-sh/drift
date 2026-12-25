@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Made by build/site_planner.py from planner/web. Do not change it here. -->
+<html lang="en" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try the planner of Drift</title>
+<meta name="description" content="The planner of Drift, live in your browser: twelve pages with example data. What you write stays in this tab.">
+<meta property="og:title" content="Try the planner of Drift"><meta property="og:description" content="The planner of Drift, live in your browser: twelve pages with example data. What you write stays in this tab."><meta property="og:type" content="website">
+<link rel="icon" href="../assets/icon.png">
+<link rel="stylesheet" href="app/look.css">
+<link rel="stylesheet" href="app/pages/pages.css">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+</head>
+<body>
+<aside id="demo" aria-label="About this demo">
+<p><b>Demo<i> with example data</i>.</b> What you write stays in this tab<i> and is gone when you close it</i>.</p>
+<a href="../#planner">Back to the site</a>
+<a class="get" href="../#download">Download Drift</a>
+<button type="button" id="demo-shut" aria-label="Close this note" title="Close this note"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9"/></svg></button>
+</aside>
+<p id="wait" role="status">The planner is on its way.</p>
+<section id="gate" aria-labelledby="gate-title">
+<div>
+<h1 id="gate-title">The planner is made for a wide screen.</h1>
+<p><span id="gate-say">In Drift it is a window on a Windows computer.</span><span id="film" hidden> This film shows it in use.</span></p>
+<video id="tour" controls playsinline preload="none" width="1280" height="800" aria-label="A film of the planner in use" hidden></video>
+<button type="button" id="anyway">Try it anyway</button>
+<p class="small">The demo is full of example data. What you write stays in this tab and is gone when you close it.</p>
+<p class="small"><a href="../#planner">Back to the site</a></p>
+</div>
+</section>
+<noscript><p id="off">The demo runs with JavaScript, which is switched off here. <a href="../assets/planner/tour.mp4">See the film instead</a>, or go <a href="../">back to the site</a>.</p></noscript>
+<header id="top"></header>
+<nav id="rail" aria-label="Pages"></nav>
+<main id="pages"></main>
+<div id="note" role="status"></div>
+</body>
+</html>

@@ -15,21 +15,6 @@ class Spring{
  }
 }
 
-// Video with transparency: the picture sits above its matte in one ordinary file.
-class Clear{
- constructor(canvas,src){
-  this.canvas=canvas;const v=this.video=document.createElement('video');Object.assign(v,{muted:true,playsInline:true,preload:'auto',src})
-  const gl=this.gl=canvas.getContext('webgl',{premultipliedAlpha:true});if(!gl)throw Error('no webgl')
-  const make=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},p=gl.createProgram()
-  gl.attachShader(p,make(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}'))
-  gl.attachShader(p,make(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D t;void main(){float y=clamp(v.y,.003,.997)*.5;float m=clamp((texture2D(t,vec2(v.x,y+.5)).r-.02)/.96,0.,1.);gl_FragColor=vec4(min(texture2D(t,vec2(v.x,y)).rgb,vec3(m)),m);}'))
-  gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
-  gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(p,'a'),2,gl.FLOAT,false,0,0)
-  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
- }
- draw(){const {gl,video}=this;if(video.readyState<2)return false;gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video);gl.drawArrays(gl.TRIANGLES,0,3);return true}
-}
-
 // The bar is clear over the hero.
 const header = $('#bar'), hero = $('#top')
 function barContrast(){header.classList.toggle('over', hero.getBoundingClientRect().bottom > header.offsetHeight)}
@@ -37,26 +22,46 @@ addEventListener('scroll',barContrast,{passive:true})
 addEventListener('resize',barContrast)
 barContrast()
 
-// The second notch follows the scroll position while its section is on screen.
+// The menu of narrow screens closes behind whoever has used it.
 {
- const box=$('#alerts'),steps=$$('#story li');let film,seen=false
- try{film=new Clear($('#split'),'assets/split.mp4?v=141')}catch{}
- const v=film&&film.video;let shown=0,last=-1
- const put=k=>{[[.05,.36],[.36,.74],[.74,1.1]].forEach(([a,b],i)=>steps[i].style.setProperty('--on',smooth((k-a+.05)/.08)*(1-smooth((k-b)/.08))))}
- const loop=()=>{
-  if(!seen)return
-  const r=box.getBoundingClientRect(),k=clamp(-r.top/(r.height-innerHeight));shown+=(k-shown)*.18;if(Math.abs(k-shown)<.0005)shown=k;put(shown)
-  if(v&&v.duration&&!v.seeking){const t=Math.round(shown*(v.duration-.05)*60)/60;if(t!==last){last=t;v.currentTime=t}}
-  try{film&&film.draw()}catch{film=null}
-  requestAnimationFrame(loop)
- }
- if(calm){if(v)v.addEventListener('loadeddata',()=>{v.currentTime=1.5;v.addEventListener('seeked',()=>{try{film.draw()}catch{}},{once:true})},{once:true})}
- else new IntersectionObserver(([e])=>{const was=seen;seen=e.isIntersecting;if(seen&&!was)loop()}).observe(box)
+ const menu=$('.menu');document.addEventListener('click',e=>{if(menu.open&&(e.target.closest('.menu a')||!menu.contains(e.target)))menu.open=false})
+ menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;$('summary',menu).focus()}})
 }
 
-// Recordings play only while they can be seen.
-const watch=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:on})=>{if(on)v.play().catch(()=>{});else v.pause()}),{threshold:.25})
-for(const v of $$('video[data-play]'))calm?v.controls=true:watch.observe(v)
+// Films play only while they can be seen. Each one has a button, and whoever stopped a film finds it stopped. Their first pictures load shortly before they are needed.
+function holdable(v,host){
+ const b=document.createElement('button');b.type='button';b.className='hold';host.append(b)
+ const name=v.dataset.name||v.closest(':is(figure,article,section,.pair,.film):has(h2,h3)')?.querySelector('h2,h3')?.textContent,draw=()=>{b.innerHTML=icons[v.held?'play-fill':'pause-fill'];b.setAttribute('aria-label',(v.held?'Play the film':'Stop the film')+(name?': '+name:''))}
+ b.addEventListener('click',()=>{v.held=!v.held;draw();if(v.held)v.pause();else v.play().catch(()=>{})});v.addEventListener('play',()=>{if(v.held){v.held=false;draw()}});draw()
+}
+if(matchMedia('(max-width:767px)').matches)for(const v of $$('video[data-phone]')){v.width=720;v.height=900;v.src=v.dataset.phone+'.mp4';v.dataset.poster=v.dataset.phone+'.jpg'}   // Filmed upright and closer.
+const watch=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:on})=>{if(on&&!v.held)v.play().catch(()=>{});else if(!on)v.pause()}),{threshold:.25})
+for(const v of $$('video[data-play]')){if(calm)v.controls=true;else{watch.observe(v);holdable(v,v.parentElement)}}
+const near=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:on})=>{if(on){near.unobserve(v);if(!v.poster)v.poster=v.dataset.poster}}),{rootMargin:'900px 0px'})
+for(const v of $$('video[data-poster]'))near.observe(v)
+
+// While the second notch slides out in the film, the steps beside it light up in turn.
+{
+ const film=$('.screen video'),steps=$$('#story li'),from=[.15,1.25,2.6,4.6];let on=false
+ const loop=()=>{if(film.paused){on=false;return}const t=film.currentTime;steps.forEach((e,i)=>e.style.setProperty('--on',smooth((t-from[i])/.25)*(1-smooth((t-from[i+1])/.25))));requestAnimationFrame(loop)}
+ if(!calm)film.addEventListener('playing',()=>{if(!on){on=true;loop()}})
+ $('[data-alert]').addEventListener('click',e=>drift.notice(e.detail===0&&e.currentTarget))
+}
+
+// Day and evening: the line follows the slider. It moves once by itself, so that one sees that it can.
+{
+ const box=$('#evening'),bar=$('input',box);let touched=false
+ const put=n=>{box.style.setProperty('--k',n/100);bar.setAttribute('aria-valuetext',n<4?'Evening':n>96?'Day':Math.round(n)+' percent day')}
+ bar.addEventListener('input',()=>{touched=true;put(+bar.value)});put(50)
+ if(!calm){
+  let done=false;bar.value=100;put(100)
+  new IntersectionObserver(es=>{
+   if(done||!es.some(e=>e.isIntersecting))return
+   done=true;const from=performance.now()
+   requestAnimationFrame(function go(t){if(touched)return;const k=smooth((t-from-500)/1700);bar.value=100-52*k;put(100-52*k);if(k<1)requestAnimationFrame(go)})
+  },{threshold:.6}).observe(box)
+ }
+}
 
 // The notch you can pull.
 {
@@ -78,4 +83,4 @@ for(const v of $$('video[data-play]'))calm?v.controls=true:watch.observe(v)
 }
 
 // Panels rise once as they arrive.
-if(!calm){const up=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');up.unobserve(e.target)}}),{threshold:.12});for(const e of $$('.grid>*,.stage,.wear,.sheet,.files a')){e.classList.add('rise');up.observe(e)}}
+if(!calm){const up=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');up.unobserve(e.target)}}),{threshold:.12});for(const e of $$('.grid>*,.shot,.stage,.wear')){e.classList.add('rise');up.observe(e)}}
