@@ -3,6 +3,7 @@
     python build/bundle.py [win] [mac] [browser]        (no names: everything, into dist/)"""
 import os,sys,tarfile,zipfile,plistlib,stat,shutil,re,json,subprocess
 from pathlib import Path
+if str(Path(__file__).parent) not in sys.path:sys.path.insert(0,str(Path(__file__).parent))   # The Python in toolchain/ does not look beside the script by itself.
 DIST=Path('dist');TOOLS=Path(os.environ.get('DRIFT_TOOLS','toolchain'));VERSION=json.loads(Path('app/channel.json').read_text('utf-8-sig'))['version']
 def code():
     """The app's own files, with the path each gets in the package."""

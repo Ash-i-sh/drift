@@ -1,7 +1,7 @@
 """The notch on a real Mac: it stays in sight in other apps, the companion is not rebuilt, and a swipe is one gesture.
 
     python build/mac_test.py [app folder]        Needs a Mac with a screen. Finder comes forward for a moment."""
-import sys,os,re,json,tempfile,subprocess
+import sys,os,re,json,tempfile,subprocess,time
 sys.path.insert(0,sys.argv[1] if sys.argv[1:] else 'app')
 if sys.platform!='darwin':raise SystemExit('This test needs a Mac')
 import native,cast
@@ -67,8 +67,15 @@ if games and 'iron-man' in h.packs.cast:
         check('the notch stays in front of a display action',above.index(frame(s.i).windowNumber())<above.index(frame(s.theatre).windowNumber()))
     check('a display action lets clicks through',hit is not None and hit not in {frame(w).windowNumber() for w in (s.i,s,s.theatre) if w},(started,hit))
     check('it leaves the keyboard to the app in use',not AppKit.NSApp.isActive())
-    wait(16000)
-    check('its window closes afterwards',not s.theatre and not s.leaving and not s.wings and s.hero.mode=='rope' and not s.performing)
+    # A frame counts for at most 34 ms, so on a slow Mac the show takes longer than its own clock says.
+    def closed():return not s.theatre and not s.leaving and not s.wings and s.hero.mode=='rope' and not s.performing
+    inside,outside=s.clock,time.perf_counter();frames=[];tick=s.advance
+    def counted(dt):frames.append(dt);tick(dt)
+    s.advance=counted
+    while not closed() and s.clock-inside<16 and time.perf_counter()-outside<90:wait(100)
+    inside,outside=s.clock-inside,time.perf_counter()-outside;del s.advance
+    check('its window closes afterwards',closed(),(bool(s.theatre),bool(s.leaving),len(s.wings),s.hero.mode,s.performing,s is h.cast.stage))
+    print(f'the rest of the show: {inside:.1f} s of its own time in {outside:.1f} s, {len(frames)/max(.1,outside):.0f} frames a second',flush=True)
 if games:
     import screen_play
     h.change('character','moko');wait(900);s=h.cast.stage;s.next=1e9
