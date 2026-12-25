@@ -232,7 +232,7 @@ class CataloguePage:
     """Settings page with every character the PC has or can download."""
     def page_characters(self,title):
         packs=self.h.packs
-        self.catalogue_index=self.stack.count();self.catalogue_cards={};self.catalogue_chips={};self.catalogue_group='All'
+        self.catalogue_cards={};self.catalogue_chips={};self.catalogue_group='All'
         self.catalogue_images={};self.catalogue_waiting=set();self.catalogue_order=[]
         self.catalogue_sink=Sink(self);self.catalogue_sink.got.connect(self.catalogue_got,Qt.QueuedConnection)
         self.page(title,'Choose a card to use a character. A file size means the artwork will download first.')
@@ -240,7 +240,7 @@ class CataloguePage:
         # Messages sit above the grid, so a failed download is seen without scrolling.
         self.catalogue_note=self.say('')
         self.crew_card=self.card()
-        self.crew_download=self.button('One Piece','Download crew',self.download_crew,' ',prime=True)
+        self.crew_download=self.button('One Piece','Download crew',self.download_crew,' ',prime=True);self.crew_download.row.findable=False
         grid=QWidget();self.catalogue_flow=Flow(grid,12,14,True);self.put(grid)
         self.card('Import sprite packs')
         def import_zip():
@@ -253,12 +253,11 @@ class CataloguePage:
                                            'Choose a ZIP containing numbered files such as shime1.png.')
         self.catalogue_folder=self.button('Extracted sprites','Import folder',import_folder,
                                           'Imported characters appear under Imported sprites.')
-        self.nav.picked.connect(self.catalogue_opened)
         packs.changed.connect(self.refresh_catalogue)
         self.refresh_catalogue()
-    def catalogue_opened(self,index):
+    def catalogue_opened(self):
         packs=self.h.packs
-        if index!=self.catalogue_index or getattr(packs,'catalogue_checked',False):return
+        if getattr(packs,'catalogue_checked',False):return
         packs.catalogue_checked=True
         packs.refresh_library()
     def catalogue_cache(self):return self.h.path.parent/'catalogue'

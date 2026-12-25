@@ -82,12 +82,11 @@ class Face(QWidget):
 
 class CompanionPage:
     def page_companion(self,title):
-        o=self.o;h=self.h;self.follows=[];self.asked=None;self.showing=False
+        o=self.o;h=self.h;self.asked=None
         self.asking=QTimer(self,interval=500);self.asking.timeout.connect(self.tell)
         self.page(title);self.card()
-        self.who=self.button(' ','Change',lambda:self.nav.select(self.catalogue_index),' ').row
+        self.who=self.button(' ','Change',lambda:self.open('Characters'),' ').row;self.who.words=lambda:'character characters pet companion mascot change download '+' '.join(e['name']+' '+e['collection'] for e in h.packs.entries())
         self.face=Face(o);self.who.layout().insertWidget(0,self.face,0,Qt.AlignVCenter)
-        words=self.who.layout().itemAt(1).layout();words.insertStretch(0);words.addStretch()   # The name and its note stay together beside the picture.
         self.follow(self.toggle('Show companion',self.show_companion,'Off hides it everywhere.'),lambda:not self.hidden())
         both=QWidget();line=QHBoxLayout(both);line.setContentsMargins(0,0,0,0);line.setSpacing(8)
         self.all=Press('All tricks');self.surprise=Press('Surprise me',True);self.all.clicked.connect(self.open_tricks);self.surprise.clicked.connect(self.play_surprise)
@@ -102,16 +101,11 @@ class CompanionPage:
         packs=h.packs
         self.pick('Outfit','outfit',['With the theme','None']+[(k,n) for k,(n,_) in packs.wardrobe.items()]+[(a.id,a.name) for a in sorted(packs.all.values(),key=lambda a:a.name) if a.outfit],
                   'It dresses for the season, unless you choose.',lambda v:(self.set('outfit',v),packs.refresh(True)))
-        self.card();self.more=self.button('More options','Show',self.show_more,'Personality, its face, visitors, games and quiet times.')
-        first=self.column.count()-1;self.more_options();self.extras=[self.column.itemAt(j).widget() for j in range(first,self.column.count()-1)]
-        for w in self.extras:w.hide()
+        self.behind('Personality, its face, visitors, games and quiet times.');self.more_options()
         self.refresh_companion()
-    # Small helpers. A control follows its setting, because some settings can be changed in two places.
+    # Small helpers.
     def toggle(self,name,fn,hint=''):
         b=Switch(False);b.toggled.connect(fn);b.row=self.group.add(name,b,hint);return b
-    def follow(self,control,get):
-        if isinstance(control,Switch):control.on=bool(get());control.springs[0].snap(float(control.on))   # In its place from the start.
-        self.follows.append((control,get));return control
     def put_in(self,k,v):self.set(k,v);self.refresh_companion()
     def option(self,name,k,choices,hint=''):
         b=Choice(choices,self.o[k]);b.picked.connect(lambda v:self.put_in(k,v));self.group.add(name,b,hint);return self.follow(b,lambda:self.o[k])
@@ -120,12 +114,7 @@ class CompanionPage:
     def companion(self):return self.h.packs.cast.get(self.o['character'])
     def refresh_companion(self):
         o=self.o;h=self.h;packs=h.packs;look=self.companion()
-        for control,get in self.follows:
-            v=get()
-            if isinstance(control,Switch):control.setChecked(bool(v));continue
-            j=next((j for j,a in enumerate(control.choices) if a[0]==v),0)
-            if isinstance(control,Segments):control.select(j,tell=False)
-            else:blocked=control.blockSignals(True);control.setCurrentIndex(j);control.blockSignals(blocked)
+        self.refollow()
         entries={e['id']:e for e in packs.entries()};name=o['character'] if not self.hidden() else h.absent()[0]
         entry=entries.get(name);actor=packs.cast.get(name)
         self.face.show_(entry,self.companion_picture(entry),actor)
@@ -223,18 +212,9 @@ class CompanionPage:
         o=self.o;h=self.h
         if self.hidden():return 'Show the companion first.'
         if not self.companion():return 'Press Change to download it first.'
-        if not o['motion']:return 'Turn on Animate under Appearance to see tricks.'
+        if not o['motion']:return 'Turn on Animations under Look to see tricks.'
         return '' if h.cast.stage else 'Tricks need a notch at the top of a display.'
     # The rest.
-    def show_more(self):
-        self.showing=not self.showing;self.more.setText('Hide' if self.showing else 'Show')
-        for w in self.extras:w.setVisible(self.showing)
-        self.refresh_suit();page=self.more.window().stack.currentWidget()
-        def down():
-            # The options open below the edge of the window, where nobody would notice them.
-            try:page.verticalScrollBar().setValue(self.more.row.mapTo(page.widget(),QPoint(0,0)).y()-12 if self.showing else 0)
-            except RuntimeError:pass
-        QTimer.singleShot(0,down)
     def more_options(self):
         o=self.o;h=self.h
         self.suit=self.card();self.modes=Segments(BEHAVIOURS,'Playful');self.manner=self.suit.add('Personality',self.modes,'What it likes to do. Each character has its own.',True)
@@ -243,7 +223,7 @@ class CompanionPage:
         levels.picked.connect(lambda v:self.put_in('displayActions',v));self.follow(levels,lambda:o['displayActions'])
         fights=Segments(('Off','On events','Sometimes','Often'),o['portalFights']);self.fights=self.suit.add('Portal fights',fights,'Somebody steps out of a portal and Iron Man fights them. On events: when a timer ends.',True);fights.setAccessibleName('Portal fights')
         fights.picked.connect(lambda v:self.put_in('portalFights',v));self.follow(fights,lambda:o['portalFights'])
-        self.foes=FoePicker(h);self.foes.changed.connect(lambda rows:(self.set('battleFoes',rows),self.explain_foes()));self.foes_row=self.suit.add('Opponents',self.foes,' ',True)
+        self.foes=FoePicker(h);self.fits.append(self.foes.fit);self.foes.changed.connect(lambda rows:(self.set('battleFoes',rows),self.explain_foes()));self.foes_row=self.suit.add('Opponents',self.foes,' ',True)
         self.group=self.suit;self.hats=self.option('Hat','hat',HATS,'For when its outfit has none. Every level brings a new one: pat it, feed it or play with it.');self.dress=self.option('Dressed for','scene',(('Plain','Every day'),'Christmas','Gaming'))
         self.card('In the notch')
         self.follow(self.toggle('Face in the notch',self.show_face,'It looks out of the closed notch too.'),lambda:o['pet'] and not self.hidden())
@@ -263,7 +243,7 @@ class CompanionPage:
         if look:remember(self.o,look.id,'suitBehaviour',style);self.h.save();self.refresh_suit()
     def refresh_suit(self):
         """Personality and friendship. Only characters that remember what they played have them."""
-        look=self.companion();has=bool(look and (layers(look) or stories.available(look)));self.suit.setVisible(self.showing and has)
+        look=self.companion();has=bool(look and (layers(look) or stories.available(look)));self.suit.offered=has;self.suit.setVisible(self.sheets['Companion'].showing and has)
         if not has:return
         own=events(look);iron=look.id=='iron-man' and bool(layers(look));self.acts.setVisible(bool(own));self.fights.setVisible(iron);self.foes_row.setVisible(iron);self.acts.note.setText(own+' Often adds more in between.')
         if iron:self.foes.refresh();self.explain_foes()

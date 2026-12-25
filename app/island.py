@@ -777,7 +777,7 @@ class Island(Overlay):
         elif k=='Play video':h.live.control('play')
         elif k=='Back':self.showpanel('Home')
         elif k in sizes:self.showpanel(k)
-        elif k=='Settings':h.settings('Activity' if self.panel=='Alerts' else 'Features' if self.panel in ('AI usage','Media','Clipboard','System') else 0)
+        elif k=='Settings':h.settings(self.panel if self.panel in ('Alerts','AI usage','Media','Clipboard','System') else 0)
         elif k in ('Pet','Feed','Play'):h.care(k)
         elif k in ('Water','Drank it'):
             self.hud=''
@@ -878,6 +878,13 @@ class Island(Overlay):
         p.save();p.resetTransform();p.drawPixmap(p.deviceTransform().inverted()[0].map(QPointF(ox,oy)),old[1]);p.restore()
     def shell(self,p):
         p.save();self.body(p);p.restore();self.deco.front(p)
+    def skin(self,p,shape,cw):
+        """A notch without anything on it."""
+        o=self.o;bg,fg,mut,acc=themes[self.look];docked=self.docked()
+        if o['theme']=='Cat' and not docked:
+            for x in (16,cw-32):rect(p,x,-6,14,16,6,col(bg))
+        line=QPen(col(acc,.6),1) if o['theme']=='Neon' else Qt.NoPen if docked else QPen(col(fg,.13),1)
+        p.setPen(line);p.setBrush(col(bg,o['opacity']/100));p.drawPath(shape)
     def body(self,p):
         o=self.o;v=self.view;cw,ch=self.w,self.ht;w,ht=self.goal
         bg,fg,mut,acc=themes[self.look]
@@ -886,10 +893,7 @@ class Island(Overlay):
         if o['shadow']:self.kept(p,'shadow',(round(cw,2),round(ch,2),self.placement()[0],docked,o['theme'],o['corner'],o['shoulders']),QRectF(-24,-14,cw+48,ch+44),lambda q:self.shade(q,shape,QRectF(-40,0,cw+80,ch+40) if docked else None))
         if self.sig:self.second(p,'body')
         self.deco.behind(p)
-        if o['theme']=='Cat' and not docked:
-            for x in (16,cw-32):rect(p,x,-6,14,16,6,col(bg))
-        line=QPen(col(acc,.6),1) if o['theme']=='Neon' else Qt.NoPen if docked else QPen(col(fg,.13),1)
-        p.setPen(line);p.setBrush(col(bg,o['opacity']/100));p.drawPath(shape)
+        self.skin(p,shape,cw)
         p.setClipPath(shape)
         self.deco.inside(p,cw,ch);light=clamp(self.glow_.v)
         if light>0:

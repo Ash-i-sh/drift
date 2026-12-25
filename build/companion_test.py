@@ -24,7 +24,7 @@ stage.timer.stop()
 
 
 def click(name):
-    button = next(control for control in panel.findChildren(Press) if control.text == name)
+    button = next(control for control in page.findChildren(Press) if control.text == name)
     assert button.isEnabled(), name
     page.ensureWidgetVisible(button)
     QTest.mouseClick(button, Qt.LeftButton)
@@ -84,8 +84,9 @@ QTest.qWait(50)
 assert page.verticalScrollBar().maximum() == 0, ('all of it fits without scrolling', page.verticalScrollBar().maximum(), panel.size())
 assert re.fullmatch(r'Level 1\. 1 day together\. Pick from \d+ characters\.', row('Wisp the Shy Ghost').note.text()), row('Wisp the Shy Ghost').note.text()
 click('Change')
-assert panel.nav.pages[panel.nav.at][0] == 'Characters'
-panel.nav.select(next(i for i, (name, _) in enumerate(panel.nav.pages) if name == 'Companion'))
+assert panel.at == 'Characters' and panel.nav.pages[panel.nav.at][0] == 'Companion'
+panel.sheets['Characters'].back.clicked.emit()
+assert panel.at == 'Companion'
 QTest.qWait(300)
 
 # Tricks: all of them in one menu, each played with one click.
@@ -321,7 +322,7 @@ o['calm'] = False; o['adventure'] = 'Normal'
 stage.next = stage.clock + 600
 panel.refresh_companion()
 hub.change('motion', False)
-assert 'Turn on Animate' in click('Surprise me').text()
+assert 'Turn on Animations' in click('Surprise me').text()
 hub.change('motion', True)
 
 primary = hub.app.primaryScreen()

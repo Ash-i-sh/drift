@@ -9,7 +9,7 @@ Copies of Drift look at this folder on GitHub and download what is new. You neve
 1. Copy a theme that is close to your idea, for example `themes/christmas` to `themes/my-theme`.
 2. In `theme.json` set `"id"` to the folder name and `"version"` to 1.
 3. Change what you like. The list is below.
-4. Look at it: `python build/themes.py preview` draws every theme to `dist/preview/themes.png`. In the app, press Try it on in Settings, Appearance.
+4. Look at it: `python build/themes.py preview` draws every theme to `dist/preview/themes.png`. In the app, press Try it on in Settings, Look, All themes.
 5. Pack it: `python build/themes.py`. This writes `index.json` and the zip files in `packs/`.
 6. Commit and push. Drift picks it up at its next check.
 

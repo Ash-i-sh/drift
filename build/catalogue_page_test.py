@@ -102,7 +102,7 @@ with TemporaryDirectory() as temp:
     found=trick(p,next(clip['title'] for key,clip in h.packs.cast['jinbe'].clips.items() if key=='clip-fullsail'))
     assert any('Into the squall' in name for name in found) and 'Crew rope race' in found
     assert 'clip-fullsail' in (h.cast.stage.lasttrick,h.cast.stage.pending_trick)
-    pref.nav.select(pref.catalogue_index)
+    pref.open('Characters')
     QTest.qWait(60)
     assert h.pref is pref
     cards['Brook'].remove()
@@ -232,7 +232,7 @@ with TemporaryDirectory() as temp:
     assert not any(c.accessibleName() in ('Downloadable character','Character','Collection') for c in panel.findChildren(Choice))
     browse=next(b for b in panel.findChildren(Press) if b.text=='Change')
     browse.clicked.emit()
-    assert panel.nav.at==next(j for j,(k,_) in enumerate(panel.nav.pages) if k=='Characters')
+    assert panel.at=='Characters'
     # Hiding the character updates the cards at once.
     in_use=next(c for c in panel.findChildren(catalogue.CharacterCard) if c.entry['in_use'])
     next(row for row in panel.findChildren(QWidget) if getattr(row,'title',None) and row.title.text()=='Show companion').findChild(Switch).flip()

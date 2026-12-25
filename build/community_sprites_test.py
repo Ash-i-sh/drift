@@ -404,7 +404,7 @@ class ImportTest(unittest.TestCase):
         panel=hub.pref
         button=next(w for w in panel.findChildren(Press) if w.text=='Import ZIP')
         panel.stack.currentWidget().ensureWidgetVisible(button)
-        with patch('preferences.QFileDialog.getOpenFileName',return_value=(str(sample),'')):
+        with patch('catalogue.QFileDialog.getOpenFileName',return_value=(str(sample),'')):
             QTest.mouseClick(button,Qt.LeftButton)
         for _ in range(400):
             if not hub.packs.library_job:

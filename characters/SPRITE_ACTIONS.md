@@ -1,6 +1,6 @@
 # Timed actions for imported sprites
 
-Add an optional `drift-actions.json` beside the numbered PNGs in your sprite folder or ZIP. In Drift, open **Settings → Characters** and choose **Import folder** or **Import ZIP**. Existing sprite packs work without this file.
+Add an optional `drift-actions.json` beside the numbered PNGs in your sprite folder or ZIP. In Drift, open **Settings → Companion → Change** and choose **Import folder** or **Import ZIP**. Existing sprite packs work without this file.
 
 Select the imported companion. In **Settings → Companion**, choose a title under **Imported actions** and press **Play action**. The companion drops to the ground, plays the sequence once and returns to its rope. Enable motion and use a visible notch at the top of a display.
 

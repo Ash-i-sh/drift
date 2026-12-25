@@ -87,7 +87,7 @@ class Hub(QObject):
         app.screenAdded.connect(self.sync);app.screenRemoved.connect(self.sync);app.primaryScreenChanged.connect(self.sync)
         app.clipboard().dataChanged.connect(self.clip);self.seen=native.clip_seq()
         self.pulse=QTimer(self);self.pulse.timeout.connect(self.loop)
-        self.relay.listen(self.o['claude'])
+        self.hear()
         self.loop();self.pulse.start(200)
         self.hotkey=native.Hotkey(self.toggle) if native.Hotkey else None
         if self.hotkey:app.installNativeEventFilter(self.hotkey);self.hotkey.set(self.o['hotkey'])
@@ -208,7 +208,7 @@ class Hub(QObject):
         for k in o:self.handy.changed(k)
         if o['clipboard'] and not self.pins.ready:self.job('pins',self.pins.load)
         if self.hotkey:self.hotkey.set(o['hotkey'])
-        self.relay.listen(o['claude']);self.sync();self.refresh();return True
+        self.hear();self.sync();self.refresh();return True
     def notwritten(self):
         """The thread of the log could not write. From here on keep_trying does."""
         if not self.daybook.ok:self.stored=False;self.nudge()
@@ -322,6 +322,9 @@ class Hub(QObject):
         if tasks.isdate(old):self.daybook.count(old,focus=o['focuslog'].get(old,0),water=o['water'])
         o['date']=today;o['water']=self.daybook.day(today)['water'];o['daily']=0   # Not 0 when the clock was set back.
         self.save();self.refresh()
+    def hear(self):
+        """The notices of Claude Code and its limits come through the same door."""
+        self.relay.listen(bool(self.o['claude'] or self.o['limitsLine']))
     def change(self,k,v):
         if k=='character':
             # Remember who was there. Picking somebody else ends the hiding, and then the face is back too.
@@ -340,7 +343,7 @@ class Hub(QObject):
         if k=='media' and not v:self.track={};self.art=QPixmap();self.studio.ambient.close()
         if k=='keepFiles':self.studio.remember()
         if k=='hotkey' and self.hotkey:self.hotkey.set(v)
-        if k=='claude':self.relay.listen(v)
+        if k in ('claude','limitsLine'):self.hear()
         if k=='codex':self.relay.offsets=None
         self.handy.changed(k)
         if k=='sensors' and not v:self.sensors=('','')
@@ -363,11 +366,13 @@ class Hub(QObject):
         self.save();self.refresh()
     def settings(self,index=0):
         spot=self.pref.geometry() if self.pref and self.pref.isVisible() else None
-        if self.pref:self.pref.close()
+        old=self.pref
+        if old:old.close()
         from front import tray_only,forward
         self.pref=tray_only(Preferences(self,index))
         if spot:self.pref.setGeometry(spot)
         self.pref.show();forward(self.pref)
+        if old and not QApplication.activeModalWidget():old.deleteLater()   # A dialog may still belong to it.
     def trayclick(self,reason):
         if reason==QSystemTrayIcon.Trigger:self.openlast()
     def newer(self,now):

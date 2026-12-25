@@ -133,7 +133,7 @@ class Studio:
         if d.get('playing') and d.get('duration'):d['pos']=min(d['duration'],d.get('pos',0)+max(0,time.monotonic()-d.get('received',time.monotonic())))
         return d
     def media(self,key,val=0):
-        if not self.o['media']:return self.h.settings('Features')
+        if not self.o['media']:return self.h.settings('Media')
         if self.song().get('local'):
             self.forced=True
             if not self.ambient.run(key,val):

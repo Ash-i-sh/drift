@@ -117,6 +117,18 @@ def swipe(dx,dy,n,glide=0):
     wait(500)
 swipe(0,4,30,40);check('a short swipe changes the volume a little',0<sum(turned)<=12,f'{sum(turned)}% in {len(turned)} steps')
 swipe(-12,0,25,30);check('a sideways swipe skips one song',len(songs)==1,f'{len(songs)} skips')
+import preferences
+if hasattr(preferences,'places'):   # The short Settings, since 1.7.1.
+    h.packs.refresh_library=lambda *a:None;shots=Path('shots');shots.mkdir(exist_ok=True);h.settings();p=h.pref;wait(700);room=p.height()>=736 and p.width()>=868   # A smaller screen may need a short scroll.
+    check('Settings opens as a window of its own',p.isVisible() and p.width()>=720,p.size())
+    for name in (*(k for k,_ in preferences.pages),*preferences.under):
+        p.open(name);wait(350);bar=p.stack.currentWidget().verticalScrollBar();p.grab().save(str(shots/f"settings-{name.lower().replace(' ','-')}.png"))
+        if name not in preferences.under:check(f'Settings, {name} fits without scrolling',not room or bar.maximum()==0,(bar.maximum(),p.height()))
+        cut=[w.title.text() for k,w,_ in p.every_row() if k==name and w.isVisible() and w.title.width()<w.title.minimumSizeHint().width()]
+        check(f'Settings, {name} shows whole words',not cut,cut)
+    p.open('General');p.find.edit.setText('music');wait(500);found=p.borrowed
+    p.grab().save(str(shots/'settings-search.png'));check('the search brings the switches',p.searching and len(found)>=2,len(found))
+    p.find.edit.clear();wait(300);check('and gives them back',not p.searching and p.at=='General',p.at);p.close();wait(200)
 h.cleanup()
 if front:=re.search(r'="([\w.-]+)"',front):subprocess.run(['open','-b',front[1]])
 print('FAILED' if bad else 'Drift behaves on this Mac',flush=True);os._exit(bool(bad))

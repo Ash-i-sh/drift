@@ -1129,7 +1129,7 @@ class Stage(QWidget,Plays):
             screen=self.h.app.screenAt(e.globalPosition().toPoint());there=[i for i in self.h.windows.values() if i.scr==screen]
             if any(i.isVisible() for i in there):self.i.card('The notch there is not at the top','Characters hang from a notch at the top of a display.',symbol='Screen')
             elif any(k in self.h.full for k,i in self.h.windows.items() if i in there):self.i.card('A full-screen app is on that display','Its notch comes back when that app closes.',symbol='Screen')
-            else:self.i.card('No notch on that display','Turn it on in Settings, Displays, and drag again.',symbol='Screen')
+            else:self.i.card('No notch on that display','Turn it on in Settings, Notch, and drag again.',symbol='Screen')
         self.setCursor(Qt.ArrowCursor)
         fresh=now-self.moved<.10
         vx,vy=(clamp(v,-1500,1500) if fresh else 0. for v in self.throw)
@@ -1217,7 +1217,7 @@ class Cast:
         """Say it once, when the character stays away. Waits while notices are held back."""
         if self.h.quiet:return
         self.news=None;self.told.add(self.pack(look))
-        s=self.h.Signal('note','Drift',look.name+' could not be drawn','Pick it again in Settings, Characters to give it another try, or copy a report in Settings, About.',seconds=15,session='drift-character')
+        s=self.h.Signal('note','Drift',look.name+' could not be drawn','Pick it again in Settings, Companion to give it another try, or copy a report in Settings, About.',seconds=15,session='drift-character')
         s.icon='Pet';self.h.relay.push(s)
     def forgive(self,key):
         """Picked again in Settings, so give it another try."""

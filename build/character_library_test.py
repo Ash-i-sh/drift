@@ -175,8 +175,8 @@ with tempfile.TemporaryDirectory() as tmp:
         assert not stage.performing and not stage.visitors,name
     # The first visit to the Characters page in a session checks GitHub once.
     count=len(requests)
-    panel.nav.select(panel.catalogue_index);wait()
-    panel.nav.select(0);panel.nav.select(panel.catalogue_index);wait()
+    panel.open('Characters');wait()
+    panel.nav.select(0);panel.open('Characters');wait()
     assert requests[count:]==['catalogue.json'],requests[count:]
     bad={**rows['batman'],'digest':'0'*64}
     try:

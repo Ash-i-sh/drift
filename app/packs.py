@@ -291,7 +291,7 @@ class Packs(QObject):
             mark=o['seasonSeen']=self.stamp(new);self.h.save()
             def answer(choice):
                 if choice=='plain':o['seasonSkip']=mark;self.refresh();self.h.save()
-                elif choice=='open':self.h.settings('Appearance')
+                elif choice=='open':self.h.settings('Look')
             self.h.updater.say('note',f'{new.name}',(new.about or 'Your notch is dressed up.')+f" Until {new.span[1]:%A, %d %B}.".replace(' 0',' '),12,(('plain','Skip it'),('open','All themes')),answer,'Gift')
         fest=new.festival(now.year)
         for m in new.moments:

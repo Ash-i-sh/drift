@@ -20,14 +20,14 @@ Drift is a notch at the top of your screen. It opens under the pointer and folds
 
 - **Open it:** move the pointer to the notch, or click it if you chose that in Settings, General. Move away and it folds.
 - **Menu:** right-click the notch for settings, live video, displays and Quit. The tray icon does the same.
-- **Tabs:** press one, or change what is there under Settings, Notch, **Visible tabs**. Home is always there.
+- **Tabs:** press one, or change what is there under Settings, Notch, **Widgets inside it**. Music is always there.
 - **Volume:** scroll over the notch. Hold Shift to change the brightness where the screen supports it.
 - **Files:** drag them onto the notch to park them. Drag them out, show them in their folder, copy the path or make a ZIP. Removing one from the shelf never deletes the file.
 - **Hanging character:** grab it and throw it. A click makes it wave.
 - **Look after it:** press its face at the top of the open notch, or **Tools**, **Companion**. Pat it, feed it or play, and its level grows. It shows what you are doing: headphones for music, a sign for a timer or for rain.
 - **Play with it:** double-click it for a ball, or right-click it for a game. Stroke it with the pointer to see hearts. The menu of the notch takes it for a walk, or throws it a ball if it does not know walks.
-- **Clipboard:** switch on the history in Settings, Features. Pinned items stay after a restart, everything else goes after a day or when Drift closes. Clear history also removes the pinned ones.
-- **Start at sign-in:** on Windows, Drift asks soon after the first start. If nobody answers, it asks again next time. You can change it in Settings, General, **Start when I sign in**.
+- **Clipboard:** switch on **Remember what I copy** in Settings, Music and files. Pinned items stay after a restart, everything else goes after a day or when Drift closes. Clear history also removes the pinned ones.
+- **Start at sign-in:** on Windows, Drift asks soon after the first start. If nobody answers, it asks again next time. You can change it in Settings, General, **Start with Windows**.
 
 <a id="planner"></a>
 
@@ -94,13 +94,13 @@ Press the plus, or just begin to type. The planner says what it understood befor
 
 The tab named after the year has pages too: **Now**, **Habits**, **Health**, **Home**, **Week**, **Goals** and **Year**, and **Money** when it is on. [On a Mac](#mac) it has fewer. Scroll over them or press the left and right keys to turn the pages. Tick a habit, add a glass of water, start the timer or water a plant right there. What you do in the notch shows in the planner and the other way round. For a few seconds you can take a press back.
 
-You can hide the tab under Settings, Notch, **Visible tabs**.
+You can hide the tab under Settings, Notch, **Widgets inside it**.
 
 ### Less movement, no weather, no sound
 
 - **Movement in the planner:** on the planner’s page Settings, under **Movement**, choose **A little** or **Still**. **By itself** lets Drift look at the computer and choose.
-- **Movement everywhere:** in the settings of Drift, **Appearance**, switch off **Animate**. The notch, the characters and the planner then stand still. If you asked Windows for less movement, the planner follows that by itself.
-- **Weather:** on the planner’s page Settings, under **The meadow**, switch off **Weather of the place**. The sky stays fair. **The hour it is** can be changed there too, so it is always morning, evening or night. To stop Drift from asking for the weather at all, open **Time and date** in the settings of Drift, press the city and clear it.
+- **Movement everywhere:** in the settings of Drift, **Look**, switch off **Animations**. The notch, the characters and the planner then stand still. If you asked Windows for less movement, the planner follows that by itself.
+- **Weather:** on the planner’s page Settings, under **The meadow**, switch off **Weather of the place**. The sky stays fair. **The hour it is** can be changed there too, so it is always morning, evening or night. To stop Drift from asking for the weather at all, open **General** in the settings of Drift, press the city and clear it.
 - **Music and sounds:** nothing plays until you start it. **Stop the sound** in the lower right corner ends it from any page. **Fade out after** ends it after 15 minutes, 30 minutes or an hour. **Loudness** is on the page Settings. The sounds are quiet while you are in a call or while other music plays.
 
 <a id="tasks"></a>
@@ -123,7 +123,7 @@ The task window does not know rhythms such as `every 2 days`, and it tells you s
 
 ## Widgets in their own notch
 
-- **Pin a widget:** press the pin next to its name, and the notch always opens there. Press it again to stop. Without a pin the notch opens where you left it. Settings, General, **Open on** has the same choice.
+- **Pin a widget:** press the pin next to its name, and the notch always opens there. Press it again to stop. Without a pin the notch opens where you left it. Settings, General, More options, **Starts on** has the same choice.
 - **Pop one out:** press the arrow next to the pin. The widget gets a notch of its own. Drag it anywhere, also to another monitor. It stays there after a restart and hides in full-screen apps.
 - **Close it:** press its cross. If several are open, right-click one and choose **Close all widgets**.
 
@@ -136,14 +136,14 @@ Every widget can do this except Tools and Companion.
 3. The line being sung is highlighted. Press another line to jump there.
 4. **Show in its own notch** hangs the current line under the notch. Drag it where you like. Drop it near the notch and it hangs there again. Click it to see all the words.
 
-Switch it off under Settings, Features, Music: **Synced lyrics** and **Lyrics in their own notch**. Not every song has timed lyrics.
+Under Settings, Music and files, **Lyrics** can be off, in the notch or in a notch of their own. Not every song has timed lyrics.
 
 ## Downloads
 
 A second notch follows each download and ends with Show in folder and Add to Shelf. Without the browser extension it shows the size so far. With it you also get the percentage and the time left:
 
 1. Install the Drift extension, as described under Live video.
-2. In Drift, open Settings, Files, and press Connect next to Browser extension.
+2. In Drift, open Settings, Notifications, More options, and press Connect next to **Browser extension**.
 3. Open Drift from the extensions menu of the browser and type the code under Downloads.
 
 Closing the card only hides it. The download goes on.
@@ -158,30 +158,30 @@ They land on the Shelf and in Downloads, From phone. Phone and computer need the
 
 ## Meetings
 
-Open Settings, Meetings, and paste the private address of your calendar. The page says where Google, Outlook and iCloud keep it. A second notch comes up before each meeting with a Join button for Meet, Teams, Zoom, Webex and others. Meetings also show on the Calendar page and in the week of the planner, and you can put the next one in the closed notch under Settings, Notch.
+Open Settings, Reminders, press **Connect** next to **Calendar** and paste the private address of your calendar. The window says where Google, Outlook and iCloud keep it. A second notch comes up before each meeting with a Join button for Meet, Teams, Zoom, Webex and others. Meetings also show on the Calendar page and in the week of the planner, and you can put the next one in the closed notch under Settings, Notch.
 
 Drift asks your calendar every ten minutes. On Windows the address is encrypted for your user account. On a Mac it is in a file only your account can read.
 
 ## Tools
 
 - **Keep awake:** press the tile to switch it on or off. Right-click it to choose 30 minutes, one hour, two or four. It ends by itself when the battery is down to 20%.
-- **Copy text:** press the tile and drag over the words, in a picture, a video or any window. Esc cancels. You can switch on Ctrl + Alt + T in Settings, Files. Windows only for now.
+- **Copy text:** press the tile and drag over the words, in a picture, a video or any window. Esc cancels. You can switch on Ctrl + Alt + T in Settings, Music and files, More options. Windows only for now.
 - **Convert:** right-click a file on the Shelf, or press Convert. Photos become JPG, PNG or WebP, get smaller, or join into one PDF. PDFs become photos or get smaller. The original never changes. The new file lands next to it.
 - **Devices:** battery of Bluetooth headphones, mice and keyboards, as far as Windows or macOS knows it.
 - **Prompter:** write your text, press play, and it scrolls under the camera. Scroll over it to move by hand.
-- **Hide the notch from screen sharing:** Settings, Meetings. Drift requests capture exclusion. Check your sharing preview before showing private content. Coverage depends on your operating system and capture app. [Windows documentation](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowdisplayaffinity) · [macOS documentation](https://developer.apple.com/documentation/appkit/nswindow/sharingtype-swift.enum/none)
+- **Hide the notch from screen sharing:** Settings, Reminders, More options. Drift requests capture exclusion. Check your sharing preview before showing private content. Coverage depends on your operating system and capture app. [Windows documentation](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowdisplayaffinity) · [macOS documentation](https://developer.apple.com/documentation/appkit/nswindow/sharingtype-swift.enum/none)
 
 ## Claude and Codex limits
 
-Enable **Show limits and tokens** in **Settings → Activity**, then open **Tools → AI usage**. Select Claude Code or Codex for a breakdown by model. Switch between **Today**, **7 days** and **30 days**.
+Enable **Show limits and tokens** in **Settings → Notifications → More options**, then open **Tools → AI usage**. Select Claude Code or Codex for a breakdown by model. Switch between **Today**, **7 days** and **30 days**.
 
 Drift reads local session logs on your computer. When you open the panel, Drift can refresh public model prices from LiteLLM on GitHub. The dollar estimate excludes models without a known rate. Your actual bill may differ.
 
-Codex records available limits and reset times in its own log. To see Claude Code limits, press **Connect** next to **Claude limits** in **Settings → Activity**. Drift adds a status line to receive the numbers and leaves any existing status line alone.
+Codex records available limits and reset times in its own log. To see Claude Code limits, press **Connect** next to **Claude limits** in **Settings → Notifications → More options**. Drift adds a status line to receive the numbers and leaves any existing status line alone.
 
 ## Alerts from Claude Code
 
-Open Settings, Activity, and press Connect. Drift adds its own entries to the Claude settings file in your user folder, keeps a backup next to it and leaves everything else as it was. Disconnect takes the entries out again.
+Open Settings, Notifications, and switch on **Claude Code finishes or needs me**. Drift adds its own entries to the Claude settings file in your user folder, keeps a backup next to it and leaves everything else as it was. Switching it off takes the entries out again.
 
 You then see when a session finishes, waits for you, or asks to use a tool. Requests show Allow and Deny. If you do nothing, Claude asks in its own window as usual.
 
@@ -193,7 +193,7 @@ You then see when a session finishes, waits for you, or asks to use a tool. Requ
 
 Moko the gecko has a new realistic look. He hangs by one hand, climbs hand over hand and trails behind the rope when you pull it. He has moves of his own for music, work, a snack and a nap.
 
-1. Open **Settings → Characters** and find **Moko** under Drift originals.
+1. Open **Settings → Companion → Change** and find **Moko** under Drift originals.
 2. Press **Realistic** on his card. The download is 3.5 MB.
 3. If you already use his realistic look, there is nothing to do. Drift fetches the new one when it checks the catalogue, for example when you open the Characters page.
 
@@ -204,7 +204,7 @@ Moko the gecko has a new realistic look. He hangs by one hand, climbs hand over 
 **Settings → Companion** has everything about the character you chose.
 
 - **Change** takes you to the Characters page. **Show companion** hides it everywhere and brings it back.
-- **All tricks** lists everything it can do and plays what you pick. **Surprise me** picks one. Tricks need **Animate** under Appearance and a notch at the top of a display. If something is playing, the newest wish waits its turn.
+- **All tricks** lists everything it can do and plays what you pick. **Surprise me** picks one. Tricks need **Animations** under Look and a notch at the top of a display. If something is playing, the newest wish waits its turn.
 - **Does tricks by itself:** Never, Rarely, Sometimes or Often.
 - **Reacts to what I do:** to music, timers, alerts and your pointer. It keeps on for as long as the music plays or the timer runs.
 - **Visitors** decides whether others come by. **Speech bubbles** are words on the screen, without sound. **Outfit** follows the theme until you choose one.
@@ -220,13 +220,13 @@ You can drag the character from one display to another. It lives where you drop 
 
 ### One Piece
 
-Open **Settings → Characters → One Piece** and pick any of the ten cards to download and use that companion. **Download crew** queues all missing crew members and keeps your current companion selected. You can remove individual downloads from the menu on each card.
+Open **Settings → Companion → Change**, choose **One Piece** and pick any of the ten cards to download and use that companion. **Download crew** queues all missing crew members and keeps your current companion selected. You can remove individual downloads from the menu on each card.
 
 Pick a routine under **Settings → Companion → All tricks**. Try **Jinbe → All ten · Into the squall** after downloading everyone. Crew members who are on your device join visits automatically. You can still play solo with a single download.
 
 ### Your library
 
-- **Characters:** right-click the notch and choose **Settings → Characters**. Select a collection, then a picture card. Drift fetches the artwork if needed and uses your choice. Cards show the size of the download and which character is in use.
+- **Characters:** right-click the notch and choose **Settings → Companion → Change**. Select a collection, then a picture card. Drift fetches the artwork if needed and uses your choice. Cards show the size of the download and which character is in use.
 - **Originals:** nine pixel companions come with Drift. Press **Realistic** to download another look. Switching back to **Pixel** keeps the download for later. Use the card menu to remove a download.
 - **New versions:** Drift checks GitHub on the first visit to Characters, and at startup when **Get new themes from GitHub** is on. It updates installed characters by itself. An interrupted download leaves your last working copy in place.
 - **Offline:** the catalogue pictures, the pixel looks and earlier downloads stay available. Open Characters again when you are connected to repeat a failed check.
@@ -234,9 +234,9 @@ Pick a routine under **Settings → Companion → All tricks**. Try **Jinbe → 
 
 ### Themes
 
-- **Automatic:** Settings, Appearance, Themes, **Show**: A new one every week, with festivals on their day.
-- **Keep one:** press a tile, then **Keep it**. **Try it on** shows it for a few seconds.
-- **Off:** choose None. **Rain when it rains** and **Stars after sunset** have their own switches.
+- **Automatic:** Settings, Look, **A new theme every week**, with festivals on their day.
+- **Keep one:** press **Browse** next to **All themes**, press a tile, then **Keep it**. **Try it on** shows it for a few seconds.
+- **Off:** switch **A new theme every week** off. **Rain when it rains** and **Stars after sunset** have their own switches.
 
 ## Play together
 
@@ -254,7 +254,7 @@ Turn on animation and keep a notch visible at the top of a display. Right-click 
 
 ### Superheroes
 
-Pick a card in **Settings → Characters → Superheroes**. Right-click your companion to choose a game.
+Pick a card in **Settings → Companion → Change → Superheroes**. Right-click your companion to choose a game.
 
 **All tricks** lists every move. Thor lands at the bottom of the display to call lightning, throw Mjolnir or open the Bifrost with Stormbreaker. The storm fills that display. He spins Mjolnir to fly back to the notch. With another top notch available, right-click him and choose **Ride the Bifrost to the next notch**.
 
@@ -299,7 +299,7 @@ Everything is in one folder on your computer:
 - Windows: `%LOCALAPPDATA%\Drift`
 - Mac: `~/Library/Application Support/Drift`
 
-To open it, go to Settings, Features, Computer and press **Open** next to **Drift folder**.
+To open it, go to Settings, Music and files, More options and press **Open** next to **Drift folder**.
 
 | File | What is in it |
 | --- | --- |

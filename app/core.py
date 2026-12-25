@@ -13,7 +13,7 @@ defaults=dict(mode="All displays",selected=[],positions={},theme="Dark",scale=10
               seconds=False,ampm=True,datefmt='Mon 14',weekstart='Monday',unit='Celsius',
               left='Time',center='Companion',right='Date',idlew=196,idleh=36,corner=30,shoulders=True,shadow=True,glow=True,
               speed='Normal',bounce='Subtle',grow=True,accentc='#85e6ca',yearTab=1,tabs=['Year','Timer','Tasks','Notes','Shelf','Clipboard','Tools'],
-              covers=False,musicPill=True,timerPill=True,claude=True,codex=False,signalSecs=10,signalPlace='Beside',signalFold='Show, then fold',
+              covers=False,musicPill=True,timerPill=True,claude=True,limitsLine=False,codex=False,signalSecs=10,signalPlace='Beside',signalFold='Show, then fold',
               version='',askedStart=False,updates='Ask me',checkEvery='Every day',checkedAt=0,themeSync=True,character='moko',looks={},castVisits=False,sceneDialogue=True,themeEffects=True,adventure='Normal',season='Automatic',guests=True,outfit='With the theme',region='Automatic',chill='Automatic',rainlook=True,nightlook=True,seasonSkip='',seasonSeen='',moment='')
 dates={'Mon 14':'%a %d','14 Dec':'%d %b','Dec 14':'%b %d','14/12':'%d/%m','12/14':'%m/%d','2026-12-14':'%Y-%m-%d','Monday':'%A'}
 def clocktext(o,now=None,seconds=None):

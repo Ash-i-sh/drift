@@ -5,7 +5,7 @@ on:
       tag:
         description: Release containing the tested Windows ZIP and checksums
         required: true
-        default: v1.7.0
+        default: v1.7.1
 
 permissions:
   # GitHub only exposes unpublished drafts to collaborators with push access.

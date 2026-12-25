@@ -50,6 +50,13 @@ def connected(path=None):
     try:hooks=json.loads((path or claude_settings()).read_text('utf-8-sig')).get('hooks',{})
     except (OSError,ValueError,AttributeError):return False
     return all(any(same(a,entry(0)) for e in hooks.get(k,[]) for a in e.get('hooks',[])) for k in EVENTS)
+def traces(path=None):
+    """Whether any hook of any Drift is in there, also a single one. Raises when the file cannot be read, because then nobody knows."""
+    path=path or claude_settings()
+    if not path.exists():return False
+    data=json.loads(path.read_text('utf-8-sig'));hooks=data.get('hooks',{}) if isinstance(data,dict) else None
+    if not isinstance(hooks,dict):raise ValueError('Unexpected settings file')
+    return any(ours(e) for rows in hooks.values() if isinstance(rows,list) for e in rows if isinstance(e,dict))
 def connect(on=True,path=None):
     """Add or remove only Drift's entries. Other hooks and settings are left as they were."""
     path=path or claude_settings()
@@ -105,7 +112,8 @@ class Relay(QObject):
         line,sock.data=sock.data.split(b'\n',1)[0],b''
         try:event=json.loads(line);assert isinstance(event,dict)
         except (ValueError,AssertionError):sock.abort();return
-        if not self.claude(event,sock):sock.write(b'{}\n');sock.flush();sock.disconnectFromServer()
+        # Without its notices only the limits count. Claude Code then asks by itself.
+        if event.get('hook_event_name')!='DriftStatus' and not self.h.o['claude'] or not self.claude(event,sock):sock.write(b'{}\n');sock.flush();sock.disconnectFromServer()
     def gone(self,sock):
         # The prompt was answered in Claude, or the session ended.
         for s in self.items[:]:

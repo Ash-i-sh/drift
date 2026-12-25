@@ -349,7 +349,7 @@ def controls_and_handoff():
     s.timer.stop()
     h.settings('Companion')
     panel=h.pref
-    next(a for a in panel.findChildren(Press) if a.text=='Show').clicked.emit()
+    panel.sheets['Companion'].more.clicked.emit()
     style=next(a for a in panel.findChildren(Segments) if a.accessibleName()=='Iron Man personality')
     assert set(title for key,title in (*SCENES.items(),*GESTURES.items()) if key not in ('portal','transfer'))<=set(listed(panel))
     from companion_page import tricks

@@ -3,10 +3,10 @@ from art import *
 from motion import *
 from core import tabname
 import time
-from PySide6.QtCore import QTimer,Signal,QRect,QSize
+from PySide6.QtCore import QEvent,QTimer,Signal,QRect,QSize
 from PySide6.QtWidgets import (QWidget,QComboBox,QStyledItemDelegate,QStyle,QListView,QHBoxLayout,QVBoxLayout,QLabel,
-    QFrame,QPushButton,QColorDialog,QSizePolicy)
-PAGE,CARD,RAISED,TEXT,MUTED,LINE='#0d0d0f','#161618','#232327','#f4f4f5','#9b9ba3','#25252a'
+    QFrame,QPushButton,QColorDialog,QSizePolicy,QLineEdit)
+PAGE,CARD,RAISED,TEXT,MUTED,LINE='#0d0d0f','#161618','#232327','#f4f4f5','#a9a9b2','#25252a'
 class Look:
     """Shared live values, so every control follows the accent and the motion setting."""
     accent='#85e6ca';motion=True
@@ -47,6 +47,7 @@ class Switch(Moving):
     def setChecked(self,on):
         if on==self.on:return
         self.on=on;self.springs[0].to=1. if on else 0.;self.go()
+    def show_value(self,v):self.setChecked(bool(v))
     def flip(self):self.setChecked(not self.on);self.toggled.emit(self.on)
     def mousePressEvent(self,e):self.down=True;self.springs[1].to=1.;self.go()
     def mouseReleaseEvent(self,e):
@@ -76,9 +77,15 @@ class Segments(Moving):
     def left(self,j):return 3+sum(self.sizes[:j])
     def kind(self,j):return 'lead' if (j==1)==(self.dir>0) else 'trail'
     def select(self,j,tell=True):
-        if j==self.at:return
+        if j==self.at:
+            if tell and self.loose():self.picked.emit(self.choices[j][0])
+            return
         self.dir=1 if j>self.at else -1;self.at=j;l=self.left(j);self.springs[0].to=l;self.springs[1].to=l+self.sizes[j];self.go()
         if tell:self.picked.emit(self.choices[j][0])
+    def loose(self):
+        """Whether the marked choice is only the nearest one. Then a click on it counts."""
+        return False
+    def show_value(self,v):self.select(next((j for j,a in enumerate(self.choices) if a[0]==v),0),tell=False)
     def find(self,x):return next((j for j in range(len(self.choices)) if x<self.left(j)+self.sizes[j]),len(self.choices)-1)
     def mouseMoveEvent(self,e):self.hover=self.find(e.position().x());self.update()
     def leaveEvent(self,e):self.hover=-1;super().leaveEvent(e)
@@ -106,6 +113,8 @@ class Slider(Moving):
         v=max(self.low,min(self.high,round((v-self.low)/self.step_)*self.step_+self.low))
         if v==self.value:return
         self.value=v;self.springs[0].to=float(v);self.go();self.moved.emit(v)
+    def show_value(self,v):
+        if v!=self.value:self.value=v;self.springs[0].to=float(max(self.low,min(self.high,v)));self.go()
     def point(self,x):l,r=self.span();self.put(self.low+(self.high-self.low)*clamp((x-l)/(r-l)))
     def mousePressEvent(self,e):self.down=True;self.springs[1].to=1.;self.point(e.position().x());self.go()
     def mouseMoveEvent(self,e):
@@ -133,6 +142,8 @@ class Stepper(Moving):
         v=max(self.low,min(self.high,v))
         if v==self.value:return
         self.before,self.value=self.value,v;s=self.springs[0];s.v=-1. if v>self.before else 1.;s.to=0.;self.go();self.moved.emit(v)
+    def show_value(self,v):
+        if v!=self.value:self.before=self.value=v;self.springs[0].snap(0.);self.update()
     def again(self):self.rep.setInterval(70);self.put(self.value+self.sign*self.step_)
     def mousePressEvent(self,e):
         x=e.position().x();self.sign=-1 if x<36 else 1 if x>self.width()-36 else 0
@@ -165,6 +176,11 @@ class Swatches(Moving):
     def __init__(self,colors,value,custom):
         self.colors=list(colors.items());self.value=value;self.custom=custom
         super().__init__(*[Spring(1 if k==value else 0,.004) for k,_ in self.colors],Spring(1 if value=='Custom' else 0,.004));self.setFixedSize(32*(len(self.colors)+1),34)
+    def show_value(self,v):
+        if v!=self.value:
+            self.value=v
+            for (k,_),s in zip([*self.colors,('Custom','')],self.springs):s.to=1. if k==v else 0.
+            self.go()
     def choose(self,j):
         if j==len(self.colors):
             c=QColorDialog.getColor(QColor(self.custom),self,'Accent colour')
@@ -191,13 +207,20 @@ class Chips(Moving):
     changed=Signal(list)
     kinds='pop',
     def __init__(self,names,on,width=380):
-        self.names=names;self.on=[k for k in names if k in on];self.hover=-1;m=QFontMetricsF(font(12,True))
-        self.spots=[];x=y=0
-        for k in names:
-            w=m.horizontalAdvance(tabname(k))+44
+        self.names=names;self.on=[k for k in names if k in on];self.hover=-1
+        super().__init__(*[Spring(1 if k in on else 0,.004) for k in names]);self.fit(width);self.setMouseTracking(True)
+    def fit(self,width):
+        """As many in a row as there is room for."""
+        m=QFontMetricsF(font(12,True));self.spots=[];x=y=0
+        for k in self.names:
+            w=m.horizontalAdvance(tabname(k))+41
             if x+w>width:x=0;y+=40
-            self.spots.append(QRectF(x,y,w,32));x+=w+8
-        super().__init__(*[Spring(1 if k in on else 0,.004) for k in names]);self.setFixedSize(width,y+32);self.setMouseTracking(True)
+            self.spots.append(QRectF(x,y,w,32));x+=w+6
+        self.setFixedSize(width,y+32)
+    def show_value(self,on):
+        self.on=[k for k in self.names if k in on]
+        for k,s in zip(self.names,self.springs):s.to=1. if k in on else 0.
+        self.go()
     def find(self,e):return next((j for j,r in enumerate(self.spots) if r.contains(e.position())),-1)
     def mouseMoveEvent(self,e):self.hover=self.find(e);self.update()
     def leaveEvent(self,e):self.hover=-1;super().leaveEvent(e)
@@ -246,6 +269,8 @@ class Choice(QComboBox):
             self.setCurrentIndex(next((i for i,a in enumerate(self.choices) if a[0]==value),0))
         finally:
             self.blockSignals(blocked)
+    def show_value(self,v):
+        blocked=self.blockSignals(True);self.setCurrentIndex(next((j for j,a in enumerate(self.choices) if a[0]==v),0));self.blockSignals(blocked)
     def wheelEvent(self,e):e.ignore()
     def enterEvent(self,e):super().enterEvent(e);self.update()
     def leaveEvent(self,e):super().leaveEvent(e);self.update()
@@ -311,34 +336,96 @@ class Year(Moving):
             if pm:p.drawPixmap(QRectF(x+self.W/2-11,y+self.H/2-11,22,22),pm,QRectF(0,0,96,96))
             if j==self.now:p.setPen(Qt.NoPen);p.setBrush(col(Look.accent));p.drawEllipse(QPointF(x+self.W-8,y+8),2.6,2.6)
         x,y=(s.v for s in self.springs);p.setBrush(Qt.NoBrush);p.setPen(QPen(col(TEXT),1.8));p.drawRoundedRect(QRectF(x+1.5,y+1.5,self.W-3,self.H-3),10,10);p.end()
+class Tiles(Moving):
+    """The colours of the notch as small pictures of it, picked with one click. A frame slides to the chosen one."""
+    picked=Signal(str)
+    W,H=145,92;kinds='lead','lead'
+    def __init__(self,looks,value):
+        super().__init__(Spring(0),Spring(0));self.looks=looks;self.names=list(looks);self.at=self.names.index(value) if value in looks else 0;self.hover=-1;self.cols=4
+        self.setMouseTracking(True);self.setMinimumWidth(2*self.W-12);self.setMaximumWidth(4*self.W-12);self.measure()
+    def sizeHint(self):return QSize(4*self.W-12,self.height())
+    def measure(self):self.setFixedHeight(-(-len(self.names)//self.cols)*self.H-8);self.frameto(True)
+    def frameto(self,jump=False):
+        self.springs[0].to=float(self.at%self.cols*self.W);self.springs[1].to=float(self.at//self.cols*self.H)
+        if jump:[s.snap() for s in self.springs]
+        self.go()
+    def resizeEvent(self,e):
+        n=max(2,min(4,(self.width()+12)//self.W))
+        if n!=self.cols:self.cols=n;self.measure()
+    def show_value(self,v):
+        if v in self.names and self.names.index(v)!=self.at:self.at=self.names.index(v);self.frameto()
+    def choose(self,j):
+        if 0<=j<len(self.names) and j!=self.at:self.at=j;self.frameto();self.picked.emit(self.names[j])
+    def spot(self,j):return QRectF(j%self.cols*self.W,j//self.cols*self.H,self.W-12,self.H-10)
+    def find(self,e):return next((j for j in range(len(self.names)) if self.spot(j).contains(e.position())),-1)
+    def mouseMoveEvent(self,e):
+        j=self.find(e)
+        if j!=self.hover:self.hover=j;self.update()
+    def leaveEvent(self,e):self.hover=-1;super().leaveEvent(e)
+    def mousePressEvent(self,e):self.choose(self.find(e))
+    def keyPressEvent(self,e):
+        d={Qt.Key_Left:-1,Qt.Key_Right:1,Qt.Key_Up:-self.cols,Qt.Key_Down:self.cols}.get(e.key())
+        if d:self.choose(self.at+d)
+        else:super().keyPressEvent(e)
+    def paintEvent(self,e):
+        p=QPainter(self);p.setRenderHint(QPainter.Antialiasing)
+        for j,k in enumerate(self.names):
+            bg,fg,mut,acc=self.looks[k];r=self.spot(j);x,y=r.x(),r.y();p.save();clip=QPainterPath();clip.addRoundedRect(QRectF(x+4,y+4,125,52),10,10);p.setClipPath(clip);rect(p,x,y,133,60,0,col('#6d8296' if j==self.hover else '#5f7488'))
+            rect(p,x+20,y-14,92,42,12,col(bg));label(p,x+29,y+4,40,22,'10:09',11,col(fg),True);rect(p,x+78,y+10,9,9,4.5,col(acc));rect(p,x+91,y+10,12,9,3,col(mut));p.restore()
+            label(p,x,y+60,133,20,k,13,col(TEXT if j in (self.at,self.hover) else MUTED),True,True)
+        x,y=(s.v for s in self.springs);p.setBrush(Qt.NoBrush);p.setPen(QPen(col(Look.accent),2.2));p.drawRoundedRect(QRectF(x+1.2,y+1.2,130.6,57.6),12.5,12.5)
+        self.ring(p,12);p.end()
 class Nav(Moving):
     """Page list with the same rubber marker as the notch tabs."""
-    picked=Signal(int)
+    picked=Signal(int);ROW=42
     def __init__(self,pages):
-        self.pages=pages;super().__init__(Spring(0),Spring(40));self.setFixedWidth(188);self.setFixedHeight(40*len(pages)+4);self.at=0;self.hover=-1;self.dir=1;self.setMouseTracking(True)
+        self.pages=pages;super().__init__(Spring(0),Spring(self.ROW));self.setFixedSize(188,self.ROW*len(pages)+4);self.at=0;self.hover=-1;self.dir=1;self.setMouseTracking(True);self.setAccessibleName('Pages')
     def kind(self,j):return 'lead' if (j==1)==(self.dir>0) else 'trail'
-    def select(self,j,jump=False):
+    def mark(self,j,jump=False):
+        """Show where people are. With -1 on no page, while they search."""
         if j!=self.at:self.dir=1 if j>self.at else -1
-        self.at=j;self.springs[0].to=40.*j;self.springs[1].to=40.*j+40
-        if jump:
-            for s in self.springs:s.snap()
-        self.go();self.picked.emit(j)
-    def mouseMoveEvent(self,e):self.hover=int(e.position().y()//40);self.update()
+        jump=jump or self.at<0;self.at=j
+        if j>=0:
+            self.springs[0].to=float(self.ROW*j);self.springs[1].to=float(self.ROW*(j+1))
+            if jump:[s.snap() for s in self.springs]
+        self.go()
+    def select(self,j,jump=False):self.mark(j,jump);self.picked.emit(j)
+    def mouseMoveEvent(self,e):self.hover=int(e.position().y()//self.ROW);self.update()
     def leaveEvent(self,e):self.hover=-1;super().leaveEvent(e)
     def mousePressEvent(self,e):
-        j=int(e.position().y()//40)
+        j=int(e.position().y()//self.ROW)
         if 0<=j<len(self.pages):self.select(j)
     def keyPressEvent(self,e):
         step={Qt.Key_Down:1,Qt.Key_Up:-1}.get(e.key())
-        if step:self.select((self.at+step)%len(self.pages))
+        if step:self.select((self.at+step if self.at>=0 else min(step,0))%len(self.pages))
         else:super().keyPressEvent(e)
     def paintEvent(self,e):
-        p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);a,b=self.springs[0].v,self.springs[1].v;pinch=min(6,max(0,b-a-40)*.1)
-        rect(p,pinch,a+2,self.width()-2*pinch,b-a-4,12,col(RAISED))
+        p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);a,b=self.springs[0].v,self.springs[1].v;H=self.ROW;pinch=min(6,max(0,b-a-H)*.1)
+        if self.at>=0:rect(p,pinch,a+2,self.width()-2*pinch,b-a-4,12,col(RAISED))
         for j,(k,ic) in enumerate(self.pages):
             on=j==self.at;c=TEXT if on or j==self.hover else MUTED
-            icon(p,22,40*j+20,ic,col(Look.accent if on else c),17);label(p,42,40*j,self.width()-50,40,k,13,col(c),True)
+            icon(p,22,H*j+H/2,ic,col(Look.accent if on else c),18);label(p,43,H*j,self.width()-50,H,k,14,col(c),True)
         self.ring(p,12);p.end()
+class Find(Moving):
+    """The search box over the menu."""
+    def __init__(self):
+        super().__init__();self.setFixedSize(188,38);self.setFocusPolicy(Qt.NoFocus);self.setCursor(Qt.IBeamCursor)
+        e=self.edit=QLineEdit(self);e.setGeometry(39,2,119,34);e.setMaxLength(60);e.setPlaceholderText('Search settings');e.setAccessibleName('Search settings');e.setToolTip('Ctrl + F')
+        e.setStyleSheet(f'QLineEdit{{background:transparent;border:none;color:{TEXT};font-size:14px;placeholder-text-color:{MUTED};selection-background-color:#4c4c54}}')
+        e.textChanged.connect(lambda *_:self.update());e.installEventFilter(self);self.setFocusProxy(e)
+    def eventFilter(self,w,e):
+        if e.type() in (QEvent.FocusIn,QEvent.FocusOut):self.update()
+        return False
+    def mouseMoveEvent(self,e):self.setCursor(Qt.PointingHandCursor if self.edit.text() and e.position().x()>156 else Qt.IBeamCursor)
+    def mousePressEvent(self,e):
+        if e.position().x()>156:self.edit.clear()
+        self.edit.setFocus()
+    def paintEvent(self,e):
+        p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);on=self.edit.hasFocus() or bool(self.edit.text())
+        p.setBrush(col(RAISED));p.setPen(QPen(col(Look.accent),1.5) if on else QPen(col('#4a4a52' if self.over else '#3a3a41'),1));p.drawRoundedRect(QRectF(1,1,186,36),12,12)
+        icon(p,22,19,'Search',col(Look.accent if on else MUTED),16)
+        if self.edit.text():icon(p,170,19,'Close',col(MUTED),13)
+        p.end()
 class Credit(Moving):
     """Made with love. The heart beats when you point at it."""
     kinds='pop',
@@ -352,20 +439,28 @@ class Credit(Moving):
     def paintEvent(self,e):
         p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);a,b=self.parts;h=self.height();s=self.size_;c=col(TEXT if self.over else MUTED)
         label(p,12,0,a+2,h,'Made with ',s,c,True);icon(p,12+a+s*.72,h/2+.5,'Liked',col('#ff6b78'),s*1.18*(1+.5*self.springs[0].v));label(p,12+a+s*1.5,0,b+4,h,' by Vijay',s,c,True);p.end()
+class Back(Press):
+    """The way back to the page this one belongs to."""
+    def setText(self,text):self.text=text;self.setFixedSize(math.ceil(QFontMetricsF(font(13,True)).horizontalAdvance(text))+30,28);self.setAccessibleName('Back to '+text);self.update()
+    def paintEvent(self,e):
+        p=QPainter(self);p.setRenderHint(QPainter.Antialiasing);c=col(TEXT if self.over else MUTED);icon(p,8-2*self.springs[0].v,14,'Back',c,14);label(p,20,0,self.width()-20,28,self.text,13,c,True);self.ring(p,9);p.end()
 class Card(QFrame):
     """Group of settings."""
     def __init__(self):
-        super().__init__();self.box=QVBoxLayout(self);self.box.setContentsMargins(18,5,16,5);self.box.setSpacing(0);self.first=True
+        super().__init__();self.aside='';self.box=QVBoxLayout(self);self.box.setContentsMargins(18,4,16,4);self.box.setSpacing(0);self.first=True
         self.setStyleSheet(f'Card{{background:{CARD};border-radius:18px}}')
+    def line(self):
+        """Between two rows."""
+        if self.first:self.first=False;return None
+        line=QFrame();line.setFixedHeight(1);line.setStyleSheet(f'background:{LINE}');self.box.addWidget(line);return line
     def add(self,name,control=None,hint='',stack=False):
-        line=None
-        if not self.first:
-            line=QFrame();line.setFixedHeight(1);line.setStyleSheet(f'background:{LINE}');self.box.addWidget(line)
-        self.first=False;row=QWidget();out=QVBoxLayout(row) if stack else QHBoxLayout(row);out.setContentsMargins(0,11,0,11);out.setSpacing(11 if stack else 16)
-        words=QVBoxLayout();words.setSpacing(2);title=QLabel(name);title.setStyleSheet(f'color:{TEXT};font-size:13px;font-weight:600;background:transparent');words.addWidget(title)
-        row.note=None;row.title=title;row.line=line
+        row=QWidget();row.line=self.line();out=QVBoxLayout(row) if stack else QHBoxLayout(row);out.setContentsMargins(0,10,0,10);out.setSpacing(10 if stack else 14);row.setMinimumHeight(52)
+        words=QVBoxLayout();words.setSpacing(1);words.addStretch();title=QLabel(name);title.setWordWrap(True);title.setStyleSheet(f'color:{TEXT};font-size:14px;font-weight:600;background:transparent');words.addWidget(title)
+        row.note=None;row.title=title
         if hint:
-            note=QLabel(hint);note.setWordWrap(True);note.setStyleSheet(f'color:{MUTED};font-size:12px;background:transparent');words.addWidget(note);row.note=note
-        out.addLayout(words,1)
-        if control is not None:out.addWidget(control,0,Qt.AlignLeft if stack else Qt.AlignRight|Qt.AlignVCenter)
+            note=QLabel(hint);note.setWordWrap(True);note.setStyleSheet(f'color:{MUTED};font-size:13px;background:transparent');words.addWidget(note);row.note=note
+        words.addStretch();out.addLayout(words,1)
+        if control is not None:
+            out.addWidget(control,0,Qt.AlignLeft if stack else Qt.AlignRight|Qt.AlignVCenter)
+            if isinstance(control,(Moving,QComboBox)) and not control.accessibleName():control.setAccessibleName(name.strip())
         self.box.addWidget(row);return row

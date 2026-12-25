@@ -122,7 +122,7 @@ def usage(i,p,w,ht,k):
             txt(x+18,y,60,16,a['name'],11,fg,True);note=limits.left(a['reset'],now,o)
             if now-a['seen']>5400 and not note:note='older than '+limits_age(now-a['seen'])
             k.right(x+70,y,134,16,note,10,mut);k.bar(x+18,y+19,150,a['used']/100,c,4);k.right(x+164,y+12,40,17,f"{a['used']:.0f}%",11,fg,True)
-        if not rows.get(key):txt(x+18,174,190,16,'Limits not known yet',11,mut);txt(x+18,190,190,16,'Settings, Activity' if key=='Claude' else 'They come with the next run',11,mut)
+        if not rows.get(key):txt(x+18,174,190,16,'Limits not known yet',11,mut);txt(x+18,190,190,16,'Settings, Notifications' if key=='Claude' else 'They come with the next run',11,mut)
 def models(book,tool,days,table):
     """The rows of the detail view: up to four models, most costly first. More than four: the top three and Other."""
     import prices

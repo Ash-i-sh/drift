@@ -11,7 +11,7 @@ on:
       tag:
         description: Draft or published Drift release whose Mac ZIPs should be packaged
         required: true
-        default: v1.7.0
+        default: v1.7.1
       use_macos_15:
         description: Use the macOS 15 Apple silicon runner when macOS 26 is busy
         type: boolean
