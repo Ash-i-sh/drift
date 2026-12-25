@@ -2,7 +2,7 @@
 from math import cos, sin
 from airborne import mix
 from motion import clamp
-from scarlet import sample
+from scarlet import Witch, sample
 from scarlet_fx import LIGHT, RED, ROSE, hexagon, thread, wings, wisp
 from stories_screen_art import arc, ease, gate, path, place, sparkle
 from suit_fx import flare
@@ -18,7 +18,7 @@ def animate(s,t):
     if s.slot==0:
         name,index = 'channel',6+1.4*sin(6*t)+8*ease(t,3.5,4.75)
     elif s.slot==1:
-        name,index = 'channel',14-8*gate(t,1.5,4.1,1.1)
+        name,index = 'channel',14-8*gate(t,1.5,4.1,1.1)+.9*sin(3.4*t)     # the hand the butterfly sits on is never quite still
         s.bob -= 10*k*sin(5*t)
     elif s.slot==2:
         name,index = 'bolt',5+6*gate(t,1.2,4.8,.88)+1.5*sin(t*5)
@@ -34,7 +34,7 @@ def react(s,t):
     k = gate(t,0,s.duration,.58)
     if s.key=='perch_edge':
         s.bob = -(13+4*sin(t*4))*k
-        s.pose = sample(s.body.c.parts,'drift',int(t*9)%16)
+        s.pose = Witch.rest_frame(s.body)
         return
     if s.key=='cursor':
         name,index = 'channel',s.extra['cursor'][1]*(13+1.4*sin(t*5))

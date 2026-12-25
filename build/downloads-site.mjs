@@ -4,7 +4,7 @@ import crypto from 'node:crypto'
 import {summarize} from '../website/stats.mjs'
 const read=p=>JSON.parse(fs.readFileSync(p))
 const starters=read('build/starter-characters.json'), miniatures=read('build/miniatures.json')
-const {characters,companions=[]}=read('characters/catalogue.json')
+const {characters,companions=[],bodies=[]}=read('characters/catalogue.json')
 const catalog=[...characters,...companions]
 const stories=read('website/stories.json')
 const entries=[]
@@ -12,7 +12,9 @@ const digest=data=>crypto.createHash('sha256').update(data).digest('hex')
 fs.mkdirSync('website/assets/library',{recursive:true})
 for(const key of [...companions.map(row=>row.id),...Object.keys(miniatures),...starters]){
   const row=catalog.find(r=>r.id===key)
-  if(!row||digest(fs.readFileSync('characters/'+row.file))!==row.sha256)throw new Error('Archive mismatch '+key)
+  // Characters with a body rendered in one piece stand in a list of their own, which only Drift 1.7.0 and later read.
+  const card=bodies.find(r=>r.id===key)||row
+  for(const pack of [row,card])if(!pack||digest(fs.readFileSync('characters/'+pack.file))!==pack.sha256)throw new Error('Archive mismatch '+key)
   const starter=starters.includes(key)
   let action
   if(companions.includes(row)){
@@ -21,18 +23,18 @@ for(const key of [...companions.map(row=>row.id),...Object.keys(miniatures),...s
     if(!action)throw new Error('Missing routine list for '+key)
   }else{
     const manifest=read('characters/'+key+'/character.json')
-    if(manifest.version!==row.version)throw new Error('Manifest mismatch '+key)
+    if(manifest.version!==row.version||card!==row&&manifest.bodyVersion!==card.version)throw new Error('Manifest mismatch '+key)
     action=manifest.routine||manifest.role||''
   }
   const looks={}
-  for(const [look,pic] of Object.entries(row.previews)){
+  for(const [look,pic] of Object.entries(card.previews)){
     const data=fs.readFileSync('characters/'+pic.file)
     if(digest(data)!==pic.sha256)throw new Error('Invalid preview '+pic.file)
     const path='assets/library/'+key+'-'+look+'.webp'
     fs.writeFileSync('website/'+path,data)
     looks[look]=path+'?v='+pic.sha256.slice(0,10)
   }
-  entries.push({key,starter,looks,name:row.name,group:row.collection,bytes:row.size,action})
+  entries.push({key,starter,looks,name:row.name,group:row.collection,bytes:card.size,action})
 }
 if(entries.length!==catalog.length||entries.length!==new Set(entries.map(e=>e.key)).size)throw new Error('Duplicate or missing entry')
 fs.writeFileSync('website/library.json',JSON.stringify(entries))

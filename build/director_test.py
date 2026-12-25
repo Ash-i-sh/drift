@@ -9,7 +9,7 @@ from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QImage, QPainter
 from PySide6.QtTest import QTest
 from controls import Choice, Press, Segments
-from film import Film, finish
+from film import Film, finish, listed, trick
 import native
 # The virtual display sits at the desktop's top-left corner, so a maximised window on the real
 # desktop would count as a full-screen app there and hide the island. Use a neutral window.
@@ -276,11 +276,11 @@ def transfers(h,i,clone):
         s=peer
 
 
-def cast_controls(h,i,clone,choices,style):
+def cast_controls(h,i,clone,panel,style):
     """One persistent personality per actor, independent of who wore the last look."""
     from stories import SLOTS, names
     saved={'iron-man':profile(h.o)}
-    for actor,mode in [('wisp',2),('monica-geller',0),('echo',3),('batman',1),('thanos',3),('doctor-doom',3),('scarlet-witch',3),('doctor-strange',3),('thor',3),('superman',3),('spider-man-stark',3)]:
+    for actor,mode in [('wisp',2),('lupe',0),('echo',3),('batman',1),('thanos',3),('doctor-doom',3),('scarlet-witch',3),('doctor-strange',3),('thor',3),('superman',3),('spider-man-stark',3)]:
         # Use installed artwork only. An update must not replace the actor during this test.
         h.packs.wear(actor,'real')
         s=h.cast.stage
@@ -289,33 +289,19 @@ def cast_controls(h,i,clone,choices,style):
         assert s.top==(actor in ('echo','spider-man-stark'))
         assert style.isVisible() and style.at==1
         assert style.accessibleName()==s.c.name+' personality'
-        assert choices.isVisible() and choices.accessibleName()==s.c.name+' adventure'
-        actions=dict(choices.choices)
-        if actor=='scarlet-witch':
-            import scarlet
-            assert scarlet.MOVES.items()<=actions.items()
-        if actor=='thor':
-            import thor
-            assert thor.MOVES.items()<=actions.items()
-        if actor=='superman':
-            import superman
-            assert superman.MOVES.items()<=actions.items()
-        if actor=='doctor-strange':
-            import strange
-            assert strange.MOVES.items()<=actions.items()
-        if actor=='doctor-doom':
-            import doom
-            assert doom.MOVES.items()<=actions.items()
-        if actor=='spider-man-stark':
-            import spider
-            assert spider.MOVES.items()<=actions.items()
-        assert all(actions[key]==title for key,title in names(s.c).items())
-        assert 'assembly' not in actions and s.director.snapshot()['recent']==[]
+        actions=listed(panel)
+        away=[title for key,title in names(s.c).items() if key in ('portal','transfer')]
+        assert all(title in actions for title in names(s.c).values() if title not in away)
+        assert not set(away)&set(actions),'one display has nowhere to fly to'
+        assert SCENES['assembly'] not in actions and s.director.snapshot()['recent']==[]
+        heroes={'scarlet-witch':'scarlet','thor':'thor','superman':'superman','doctor-strange':'strange','doctor-doom':'doom','spider-man-stark':'spider'}
+        if actor in heroes:assert set(__import__(heroes[actor]).MOVES.values())<=set(actions)
         assert available(h.o,SLOTS,actor)==['craft']
         style.select(mode)
         assert s.director.snapshot()['behaviour']==BEHAVIOURS[mode]
         h.windows[clone.name]=clone
         try:
+            assert set(away)<=set(listed(panel))
             if actor in ('spider-man-stark','thor','superman','doctor-doom','thanos','scarlet-witch','doctor-strange'):
                 interrupted_teardown(h,i,s.c,dual=True)
                 before=s.director.snapshot()
@@ -343,8 +329,8 @@ def cast_controls(h,i,clone,choices,style):
         assert BEHAVIOURS[style.at]==data['behaviour']
         assert h.cast.stage.director.snapshot()==data and h.cast.stage.i is i
     h.packs.wear('iron-man','real')
-    assert style.at==3 and 'assembly' in dict(choices.choices)
-    print('Wisp, Monica, Echo, Batman, Thanos, Doctor Doom, Scarlet Witch, Doctor Strange, Superman, Thor and Spider-Man passed both flights, saved personalities, unlocks, grips and inverted turns.')
+    assert style.at==3 and SCENES['assembly'] in listed(panel)
+    print('Wisp, Lupe, Echo, Batman, Thanos, Doctor Doom, Scarlet Witch, Doctor Strange, Superman, Thor and Spider-Man passed both flights, saved personalities, unlocks, grips and inverted turns.')
 
 
 def controls_and_handoff():
@@ -353,28 +339,31 @@ def controls_and_handoff():
     # Every preference change shows the islands of all enabled displays again, so a
     # second real monitor would compete with the mock island as the flight target.
     assert len(h.windows)==1,('one display expected',list(h.windows))
-    h.o.update(chill='Never',sceneFrequency='Manual only')
+    h.o['chill']='Never'
+    # A busy computer starts a scene of its own, which is not what this is about.
+    import psutil
+    psutil.cpu_percent=lambda *a,**k:12.
+    h.load=(12.,40.)
     h.quiet=False
     s=h.cast.stage
     s.timer.stop()
     h.settings('Companion')
     panel=h.pref
-    choices=next(a for a in panel.findChildren(Choice) if a.accessibleName()=='Iron Man adventure')
+    next(a for a in panel.findChildren(Press) if a.text=='Show').clicked.emit()
     style=next(a for a in panel.findChildren(Segments) if a.accessibleName()=='Iron Man personality')
-    play=next(a for a in panel.findChildren(Press) if a.text=='Play')
-    assert choices.isVisible() and set(SCENES)<=set(k for k,_ in choices.choices)
-    assert all(k in (*s.c.tricks,*GESTURES,'wave','swing') for k,_ in choices.choices)
+    assert set(title for key,title in (*SCENES.items(),*GESTURES.items()) if key not in ('portal','transfer'))<=set(listed(panel))
+    from companion_page import tricks
+    assert all(k in (*s.c.own,*s.c.tricks,*GESTURES,'wave','swing') for k,_ in tricks(s.c))
     style.select(3)
     assert h.o['suitBehaviour']=='Cinematic'
-    choices.setCurrentIndex(next(i for i,(key,_) in enumerate(choices.choices) if key=='wave'))
-    page=panel.stack.currentWidget()
-    page.ensureWidgetVisible(play)
-    f.h.app.processEvents()
-    QTest.mouseClick(play,Qt.LeftButton)
+    trick(panel,'Wave')
     for _ in range(180):
         s.advance(1/60)
     assert s.director.snapshot()['recent'][-1]=='wave'
-    assert 'Playing on' not in play.row.note.text()
+    for _ in range(50):   # the note looks again twice a second, later on a busy computer
+        if 'Playing' not in panel.can.note.text():break
+        QTest.qWait(100)
+    assert 'Playing' not in panel.can.note.text(),panel.can.note.text()
     saved=json.loads(h.path.read_text())
     assert saved['suitBehaviour']=='Cinematic' and saved['suitMemory']['recent'][-1]=='wave'
     # Exercise the real Qt stage replacement on one offscreen display by presenting
@@ -387,9 +376,9 @@ def controls_and_handoff():
     interrupted_teardown(h,i,s.c,dual=True)
     d=s.director
     assert d.destination() is clone
-    h.cast.scenes.window=SimpleNamespace(i=clone)
+    clone.isVisible=lambda:False
     assert d.destination() is None
-    h.cast.scenes.window=None
+    clone.isVisible=lambda:True
     peer=d.handoff(clone,'portal',s.hero)
     assert peer and not peer.timer.isActive() and peer.hero.hidden
     d.close()
@@ -425,7 +414,7 @@ def controls_and_handoff():
     assert preferred(h,[clone]) is None
     h.windows.pop(clone.name)
     h.cast.stop_host()
-    cast_controls(h,i,clone,choices,style)
+    cast_controls(h,i,clone,panel,style)
     print('Qt preferences, memory, promotion, cancellation and single / dual teardown passed.')
     f.close()
 

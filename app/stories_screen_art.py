@@ -115,56 +115,6 @@ def lens(p,t):
     sparkle(p,7,-6,2.3+sin(t*4))
 
 
-def compass(p,t):
-    dot(p,0,0,9.6,NIGHT,ICE)
-    ring(p,0,0,7,BLUE,1,20,138)
-    ring(p,0,0,7,BLUE,1,200,138)
-    place(p,0,0,22+18*sin(1.8*t))
-    path(p,[(0,-11),(3,0),(0,11),(-3,0)],PINK)
-    path(p,[(0,-11),(3,0),(-3,0)],CREAM)
-    p.restore()
-    dot(p,0,0,1.7,WHITE,INK)
-
-
-def power_cell(p,t):
-    for x in (-6,0,6):line(p,x,4,x,10,ICE,2.2)
-    tile(p,-10,-9,20,17,4,'#405da1',ICE)
-    tile(p,-7,-6,14,11,3,INK)
-    for i,c in enumerate((MINT,ICE,BLUE)):
-        k=.55+.41*sin(t*4-i)
-        line(p,-4+4*i,2,-4+4*i,1-6*k,c,2.25)
-    dot(p,6.5,-8,1.3,RED)
-
-
-def tape(p,t):
-    tile(p,-11,-7.3,22,14.6,2.2,INK,CREAM)
-    tile(p,-9.4,-5.7,18.8,9,1.6,PINK)
-    tile(p,-7,-2.7,14,5.1,2.4,NIGHT)
-    for x in (-4.5,4.5):
-        dot(p,x,0,2.2,CREAM)
-        line(p,x,0,x+1.5*sin(5*t),1.5*cos(5*t),NIGHT,1.5)
-    path(p,[(-7,7),(-5.2,4.5),(5.2,4.5),(7,7)],ICE)
-
-
-def atom(p,t):
-    for i in range(3):
-        place(p,0,0,60*i+8*t)
-        oval(p,0,0,11,4,None,(MINT,ICE,BLUE)[i],1.15)
-        a=t*2.75+i*2.1
-        dot(p,11*cos(a),4*sin(a),1.75,CREAM)
-        p.restore()
-    ball(p,0,0,3.8,PINK)
-
-
-def spray(p,t):
-    tile(p,-3,-10,6,3,1,ICE,INK)
-    tile(p,-5,-7,10,17,2.5,INK,WHITE)
-    tile(p,-5,-4,10,10,1,PURPLE)
-    path(p,[(2,-5),(-3,1),(-.5,1),(-2,6),(3,-1),(.5,-1)],CREAM)
-    for i in range(3):
-        dot(p,5+i*2,-8+1.7*sin(t*6+i*2),1.45-i*.2,(PINK,BLUE,MINT)[i])
-
-
 def balance(p,t,tilt=None):
     if tilt is None:tilt=9*sin(2*t)
     line(p,0,-6,0,8,INK,3.6)
@@ -237,8 +187,7 @@ def thunderbolt(p,t):
     sparkle(p,7,-9,2+sin(t*4))
 
 
-ICONS={'thor':thunderbolt,'superman':shield,'doctor-strange':mandala,'scarlet-witch':butterfly,'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones,'princess-leia':compass,'r2-d2':power_cell,
-       'marty-mcfly':tape,'walter-white':atom,'jesse-pinkman':spray,'saul-goodman':balance}
+ICONS={'thor':thunderbolt,'superman':shield,'doctor-strange':mandala,'scarlet-witch':butterfly,'doctor-doom':signet,'batman':lens,'spider-man-stark':web_badge,'thanos':stones}
 
 
 def icon(p,actor_id,t):

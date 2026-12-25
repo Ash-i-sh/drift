@@ -342,8 +342,6 @@ class Foe:
             return self.clip_frame(clip,u)
         if self.clips:
             return first('drag','air') if act in ('hurt','lost') else first('greet','idle') if act == 'taunt' else self.stance or first('idle')
-        if self.body.kind == 'astromech':
-            return first('scan','idle') if act != 'stand' else 'idle'
         if act == 'strike':
             return first('hang') if u < HIT*.8 else first('ground-offer','offer')
         if act == 'throw':

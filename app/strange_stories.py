@@ -3,7 +3,7 @@ from math import cos, pi, sin
 from airborne import mix
 from portal_fx import AMBER, CORE, compass, gate, strand
 from stories_screen_art import arc, dot, ease, gate as envelope, path, place, sparkle
-from strange import dial, sample
+from strange import dial, resting, sample
 from suit_fx import flare
 
 
@@ -32,7 +32,7 @@ def react(s,t):
     k = envelope(t,0,s.duration,.53)
     if s.key=='perch_edge':
         s.bob = -(15+4*sin(t*4))*k
-        s.pose = sample(s.body.c.parts,'drift',int(t*9)%16)
+        s.pose = resting(s.body.c.parts,s.stage.clock)
         return
     if s.key=='cursor':
         name,index = 'channel',s.extra['cursor'][1]*(14+sin(5*t))

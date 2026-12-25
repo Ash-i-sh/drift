@@ -1,7 +1,7 @@
 """Castle Doom, a Doombot, the armour’s shield and the time platform."""
 from math import sin, cos, pi
 from airborne import mix
-from doom import sample
+from doom import resting, sample
 from doom_fx import JADE, GOLD, ICE, DARK, lightning, seal, jets, shield
 from motion import smooth, clamp
 from stories_screen_art import (arc, ball, dot, ease, gate, gradient, oval, path, place, sparkle)
@@ -27,7 +27,7 @@ def animate(s,t):
         s.dx = 62*a*sin(2*t)
         name,index = 'ward',a*(9+4*cos(4*t))
     if s.monarch and k:
-        s.pose = sample(s.body.c.parts,name,index) if a else sample(s.body.c.parts,'drift',int(t*9)%16)
+        s.pose = sample(s.body.c.parts,name,index) if a else resting(s.body)
 
 
 def castle(p,x,y,t):
@@ -159,7 +159,7 @@ def react(s,t):
         index = 14+1.4*cos(5*t)
     elif s.key=='perch_edge':
         s.bob = -(13+4*sin(4*t))*k
-        s.pose = sample(parts,'drift',int(t*9)%16)
+        s.pose = resting(s.body)
         return
     else:
         index = (3 if s.key=='low_power' else 8)+1.6*sin(4*t)

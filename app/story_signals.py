@@ -6,6 +6,8 @@ from motion import clamp,lerp,smooth
 from armour import interval
 from suit_fx import line,ring,flare,tile,burst
 from stories import item,OFFWHITE,SKY,screen_point
+from thanos import STEP,strolls
+import living
 
 INK='#122038'
 PEACH='#ffb38b'
@@ -25,6 +27,8 @@ def animate(s,t):
     s.look=sin(2*t)
     if k in ('ledge','patrol'):
         reach=s.extra['span']
+        heavy=strolls(b)
+        if heavy:reach=max(1,reach//(STEP/2*b.u))*STEP/2*b.u   # he stops where both feet are down
         # Ease into each stop, look back and settle onto the new supporting foot.
         outbound=interval(t,.25,1.66)
         cross=interval(t,1.97,3.7)
@@ -36,16 +40,18 @@ def animate(s,t):
         s.pose='walk' if moving>.1 else 'listen'
         s.look=s.direction
         s.nod=4*sin(s.phase)
-        s.lean=moving*4*s.direction
-        if b.kind in SKY:
+        s.lean=moving*(1 if heavy else 4)*s.direction
+        if heavy:pass
+        elif b.kind in SKY:
             s.bob=-moving*(20+8*sin(s.phase))
+        elif living.on(b) and b.kind in ('bud','slime','cone','snowman'):pass   # the hop is in his pictures
         elif b.kind in ('bud','slime','cone','snowman'):
             s.bob=-abs(15*sin(s.phase))*moving
             s.squash=.15*cos(s.phase*2)*moving
         elif b.kind=='climber':
             s.bob=-2.5*abs(sin(s.phase))*moving
     elif k=='perch_edge':
-        s.pose='listen'
+        s.pose='cheer' if strolls(b) and amount>.4 else 'listen'   # he sits on the edge, his boots before it
         s.bob=min(20,s.floor*.74)*amount
         s.swing=22*sin(4*t)
         s.nod=7*amount*sin(t*3)
@@ -77,6 +83,9 @@ def animate(s,t):
         s.dx=(x-34)*approach
         s.pose='offer' if approach>.90 else 'walk'
         s.phase=s.dx/9
+        if strolls(b):   # whole steps up to the edge
+            far=.9*max(1.,x-34)
+            s.phase=pi*min(5,max(1,round(far/(STEP/2*b.u))))*s.dx/far   # his rock carries him: on a wide screen he does not run
         s.lean=6*amount
         s.swing=5*sin(10*t)
         s.squash=.09*sin(12*t)*pulse(t,1.2,3)
@@ -106,13 +115,14 @@ def animate(s,t):
         s.squash=.31*sit
         s.nod=9*sit+3*sin(4*t)
         s.bob=-18*pulse(t,2.48,3.02,.27) if k=='wake_up' else 0.
+        if strolls(b) and (seat:=b.hoverer.seated(b,k,t)):s.pose,s.lean,s.squash=seat,0.,0.
     elif k=='cooling':
         s.pose='react' if t<1.28 else 'give'
         s.nod=5*cos(10*t)
         s.lean=-7*amount
         s.swing=12*sin(4*t)
     else:
-        s.pose='offer' if k=='terminal' else 'listen'
+        s.pose='offer' if k=='terminal' else b.hoverer.rest_frame(b) if strolls(b) and b.hoverer.waits(b,k) else 'listen'   # while he waits he breathes, weighs and closes his fingers
         s.swing=10*sin(t*16)
         s.nod=7+3*sin(t*5)
         s.lean=5*amount

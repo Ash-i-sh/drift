@@ -5,7 +5,7 @@ from preferences import pages
 import tempfile,os
 from PySide6.QtTest import QTest
 app=QApplication([]);app.setQuitOnLastWindowClosed(False)
-d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(character='None',season=os.environ.get('SEASON','Off'))));h=Hub(app,Path(d.name)/'c.json');QTest.qWait(500);h.pulse.stop()
+d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(character='None',pet=False,season=os.environ.get('SEASON','Off'))));h=Hub(app,Path(d.name)/'c.json');QTest.qWait(500);h.pulse.stop()
 want=sys.argv[1:] or [k for k,_ in pages];shots=[]
 for k in want:
     h.settings(k);h.pref.resize(868,int(os.environ.get('TALL',664)));QTest.qWait(160);shots.append(h.pref.grab())

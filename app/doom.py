@@ -1,9 +1,13 @@
 """Doctor Doom. The cape, gaze and joints move together in each rendered pose."""
-from math import cos, pi, sin
+from heapq import heappop, heappush
+from functools import partial
+from math import cos, dist, pi, sin
+import supple
 from PySide6.QtCore import QPointF, Qt
-from airborne import Conjurer, spell_frame, spell_tracks, around, inside, mix, span
+from PySide6.QtGui import QColor, QImage, QPainter, QTransform
+from airborne import LENGTHS, Conjurer, spell_frame, spell_tracks, around, inside, mix, span
 from doom_fx import JADE, jets, lightning, seal, shield
-from motion import smooth
+from motion import clamp, smooth
 from suit_fx import flare
 
 ID = 'doctor-doom'
@@ -17,7 +21,186 @@ def ready(look):
 
 
 def sample(parts,name,index):
-    return spell_frame(parts,PREFIX,name,index)
+    """A place in a row, counted in the poses it was first painted with. The "-fine" row has the pictures in between."""
+    row = parts.motion.get(PREFIX+name+'-fine')
+    if not row:return spell_frame(parts,PREFIX,name,index)
+    last = LENGTHS[name]-1
+    return row[round(clamp(index,0,last)*(len(row)-1)/last)]
+
+
+REST = PREFIX+'rest'
+BOB = 2.45        # he bobs at this pace (Stage.grip): two times up and down are one round of the row at rest
+CATCH = 2.5       # seconds until the breath and the bob are together again after a move
+
+
+def resting(b):
+    """The breath, the cape and the bob share one clock. After a move he starts out looking ahead and catches up."""
+    parts,t = b.c.parts,b.s.clock
+    row = parts.motion.get(REST)
+    if not row:return spell_frame(parts,PREFIX,'drift',int(t*9)%16)
+    n = len(row)
+    beat = t*BOB/(4*pi)*n
+    since,off,seen = getattr(b,'breath',(0.,0.,-9.))
+    if not 0<=t-seen<=.12:since,off = t,(-beat+n*.7)%n-n*.7
+    b.breath = since,off,t
+    return row[int(beat+off*(1-smooth((t-since)/CATCH)))%n]
+
+
+POINTS = 'carry','other','left','right','gaze'
+QUICK = 150.      # units a second: as fast as his hands go from one pose to another
+CALM = 45.        # and back to the rest, to standing and to walking, where nothing hurries him
+SETTLE = .07      # and a long way takes about three times this
+
+
+def apart(parts,a,b):
+    """How far the hands, boots and eyes of two pictures are from each other."""
+    pairs = [(parts.point(a,name),parts.point(b,name)) for name in POINTS]
+    return max((dist(p,q) for p,q in pairs if p and q),default=0.)
+
+
+def paths(parts):
+    """Which picture leads to which: neighbours in a row, and poses of two rows that are as good as the same."""
+    if hasattr(parts,'paths'):return parts.paths
+    ways = parts.paths = {}
+    def join(a,b):
+        if a!=b:
+            d = apart(parts,a,b)+.05
+            ways.setdefault(a,{})[b] = ways.setdefault(b,{})[a] = d
+    for name,row in parts.motion.items():
+        if name in SCENES or name.endswith('-fine') or name.startswith(LINKED):
+            for a,b in zip(row,row[1:]):join(a,b)
+    cells = {}
+    for key in ways:
+        x,y = parts.point(key,'carry')
+        cells.setdefault((int(x//1),int(y//1)),[]).append(key)
+    for (x,y),keys in cells.items():
+        near = [k for i in (-1,0,1) for j in (-1,0,1) for k in cells.get((x+i,y+j),())]
+        for a in keys:
+            for b in near:
+                if a<b and b not in ways[a] and apart(parts,a,b)<.8:join(a,b)
+    return ways
+
+
+SCENES = REST,'idle','walk'
+LINKED = PREFIX+'link-','act-'      # the ways to the standing poses, and his own actions, which may be broken off anywhere
+
+
+def owned(parts):
+    """Which of his own actions a picture belongs to. Its first and last are nearly the rest, and belong to nobody."""
+    if not hasattr(parts,'owned'):parts.owned = {k:name for name,row in parts.motion.items() if name.startswith('act-') for k in row[1:-1]}
+    return parts.owned
+
+
+def route(parts,a,b):
+    """The shortest way over the pictures there are, without the first one."""
+    ways = paths(parts)
+    if a not in ways or b not in ways:return []
+    own = owned(parts)
+    mine = own.get(a)
+    best,line,found = {a:0.},[(0.,a)],{}
+    while line:
+        far,key = heappop(line)
+        if key==b:
+            way = [b]
+            while found[way[-1]]!=a:way.append(found[way[-1]])
+            return way[::-1]
+        if far>best[key]:continue
+        for other,d in ways[key].items():
+            if own.get(other,mine)!=mine and other!=b:continue      # his own actions are no way to somewhere else, and out of one never leads through another
+            if far+d<best.get(other,1e9):
+                best[other],found[other] = far+d,key
+                heappush(line,(far+d,other))
+    return []
+
+
+def glide(b,key,story=False):
+    """No cut from one pose to the next: he goes there over the pictures in between, as fast as a hand can."""
+    parts,t = b.c.parts,b.s.clock
+    if REST not in parts.motion:return key
+    scene = getattr(b.s,'suit_scene',None)
+    if not story and scene and scene.body is b and scene.rig:return scene.rig.key    # a story chooses for him
+    if not story and b.sprite_action and not b.clip_frame and (row := parts.motion.get(b.sprite_action[0]+'-fine')):
+        key = row[min(len(row)-1,int(b.sprite_action[1]*len(row)))]
+    elif key=='idle':
+        if story and scene and scene.key not in ('patrol','ledge'):key = resting(b)      # he floats through these: no standing up for a moment between two poses in the air
+        else:
+            row = parts.motion['idle']          # standing begins with the painting itself, and the breath comes after it
+            since,seen = getattr(b,'standing',(t,t))
+            if not 0<=t-seen<=.12:since = t
+            b.standing = since,t
+            key = row[int((t-since)*12.5)%len(row)]
+    then,was,now,shown,goal = getattr(b,'gliding',(-9.,None,-9.,None,None))
+    calm = REST if key==parts.motion[PREFIX+'drift'][0] else next((name for name in SCENES if key in parts.motion[name]),'')
+    act = not story and b.sprite_action and b.sprite_action[0].startswith('act-') and parts.motion.get(b.sprite_action[0])
+    if act and b.sprite_action[1]*len(act)<4:calm = REST        # an action of his own begins slowly, from wherever the breath has him
+    if not story and b.mode=='floor':
+        # A step that is wanted for a moment only is no step: he would flicker between walking and standing.
+        gait,wanted,since = getattr(b,'gait',(calm,calm,t))
+        if wanted!=calm:wanted,since = calm,t
+        if gait!=wanted and gait and wanted and 0<=t-since<.07 and goal in parts.motion[gait]:key = goal
+        else:gait = wanted
+        b.gait = gait,wanted,since
+    if now!=t:then,was,goal = now,shown,None
+    if goal!=key:
+        shown = key
+        if was and was!=key and 0<t-then<.25 and not b.hidden:
+            left = apart(parts,was,key)
+            reach = max(CALM*(t-then),.7) if calm else max(QUICK*(t-then),1.4)
+            if left>reach and (way:=route(parts,was,key)):
+                steps = [paths(parts)[p][q] for p,q in zip([was,*way],way)]
+                reach = max(reach,sum(steps)*(t-then)/SETTLE*(.25 if calm else .5))
+                shown = way[0]
+                for k,d in zip(way,steps):
+                    reach -= d
+                    if reach<0:break
+                    shown = k
+    b.gliding = then,was,t,shown,key
+    return shown
+
+
+MELT = .08        # seconds in which a picture turns into the next, at most
+
+
+def paint(b,p,key):
+    """The picture he is in, and the one before it on its way out. Both are put together first and then truly mixed, so
+    no edge of the cape shows twice, and a slow row runs as smooth as the screen."""
+    g,parts,t = b.give,b.c.parts,b.s.clock
+    g.turn(b,key)
+    now,since,old,wait,seen = getattr(b,'melting',(key,t,None,0.,t))
+    if key!=now:
+        own = owned(parts)       # there the cape swings far while the hands are still
+        slow = apart(parts,now,key)<.6 and not b.running and now not in own and key not in own
+        now,since,old,wait = key,t,now if slow and 0<=t-seen<.25 else None,min(MELT,t-since)      # in a quick move his fingers would be there twice
+    b.melting = now,since,old,wait,t
+    k = (t-since+.017)/(wait+.017)
+    if old not in parts.box or wait<.03 or k>=1:
+        supple.bent(b,p,key)
+        return
+    at,ratio = p.transform(),p.device().devicePixelRatioF()
+    area = at.mapRect(parts.box[key].united(parts.box[old]).adjusted(-6,-3,6,4)).toAlignedRect()
+    sheets = []
+    for picture,much in ((old,255-round(255*k)),(key,round(255*k))):
+        sheet = QImage(area.size()*ratio,QImage.Format_ARGB32_Premultiplied)
+        if sheet.isNull():
+            supple.bent(b,p,key)
+            return
+        sheet.setDevicePixelRatio(ratio)
+        sheet.fill(0)
+        q = QPainter(sheet)
+        q.setTransform(at*QTransform.fromTranslate(-area.x(),-area.y()))
+        supple.bent(b,q,picture)
+        q.setTransform(QTransform())
+        q.setCompositionMode(QPainter.CompositionMode_DestinationIn)
+        q.fillRect(0,0,area.width(),area.height(),QColor(0,0,0,much))
+        q.end()
+        sheets.append(sheet)
+    q = QPainter(sheets[0])
+    q.setCompositionMode(QPainter.CompositionMode_Plus)
+    q.drawImage(QPointF(0,0),sheets[1])
+    q.end()
+    p.setTransform(QTransform())
+    p.drawImage(QPointF(area.topLeft()),sheets[0])
+    p.setTransform(at)
 
 
 class Monarch(Conjurer):
@@ -39,9 +222,16 @@ class Monarch(Conjurer):
         self.field = self.double = None
         self.power = self.shield = self.wind = 0.
 
-    @staticmethod
-    def rest_frame(b):
-        return sample(b.c.parts,'drift',int(b.s.clock*9)%16)
+    rest_frame = staticmethod(resting)
+    glide = staticmethod(glide)
+    told = staticmethod(partial(glide,story=True))      # the same, where a story chooses the pose (stories.py)
+    paint = staticmethod(paint)
+
+    def frame(self,name,index):
+        return sample(self.body.c.parts,name,index)
+
+    def hover(self,t):
+        return resting(self.body)
 
     @staticmethod
     def greeting(u):

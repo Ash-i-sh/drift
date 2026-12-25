@@ -56,4 +56,13 @@ class Behavior(unittest.TestCase):
         good=dict(trackName='Naa Ready (From "Leo")',collectionName='Leo',artistName='Anirudh')
         self.assertEqual(studio.match(['leo','naa','ready'],good),1)
         self.assertLess(studio.match(['another','tune','entirely'],good),.6)
+    def test_no_method_hides_another(self):
+        """Python says nothing when a class has two methods with one name. The second one wins, and whoever calls the first gets an error on screen."""
+        import ast
+        from collections import Counter
+        for f in sorted(Path(__file__).parent.glob('*.py')):
+            for c in ast.walk(ast.parse(f.read_text('utf8'))):
+                if not isinstance(c,(ast.ClassDef,ast.Module)):continue
+                many=Counter(x.name for x in c.body if isinstance(x,(ast.FunctionDef,ast.ClassDef)) and not x.decorator_list)
+                self.assertEqual([],[k for k,n in many.items() if n>1],f'{f.name}: {getattr(c,"name","")}')
 if __name__=='__main__':unittest.main()

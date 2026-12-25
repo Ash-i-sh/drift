@@ -57,10 +57,44 @@ def pictures(root, key, source):
     return shots
 
 
+CREW_BODIES=Path('build/crew-bodies.json')
+
+
+def crew_bodies(root,pins=CREW_BODIES):
+    """The rows of the crew that only this Drift can draw. They have no folder in the project, so their checksums are pinned."""
+    if not pins.is_file():return []
+    rows=json.loads(pins.read_bytes())
+    for row in rows:
+        for asset in (row,*row['previews'].values()):
+            if hashlib.sha256((root/asset['file']).read_bytes()).hexdigest()!=asset['sha256']:
+                raise ValueError(f"Damaged companion asset {asset['file']}")
+    return rows
+
+
+def pack_body(root,folder,previews=Path('build/previews'),pins=CREW_BODIES):
+    """Turn a finished folder of a crew member, a living body or scenes with painted ways, into an archive and a pinned row."""
+    actor=read_actor(folder)
+    made=json.loads((folder/'parts/parts.json').read_bytes())
+    if made.get('living')!=1 and not (made.get('clips') and made.get('between')):
+        raise ValueError(f'{folder}: neither a living body nor scenes with painted ways')
+    actor={**actor,'version':actor['bodyVersion']}
+    files=[('character.json',(json.dumps(actor,ensure_ascii=False,indent=1)+'\n').encode('utf8'))]
+    files.extend((file.relative_to(folder).as_posix(),file.read_bytes())
+                 for file in sorted((folder/'parts').iterdir()) if file.is_file())
+    row=write_pack(root/'library',actor,files,())
+    row.update(look='real',previews=pictures(root,actor['id'],previews))
+    if 'real' not in row['previews']:raise ValueError(f"Rebuild catalogue previews for {actor['id']}")
+    rows=[r for r in (json.loads(pins.read_bytes()) if pins.is_file() else []) if r['id']!=row['id']]+[row]
+    pins.write_text(json.dumps(sorted(rows,key=lambda r:r['id']),indent=1)+'\n',encoding='utf-8',newline='\n')
+    return row
+
+
 def build(root,previews=Path('build/previews'),crew=None):
     library=root/'library'
     library.mkdir(exist_ok=True)
-    rows=[]
+    rows=[];bodies=[]
+    # What Drift 1.6 and older get instead of a character it cannot draw: the rows of then, whose archives stay.
+    older={row['id']:row for row in json.loads(Path('build/older-bodies.json').read_bytes())}
     starters=set(json.loads(Path('build/starter-characters.json').read_bytes()))
     expected=starters|set(json.loads(Path("build/miniatures.json").read_bytes()))
     for folder in sorted(root.iterdir()):
@@ -71,10 +105,19 @@ def build(root,previews=Path('build/previews'),crew=None):
         if actor.get('parts')=='parts':
             files.extend((file.relative_to(folder).as_posix(),file.read_bytes())
                          for file in sorted((folder/'parts').iterdir()) if file.is_file())
+        made=json.loads((folder/'parts/parts.json').read_bytes()) if actor.get('parts')=='parts' else {}
+        newer=made.get('living')==1 or bool(made.get('between'))   # one body in every picture, or painted ways between them: only this Drift draws those
+        if newer:
+            # The app keeps its own copy with the pixel look, so only the download has the version of the body.
+            actor={**actor,'version':actor['bodyVersion']}
+            files[0]=('character.json',(json.dumps(actor,ensure_ascii=False,indent=1)+'\n').encode('utf8'))
         row=write_pack(library,actor,files,starters)
         row['look']='real' if actor.get('parts')=='parts' else 'pixel'
         row['previews']=pictures(root,actor['id'],previews)
         if 'real' not in row['previews']:raise ValueError(f"Rebuild catalogue previews for {folder.name}")
+        if newer:
+            if not (root/older[actor['id']]['file']).is_file():raise ValueError(f"{folder.name}: the archive for older versions is missing")
+            bodies.append(row);row=older[actor['id']]
         rows.append(row)
     if expected!={r["id"] for r in rows}:raise ValueError("Missing characters")
     rows.sort(key=lambda row:row['id'])
@@ -82,13 +125,17 @@ def build(root,previews=Path('build/previews'),crew=None):
         convert(crew, root, previews, write_pack, pictures)
     # Pre-1.6 clients only read characters and cannot render timed sprite packs.
     companions=crew_rows(root)
-    (root/'catalogue.json').write_text(json.dumps({'format':FORMAT,'characters':rows,'companions':companions},indent=2)+'\n',
+    bodies+=crew_bodies(root)
+    (root/'catalogue.json').write_text(json.dumps({'format':FORMAT,'characters':rows,'companions':companions,'bodies':bodies},indent=2)+'\n',
                                      encoding='utf-8',newline='\n')
-    return rows + companions
+    return [r for r in rows if r['id'] not in {b['id'] for b in bodies}] + bodies + companions
 
 
 if __name__=='__main__':
     import argparse
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--crew',type=Path,help='Refresh the One Piece packs from a folder of Straw Hats sprite ZIPs')
-    print('Packed',len(build(Path('characters'),crew=cli.parse_args().crew)),'downloadable characters. Run build/catalogue_previews.py first for their pictures.')
+    cli.add_argument('--body',type=Path,action='append',default=[],help='Pack the finished folder of a crew member with a living body')
+    asked=cli.parse_args()
+    for folder in asked.body:pack_body(Path('characters'),folder)
+    print('Packed',len(build(Path('characters'),crew=asked.crew)),'downloadable characters. Run build/catalogue_previews.py first for their pictures.')

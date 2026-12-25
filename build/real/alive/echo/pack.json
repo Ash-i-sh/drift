@@ -1,0 +1,60 @@
+{
+ "foot": 6.0,
+ "cycle": 7.143,
+ "upright": false,
+ "reach": [
+  55,
+  150
+ ],
+ "bodyVersion": 2,
+ "jumps": [
+  "pose-cheer",
+  "walk"
+ ],
+ "once": [
+  "land"
+ ],
+ "acts": {
+  "act-chirp": {
+   "title": "Chirp and listen",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-stretch": {
+   "title": "Stretch both wings",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-shake": {
+   "title": "Shake dry",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-peek": {
+   "title": "Peekaboo",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  }
+ },
+ "tail": [
+  "hang",
+  "act-chirp",
+  "act-stretch",
+  "act-shake",
+  "act-peek",
+  "sway",
+  "climb",
+  "greeting",
+  "music",
+  "aim",
+  "worried",
+  "work",
+  "nap",
+  "eat",
+  "cheer"
+ ]
+}

@@ -37,7 +37,7 @@ test('all ten One Piece companions and their routine lists appear in the website
   }
   const html=readFileSync('website/index.html','utf8')
   assert.ok(html.includes('id="one-piece"'))
-  assert.ok(html.includes('src="assets/cast/straw-hats.mp4"'))
+  assert.match(html,/src="assets\/cast\/straw-hats\.mp4(\?v=\d+)?"/)
   assert.ok(stories.jinbe.includes('All ten · Into the squall'))
 })
 test('snapshot, release links, app version and gallery match',()=>{
@@ -67,17 +67,21 @@ test('snapshot, release links, app version and gallery match',()=>{
   }
   assert.ok(html.includes('data-platform="windows" data-file="Drift-Setup-x64.exe"'))
   assert.ok(html.includes('Drift-Windows-x64.zip">Windows portable</a>'))
-  const {characters,companions}=read('characters/catalogue.json')
+})
+test('the gallery shows and weighs every character as Drift downloads it',()=>{
+  const read=file=>JSON.parse(readFileSync(file)), html=readFileSync('website/index.html','utf8')
+  const {characters,companions,bodies=[]}=read('characters/catalogue.json')
   const row=[...characters,...companions], web=read('website/library.json')
   assert.equal(row.length,web.length)
   assert.deepEqual(web.map(e=>e.key).sort(),row.map(e=>e.id).sort())
   const starters=web.filter(e=>e.starter).length
-  assert.ok(html.includes(`Choose from ${web.length} companions.`))
-  assert.ok(html.includes(`${starters} pixel originals`))
-  assert.ok(html.includes(`${web.length-starters} miniatures in Settings`))
-  assert.ok(html.includes(`${web.length-starters} optional miniatures`))
+  assert.ok(html.includes(`${web.length} characters to choose from.`))
+  assert.ok(html.includes(`${{9:'nine'}[starters]} pixel originals`))
+  assert.ok(html.includes(`one of ${web.length-starters} miniatures`))
+  assert.ok(readFileSync('README.md','utf8').includes(`${web.length-starters} optional miniatures`))
   for(const {key,bytes,looks} of web){
-    const card=row.find(e=>e.id===key)
+    // A character with a body rendered in one piece is shown and weighed as this version of Drift downloads it.
+    const card=bodies.find(e=>e.id===key)||row.find(e=>e.id===key)
     assert.equal(card.size,bytes)
     for(const [kind,shot] of Object.entries(card.previews)){
       assert.deepEqual(readFileSync('website/'+looks[kind].split('?')[0]),readFileSync('characters/'+shot.file))

@@ -9,22 +9,6 @@
    "size": 631
   },
   {
-   "id": "chandler-bing",
-   "name": "Chandler Bing",
-   "version": 2,
-   "file": "packs/chandler-bing-2.zip",
-   "sha256": "0bbefd8c338d0fae5b85368d80078a7d70c1b32c20c072a0a94d9774ecf49ae8",
-   "size": 662
-  },
-  {
-   "id": "dwight-schrute",
-   "name": "Dwight Schrute",
-   "version": 1,
-   "file": "packs/dwight-schrute-1.zip",
-   "sha256": "58f3bba93585baf19bd180e36c6f4c0e9af0c85d1cc6d9566e2bbcf47e93313a",
-   "size": 663
-  },
-  {
    "id": "echo",
    "name": "Echo the Bat",
    "version": 1,
@@ -57,52 +41,12 @@
    "size": 702
   },
   {
-   "id": "jesse-pinkman",
-   "name": "Jesse Pinkman",
-   "version": 1,
-   "file": "packs/jesse-pinkman-1.zip",
-   "sha256": "3c8d50d4c0ec60cf87972ded51fa91e201ea11ff5479104d1481b703968f7e37",
-   "size": 681
-  },
-  {
-   "id": "jim-halpert",
-   "name": "Jim Halpert",
-   "version": 1,
-   "file": "packs/jim-halpert-1.zip",
-   "sha256": "a7254b8ef5b6d56a93422c595f607d0497f7699e526b55c1cbc95f1b76d4ef7b",
-   "size": 669
-  },
-  {
-   "id": "joey-tribbiani",
-   "name": "Joey Tribbiani",
-   "version": 2,
-   "file": "packs/joey-tribbiani-2.zip",
-   "sha256": "c5ae7ee893bac88e37d3e91eeb4838dd536cde4ef193eeca48255263ddf9c236",
-   "size": 678
-  },
-  {
    "id": "lupe",
    "name": "Lupe the Sugar Skull",
    "version": 1,
    "file": "packs/lupe-1.zip",
    "sha256": "ac01379846e0bc043390737879e76ecfb63943fd9712cfb759f573d75cdd4f92",
    "size": 554
-  },
-  {
-   "id": "marty-mcfly",
-   "name": "Marty McFly",
-   "version": 3,
-   "file": "packs/marty-mcfly-3.zip",
-   "sha256": "62c86d299c87ae67e9f973dc662f81b07a73457699c9dc87005663e48b3a8b8b",
-   "size": 645
-  },
-  {
-   "id": "michael-scott",
-   "name": "Michael Scott",
-   "version": 1,
-   "file": "packs/michael-scott-1.zip",
-   "sha256": "45ac83ce963421b7020b2a56e9070fc02d8c3ba621fc7b266c27384e92c34ba9",
-   "size": 664
   },
   {
    "id": "moko",
@@ -113,76 +57,12 @@
    "size": 627
   },
   {
-   "id": "monica-geller",
-   "name": "Monica Geller",
-   "version": 2,
-   "file": "packs/monica-geller-2.zip",
-   "sha256": "6aa7aa17e973f387764410be7c994ada323eff9b3e0ad3c9dd9f3c9bb863b73c",
-   "size": 660
-  },
-  {
-   "id": "pam-beesly",
-   "name": "Pam Beesly",
-   "version": 1,
-   "file": "packs/pam-beesly-1.zip",
-   "sha256": "554d831668a7abba1cf5099619c3d00bfdd8ccae1afcea68c33dd6eee0301b5e",
-   "size": 670
-  },
-  {
-   "id": "phoebe-buffay",
-   "name": "Phoebe Buffay",
-   "version": 2,
-   "file": "packs/phoebe-buffay-2.zip",
-   "sha256": "42d679686ad17ac015b84bd5ef92501f49bbd497bef3c69deb4233271da859fc",
-   "size": 697
-  },
-  {
    "id": "pinch",
    "name": "Pinch the Crab",
    "version": 1,
    "file": "packs/pinch-1.zip",
    "sha256": "a95e81d887187412bf371ce742574dd81a5791995c8fdb6cacd34823347fc7a7",
    "size": 487
-  },
-  {
-   "id": "princess-leia",
-   "name": "Leia Organa",
-   "version": 1,
-   "file": "packs/princess-leia-1.zip",
-   "sha256": "929c318213e5b616cdc9b05dc659860af16f06d325f968c453cf8936eed123c1",
-   "size": 658
-  },
-  {
-   "id": "r2-d2",
-   "name": "R2-D2",
-   "version": 2,
-   "file": "packs/r2-d2-2.zip",
-   "sha256": "4592a926d45cb707223eddb47331b489f2132ea8189c3b5fcfb24220fc3c3d94",
-   "size": 682
-  },
-  {
-   "id": "rachel-green",
-   "name": "Rachel Green",
-   "version": 2,
-   "file": "packs/rachel-green-2.zip",
-   "sha256": "5dd8caa373e7cde7b13703a87de32d6cf5d8e093c2bdb50c2e8a2719f7c00ed9",
-   "size": 671
-  },
-  {
-   "id": "ross-geller",
-   "name": "Ross Geller",
-   "version": 2,
-   "file": "packs/ross-geller-2.zip",
-   "sha256": "93d1729609d17b16a0b4f5bc565bcc59b24aeac89700ca49f9912c844b61bca1",
-   "size": 670
-  },
-  {
-   "id": "saul-goodman",
-   "name": "Saul Goodman",
-   "version": 1,
-   "file": "packs/saul-goodman-1.zip",
-   "sha256": "f451864bceb41ceb062e77dbfa3e03395fc191e6d43db3d9b0aa741f374777d1",
-   "size": 667
   },
   {
    "id": "snowman",
@@ -207,14 +87,6 @@
    "file": "packs/thimble-1.zip",
    "sha256": "4eb62b9191bf482bb83d12d8376ca2455c25a982a459bf95359cc9de96e7c0f7",
    "size": 510
-  },
-  {
-   "id": "walter-white",
-   "name": "Walter White",
-   "version": 1,
-   "file": "packs/walter-white-1.zip",
-   "sha256": "1da59702e3b985de0608fc37a7efd0364666bbb8f0597b0a1f9acf6b37b26504",
-   "size": 688
   },
   {
    "id": "wisp",

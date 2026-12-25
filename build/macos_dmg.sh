@@ -92,7 +92,7 @@ if starter.exists():
                 data = preview(repo, row, kind, CAST, root, online=False)
                 assert data and not QImage.fromData(data).isNull(), key
         total = 0
-        for key in ("iron-man", "batman", "moko", "joey-tribbiani", "r2-d2", *sorted(crew)):
+        for key in ("iron-man", "batman", "moko", "lupe", "superman", *sorted(crew)):
             install(repo, live[key], root)
             actor = Character(root / key)
             assert actor.id == key and actor.parts is not None
@@ -100,8 +100,8 @@ if starter.exists():
                 assert actor.collection == "One Piece" and actor.parts.motion["idle"] and actor.clips
                 assert not actor.parts.raw["frame-01"].isNull()
                 total += len(actor.clips)
-            elif key == "r2-d2":
-                assert actor.parts.motion.get("scan"), key
+            elif key == "superman":
+                assert actor.parts.motion.get("sky-flight"), key
             elif key not in bundled:
                 assert actor.parts.motion.get("collectible"), key
         assert total == 196

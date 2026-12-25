@@ -45,10 +45,17 @@ def caught(ex,where='',trace=True):
         n=seen[key]=seen.get(key,0)+1
     if n>1:
         if n in (10,100,1000,10000,100000):note(f'{where or "error"}  {type(ex).__name__}, {n} times so far')
-        return
+        return n
     lines=[f'  {Path(a.filename).name}:{a.lineno} in {a.name}' for a in steps[-12:]] if trace else []
     note('\n'.join([f'{where or "error"}  {scrub(short(ex))}',*lines]))
     if sys.stderr:traceback.print_exception(type(ex),ex,ex.__traceback__)
+    return n
+def memory():
+    """What is free, and what Drift uses. Much of what fails only now and then fails because there is none."""
+    try:
+        import psutil
+        return f'free memory {psutil.virtual_memory().available>>20} MB, Drift {psutil.Process().memory_info().rss>>20} MB'
+    except Exception:return 'free memory unknown'
 def work(name,ex):
     """A background task that failed. No connection is ordinary, so that is a single line."""
     caught(ex,'work '+name.split(':')[0],not isinstance(ex,OSError))

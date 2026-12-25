@@ -1,6 +1,7 @@
 """Plays browser downloads in a temporary folder and checks the second notch. Saves pictures to dist/preview."""
 import sys;sys.path.insert(0,'app')
 from drift import *
+native.media=lambda *a:{}   # Never the real player, whatever state Windows is in.
 import downloads,tempfile
 from PySide6.QtTest import QTest
 from PySide6.QtWebSockets import QWebSocket
@@ -10,7 +11,7 @@ from PySide6.QtCore import QUrl as Url
 native.foreground=lambda notice:((0,0,0,0),'',False,0,False)
 bad=[]
 def check(text,ok,more=''):print('ok  ' if ok else 'FAIL',text,more if not ok else '');bad.append(text) if not ok else None
-app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(season='Off',character='None',hover=False,downloads=False)))
+app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(season='Off',character='None',pet=False,hover=False,downloads=False)))
 h=Hub(app,Path(d.name)/'c.json');QTest.qWait(300);box=Path(d.name)/'Downloads';box.mkdir();h.o['downloads']=True;h.handy.downloads.stop();w=h.handy.downloads=downloads.Downloads(h,str(box));out=Path('dist/preview');out.mkdir(parents=True,exist_ok=True)
 quiet=lambda:setattr(h,'quiet',False);shots=[]
 def wait(ms):

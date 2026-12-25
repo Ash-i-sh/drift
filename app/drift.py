@@ -3,88 +3,42 @@ from PySide6.QtWidgets import QSystemTrayIcon,QFileDialog
 from PySide6.QtCore import QObject,Signal,QLockFile,QStandardPaths,Slot
 from PySide6.QtGui import QIcon
 from concurrent.futures import ThreadPoolExecutor
-import random,traceback,clips,ledger,prices,report,updates
+import importlib.util,random,stand_in,traceback,clips,daybook,ledger,prices,remind,report,tasks,trackers,updates
 
-class Walker(Overlay):
-    def __init__(self,h,island,point=None):
-        super().__init__()
-        self.h=h
-        self.island=island
-        self.resize(118,105)
-        self.begin=time.time()
-        self.origin=point or island.island().center()
-        self.drag=None
-        self.pause=0
-        self.anim=QTimer(self,timerType=Qt.PreciseTimer)
-        self.anim.timeout.connect(self.step)
-        self.anim.start(24)
-        self.step();self.show()
-    def step(self):
-        if self.drag:return
-        n=time.time()-self.begin
-        if n>26 or not self.island.isVisible() or not self.h.pet_on():self.h.recall();return
-        g=self.island.scr.availableGeometry()
-        a=self.origin
-        b=self.island.island().center()
-        k=max(0,min(1,n/1.3,(26-n)/1.3))
-        x=max(g.left()+60,min(g.right()-60,a.x()+math.sin(n*.32)*min(380,g.width()/3)))
-        y=g.bottom()-abs(math.sin(n*5))*4
-        src=b if n>24 else a
-        if not self.underMouse():
-            self.move(round(src.x()*(1-k)+x*k)-59,round(src.y()*(1-k)+y*k*k)-102)
-        self.update()
-    def mousePressEvent(self,e):self.drag=e.position().toPoint();self.picked=False
-    def mouseMoveEvent(self,e):
-        if self.drag:self.move(e.globalPosition().toPoint()-self.drag);self.picked=True
-    def mouseReleaseEvent(self,e):
-        self.drag=None
-        if self.island.island().contains(e.globalPosition().toPoint()):self.h.recall()
-        elif self.picked:self.origin=e.globalPosition().toPoint();self.begin=time.time()
-        else:self.h.care('Pet')
-    def paintEvent(self,e):
-        p=QPainter(self)
-        t=time.time()
-        p.setRenderHint(QPainter.Antialiasing)
-        scene=self.h.o['scene']
-        if scene!='Plain':
-            for i in range(9):
-                x=(i*29+12*math.sin(t+i))%118;y=(i*17+t*27)%101
-                if scene=='Gaming':rect(p,(t*45)%99,95,15,6,2,col('#ff687c'))
-                else:rect(p,x,y,5,5,2,col('#fff6ed' if scene=='Christmas' else '#ff9f47'))
-        pet(p,59,102,3,self.h.o,t*10,self.h.expression(),walking=True,t=t)
-        if 8<t-self.begin<14 or t<self.h.emote:
-            rect(p,10,2,98,22,11,col('#16161b'))
-            label(p,10,2,98,22,self.h.say if t<self.h.emote else 'A little pat?',11,col('white'),True,True)
-        p.end()
+SAYS={'Pet':('So nice!','Thank you!','More, please!'),'Feed':('Yum!','Tasty!','Delicious!'),'Play':('Again!','That was fun!','Catch!')}   # Words that suit any companion.
 
 def worker_init():
     if WIN:
         sys.coinit_flags=0
         import ctypes
         ctypes.windll.ole32.CoInitializeEx(None,0)
+def settings(raw):
+    """What a settings file says, or None when it is damaged."""
+    try:a=json.loads(raw.decode('utf-8-sig','replace'))
+    except (ValueError,RecursionError):return None
+    return a if isinstance(a,dict) else None
 class Hub(QObject):
-    done=Signal(str,object,object)
+    done=Signal(str,object,object);unwritten=Signal()
     def __init__(self,app,path):
         super().__init__()
         self.app=app
-        self.path=path
-        from studio import Studio,extras
+        self.path=path;self.copied=-1e9;self.start=None
+        from studio import Studio
         import handy
-        self.o=json.loads(json.dumps({**defaults,**extras,**handy.extras}))
-        saved={}
-        try:
-            saved=json.loads(path.read_text())
-            if saved.get('look')!=2:saved.update(style='Docked',opacity=100,look=2)
-            self.o.update(saved)
-        except (OSError,ValueError):pass
+        saved=self.fetch()
+        self.daybook=daybook.Daybook(path.with_name('planner.json'),self.o['focuslog'])
+        self.unwritten.connect(self.notwritten,Qt.QueuedConnection);self.daybook.heard=lambda fine:self.unwritten.emit()   # It is written by a thread of its own.
+        self.planner=None;self.opens=False;self.resting=0.;self.held=False;self.stored=self.known;self.failing=0;self.notsaved=None
         from live import Live
         self.windows={}
+        from popout import Pops
+        self.pops=Pops(self)
         self.live=Live(self)
         from relay import Relay,Signal
-        self.Signal=Signal;self.relay=Relay(self);self.feed=[];self.load=(0,0)
+        self.Signal=Signal;self.relay=Relay(self);self.reminders=remind.Reminders(self);self.feed=[];self.load=(0,0)
         self.files=[];self.clips=[];self.track={}
         self.art=QPixmap();self.timer=Timer()
-        self.tokens=self.battery=self.walk=self.pref=None
+        self.tokens=self.battery=self.pref=None
         self.ledger=self.book=None;self.prices={'models':{}}
         self.stats=(0,0,[])
         self.media_status='Play music in a supported app'
@@ -95,13 +49,16 @@ class Hub(QObject):
         self.say=self.context=self.remind=self.toy='';self.deed=('',0.)
         self.pokes=[];self.meals=[]
         self.queued=set();self.next={};self.due={};self.sensors=('','')
+        sys.setswitchinterval(.0003)   # A job in the background gets its turn between two strokes of the drawing. With the usual 5 ms it waited for a gap that never came, and a download took a minute.
         self.pool=ThreadPoolExecutor(3,initializer=worker_init)
         self.audio=ThreadPoolExecutor(1,initializer=worker_init)
+        self.player=ThreadPoolExecutor(1,initializer=worker_init)   # The music has its own, so a Windows that does not answer never holds up the volume.
+        self.hung=0.;self.looped=time.monotonic();self.stuck=None;self.mending=False
         self.done.connect(self.receive,Qt.QueuedConnection)
         self.pins=clips.Pins(path.with_name('pins.dat'),self.pool,self.pins_full);self.pins.again=30000
         if self.o['clipboard']:self.job('pins',self.pins.load)
-        else:self.pins.ready=True;self.pins.forget()
-        self.icon=self.makeicon()
+        elif self.sure:self.pins.ready=True;self.pins.forget()   # Otherwise nobody knows whether that is switched off, so what was pinned stays.
+        self.icon=self.makeicon(None);self.worn=None
         app.setWindowIcon(self.icon)
         self.tray=QSystemTrayIcon(self.icon,self);self.tray.setToolTip('Drift')
         self.tray.activated.connect(self.trayclick)
@@ -110,8 +67,7 @@ class Hub(QObject):
         self.tray.setContextMenu(self.traymenu)
         self.tray.show()
         self.hidden=0
-        self.nextwalk=time.time()+self.o['interval']*60
-        self.idle=0;self.quiet=False
+        self.idle=0;self.quiet=False;self.going={}
         self.active='';self.full=set()
         self.studio=Studio(self)
         psutil.cpu_percent()
@@ -122,8 +78,11 @@ class Hub(QObject):
         if 'character' not in saved and self.packs.starters:
             self.o['character']=self.packs.starters[0]
         from cast import Cast
+        from floats import Words
+        self.words=Words(self)
         self.cast=Cast(self);self.packs.changed.connect(self.cast.sync)
         self.handy=handy.Handy(self)
+        self.find_planner()
         self.sync()
         app.screenAdded.connect(self.sync);app.screenRemoved.connect(self.sync);app.primaryScreenChanged.connect(self.sync)
         app.clipboard().dataChanged.connect(self.clip);self.seen=native.clip_seq()
@@ -134,7 +93,50 @@ class Hub(QObject):
         if self.hotkey:app.installNativeEventFilter(self.hotkey);self.hotkey.set(self.o['hotkey'])
         self.handy.listen()
         app.aboutToQuit.connect(self.cleanup)
-        QTimer.singleShot(950,self.prepare_text)
+        QTimer.singleShot(950,self.prepare_text);QTimer.singleShot(1700,self.prepare_days)
+        if not self.known:self.start=json.loads(json.dumps(self.o))   # What changes from here on, somebody has changed.
+    def fetch(self,tries=30):
+        """The settings, with the tasks and notes in them. A damaged file is kept under another name and never written over, and the copy of the last good one is taken. A file that cannot be opened now is left alone: known stays False, and save() writes nothing before it was read. Gives what was saved."""
+        raw=old=to=None;self.tale=None;self.why='The disk may be full. Drift keeps trying.'
+        for n in range(tries):
+            if n:time.sleep(.05)   # A backup or a scanner may hold it for a moment.
+            self.known=True
+            try:raw=self.path.read_bytes();break
+            except FileNotFoundError:break
+            except OSError:self.known=False
+        saved=None if raw is None else settings(raw)
+        if saved is None:
+            try:copy=self.path.with_suffix('.copy.json');old=settings(copy.read_bytes());t=dt.datetime.fromtimestamp(copy.stat().st_mtime)
+            except OSError:pass
+        self.sure=(saved or old) is not None or raw is None and self.known   # Whether anybody knows what the settings were.
+        self.settle(saved or old or {});short=bool(saved) and any(k in saved and (not isinstance(saved[k],list) or len(saved[k])>len(self.o[k])) for k in ('tasks','notes'))
+        if raw is None and not self.known:self.why='Another program is using the file with your tasks. Nothing is lost, and Drift keeps trying.'
+        if raw is not None and saved is None or short:to=daybook.aside(self.path,raw);self.known=bool(to)
+        if old is not None and self.known:self.tale=f"Your settings were {'damaged' if to else 'gone'}",f"Drift took its copy from {tasks.dayname(t,dt.datetime.now())}, {clocktext(self.o,t,False)}."+' The damaged file is kept beside it.'*bool(to)
+        elif to:self.tale='Some tasks could not be read' if short else 'Your settings were damaged',f"The file is kept as {to.name}."+('' if short else ' Your tasks and notes may still be in it.')
+        return saved or old or {}
+    def settle(self,saved):
+        """What was saved, over what Drift begins with."""
+        from studio import extras
+        import handy
+        self.o=json.loads(json.dumps({**defaults,**extras,**handy.extras}))
+        if saved and saved.get('look')!=2:saved.update(style='Docked',opacity=100,look=2)
+        self.o.update(saved)
+        for k in ('animal','fur','roam','interval'):self.o.pop(k,None)   # Until 1.6.2 these were the settings of a small pet.
+        for k,v in {**defaults,**extras,**handy.extras}.items():
+            if isinstance(v,(list,dict)) and not isinstance(self.o[k],type(v)):self.o[k]=json.loads(json.dumps(v))   # A damaged file must not keep Drift from starting.
+        number=lambda v:isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v)
+        for k in ('tasks','notes'):   # Each row is a text, a time, a mark and maybe more. What can be read stays.
+            self.o[k]=[[r[0],r[1] if len(r)>1 and number(r[1]) else 0,bool(r[2]) if len(r)>2 else False,*r[3:]] for r in self.o[k] if isinstance(r,list) and r and isinstance(r[0],str)]
+        self.o['positions']={k:v for k,v in self.o['positions'].items() if isinstance(v,list) and len(v)==3 and v[0] in ('Top','Left','Right','Free') and all(map(number,v[1:]))}
+        tasks.mark_ids(self.o['tasks']);tasks.zoned(self.o)
+        if saved and saved.get('yearTab')!=1:   # Somebody who had Drift before the year tab gets it once. Who hides it keeps it hidden.
+            self.o['yearTab']=1
+            if 'Year' not in self.o['tabs']:self.o['tabs'].insert(0,'Year')
+    def prepare_days(self):
+        # Go through the written days once while nobody is waiting: with ten years of them the first look takes 40 ms.
+        try:trackers.habits(self,dt.datetime.now())
+        except Exception as ex:report.caught(ex,'the days before')
     def prepare_text(self):
         # Resolve the UI fonts and symbol fallback before the first expansion.
         pm=QPixmap(300,40)
@@ -147,34 +149,188 @@ class Hub(QObject):
         p.end()
         # Draw each main panel once, so the first real expansion has fonts, icons and artwork ready.
         for i in list(self.windows.values())[:1]:
-            for k in ('Home','Timer','Tools','Tasks'):i.snapshot(k,i.wide(k))
+            for k in ('Home','Timer','Tools','Tasks',*(['Year'] if 'Year' in i.tabs else [])):i.snapshot(k,i.wide(k))
     def toggle(self):
         i=self.current()
         if i and i.panel:
             for a in self.windows.values():a.showpanel('')
-        else:self.openhome()
-    def makeicon(self):
-        pm=QPixmap(64,64);pm.fill(Qt.transparent);p=QPainter(pm)
-        pet(p,32,52,3,self.o,head=True);p.end()
-        return QIcon(pm)
+        else:self.openlast()
+    def makeicon(self,look):
+        """The pixel face of the companion, for the taskbar. Without one it is Moko's."""
+        return QIcon(QPixmap.fromImage(stand_in.picture(look,3.6)[0].copy(15,20,64,64)))
+    def wear_icon(self):
+        look=self.packs.cast.get(self.o['character']);key=look and (look.id,look.version)
+        if key!=self.worn:self.worn=key;self.icon=self.makeicon(look);self.app.setWindowIcon(self.icon);self.tray.setIcon(self.icon)
     def cleanup(self):
+        if self.planner:self.guard(self.planner.stop)   # Its window goes first, so nothing holds a file when an update begins.
+        self.guard(self.daybook.save)   # What is not on the disk yet, is written before anything else ends.
         if self.ledger:self.ledger.halt()
-        self.cast.stop();self.pins.close(self.clips)
+        self.cast.stop();self.words.stop();self.pops.stop();self.pins.close(self.clips)
         if self.hotkey:self.hotkey.set(False)
         self.handy.close()
         self.relay.listen(False)
         self.studio.ambient.close()
         self.live.stop()
         self.pulse.stop();self.tray.hide()
-        self.pool.shutdown(False,cancel_futures=True);self.audio.shutdown(False,cancel_futures=True)
+        for a in (self.pool,self.audio,self.player):a.shutdown(False,cancel_futures=True)
     def save(self):
+        """The settings and the log of the days. False when that cannot be done. The log is written while Drift goes on, see daybook.save()."""
+        tasks.zoned(self.o);tasks.mark_ids(self.o['tasks']);fine=self.known or self.takeover();text=json.dumps(self.o);now=time.monotonic()
         try:
-            tmp=self.path.with_suffix('.tmp')
-            tmp.write_text(json.dumps(self.o));tmp.replace(self.path)
-        except OSError:pass
+            if fine:self.write(self.path,text)
+        except OSError:fine=False
+        if fine and now-self.copied>600:   # The copy of the last good one, see fetch().
+            self.copied=now
+            try:self.write(self.path.with_suffix('.copy.json'),text)
+            except OSError:pass
+        self.stored=self.daybook.save(False) and fine;self.nudge();return self.stored
+    def write(self,path,text):
+        tmp=path.with_suffix('.tmp')
+        with open(tmp,'w') as f:f.write(text);f.flush();os.fsync(f.fileno())   # On the disk before it takes the name, for the case that the power fails.
+        for n in (.01,.03,0):   # Something that looks at new files may hold it for a moment.
+            try:tmp.replace(path);break
+            except PermissionError:
+                if not n:raise
+                time.sleep(n)
+    def takeover(self):
+        """The settings file could not be opened at the start. As soon as it can, what it says counts, with what was changed here since then on top."""
+        was,o=self.start,self.o
+        if was is None:return False   # Drift is still starting.
+        self.fetch(1);new,self.o=self.o,o
+        if not self.known:return False
+        for k,v in o.items():
+            a=was.get(k)
+            if k in ('tasks','notes'):
+                old,here={json.dumps(r) for r in a},{json.dumps(r) for r in v};gone=old-here;mine=[r for r in v if json.dumps(r) not in old];name=lambda rows:{r[3]['id'] for r in rows if k=='tasks'};ids=name(mine)|name(a)-name(v)
+                new[k]=mine+[r for r in new[k] if json.dumps(r) not in gone and not (k=='tasks' and tasks.info(r)['id'] in ids)]
+            elif v!=a:new[k]={**new[k],**{b:c for b,c in v.items() if a.get(b)!=c}} if isinstance(v,dict) and isinstance(a,dict) else v
+        o.update(new);self.packs.mend_choices();self.daybook.log=o['focuslog'];self.daybook.turn+=1
+        for k in o:self.handy.changed(k)
+        if o['clipboard'] and not self.pins.ready:self.job('pins',self.pins.load)
+        if self.hotkey:self.hotkey.set(o['hotkey'])
+        self.relay.listen(o['claude']);self.sync();self.refresh();return True
+    def notwritten(self):
+        """The thread of the log could not write. From here on keep_trying does."""
+        if not self.daybook.ok:self.stored=False;self.nudge()
+    def keep_trying(self):
+        """Once a second: what could not be saved is tried again. When that lasts, the second notch says so until it works."""
+        if self.tale and not self.quiet:s=self.Signal('note','Drift',*self.tale,seconds=0,session='drift-settings');s.icon='Info';self.tale=None;self.relay.push(s)
+        if self.stored or self.save():
+            self.failing=0
+            if self.notsaved:s,self.notsaved=self.notsaved,None;self.relay.drop(s)
+            return
+        self.failing+=1
+        if self.failing>1 and not self.notsaved and not self.quiet:
+            s=self.notsaved=self.Signal('note','Drift','Not saved',self.why,seconds=0,session='drift-notsaved');s.icon='Info';self.relay.push(s)
+    # The planner. Everything here also works when it is not there.
+    def guard(self,fn,*a):
+        try:return fn(*a)
+        except Exception as ex:report.caught(ex,'planner')
+    def find_planner(self):
+        """opens says whether there is a window to open. Until it has been proven on a Mac, the list of tasks opens there."""
+        try:
+            if 'planner' not in sys.modules and not getattr(importlib.util.find_spec('planner'),'origin',None):return   # Not part of this copy of Drift. The folder of the page alone is no module.
+            import planner
+            self.planner=planner.Planner(self,self.daybook);self.opens=WIN and planner.folder() is not None and QApplication.platformName()!='offscreen'
+        except Exception as ex:self.planner=None;self.opens=False;report.caught(ex,'planner')
+    def prepare(self):
+        """The year is open, so the planner may be next. It gets ready where nobody sees it."""
+        if self.opens and QApplication.platformName()!='offscreen':self.guard(self.planner.ready)
+    def nudge(self):
+        if self.planner:self.guard(self.planner.nudge)
+    def openday(self,i=None,view='',**more):
+        """The planner on the screen where somebody asked for it, at a view if one is named."""
+        i=i or self.current()
+        if i and self.opens:
+            try:
+                self.planner.want=dict(view=view,**more) if view else None;self.planner.open(i.scr)
+                for a in self.windows.values():a.showpanel('')
+                return
+            except Exception as ex:report.caught(ex,'planner')
+        self.without(i,view,**more)
+    def without(self,i,view='',seconds=None,**_):
+        """There is no planner to open: a rest is a break of the timer then, and everything else the list of tasks."""
+        if view=='rest':self.timer.start(max(30,min(3600,int(seconds or 60))),'Break');self.refresh()
+        elif i:i.showpanel('Tasks')
+    def follow(self,do,i=None):
+        """What the button of a line does, the same in the notch and in the planner. True when it did something."""
+        do=do if isinstance(do,dict) else {};act=do.get('act')
+        if act=='focus.start':return self.focus(do.get('id'),do.get('mins'))
+        if act=='meeting.join':
+            a=self.handy.meet.find(do.get('key'))
+            if a:self.handy.meet.join(a)
+            return bool(a)
+        if act=='rest.begin':self.openday(i,'rest',session=do.get('session'),seconds=do.get('seconds'));return True
+        if act=='task.add':
+            import year
+            row=year.made(str(do.get('text') or ''),dt.datetime.now())
+            if row:self.o['tasks'].insert(0,row);self.act('tasks',2.5);self.save();self.refresh()
+            return bool(row)
+        if act=='open':self.openday(i,do.get('view') or '');return True
+        if act=='tick':return self.tick(do.get('id'))['ok']
+        if act=='track.add':
+            try:trackers.add(self,do.get('id'),dt.date.today().isoformat(),do.get('by',1))
+            except ValueError:return False
+            self.save();self.refresh();return True
+        if act=='page':return self.leaf(i or self.current(),do.get('page'),do.get('id'))
+        return False
+    def leaf(self,i,page,id=None):
+        """The year tab at one of its pages."""
+        if page=='life':page='health'   # Its name until now.
+        if page not in ('now','habits','health','home','money','week','goals','year'):return False
+        self.daybook.look['page']=page;self.save()
+        if i:
+            i.showpanel('Year')
+            try:
+                import yearpages
+                if hasattr(yearpages,'go'):yearpages.go(i,page,id=id)
+            except Exception as ex:report.caught(ex,'yearpages')
+        self.refresh();return True
+    def focus(self,id=None,mins=None):
+        """Start the timer, on a task when one is named."""
+        row=tasks.find(self.o['tasks'],id)
+        if id and not row:return False
+        self.studio.focus_on(row);self.timer.start(max(1,min(180,int(mins or self.o['minutes'])))*60);self.refresh();return True
+    def tick(self,id,on=True):
+        """The one way to tick a task, from wherever. It says how the task should be, so the same twice does no harm."""
+        row=tasks.find(self.o['tasks'],id);now=dt.datetime.now();on=bool(on)
+        if not row:return dict(ok=False,error='gone',say='That one is no longer there.')
+        new=tasks.ticked(row,now)!=on
+        if new:
+            x=tasks.info(row);was=x['doneAt'];last=x['last']
+            if on:[i.fall(id) for i in self.notches()]   # Before the row changes, so it stays there and is seen done.
+            tasks.done(row,now);x=tasks.info(row)
+            if on:self.daybook.mark(id,row[0],x['doneAt'],tasks.length(row))
+            else:self.daybook.unmark(id,dt.datetime.fromtimestamp(was).date().isoformat() if was else last if tasks.isdate(last) else now.date().isoformat())
+            trackers.by_task(self,id,on);self.act('cheer' if on else 'tasks',2.5);self.reminders.tick()
+        saved=self.save();self.refresh();return dict(ok=True,id=id,on=on,changed=new,saved=saved)
+    # Rest: water, stretch, eyes and cards wait, whatever the timer does.
+    def rest(self,seconds):
+        """Until then it is quiet. Somebody who never says that it is over, is not kept in it."""
+        self.resting=time.time()+max(0,min(3600,seconds));self.quiet=True;self.refresh()
+    def rested(self,seconds=0):
+        """It is over, and that many seconds were really rested."""
+        self.resting=0.;self.quiet=self.held
+        if seconds>0:self.daybook.rested(dt.date.today().isoformat(),seconds)
+        self.save();self.refresh()
+    def hushed(self,kind='',gap=None):
+        """Whether something has to wait for the end of a rest. A meeting that is two minutes away does not."""
+        return time.time()<self.resting and not (kind=='meeting' and gap is not None and gap<=120)
+    def newday(self,today):
+        """Midnight, or the first start of a day: what was counted stays with the day it belongs to."""
+        o=self.o;old=o['date']
+        if tasks.isdate(old):self.daybook.count(old,focus=o['focuslog'].get(old,0),water=o['water'])
+        o['date']=today;o['water']=self.daybook.day(today)['water'];o['daily']=0   # Not 0 when the clock was set back.
+        self.save();self.refresh()
     def change(self,k,v):
+        if k=='character':
+            # Remember who was there. Picking somebody else ends the hiding, and then the face is back too.
+            if v=='None':self.o['lastCharacter']=self.o[k] if self.o[k]!='None' else self.o['lastCharacter']
+            elif self.o['companionWas']:self.o['pet']=self.o['pet'] or bool(self.o['companionWas'][-1]);self.o['companionWas']=[]
         self.o[k]=v
+        if k=='adventure' and self.cast.stage:s=self.cast.stage;s.next=min(s.next,s.clock+{'Calm':240,'Lively':12}.get(v,45))   # The new pace counts at once.
         if k=='clipboard' and not v:self.clips.clear();self.pins.forget()
+        if k=='clipboard' and v and not self.pins.ready:self.job('pins',self.pins.load)
         if k=='character':self.cast.forgive(v)
         if k=='ai' and not v:
             if self.ledger:self.ledger.halt()
@@ -199,8 +355,6 @@ class Hub(QObject):
                     import ApplicationServices as AX
                     AX.AXIsProcessTrustedWithOptions({AX.kAXTrustedCheckOptionPrompt:True})
         if k in ('eyes','drink','rest'):self.due.pop(k,None)
-        if k in ('pet','animal','motion','roam','interval','pause'):
-            self.recall();self.nextwalk=time.time()+self.o['interval']*60
         self.next.clear()
         self.save();self.sync();self.refresh()
     def place(self,i,edge,a,b):
@@ -210,15 +364,25 @@ class Hub(QObject):
     def settings(self,index=0):
         spot=self.pref.geometry() if self.pref and self.pref.isVisible() else None
         if self.pref:self.pref.close()
-        self.pref=Preferences(self,index)
+        from front import tray_only,forward
+        self.pref=tray_only(Preferences(self,index))
         if spot:self.pref.setGeometry(spot)
-        self.pref.show();self.pref.raise_();self.pref.activateWindow()
+        self.pref.show();forward(self.pref)
     def trayclick(self,reason):
-        if reason==QSystemTrayIcon.Trigger:self.openhome()
-    def openhome(self):
+        if reason==QSystemTrayIcon.Trigger:self.openlast()
+    def newer(self,now):
+        """A song, a timer or a video that starts is newer than the widget used last, so the notch opens on it. A short pause does not count."""
+        for k,on in dict(Home=self.studio.song().get('playing'),Timer=self.timer.total,Video=self.live.source).items():
+            if not on:continue
+            if now-self.going.get(k,0)>20:self.o['last']=k   # A video is no widget: the notch opens on it because it is showing.
+            self.going[k]=now
+    def openhome(self,home=True):
         self.hidden=0;self.sync()
         i=self.current()
-        if i:i.showpanel('Home')
+        if i:i.showpanel('Home' if home else i.default())
+    def openlast(self):
+        """On the same widget as when the pointer opens it."""
+        self.openhome(False)
     def current(self):
         s=self.app.screenAt(QCursor.pos())
         return next((i for i in self.windows.values() if i.scr==s and i.isVisible()),next((i for i in self.windows.values() if i.isVisible()),None))
@@ -238,7 +402,9 @@ class Hub(QObject):
             live.setTitle('Live video')
             q.addMenu(live)
             for e in ('Top','Left','Right'):add('Dock '+e.lower(),lambda x=e:self.place(i,x,.5,.5))
-            if self.pet_on():add('Call home' if self.walk else 'Explore desktop',lambda:self.recall() if self.walk else self.explore(i))
+            stage=self.cast.stage
+            if stage and stage.i is not i and i in self.cast.notches():add(f'Bring {stage.c.name} here',lambda:self.cast.move(i))
+            if trip:=self.outing():add(*trip)
         paused=self.o['pause']>time.time()
         add('Resume companion' if paused else 'Pause companion for 30 min',lambda:self.change('pause',0 if paused else time.time()+1800))
         def hide():self.hidden=time.time()+3600;self.sync()
@@ -249,7 +415,6 @@ class Hub(QObject):
         if not screens:return
         for k,i in list(self.windows.items()):
             if i.scr not in screens or screen_id(i.scr)!=k:
-                if self.walk and self.walk.island==i:self.recall()
                 i.close();i.deleteLater();del self.windows[k]
         for s in screens:
             if screen_id(s) not in self.windows:
@@ -266,10 +431,14 @@ class Hub(QObject):
             if i.isVisible()!=vis:
                 if vis:i.refresh();i.show()
                 else:i.hide();i.showpanel('')
-        if hasattr(self,'cast'):self.cast.sync()
+        if hasattr(self,'cast'):self.cast.sync();self.words.sync();self.pops.sync();self.wear_icon()
+    def notches(self):
+        """The main notches and the widgets that have one of their own."""
+        return [*self.windows.values(),*self.pops.on.values()]
     def refresh(self,*args):
-        for i in self.windows.values():
+        for i in self.notches():
             if not i.dragging:i.refresh()
+        self.nudge()
     def clip(self):
         self.seen=native.clip_seq()
         if not self.o['clipboard'] or native.private_clip():return
@@ -289,9 +458,26 @@ class Hub(QObject):
         self.refresh()
     def pins_full(self,n):
         self.relay.push(self.Signal('note','Drift','Too large to keep after a restart',f"{n} pinned picture{'s' if n>1 else ''} will be gone when Drift closes. Save {'them' if n>1 else 'it'} as a file to keep {'them' if n>1 else 'it'}.",seconds=15,session='drift-pins'))
-    def pet_on(self):return self.o['pet'] and self.o['pause']<=time.time()
+    def awake(self):return self.o['character']!='None' and self.o['pause']<=time.time()
+    def pet_on(self):
+        """Whether the companion has its face in the notch."""
+        return bool(self.o['pet']) and self.awake()
+    def absent(self):
+        """Who is hidden, or somebody else when that one is gone, and whether its face was in the notch."""
+        o=self.o;was=o['companionWas'];name,face=was if len(was)==2 else (o['lastCharacter'],True);cast=self.packs.cast
+        return next((k for k in (name,o['lastCharacter'],*self.packs.starters,'moko',*cast) if isinstance(k,str) and k in cast),'None'),bool(face)
+    def bring_back(self,bare=False):
+        """Show the companion that was hidden. Bare: with its face in the notch, also if that was off."""
+        name,face=self.absent();self.o['companionWas']=[];self.change('pet',face or bare);self.change('character',name);self.packs.library_changed.emit()
+    def outing(self):
+        """What the menu offers to send the companion off its line: a walk along the floor, or a ball for those who do not know that."""
+        stage=self.cast.stage
+        if not stage:return
+        from companion_page import tricks
+        walk=any(k=='patrol' for k,_ in tricks(stage.c)) and 'patrol' in (*stage.c.tricks,*stage.stories);key='patrol' if walk else 'fetch'
+        return f'Take {stage.c.name} for a walk' if walk else f'Throw {stage.c.name} a ball',lambda:self.cast.stage and self.cast.stage.request_trick(key)
     def calm(self):
-        """Chill Mode: the characters stay on their line. They also do while alerts are held back."""
+        """Keep calm: the characters stay on their line. They also do while alerts are held back."""
         k=self.o['chill'];return self.quiet or k=='Always' or k=='Automatic' and (bool(self.full) or bool(self.timer.until) and self.timer.label!='Break')
     def tops(self,stage):
         """Window tops on the display of a stage, in its own coordinates: left, top, width."""
@@ -313,7 +499,7 @@ class Hub(QObject):
         if not self.o['react']:return ''
         if n<self.deed[1]:return self.deed[0]
         if any(a.kind=='ask' for a in self.relay.items):return 'alert'
-        b=self.battery;page={'Tasks':'tasks','Notes':'writing','Shelf':'files','Drop':'files','Clipboard':'clip','Weather':sky,'Calendar':'calendar','AI usage':'code','Battery':'charge' if not b or b.power_plugged else 'battery' if b.percent<=20 else ''}.get(view,'')
+        b=self.battery;page={'Tasks':'tasks','Year':'calendar','Notes':'writing','Shelf':'files','Drop':'files','Clipboard':'clip','Weather':sky,'Calendar':'calendar','AI usage':'code','Battery':'charge' if not b or b.power_plugged else 'battery' if b.percent<=20 else ''}.get(view,'')
         if page:return page
         if self.idle>180:return 'nap'
         if self.idle>172:return 'yawn'
@@ -325,7 +511,7 @@ class Hub(QObject):
         return (self.context if self.context!='music' else '') or ('night' if dt.datetime.now().hour<5 else sky if sky in ('rain','snow') else '')
     def acting(self,now=None):
         """Keep a reaction moving throughout an activity."""
-        now=now or time.time();return self.o['motion'] and self.pet_on() and (now<self.deed[1] or now<self.emote or bool(self.expression()))
+        now=now or time.time();seen=self.pet_on() or self.awake() and any(i.panel=='Companion' for i in self.notches());return self.o['motion'] and seen and (now<self.deed[1] or now<self.emote or bool(self.expression()))
     def care(self,k):
         now=time.time();o=self.o
         if now<self.cool:return
@@ -336,30 +522,24 @@ class Hub(QObject):
         if len(self.pokes)>3:self.cool=now+4;self.say='A moment!';return
         if len(self.meals)>=4 and k!='Pet':self.say='Full for now';return
         if k=='Feed':self.meals.append(now)
-        idx=animals.index(o['animal'])
-        self.toy=k if k!='Pet' else ''
-        self.say={'Pet':['Purr…','Squeak!','Woof!','Chirp!'][idx],'Feed':foods[idx]+'!','Play':toys[idx]+'!'}[k]
+        self.toy=k if k!='Pet' else '';self.say=random.choice(SAYS[k])
         before=o['xp']//10
         o['xp']+={'Pet':1,'Play':2,'Feed':3}[k]
         if k=='Feed':o['meals']+=1
         if before<o['xp']//10:self.say='Level up!'
         self.save();self.refresh()
-    def explore(self,i,point=None):
-        if not self.pet_on() or self.walk:return
-        if not self.o['motion']:i.card('Motion is off','Enable animation to explore','Settings');return
-        self.walk=Walker(self,i,point);self.refresh()
-    def recall(self):
-        if self.walk:
-            self.walk.anim.stop();self.walk.close();self.walk.deleteLater();self.walk=None
-            self.nextwalk=time.time()+self.o['interval']*60;self.refresh()
-    def drink(self):
-        self.o['water']+=1;self.save()
+    def drink(self,n=1):
+        today=dt.date.today().isoformat()
+        if self.o['date']!=today:self.newday(today)   # The first glass after midnight may come before the clock was looked at.
+        self.o['water']=max(0,self.o['water']+n);self.daybook.count(today,water=self.o['water']);self.save()
+        if n<0:self.refresh();return
         self.say='Goal reached!' if self.o['water']==self.o['goal'] else 'Cheers!'
         self.act('water',4)
         self.due.pop('drink',None);self.refresh()
     def zip(self,i):
         paths=self.files.copy()
-        path,_=QFileDialog.getSaveFileName(None,'Save shelf as a new archive','Shelf.zip','Zip file (*.zip)')
+        from front import pick
+        path,_=pick(QFileDialog.getSaveFileName,'Save shelf as a new archive','Shelf.zip','Zip file (*.zip)')
         if path:self.job('zip',lambda:archive(paths,path))
     def job(self,k,fn):
         if k in self.queued:return
@@ -368,7 +548,27 @@ class Hub(QObject):
             try:v=fn()
             except Exception as ex:self.done.emit(k,None,ex)
             else:self.done.emit(k,v,None)
-        (self.audio if k in ('volume','media','control','switch') or k.startswith('vol:') else self.pool).submit(task)
+        (self.player if k in ('media','control','switch') else self.audio if k=='volume' or k.startswith('vol:') else self.pool).submit(task)
+    def listening(self):
+        """Whether Windows still answers what plays. When it does not for a quarter of a minute, say so once and offer to repair it."""
+        now=time.monotonic();self.hung+=min(1.,max(0.,now-self.looped));self.looped=now   # A computer that slept does not count.
+        if not self.o['media'] or not self.queued&{'media','control','switch'}:
+            self.hung=0.;self.mending=False
+            if self.stuck:s,self.stuck=self.stuck,None;self.relay.drop(s)
+        elif self.mending:
+            if self.hung>12:self.mending=False;self.unmended()
+        elif self.hung>14 and self.stuck is None and WIN:
+            s=self.stuck=self.Signal('note','Drift','Your music is not showing','The part of Windows that tells apps what plays has stopped answering. Repair starts it again. Your music goes on.',seconds=0,session='drift-media')
+            s.icon='Info';s.buttons=(('mend','Repair'),('no','Not now'));s.act=self.mend;self.relay.push(s)
+    def mend(self,choice):
+        if choice!='mend':return
+        self.hung=0.;self.mending=True
+        def task():
+            try:return native.mend_media()
+            except Exception:return False
+        self.job('mend',task)
+    def unmended(self):
+        s=self.stuck=self.Signal('note','Drift','That did not repair it','Sign out of Windows and in again. Then your music shows here.',seconds=12,session='drift-media');s.icon='Info';self.relay.push(s)
     def media(self,k,val=0):self.job('switch' if k=='switch' else 'control',lambda:native.media(k,val))
     def adjust(self,i,light,d):
         if light:
@@ -389,12 +589,9 @@ class Hub(QObject):
             else:self.clips=self.pins.merge(v or [] if self.o['clipboard'] else [],self.clips);self.refresh()
             return
         if self.handy.receive(k,v,err):self.refresh();return
-        if k=='forecast':
-            self.studio.weather=v
-            self.studio.status='Check the city name or connection' if err else ''
+        if k=='forecast':self.studio.got_weather(v,err)
         elif k=='lyrics' and self.o['lyrics']:
-            if v and v[0]==self.studio.lyric_key:self.studio.lines=v[1]
-            self.studio.status='Lyrics unavailable' if err or not self.studio.lines else ''
+            self.studio.got_lyrics(v,err)
         elif k=='cover':self.studio.got_cover(v)
         elif k=='update':self.updater.found(v,err)
         elif k=='package':self.updater.loaded(v,err)
@@ -413,6 +610,9 @@ class Hub(QObject):
                 # A previous reading finished after a disable / re-enable.
                 self.next.pop('usage',None)
         elif k=='prices' and self.o['ai'] and v:self.next['usage']=0
+        elif k=='mend':
+            if self.mending and not v:self.mending=False;self.unmended()
+            else:self.next['media']=time.time()+4   # Windows needs three seconds to start it.
         elif k=='switch' and err and self.o['media']:
             # The player closed or refused: keep what is on screen and read again at once.
             if i:i.card('Player unavailable','It may have closed or does not accept play')
@@ -468,9 +668,9 @@ class Hub(QObject):
         self.next[k]=now+n
         return True
     def volume_shown(self):
-        return 'Volume' in (self.o['left'],self.o['center'],self.o['right']) or any(i.isVisible() and i.panel in ('Home','Media','Lyrics','Tools') for i in self.windows.values())
+        return 'Volume' in (self.o['left'],self.o['center'],self.o['right']) or any(i.isVisible() and i.panel in ('Home','Media','Lyrics','Tools') for i in self.notches())
     def read_panel(self):
-        panels=[i.panel for i in self.windows.values() if i.isVisible()]
+        panels=[i.panel for i in self.notches() if i.isVisible()]
         if self.o['system'] and 'System' in panels and self.ready('stats',2):self.job('stats',stats)
         if 'AI usage' in panels and self.o['ai']:
             # Bind queued work to this opt-in. A delayed task cannot restart a
@@ -502,7 +702,8 @@ class Hub(QObject):
                 g=s.geometry();d=s.devicePixelRatio() if WIN else 1
                 if g.x()<=(l+r)/2<g.x()+g.width()*d and g.y()<=(t+b)/2<g.y()+g.height()*d:self.active=screen_id(s)
                 if o['fullscreen'] and normal and l<=g.x() and t<=g.y() and r>=g.x()+g.width()*d and b>=g.y()+g.height()*d:self.full.add(screen_id(s))
-            self.quiet=o['quiet'] or dnd or bool(self.full) or self.context=='calls'
+            if self.resting<=now:self.resting=0.
+            self.held=o['quiet'] or dnd or bool(self.full) or self.context=='calls';self.quiet=self.held or self.hushed()
             self.visibility()
         if o['mode']=='Follow pointer':self.visibility()
         i=self.current()
@@ -514,9 +715,9 @@ class Hub(QObject):
                 if a.view=='Idle' and a.isVisible():
                     if a.wide('Idle')!=a.goal and not a.inside:a.refresh()
                     else:a.repaint_area()
-            self.studio.heartbeat()
+            self.studio.heartbeat();self.newer(now);self.keep_trying()
             today=dt.date.today().isoformat()
-            if o['date']!=today:o['date']=today;o['water']=o['daily']=0;self.save()
+            if o['date']!=today:self.newday(today)
             if o['pause'] and o['pause']<=now:self.change('pause',0)
             if self.alert_expire and now>self.alert_expire:self.alert_expire=0;self.alert=('Waiting for an alert','Previews disappear automatically')
             self.clips=[a for a in self.clips if a[2] or now-a[1]<86400];self.pins.save(self.clips)
@@ -527,12 +728,12 @@ class Hub(QObject):
                 if key not in self.due or (self.idle>180 and o['smart']) or not active:self.due[key]=now+o[key]*60
                 if self.due[key]<=now and i and not self.quiet and not i.hud and not i.panel:
                     self.due[key]=now+o[key]*60;self.remind=key;i.card(head,desc,act,25,'Sun' if key=='eyes' else '')
-            if o['roam'] and o['motion'] and not o['calm'] and not self.quiet and i and not i.panel and now>self.nextwalk:self.explore(i)
         if self.ready('battery',10):
             old=self.battery;self.battery=psutil.sensors_battery()
             a=self.battery
             if o['power'] and i and a and old and not self.quiet and (old.power_plugged!=a.power_plugged or old.percent>15>=a.percent):
                 self.act('charge' if a.power_plugged else 'battery',6);i.card('Charging' if a.power_plugged else 'Low battery' if a.percent<=15 else 'On battery',f'{a.percent:.0f}% remaining','Battery',symbol='Battery')
+        if self.quiet and not self.held and any(-120<a['start']-now<=120 for a in self.handy.meet.rows):self.quiet=False;self.handy.meet.tick(now);self.quiet=True   # The one thing a rest lets through.
         self.handy.tick(now)
         if self.ready('updates',5):self.updater.tick(now);self.welcome.tick(now)
         if self.ready('report',60):report.tick()
@@ -546,21 +747,30 @@ class Hub(QObject):
         if (suit_cpu or {'Processor','Memory'}&{o['left'],o['center'],o['right']}) and self.ready('load',3):
             self.load=(psutil.cpu_percent(),psutil.virtual_memory().percent)
         if o['alerts'] and self.ready('alerts',2):self.job('alerts',native.notifications)
+        self.listening()
         if o['media'] and self.ready('media',1.5 if self.track else 4):self.job('media',native.media)
         if WIN and o['sensors'] and self.ready('sensors',2):self.job('sensors',native.sensors)
         # On a Mac each reading starts a process, so it is read only while the notch shows it.
         if (WIN or self.volume_shown()) and self.ready('volume',1.6 if WIN else 3):self.job('volume',lambda:native.volume(0))
         self.read_panel()
         self.live.sync()
+        self.words.sync();self.pops.tick(now)
         acting=self.acting(now)
         for a in self.windows.values():
             if not a.isVisible() or a.dragging:continue
             a.tick(now)
-            if a.view in ('Home','Media','Lyrics','Timer','Focus','Playing') or a.hud or a.panel=='System' or (a.view in ('Idle','Tuck') and (now%6<.55 or acting)) or acting and a.panel and a.inside:a.repaint_area()
+            if a.view in ('Home','Media','Lyrics','Timer','Focus','Playing') or a.view=='Year' and self.ready('year:'+a.name,1) and a.ask('stale') or a.hud or a.panel=='System' or (a.view in ('Idle','Tuck') and (now%6<.55 or acting)) or acting and a.panel and a.inside:
+                if not a.frame.isActive():a.repaint_area()   # It paints by itself while something moves.
         fast=o['motion'] and (self.studio.song().get('playing') or now<self.emote) and i
         interval=32 if fast or any(a.hoverAt for a in self.windows.values()) else 45 if acting else 160 if any(a.panel for a in self.windows.values()) else 205
         if self.pulse.interval()!=interval:self.pulse.setInterval(interval)
 
+def leave(pools,wait=3.):
+    """End without waiting for a question to the system that never gets an answer. Python itself would wait for it for ever, and an update with it."""
+    end=time.monotonic()+wait
+    for t in [t for a in pools for t in a._threads]:
+        t.join(max(0.,end-time.monotonic()))
+        if t.is_alive():sys.stdout and sys.stdout.flush();os._exit(0)
 def main():
     app=QApplication(sys.argv)
     app.setStyleSheet("""QMenu,QDialog,QDialog QLabel,QToolTip{background:#101114;color:#f3f3f6;font-size:13px}
@@ -587,4 +797,5 @@ def main():
     report.install(path)
     hub=Hub(app,path/'preferences.json')
     app.exec()
+    lock.unlock();leave((hub.pool,hub.audio,hub.player))
 if __name__=='__main__':main()

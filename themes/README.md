@@ -38,7 +38,7 @@ The weekly themes that come with Drift are written by `build/weeks.py`. Edit tha
 | `fall` | What drifts through the open notch: `images`, `count`, `size`, `speed`, `sway`, `spin`, `alpha` |
 | `burst` | Confetti colours |
 | `toy` | What the hanging character does with it: `do` and `item` |
-| `outfit` | `hat`, `face`, `neck` and `back` as pixel rows. Pets and characters all wear it |
+| `outfit` | `hat`, `face`, `neck` and `back` as pixel rows. Every character wears it |
 | `guest` | A character that visits, by its id |
 | `moments` | A greeting in the second notch: `on`, `at`, `title`, `body`, `burst` |
 

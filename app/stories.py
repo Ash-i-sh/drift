@@ -1,11 +1,12 @@
 """Local direction for the original companions and the supplied miniature packs.
 
 Actors share the stage clock, not a toplevel window per effect. Each scene uses
-logical coordinates relative to its actor. The right hand's socket and the
-painting use the same shoulder, elbow and wrist transforms.
+logical coordinates relative to its actor. The right hand's socket bends with
+the painting.
 """
 from math import sin, cos, pi, radians, hypot, atan2, degrees
 from importlib import import_module
+import living,supple
 from PySide6.QtCore import QPointF,QRectF,Qt
 from PySide6.QtGui import QPainter,QTransform,QColor,QPen
 from shiboken6 import isValid
@@ -16,8 +17,7 @@ from suit_show import DESKTOP, PHYSICS, attach, take_off
 
 GROUPS = {
     'wild': 'echo fern gloop lupe moko pinch snowman sundae thimble wisp',
-    'studio': 'chandler-bing dwight-schrute jim-halpert joey-tribbiani michael-scott monica-geller pam-beesly phoebe-buffay rachel-green ross-geller',
-    'screen': 'thor superman batman doctor-doom doctor-strange jesse-pinkman marty-mcfly princess-leia r2-d2 saul-goodman scarlet-witch spider-man-stark thanos walter-white',
+    'screen': 'thor superman batman doctor-doom doctor-strange scarlet-witch spider-man-stark thanos',
 }
 PACKS={k:group for group,ids in GROUPS.items() for k in ids.split()}
 SLOTS=('craft','encounter','playtime','festival')
@@ -84,12 +84,6 @@ def mask(p,rect,draw):
     p.restore()
 
 
-def spin(transform,x,y,angle):
-    transform.translate(x,y)
-    transform.rotate(angle)
-    transform.translate(-x,-y)
-
-
 def screen_point(b,x,y):
     pt=b.picture_transform().map(QPointF(x,y))
     return (pt.x()-b.x)*b.face,pt.y()-b.y
@@ -98,7 +92,7 @@ def screen_point(b,x,y):
 def frame(b,pose,phase):
     """Use grounded poses here. A hanging high five would lift the feet."""
     parts=b.c.parts
-    if not parts or not parts.motion:return
+    if not parts or not parts.motion or parts.living:return   # a body in one piece takes the pose itself
     if b.c.id=='spider-man-stark' and parts.can('land-11','stride-11'):
         from spider import story_pose
         if key:=story_pose(b.s.suit_scene):return key
@@ -108,84 +102,39 @@ def frame(b,pose,phase):
     if pose=='walk':
         seq=parts.motion.get('walk') or parts.motion['idle']
         return seq[int((phase/(2*pi)%1)*len(seq))]
-    if b.kind=='astromech':
-        seq=('scan-a','scan-b','scan-c','scan-b')
-        return seq[int(phase*1.12)%4] if pose!='idle' else 'idle'
     key={'reach':'hang','give':'offer','listen':'idle','wave':'cheer','pull':'react'}.get(pose,pose)
     if b.c.id=='batman' and key=='act' and abs(b.s.suit_scene.bob)<4:
         key='offer'
+    if key=='idle' and (still:=getattr(getattr(b,'hoverer',None),'standing',None)):return still(b)   # one who breathes on his feet too
     return key if key in parts.raw else 'idle'
 
 
 class Joints:
-    """Separate head and outstretched arm at the neck and sleeve seams."""
+    """The painted figure in a story: one picture, in one piece (supple.py bends it). Who sits on an edge lets the legs swing."""
     def __init__(self,s,key):
-        b=s.body
+        b=self.body=s.body
         self.parts=b.c.parts
         self.key=key
         box=self.parts.box[key]
         self.seated=s.key=='perch_edge' and s.t>=0 and b.kind=='climber' and 'pull' in self.parts.raw
         self.kick=6*sin(s.t*4)
-        droid=b.kind=='astromech'
-        self.droid=droid
-        self.brow=box.top()+(.21 if droid else .185)*box.height()
-        self.neck=box.top()+(.34 if droid else .36)*box.height()
-        self.skull=QTransform()
-        self.palm=self.parts.point(key,'carry') or (5.7,-7.)
-        # A raised arm can cross the neck seam in a climbing or swinging pose.
-        self.whole=any(key in self.parts.motion.get(group,()) for group in ('whole','wall-crawl','wall-plant'))
-        if b.c.id=='spider-man-stark':
-            if s.slot==3 and key.startswith('swing-'):
-                self.palm=self.parts.point(key,'grip') or self.palm
-            self.whole |= key.startswith(('invert-','swing-','stride-','tuck-','land-','alert-'))
-        self.whole |= b.c.id in ('doctor-doom','doctor-strange','scarlet-witch','superman','thor')
-        if self.whole:return
-        angle=clamp(s.nod+2.8*s.look+1.6*sin(4*s.t),-11,11)
-        if key in ('act','cheer','react','snap'):angle*=.42
-        spin(self.skull,0,self.neck,angle if not droid else angle*.24)
-        self.elbow=QTransform()
-        self.wrist=QTransform()
-        self.reach=key=='offer' and self.palm[0]>7
-        if self.reach:
-            px,py=self.palm
-            self.cuff=px-2.35
-            self.joint=max(3.5,px*.48)
-            self.line=py+.9
-            spin(self.elbow,self.joint,self.line,clamp(-s.swing*.52+2*sin(5*s.t),-22,24))
-            self.wrist=QTransform(self.elbow)
-            spin(self.wrist,self.cuff,py+.6,clamp(s.swing*.36+5*sin(4*s.t-.3),-17,17))
-            q=self.wrist.map(QPointF(*self.palm))
-            self.palm=q.x(),q.y()
+        self.brow=box.top()+.185*box.height()
+        palm=self.parts.point(key,'carry') or (5.7,-7.)
+        if b.c.id=='spider-man-stark' and s.slot==3 and key.startswith('swing-'):
+            palm=self.parts.point(key,'grip') or palm
+        self.palm=supple.moved(b,key,palm) if supple.on(b) else palm
 
     def draw(self,p):
         p.setRenderHint(QPainter.SmoothPixmapTransform)
-        def render():self.parts.draw(p,self.key)
-        if self.whole:return render()
-        # Draw a small overlap at each hinge to keep the seam closed at 1x DPI.
-        neck=self.neck
-        end=self.joint if self.reach else 40
-        hip=-1 if self.seated else 34
-        mask(p,QRectF(-40,neck-.32,40+end+.24,hip-neck+.64),render)
-        if self.seated:
-            p.save()
-            p.rotate(self.kick)
-            box=self.parts.box['pull']
-            p.translate(0,6-box.bottom())
-            mask(p,QRectF(-24,box.bottom()-7.8,48,9),lambda:self.parts.draw(p,'pull'))
-            p.restore()
-        if self.reach:
-            mask(p,QRectF(end,self.line+4.8,38,34),render)
-            p.save()
-            p.setWorldTransform(self.elbow,True)
-            mask(p,QRectF(end-.36,neck-.3,self.cuff-end+.62,self.line+5.1-neck),render)
-            p.restore()
-            p.save()
-            p.setWorldTransform(self.wrist,True)
-            mask(p,QRectF(self.cuff-.34,-22,18,self.line+27),render)
-            p.restore()
+        def render():supple.draw(self.body,p,self.key) if supple.on(self.body) else self.parts.draw(p,self.key)
+        if not self.seated:return render()
+        # A small overlap keeps the seam at the hip closed at 1x DPI.
+        mask(p,QRectF(-40,-44,80,43.32),render)
         p.save()
-        p.setWorldTransform(self.skull,True)
-        mask(p,QRectF(-40,-44,40+end,neck+44.46),render)
+        p.rotate(self.kick)
+        box=self.parts.box['pull']
+        p.translate(0,6-box.bottom())
+        mask(p,QRectF(-24,box.bottom()-7.8,48,9),lambda:self.parts.draw(p,'pull'))
         p.restore()
 
 
@@ -234,6 +183,7 @@ class Story:
         if self.rig:
             x,y=self.rig.palm if side>0 else (-4.1,-3.1)
             return screen_point(b,x*self.direction,y)
+        if side>0 and living.on(b) and (at:=b.art_point('carry')):return screen_point(b,at[0]*self.direction,at[1])
         if b.kind in ('climber','snowman'):
             j=0 if side>0 else 2
             a,c=(radians(b.joints[i].v) for i in (j,j+1))
@@ -243,14 +193,15 @@ class Story:
                 x,y=3*side+4.2*sin(a)+4.6*sin(c),-6+4.2*cos(a)+4.6*cos(c)
             return screen_point(b,x*self.direction,y)
         x,y={'bat':(7.5,-5),'crab':(8,-3),'ghost':(6,-2),'slime':(5,-3),
-             'spider':(7,0),'cone':(4,-5),'bud':(4.8,-2),'astromech':(4,-5)}.get(b.kind,(5,-4))
+             'spider':(7,0),'cone':(4,-5),'bud':(4.8,-2)}.get(b.kind,(5,-4))
         return screen_point(b,self.direction*side*x,y)
 
     def head(self):
         b=self.body
         if self.rig:
-            q=self.rig.skull.map(QPointF(0,self.rig.brow))
-            return screen_point(b,q.x(),q.y())
+            x,y=supple.moved(b,self.rig.key,(0,self.rig.brow)) if supple.on(b) else (0,self.rig.brow)
+            return screen_point(b,x,y)
+        if living.on(b):x,y,_=living.head(b);return screen_point(b,x*self.direction,y)
         return screen_point(b,0,{'bat':0,'crab':-1,'spider':0,'slime':0,'ghost':-3,
                                 'bud':0,'cone':-7,'snowman':-13}.get(b.kind,-11))
 
@@ -267,6 +218,7 @@ class Story:
         b.squash.snap(clamp(self.squash,-.32,.32))
         b.phase=self.phase
         b.running=self.pose=='walk'
+        b.act=self.pose
         b.open.snap(self.extra.get('open',.77+.22*sin(self.phase)))
         b.shy.snap(self.extra.get('shy',.72 if self.pose=='react' else 0.))
         b.lag.snap(self.extra.get('lag',4*sin(self.phase*.65)))
@@ -282,6 +234,7 @@ class Story:
             joint.to=angle
             joint.step(self.stage.dt,'settle')
         key=frame(b,self.pose,self.phase)
+        if key and (glide:=getattr(b.hoverer,'told',None) or getattr(b.hoverer,'glide',None)):key=glide(b,key)
         self.rig=Joints(self,key) if key else None
         if self.storm and self.asgardian and self.slot!=3 and self.t>=0:
             # Keep a sole in contact through the landing squash and weapon swing.
@@ -386,7 +339,7 @@ def land(s):
         s.pose='idle' if u<.1 else 'react' if u<.7 else 'idle'
         if stage.hoverer:
             s.hover=1-smooth((u-.42)/.48) if s.key in GROUND else 1.
-            if s.hover:s.pose=stage.hoverer.rest_frame(b)
+            if s.hover or (waits:=getattr(stage.hoverer,'waits',None)) and waits(b,s.key):s.pose=stage.hoverer.rest_frame(b)
         s.turn=angle*(1-smooth(u))
         s.lean=8*sin(pi*u)
         if grounded_thor:
@@ -415,6 +368,7 @@ def rope_pose(stage):
     b.shy.snap(0.)
     b.lag.snap(0.)
     b.running=False
+    b.act=''
     b.stand(stage.rest,True)
     stage.join()
     stage.hang()

@@ -8,3 +8,6 @@ DriftData/
 build/previews/
 .firebase/
 firebase-debug.log
+build/real/alive/painted/*/cut/
+build/real/alive/painted/*/out/
+build/real/alive/painted/*/app-now/

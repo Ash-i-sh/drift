@@ -1,8 +1,9 @@
 """Where the notch and its companion stand: the top edge of a Mac, a camera housing, and a window that was moved away."""
 import os,sys;os.environ.setdefault('QT_QPA_PLATFORM','offscreen');sys.path.insert(0,'app')
 import native;native.foreground=lambda notice=False:((0,0,0,0),'',False,0,False);native.keypress=lambda:[];native.volume=lambda delta:(42,False)
+native.media=lambda *a:{}   # Never the real player, whatever state Windows is in.
 from drift import *
-import tempfile,cast_scenes
+import tempfile
 from PySide6.QtCore import QRect
 from PySide6.QtTest import QTest
 bad=[]

@@ -4,7 +4,8 @@ import tempfile,json
 from pathlib import Path
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QTimer,QRect
-from drift import Hub
+from drift import Hub,native
+native.media=lambda *a:{}   # Never the real player, whatever state Windows is in.
 d=Path(tempfile.mkdtemp());(d/'c.json').write_text(json.dumps(dict(season='Off',character='moko',hover=False)));app=QApplication([]);app.setQuitOnLastWindowClosed(False);h=Hub(app,d/'c.json');bad=[]
 def look():
     s=h.cast.stage;im=s.backingStore().paintDevice().copy(QRect(0,0,s.width(),s.height()));used=[a.rect().toAlignedRect() for a in (s.hero,*([s.rope] if s.rope else []),*s.shots,*s.things,*s.foes,*s.loose)]

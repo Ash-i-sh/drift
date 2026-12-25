@@ -145,6 +145,21 @@ if WIN:
         n=aumid.split('\\')[-1]
         if n.lower().endswith('.exe'):n=n[:-4]
         return n.split('.')[-1]
+    def mend_media():
+        """End the service of Windows that knows what plays, when it no longer answers. Windows starts it anew after a few seconds. True when that was done.
+        Only its own program is ended, and only when it belongs to whoever is signed in and no other service lives in it."""
+        rows=[]
+        for a in psutil.win_service_iter():
+            try:rows.append((a.name(),a.pid()))
+            except Exception:pass
+        for pid in {p for n,p in rows if n.startswith('NPSMSvc') and p}:
+            try:
+                p=psutil.Process(pid)
+                if sum(q==pid for _,q in rows)==1 and p.name().lower()=='svchost.exe' and p.cmdline()[-2:]==['-s','NPSMSvc'] and p.username()==psutil.Process().username():p.terminate();return True
+            except psutil.Error:pass
+        return False
+    from playhead import Playhead
+    heads={}   # Player to how far its song is.
     def media(action=None,value=0):
         global manager,artkey,artwork,sources,preferred,last,switched
         import winrt.windows.media, winrt.windows.foundation, winrt.windows.storage.streams
@@ -204,6 +219,7 @@ if WIN:
         if action:
             op=session.try_change_playback_position_async(int(value*10000000)) if action=='seek' else getattr(session,'try_'+('toggle_play_pause' if action=='play' else 'skip_'+action)+'_async')()
             if not op.get():raise RuntimeError('Control unavailable')
+            if action=='seek' and ids(session) in heads:heads[ids(session)].jump(value)
         p=session.try_get_media_properties_async().get()
         tl=session.get_timeline_properties()
         state=session.get_playback_info()
@@ -229,8 +245,10 @@ if WIN:
             try:q=a.try_get_media_properties_async().get()
             except Exception:continue
             players.append(dict(id=ids(a),app=app_name(ids(a)),title=q.title or '',artist=q.artist or '',playing=on(a),shown=ids(a)==shown))
-        return dict(title=p.title,artist=p.artist,art=artwork,playing=on(session),app=app_name(session.source_app_user_model_id),
-                    pos=tl.position.total_seconds(),duration=tl.end_time.total_seconds(),seek=state.controls.is_playback_position_enabled,players=players)
+        end=tl.end_time.total_seconds();going=on(session)
+        pos=heads.setdefault(shown,Playhead()).read(key,tl.position.total_seconds(),getattr(tl,'last_updated_time',None),going,end,getattr(state,'playback_rate',None) or 1.)
+        return dict(title=p.title,artist=p.artist,art=artwork,playing=going,app=app_name(session.source_app_user_model_id),
+                    pos=pos,duration=end,seek=state.controls.is_playback_position_enabled,players=players)
     def listen():
         from winrt.windows.ui.notifications.management import UserNotificationListener
         return UserNotificationListener.current

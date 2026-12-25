@@ -5,20 +5,20 @@ import relay,updater,random
 from screen_play import PLAY,LEVELS
 from more_settings import MorePages
 from catalogue import CataloguePage
-from foe_picker import FoePicker
+from companion_page import CompanionPage
 from PySide6.QtWidgets import QFileDialog,QScrollArea,QStackedWidget
 modes=['All displays','Primary only','Follow pointer','Follow active window','Custom']
 slots=['Time','Date','Weather','Battery','Water','Processor','Memory','Volume','Next task','Next meeting','Device battery','Companion','Music bars','Nothing']
 accents={'Mint':'#85e6ca','Tangerine':'#ffa274','Lavender':'#c7b0ff','Sky':'#79bfff','Rose':'#ff9fb5','Lemon':'#f2dc7a','White':'#ffffff'}
 pages=[('General','Setup'),('Time and date','Clock'),('Notch','Tools'),('Appearance','Palette'),('Activity','Alerts'),('Meetings','Meeting'),('Files','Shelf'),('Features','Apps'),
     ('Displays','Screen'),('Companion','Paw'),('Characters','Pet'),('Wellbeing','Wellbeing'),('About','Info')]
-class Preferences(CataloguePage,MorePages,QWidget):
+class Preferences(CompanionPage,CataloguePage,MorePages,QWidget):
     def __init__(self,h,index=0):
         super().__init__()
         self.h=h;o=self.o=h.o
         self.setWindowTitle('Drift settings');self.setWindowIcon(h.icon)
         area=(h.app.screenAt(QCursor.pos()) or h.app.primaryScreen()).availableGeometry()
-        self.setMinimumSize(720,460);self.resize(min(868,area.width()-40),min(664,area.height()-60))
+        self.setMinimumSize(720,460);self.resize(min(868,area.width()-40),min(736,area.height()-60))
         self.setObjectName('prefs')
         self.setStyleSheet(f"""#prefs,#page,QStackedWidget,QScrollArea{{background:{PAGE};border:none}}
         QLabel{{color:{TEXT};background:transparent}} QToolTip{{background:#222226;color:white;border:1px solid #3a3a40;padding:4px}}
@@ -30,6 +30,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         side=QVBoxLayout();out.addLayout(side);self.nav=Nav(pages);side.addWidget(self.nav);side.addStretch();side.addWidget(Credit(),0,Qt.AlignLeft);side.addSpacing(14)
         self.stack=QStackedWidget();out.addWidget(self.stack,1)
         for name,_ in pages:getattr(self,'page_'+name.split()[0].lower())(name)
+        self.refresh_companion()   # Now the pictures of the Characters page are there too.
         h.packs.library_changed.connect(self.refresh_character_library)
         self.nav.picked.connect(self.turn)
         at=next((j for j,(k,_) in enumerate(pages) if k==index),0) if isinstance(index,str) else index
@@ -47,6 +48,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
     def turn(self,j):
         """New page rises into place."""
         self.stack.setCurrentIndex(j);page=self.stack.currentWidget();body=page.widget()
+        if pages[j][0]=='Companion':self.refresh_companion()   # Other pages change what it says.
         page.verticalScrollBar().setValue(0)
         if not Look.motion or not self.isVisible():return
         s=Spring(26);s.to=0.;clock=QTimer(page,timerType=Qt.PreciseTimer);last=[time.perf_counter()]
@@ -88,6 +90,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         self.page(title)
         self.card()
         self.switch('Open when I hover','hover');self.number('Wait before opening','dwell',80,1600,20,' ms');self.number('Stay open after I leave','delay',200,4000,100,' ms')
+        self.pick('Open on','pinned',[('','The widget I used last')]+[(k,tabname(k)) for k in tabs+[a for a in details if a not in ('Media','Companion')]],'Or press the pin next to the name of a widget.')
         self.switch('Open with '+('Ctrl + Alt + D' if WIN else 'the menu bar icon'),'hotkey','Works from any app.' if WIN else 'Global shortcuts are available on Windows for now.')
         self.card()
         if native.autostart() is not None:
@@ -205,7 +208,7 @@ class Preferences(CataloguePage,MorePages,QWidget):
         self.button('See how it looks','Try it',lambda:h.relay.push(h.Signal('done','Drift','This is the second notch','It folds away after a few seconds. Point at it to read more.',seconds=self.o['signalSecs'])),prime=True)
     def page_features(self,title):
         self.page(title);h=self.h
-        self.card('Music');self.switch('Media controls','media');self.switch('Find missing artwork','covers','For players that send no picture. Looks the song name up in Apple\'s public music search.');self.switch('Synced lyrics','lyrics','Sends the song name to LRCLIB when you open lyrics.')
+        self.card('Music');self.switch('Media controls','media');self.switch('Find missing artwork','covers','For players that send no picture. Looks the song name up in Apple\'s public music search.');self.switch('Synced lyrics','lyrics','Sends the artist, title and length of the song to LRCLIB, a free lyrics site.');self.switch('Lyrics in their own notch','lyricsNotch','Under the main notch while music plays. Drag it anywhere. Looks up every song you play.')
         self.card('Clipboard and files')
         self.switch('Clipboard history','clipboard','Copies stay in memory for up to a day. Pinned ones are saved in a file only your user account can open, until you unpin them.');self.number('Items to keep','limit',1,100);self.switch('Keep the Shelf after quitting','keepFiles')
         self.card('Computer')
@@ -220,323 +223,9 @@ class Preferences(CataloguePage,MorePages,QWidget):
             b=Switch(name in o['selected']);b.toggled.connect(lambda v,n=name:self.set('selected',[a for a in o['selected'] if a!=n]+([n] if v else [])));self.group.add('Use in Custom',b)
             c=Segments(['Top','Left','Right','Free'],o['positions'].get(name,['Top'])[0]);c.picked.connect(lambda x,n=name:h.place(n,x,.5,.5 if x!='Top' else 0));self.group.add('Position',c)
         self.card();self.button('Put every notch back in the middle','Centre all',lambda:(h.change('positions',{}),h.settings('Displays')))
-    def page_companion(self,title):
-        o=self.o;n=min(6,1+o['xp']//10)
-        self.page(title,f"Level {1+o['xp']//10}. {(d:=int((time.time()-o['born'])/86400)+1)} day{'s'*(d>1)} old, {o['meals']} meal{'s'*(o['meals']!=1)}. Every ten friendship points unlock a new colour and hat.")
-        self.card('Hanging character');packs=self.h.packs
-        from plays import SMALL
-        from cast_routines import CAST_BITS
-        from armour import layers
-        from suit_director import BEHAVIOURS, UNLOCKS, CAST_UNLOCKS, profile, remember
-        import stories,spider,doom,scarlet,strange,superman,thor
-        from performer import hoverer
-        from suit_show import SCENES, GESTURES
-        def current():return packs.cast.get(o['character'])
-        def tricks(look):
-            choices=look.tricks
-            if look.id=='iron-man' and not layers(look):
-                choices=[k for k in choices if k not in SCENES and k not in ('patrol','meteor')]
-            return sorted(choices,key=lambda trick:trick in SMALL) or ['wave']
-        def moment(look):
-            primary,*others=tricks(look)
-            return 'character_bit' if 'character_bit' in others else next((t for t in others if t!=primary),None)
-        def explain():
-            look=current()
-            status.title.setText((look.role or look.name) if look else 'Choose a character')
-            saved=packs.library.get(o['character'])
-            status.note.setText((look.routine or 'Drag the idle character, drop it, or tap it for a wave.')
-                                if look else f'Download {saved["name"]} on the Characters page.' if saved
-                                else 'Pick a character to play a routine.')
-            browse.row.note.setText(f"{look.name}, {packs.library.get(look.id,{}).get('collection') or look.collection}." if look else 'No character is hanging from the notch.')
-            partner=packs.cast.get(look.partner) if look else None
-            mates=packs.castmates(look) if look else []
-            can_gather=len(mates)>=2 and any(trick not in SMALL for trick in look.tricks)
-            second=moment(look) if look else None
-            bit=CAST_BITS.get(look.id) if second=='character_bit' else None
-            routine.setEnabled(look is not None)
-            hidden.setEnabled(look is not None)
-            surprise.setEnabled(look is not None)
-            visit.setEnabled(partner is not None)
-            ensemble.setEnabled(can_gather)
-            extra.setEnabled(second is not None)
-            extra.row.title.setText(bit[2] if bit else 'Character moment')
-            routine.row.note.setText('Play the character’s main routine.')
-            extra.row.note.setText('A short routine with its own prop and line.' if bit else
-                                   'Play another of this character’s tricks.' if second else
-                                   'Choose a character with more than one trick.')
-            visit.row.note.setText(f'Invite {partner.name}.' if partner else
-                                   'Choose a character with a collection partner.')
-            ensemble.row.note.setText(f'Bring in {min(len(mates),5)} more from {look.collection}.' if can_gather else
-                                      'Choose a character with a group routine in a collection of at least three.')
-            surprise.row.note.setText('Try a different trick or the current theme’s toy.')
-            clips=look.clips if look else {}
-            clip_card.setVisible(bool(clips))
-            if clips:
-                is_crew=look.collection=='One Piece'
-                clip_row.title.setText('Character actions' if is_crew else 'Imported actions')
-                clip_row.note.setText('Download more crew members in Characters for shared scenes.'
-                                      if is_crew and len(mates)<9 else 'Choose a routine to play on your desktop.')
-                choices=[(key,clip['title']) for key,clip in clips.items()]
-                if is_crew:
-                    from cast import CREW_CLIPS
-                    if not CREW_CLIPS.isdisjoint(clips) or 'clip-relay' in clips:
-                        choices.append(('climb','Crew rope race'))
-                if clip_picker.choices!=choices:clip_picker.replace_choices(choices,choices[0][0])
-                clip_picker.setAccessibleName(look.name+' action')
-                routine.row.note.setText(choices[0][1])
-                if second in clips:extra.row.title.setText(clips[second]['title'])
-                update_clip()
-            self.refresh_suit()
-        def perform(button,action):
-            look=current()
-            if not look:return
-            explain()
-            stage=self.h.cast.stage
-            if not stage:
-                button.row.note.setText('Turn on Animate to play an adventure.' if not o['motion']
-                                        else 'Show a notch at the top of a display to play an adventure.')
-                return
-            trick=action
-            if action=='routine':
-                trick=tricks(look)[0]
-            elif action=='moment':
-                trick=moment(look)
-            elif action=='surprise':
-                previous=stage.pending_trick or stage.lasttrick
-                choices=[t for t in (*tricks(look),*getattr(stage,'stories',())) if t!=previous]
-                adventures=[t for t in choices if t not in SMALL]
-                if stage.toy and previous!='theme':adventures.append('theme')
-                pool=adventures or choices or tricks(look)
-                director=getattr(stage,'director',None)
-                trick=director.choose(pool) if director and (layers(look) or stories.available(look)) else random.choice(pool)
-            if not trick:return
-            started=stage.request_trick(trick)
-            if started:
-                button.row.note.setText('Playing on '+(stage.i.name or 'this display')+'.')
-            else:
-                button.row.note.setText('Up next when the notch is free.')
-        browse=self.button('Character','Browse characters',lambda:self.nav.select(self.catalogue_index),' ')
-        def hide():
-            self.set('character','None');explain();self.refresh_catalogue()
-        hidden=self.button('No character','Hide',hide,'Leave the notch empty. Pick a card on the Characters page to bring one back.')
-        status=self.group.add('Hanging companion',None,'Pick a character to see their role and routine.')
-        routine=self.button('Signature routine','Play routine',lambda:perform(routine,'routine'),' ',prime=True)
-        extra=self.button('Character moment','Play moment',lambda:perform(extra,'moment'),' ')
-        visit=self.button('Collection partner','Invite',lambda:perform(visit,'cast_visit'),' ')
-        ensemble=self.button('Group scene','Gather the cast',lambda:perform(ensemble,'cast_ensemble'),' ')
-        surprise=self.button('More adventures','Surprise me',lambda:perform(surprise,'surprise'),' ')
-        self.switch('Collection visits','castVisits','Sometimes a partner drops by between adventures.')
-        self.card('Play together')
-        play=Choice(list(PLAY.items()),'fetch',222);play.setAccessibleName('Something to play')
-        self.group.add('Something to play',play,'Double-click the companion for the ball, stroke it with the pointer, or right-click it for this list.')
-        play_now=self.button('Play it now','Start',lambda:perform(play_now,play.choices[play.currentIndex()][0]),' ',prime=True)
-        self.segments('Screen effects','screenPlay',list(LEVELS),'Star picture stays on the companion’s display. Other effects span displays with a notch. Choose Sometimes for automatic play. Clicks go through to your apps.',True)
-        clip_card=self.card()
-        clip_picker=Choice([('none','Choose an action')],'none',312)
-        clip_picker.view().setMinimumWidth(390)
-        clip_row=clip_card.add('Imported actions',clip_picker,'Choose an action included with this sprite.')
-        clip_play=self.button('Selected action','Play action',lambda:perform(
-            clip_play,clip_picker.choices[clip_picker.currentIndex()][0]),' ',prime=True)
-        def update_clip():
-            look=current()
-            if not look or clip_picker.currentIndex()<0:return
-            key=clip_picker.choices[clip_picker.currentIndex()][0]
-            if key=='climb':
-                clip_play.row.title.setText('Crew rope race')
-                clip_play.row.note.setText('Race a visiting crewmate or practice solo.')
-                return
-            clip=look.clips.get(key)
-            if not clip:return
-            clip_play.row.title.setText(clip['title'])
-            clip_play.row.note.setText(f"{sum(clip['ms'])/1000:g} seconds · {len(clip['frames'])} frames")
-        clip_picker.picked.connect(lambda _:update_clip())
-        suit_card=self.card()
-        modes=Segments(BEHAVIOURS,'Playful')
-        personality=suit_card.add('Personality',modes,'Saved separately for each character. Adventures sets the frequency.',True)
-        def change_style(style):
-            look=current()
-            if not look:return
-            remember(o,look.id,'suitBehaviour',style)
-            self.h.save()
-            refresh_suit()
-        modes.picked.connect(change_style)
-        actions=Segments(('Off','On events','Often'),o['displayActions'])
-        actions.setAccessibleName('Display actions')
-        actions.picked.connect(lambda level:self.set('displayActions',level))
-        suit_note='On events: the HUD on the hour, before a meeting or when Claude Code needs you, and a suit-up when you return. Often adds more in between. Clicks go through to your apps.'
-        actions_row=suit_card.add('Display actions',actions,suit_note,True)
-        fights=Segments(('Off','On events','Sometimes','Often'),o['portalFights'])
-        fights.setAccessibleName('Portal fights')
-        fights.picked.connect(lambda level:self.set('portalFights',level))
-        fights_row=suit_card.add('Portal fights',fights,'Someone steps out of a portal, on each display in turn. Iron Man notices, flies over and fights them. On events: when a timer ends. Sometimes: also after every two other adventures. Often: after every other adventure. Adventures sets the time in between.',True)
-        foes=self.foes=FoePicker(self.h)
-        foes.changed.connect(lambda rows:(self.set('battleFoes',rows),explain_foes()))
-        foes_row=suit_card.add('Opponents',foes,' ',True)
-        def explain_foes():
-            foes_row.note.setText('Who can come out of the portal. Characters you download join automatically.' if foes.on
-                                  else 'Nobody is selected, so there are no portal fights.')
-        meters=suit_card.add('Suit memory',None,' ')
-        suit_names={**SCENES,**GESTURES,'repulsor':'Repulsor test','character_bit':'Diagnostics',
-               'patrol':'Walk and turn','meteor':'Meteor watch','wave':'Wave',
-               'climb':'Climb','swing':'Swing'}
-        select=Choice(list(suit_names.items()),'assembly',222)
-        select.setAccessibleName('Iron Man adventure')
-        suit_card.add('Try an adventure',select,'Play any scene, including ones still unlocking.')
-        preview=self.button('Selected adventure','Play',lambda:perform(
-            preview,select.choices[select.currentIndex()][0]),' ',prime=True)
-        def refresh_suit():
-            look=current()
-            show=bool(look and (layers(look) or stories.available(look)))
-            suit_card.setVisible(show)
-            if not show:return
-            iron=look.id=='iron-man'
-            webs=spider.available(look)
-            monarch=doom.ready(look)
-            witch=scarlet.ready(look)
-            asgardian=thor.ready(look)
-            kryptonian=superman.ready(look)
-            sorcerer=strange.ready(look)
-            actions_row.setVisible(iron or webs or monarch or witch or sorcerer or kryptonian or asgardian)
-            actions_row.note.setText('Spider-Sense warns you about meetings and requests. Spider-Man slingshots when a timer ends, climbs the wall on the hour and waves when you return. Often adds more between events.' if webs else suit_note)
-            if monarch:
-                actions_row.note.setText('Doom raises a force field for meetings and requests, charges his gauntlets on the hour or when a timer ends, and summons a double when you return.')
-            if asgardian:
-                actions_row.note.setText('Thor recalls Mjolnir for meetings and requests, calls thunder for timers, flies on the hour and opens the Bifrost when you return.')
-            elif kryptonian:
-                actions_row.note.setText('Superman stops a meteor for meetings and requests, claps when a timer ends and recharges in sunlight on the hour or when you return.')
-            if sorcerer:
-                actions_row.note.setText('Doctor Strange opens portals for meetings and when you return, summons shields for requests, and rewinds time on the hour or when a timer ends.')
-            if witch:
-                actions_row.note.setText('Scarlet Witch weaves a hex for meetings and requests, releases butterflies on the hour or when a timer ends, and dreamwalks when you return.')
-            fights_row.setVisible(iron)
-            foes_row.setVisible(iron)
-            if iron:
-                foes.refresh()
-                explain_foes()
-            names=suit_names if iron else {**stories.names(look),**{k:k.replace('_',' ').capitalize() for k in look.tricks}}
-            if webs:names.update(spider.MOVES)
-            if asgardian:names.update(thor.MOVES,character_bit="Inspect an Asgardian rune")
-            if kryptonian:names.update(superman.MOVES,character_bit='Take a photo for the Daily Planet')
-            if sorcerer:names.update(strange.MOVES,character_bit='Inspect the Eye of Agamotto')
-            if witch:names.update(scarlet.MOVES,character_bit='Study a rune')
-            if monarch:names.update(doom.MOVES,character_bit='Inspect the crown')
-            if not iron and look.routine:
-                main=next((k for k in look.tricks if k not in SMALL),None)
-                if main:names[main]=look.routine
-            title=look.name+' personality'
-            personality.title.setText(title)
-            modes.setAccessibleName(title)
-            select.setAccessibleName(look.name+' adventure')
-            choices=list(names.items())
-            if select.choices!=choices:select.replace_choices(choices,choices[0][0])
-            choose_suit()
-            data=profile(o,look.id)
-            modes.select(BEHAVIOURS.index(data['behaviour']),tell=False)
-            if not iron:status.title.setText(stories.profile(look.id)[0])
-            meters.title.setText('  ·  '.join(f'{name.capitalize()} {data[name]}' for name in
-                                  ('energy','curiosity','confidence','friendship')))
-            upcoming=next(((k,n) for k,n in (UNLOCKS if iron else CAST_UNLOCKS).items() if k not in data['unlocked']),None)
-            last=data['recent'][-1] if data['recent'] else None
-            history=f'Last played {names[last]}. ' if last in names else ''
-            meters.note.setText(history+(f'{names[upcoming[0]]} joins automatic adventures at '
-                                        f'friendship {upcoming[1]}.' if upcoming else
-                                        'All automatic adventures unlocked.'))
-        self.refresh_suit=refresh_suit
-        def choose_suit():
-            preview.row.title.setText(select.currentText())
-            key=select.choices[select.currentIndex()][0]
-            if key in ('portal','transfer') and current() and spider.available(current()):
-                note='Shoot a web and swing to the other notch when two displays are active.'
-            elif key in ('portal','transfer') and current() and hoverer(current()):
-                note='Open a pair of portals and cross to the other notch when two displays are active.'
-            elif key in ('portal','transfer'):
-                note='On two visible top notches, fly to the other display.'
-            else:note='Plays on this character’s display.'
-            preview.row.note.setText(note)
-        select.picked.connect(lambda _:choose_suit())
-        update_scene=self.scene_controls()
-        def refresh():
-            explain()
-            update_scene()
-        self.update_companion_library=refresh
-        refresh()
-        self.card('Pet')
-        self.switch('Show companion','pet');self.segments('Pet','animal',animals,stack=True)
-        self.pick('Colour','fur',list(enumerate(furs[:n])));self.pick('Hat','hat',hats[:n],'Worn when the outfit has none.');self.pick('Scene','scene',['Plain','Christmas','Autumn','Gaming'])
-        self.card('Outfit and behaviour')
-        self.pick('Outfit','outfit',['With the theme','None']+[(k,n) for k,(n,_) in packs.wardrobe.items()]+[(a.id,a.name) for a in sorted(packs.all.values(),key=lambda a:a.name) if a.outfit],'For the character and the pet.',lambda v:(self.set('outfit',v),packs.refresh(True)))
-        self.segments('Adventures','adventure',['Calm','Normal','Lively'],'How often something happens.',True)
-        self.segments('Chill Mode','chill',['Automatic','Always','Never'],'Conversations pause. Automatic applies during a focus timer or in fullscreen apps.',True)
-        self.switch('Guests','guests','Some themes bring a visitor, such as a lion dancer for Lunar New Year.')
-        self.card('Behaviour');self.switch('Reactions','react');self.switch('Calm personality','calm');self.switch('Notice the current app','notice','Uses only the name of the program in front.')
-        self.switch('Take walks on the desktop','roam');self.number('Time between walks','interval',2,180,1,' min')
     def refresh_character_library(self):
         self.update_companion_library()
         self.refresh_catalogue()
-    def scene_controls(self):
-        from cast_scenes import (FREQUENCIES,TARGET_ANY,TARGET_PRIMARY,TARGET_POINTER,
-                                 SCENE_POOL_ALL,SCENE_POOL_PACKS,SCENE_POOL_CROSSOVERS,SCENE_POOL_CLASSIC)
-        director=self.h.cast.scenes
-        SCENES=director.available()
-        if not SCENES:return lambda:None
-        self.card('Visits and conversations')
-        options=[
-            (SCENE_POOL_PACKS,'Pack visits only'),(SCENE_POOL_CROSSOVERS,'Crossovers only'),
-            (SCENE_POOL_ALL,'All visits'),('Match the theme','Match the theme'),
-            (SCENE_POOL_CLASSIC,'Breaking Bad + Friends'),
-        ]
-        if not any(s.crossover for s in SCENES.values()):options=[option for option in options if option[0]!=SCENE_POOL_CROSSOVERS]
-        options.extend((key,scene.title) for key,scene in SCENES.items())
-        self.pick('Automatic scenes','scenePack',options,
-                  'Rotate within a group or show one scene at the chosen interval.')
-        self.pick('Visit frequency','sceneFrequency',list(FREQUENCIES),
-                  'Automatic visits wait if you are away, watching a preview, using the notch, or in Chill Mode.')
-        displays=[(TARGET_ANY,'Any visible top notch'),(TARGET_PRIMARY,'Primary display'),(TARGET_POINTER,'Display under pointer')]
-        displays.extend(('screen:'+name,name) for name in self.h.windows)
-        saved=self.o['sceneDisplay']
-        if saved.startswith('screen:') and not any(k==saved for k,_ in displays):
-            displays.append((saved,'Disconnected display'))
-        self.pick('Visit display','sceneDisplay',displays,'A specific display needs a visible top notch. Changes apply to the next visit.')
-        self.switch('Dialogue bubbles','sceneDialogue','Speech is shown on screen. It does not use audio or a microphone.')
-        first=next(iter(SCENES))
-        manual=Choice([(key,scene.title) for key,scene in SCENES.items()],first,width=226)
-        manual.setAccessibleName('Choose a scene to play')
-        info=self.group.add('Scene to play',manual,SCENES[first].collection)
-        def missing():
-            scene=SCENES[manual.choices[manual.currentIndex()][0]]
-            return [slug for slug in scene.actors if slug not in self.h.packs.cast]
-        def describe(key=None):
-            packs=self.h.packs
-            scene=SCENES[manual.choices[manual.currentIndex()][0]]
-            absent=missing()
-            known=all(slug in packs.library for slug in absent)
-            if absent:
-                names=[packs.library.get(slug,{}).get('name',slug.replace('-',' ').title()) for slug in absent]
-                info.note.setText('Needs '+', '.join(names)+'.')
-            else:
-                info.note.setText(scene.collection+' · '+', '.join(packs.cast[slug].name for slug in scene.actors))
-            download.row.setVisible(bool(absent))
-            download.setEnabled(bool(absent) and known and not packs.library_job)
-            download.row.note.setText('Download the missing characters for this scene.' if known else 'Open the Characters page to check GitHub for them.')
-            play.setEnabled(not absent)
-        def preview():
-            key=manual.choices[manual.currentIndex()][0]
-            error=director.start(key)
-            play.row.note.setText(error or ('Playing '+SCENES[key].title+'.'))
-            stop_scene.row.note.setText('End the visit and bring the hanging character back.')
-        manual.picked.connect(describe)
-        play=self.button('Play the selected visit','Play scene',preview,'Play on the selected Visit display.',prime=True)
-        download=self.button('Get the scene cast','Download cast',
-                             lambda:self.h.packs.install_characters(missing()),' ')
-        def stop():
-            if not director.window:
-                stop_scene.row.note.setText('There’s no scene playing.')
-                return
-            director.stop()
-            stop_scene.row.note.setText('Scene ended.')
-            play.row.note.setText('Play on the selected Visit display.')
-        stop_scene=self.button('End the current scene','Stop',stop,'End the visit and bring the hanging character back.')
-        return describe
     def page_wellbeing(self,title):
         self.page(title)
         self.card('Water');self.number('Remind me every','drink',0,240,5,' min','Off');self.number('Daily glasses','goal',1,24)

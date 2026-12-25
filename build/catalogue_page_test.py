@@ -13,8 +13,9 @@ from PySide6.QtTest import QTest
 import catalogue
 import character_library
 import packs
-from controls import Choice,Press
-from film import Film,app,finish
+from PySide6.QtWidgets import QWidget
+from controls import Choice,Press,Switch
+from film import Film,app,finish,trick,listed
 
 source=Path('characters').resolve()
 rows=character_library.catalog((source/'catalogue.json').read_bytes())
@@ -58,7 +59,7 @@ with TemporaryDirectory() as temp:
     assert len(cards)==len(rows),sorted(set(row['name'] for row in rows.values())-set(cards))
     chips={chip.accessibleName():chip for chip in pref.findChildren(catalogue.Chip)}
     names=list(chips)
-    assert names[:2]==['All','Drift originals'] and 'Star Wars' in chips,names
+    assert names[:2]==['All','Drift originals'] and 'Superheroes' in chips,names
     assert 'catalogue.json' in requests
     # Messages sit above the grid, where a failed download can be seen.
     assert pref.catalogue_note.y()<pref.catalogue_flow.parentWidget().y()
@@ -68,10 +69,10 @@ with TemporaryDirectory() as temp:
     assert cards['Moko'].caption()==f"Realistic {rows['moko']['size']/1e6:.1f} MB",cards['Moko'].caption()
 
     # A chip filters the grid.
-    click(chips['Star Wars'])
+    click(chips['Superheroes'])
     shown=[card for card in cards.values() if card.isVisibleTo(pref)]
-    assert shown and all(card.entry['collection']=='Star Wars' for card in shown),[c.accessibleName() for c in shown]
-    assert {'Leia Organa','R2-D2'}<={card.accessibleName() for card in shown}
+    assert shown and all(card.entry['collection']=='Superheroes' for card in shown),[c.accessibleName() for c in shown]
+    assert {'Batman','Thor'}<={card.accessibleName() for card in shown}
     click(chips['All'])
     assert all(card.isVisibleTo(pref) for card in cards.values())
 
@@ -97,14 +98,9 @@ with TemporaryDirectory() as temp:
     pref.nav.select(next(i for i,(page,_) in enumerate(pref.nav.pages) if page=='Companion'))
     QTest.qWait(45)
     p=h.pref
-    picker=next(c for c in p.findChildren(Choice) if c.accessibleName()=='Jinbe action')
-    assert picker.isVisibleTo(p)
-    index=next(i for i,(key,_) in enumerate(picker.choices) if key=='clip-fullsail')
-    picker.setCurrentIndex(index)
-    action=next(b for b in p.findChildren(Press) if b.text=='Play action')
-    assert 'Into the squall' in action.row.title.text()
     h.cast.stage.timer.stop()
-    action.clicked.emit()
+    found=trick(p,next(clip['title'] for key,clip in h.packs.cast['jinbe'].clips.items() if key=='clip-fullsail'))
+    assert any('Into the squall' in name for name in found) and 'Crew rope race' in found
     assert 'clip-fullsail' in (h.cast.stage.lasttrick,h.cast.stage.pending_trick)
     pref.nav.select(pref.catalogue_index)
     QTest.qWait(60)
@@ -116,15 +112,15 @@ with TemporaryDirectory() as temp:
     assert not pref.crew_download.isVisible()
 
     # Clicking a card that is not on the PC downloads it and makes it the companion.
-    droid=cards['R2-D2']
-    assert droid.entry['state']=='download'
-    click(droid,QPoint(75,70))
+    dancer=cards['Lupe the Sugar Skull']
+    assert dancer.entry['state']=='download'
+    click(dancer,QPoint(75,70))
     wait_idle()
-    assert h.o['character']=='r2-d2',(h.o['character'],h.packs.library_status)
-    assert droid.entry['state']=='ready' and droid.caption()=='In use'
-    assert h.packs.cast['r2-d2'].parts.motion['scan']
-    assert rows['r2-d2']['file'] in requests
-    droid.remove()
+    assert h.o['character']=='lupe',(h.o['character'],h.packs.library_status)
+    assert dancer.entry['state']=='ready' and dancer.caption()=='In use'
+    assert h.packs.cast['lupe'].parts.living and 'act-twirl' in h.packs.cast['lupe'].parts.motion   # Her body of one piece, not the older miniature.
+    assert rows['lupe']['file'] in requests
+    dancer.remove()
     batman=cards['Batman']
     assert batman.entry['state']=='download' and batman.caption().endswith('MB')
     click(batman,QPoint(75,70))
@@ -223,10 +219,10 @@ with TemporaryDirectory() as temp:
 
     # A broken picture still draws something.
     spare=catalogue.CharacterCard()
-    spare.setEntry(dict(cards['Leia Organa'].entry),QImage.fromData(b'not a picture'))
+    spare.setEntry(dict(cards['Batman'].entry),QImage.fromData(b'not a picture'))
     image=spare.grab().toImage()
     assert image.pixelColor(75,75).alpha()>0 and not spare.failed
-    spare.setEntry(dict(cards['Leia Organa'].entry),None)
+    spare.setEntry(dict(cards['Batman'].entry),None)
     spare.grab()
     assert not spare.failed and not any(card.failed for card in cards.values())
 
@@ -234,12 +230,12 @@ with TemporaryDirectory() as temp:
     h.settings('Companion')
     panel=h.pref
     assert not any(c.accessibleName() in ('Downloadable character','Character','Collection') for c in panel.findChildren(Choice))
-    browse=next(b for b in panel.findChildren(Press) if b.text=='Browse characters')
+    browse=next(b for b in panel.findChildren(Press) if b.text=='Change')
     browse.clicked.emit()
     assert panel.nav.at==next(j for j,(k,_) in enumerate(panel.nav.pages) if k=='Characters')
     # Hiding the character updates the cards at once.
     in_use=next(c for c in panel.findChildren(catalogue.CharacterCard) if c.entry['in_use'])
-    next(b for b in panel.findChildren(Press) if b.text=='Hide').clicked.emit()
+    next(row for row in panel.findChildren(QWidget) if getattr(row,'title',None) and row.title.text()=='Show companion').findChild(Switch).flip()
     assert h.o['character']=='None' and not in_use.entry['in_use']
     # No text points to the old Character library.
     assert 'Character library' not in Path('app/preferences.py').read_text('utf-8')

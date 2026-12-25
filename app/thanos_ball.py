@@ -10,8 +10,7 @@ from thanos_fx import SPACE, TIME, MIND
 def chase(g,ball):
     s = g.stage
     g.colour = SPACE
-    draw = s.c.parts.motion['stone-draw']
-    index = draw.index(g.body.clip_frame) if g.body.clip_frame in draw else 0
+    index = g.at('draw')
     angle = g.angle
     while ball.flying<.32:
         # Raise the fist while the throw still has its own momentum.
@@ -74,8 +73,7 @@ def watch(g,ball):
     g.field = None
     ball.fixed = ball.front = False
     start = s.clock
-    draw = s.c.parts.motion['stone-draw']
-    index = draw.index(g.body.clip_frame) if g.body.clip_frame in draw else 0
+    index = g.at('draw')
     x,y = g.center
     while ball.held:
         age = s.clock-start

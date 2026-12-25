@@ -10,24 +10,6 @@
       "file": "library/batman-5-26543de07359.zip"
     },
     {
-      "id": "chandler-bing",
-      "name": "Chandler Bing",
-      "collection": "Friends",
-      "version": 5,
-      "size": 464087,
-      "sha256": "8795b1a4f2f77bcb60b51c377a50e17ca330ab15969a28ff64ce248e93330904",
-      "file": "library/chandler-bing-5-8795b1a4f2f7.zip"
-    },
-    {
-      "id": "dwight-schrute",
-      "name": "Dwight Schrute",
-      "collection": "The Office",
-      "version": 3,
-      "size": 769860,
-      "sha256": "0b2ae9cf5d6ab6ef69a5203e2a420bc20c22829cc9a5e3ebb2d82bba85a8317b",
-      "file": "library/dwight-schrute-3-0b2ae9cf5d6a.zip"
-    },
-    {
       "id": "echo",
       "name": "Echo the Bat",
       "collection": "Drift originals",
@@ -91,33 +73,6 @@
       "file": "library/iron-man-5-079b9ea4f292.zip"
     },
     {
-      "id": "jesse-pinkman",
-      "name": "Jesse Pinkman",
-      "collection": "Breaking Bad",
-      "version": 3,
-      "size": 339162,
-      "sha256": "2efefe3abd1aa4cdb88aea4f44c1e80284b564f00215e97e65a54c7242980980",
-      "file": "library/jesse-pinkman-3-2efefe3abd1a.zip"
-    },
-    {
-      "id": "jim-halpert",
-      "name": "Jim Halpert",
-      "collection": "The Office",
-      "version": 3,
-      "size": 293801,
-      "sha256": "f1c0e2da35084193fbc2ea38272ea816820db9460ebe3d47c195de81b1368177",
-      "file": "library/jim-halpert-3-f1c0e2da3508.zip"
-    },
-    {
-      "id": "joey-tribbiani",
-      "name": "Joey Tribbiani",
-      "collection": "Friends",
-      "version": 3,
-      "size": 297482,
-      "sha256": "642bd63ba21f41d838f73a3901c3792f81463a14c49ca03add6f4326284a67d1",
-      "file": "library/joey-tribbiani-3-642bd63ba21f.zip"
-    },
-    {
       "id": "lupe",
       "name": "Lupe the Sugar Skull",
       "collection": "Drift originals",
@@ -125,24 +80,6 @@
       "size": 404450,
       "sha256": "c9a53e1f822658ceeaebf8bf70d7c133e079eb288abe26bd1fc105c95dd54ba5",
       "file": "library/lupe-3-c9a53e1f8226.zip"
-    },
-    {
-      "id": "marty-mcfly",
-      "name": "Marty McFly",
-      "collection": "Back to the Future",
-      "version": 3,
-      "size": 293101,
-      "sha256": "b9600737e1087fb64ca468adc9963cdc92243ac2d95c479792628b2621045395",
-      "file": "library/marty-mcfly-3-b9600737e108.zip"
-    },
-    {
-      "id": "michael-scott",
-      "name": "Michael Scott",
-      "collection": "The Office",
-      "version": 3,
-      "size": 317924,
-      "sha256": "af56b390a1e471a127251d06c7784686483d9a0bb56c3d5d545cc968dca7f84c",
-      "file": "library/michael-scott-3-af56b390a1e4.zip"
     },
     {
       "id": "moko",
@@ -163,33 +100,6 @@
       "file": "library/moko-pixel-1-c96cd1b8b052.zip"
     },
     {
-      "id": "monica-geller",
-      "name": "Monica Geller",
-      "collection": "Friends",
-      "version": 3,
-      "size": 795220,
-      "sha256": "5763c6a1e0e5460fe4d63742d9e0652c1b9d1f535013dc887cac00f36a4d18cf",
-      "file": "library/monica-geller-3-5763c6a1e0e5.zip"
-    },
-    {
-      "id": "pam-beesly",
-      "name": "Pam Beesly",
-      "collection": "The Office",
-      "version": 3,
-      "size": 307089,
-      "sha256": "69beee10130bef5efdf73fa486ce0fb00b03e8bf172f5f710e5788f3e2e04e0e",
-      "file": "library/pam-beesly-3-69beee10130b.zip"
-    },
-    {
-      "id": "phoebe-buffay",
-      "name": "Phoebe Buffay",
-      "collection": "Friends",
-      "version": 3,
-      "size": 358664,
-      "sha256": "1f41797c6795579fe28729a11da152479135d6ff26cc0a4629a12c7e9e48edd4",
-      "file": "library/phoebe-buffay-3-1f41797c6795.zip"
-    },
-    {
       "id": "pinch",
       "name": "Pinch the Crab",
       "collection": "Drift originals",
@@ -206,51 +116,6 @@
       "size": 516,
       "sha256": "4106bf83848839d75d683f088b8780845f3a4022c0d503c7d2e5f7d2425d6a75",
       "file": "library/pinch-pixel-1-4106bf838488.zip"
-    },
-    {
-      "id": "princess-leia",
-      "name": "Leia Organa",
-      "collection": "Star Wars",
-      "version": 5,
-      "size": 467876,
-      "sha256": "72a4854d9d5cb46154dfdc1deb6708f8190e124360d319c234f4e2f77acfaf82",
-      "file": "library/princess-leia-5-72a4854d9d5c.zip"
-    },
-    {
-      "id": "r2-d2",
-      "name": "R2-D2",
-      "collection": "Star Wars",
-      "version": 4,
-      "size": 999389,
-      "sha256": "02cc6b0e13e7bd4128782952a9a9afbe546ab8a8f2c071911903ccf7920b479f",
-      "file": "library/r2-d2-4-02cc6b0e13e7.zip"
-    },
-    {
-      "id": "rachel-green",
-      "name": "Rachel Green",
-      "collection": "Friends",
-      "version": 5,
-      "size": 463699,
-      "sha256": "13addc19244735476a7f49ed22d16c33af910334d41a903412a0310a7ea27855",
-      "file": "library/rachel-green-5-13addc192447.zip"
-    },
-    {
-      "id": "ross-geller",
-      "name": "Ross Geller",
-      "collection": "Friends",
-      "version": 3,
-      "size": 289784,
-      "sha256": "981ecf1d5a356284b3beceecb9d5d7094058476abb97b364a9ce1ec9b0d7a81c",
-      "file": "library/ross-geller-3-981ecf1d5a35.zip"
-    },
-    {
-      "id": "saul-goodman",
-      "name": "Saul Goodman",
-      "collection": "Breaking Bad",
-      "version": 3,
-      "size": 245754,
-      "sha256": "681995bd4c40693f7aca8e6142dd7b1c6f392f99e9376e5cf527da1173aa6371",
-      "file": "library/saul-goodman-3-681995bd4c40.zip"
     },
     {
       "id": "snowman",
@@ -305,15 +170,6 @@
       "size": 553,
       "sha256": "8ebfed9c44e32324c8d87389d2971180a0ef1bf973a7bf590947d73ba8b4123a",
       "file": "library/thimble-pixel-1-8ebfed9c44e3.zip"
-    },
-    {
-      "id": "walter-white",
-      "name": "Walter White",
-      "collection": "Breaking Bad",
-      "version": 3,
-      "size": 240375,
-      "sha256": "b9b0d6429b9befe5696b9534db2bf1b420f09ef250c137219dcf8b3e46f9cfd2",
-      "file": "library/walter-white-3-b9b0d6429b9b.zip"
     },
     {
       "id": "wisp",

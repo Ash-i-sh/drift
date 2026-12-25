@@ -1,0 +1,93 @@
+/* The look: a light page of rounded cards, each with its own colour and one thing on it that is alive. At night the page turns dark by itself. */
+:root{--ground:#e3ebee;--paper:#fbfcfa;--ink:#1b2830;--soft:#46555f;--line:#1b28301a;--lift:0 1px 2px #1c33401a,0 14px 34px -14px #1c334038;--accent:#17685f;--main:#1b2830;--onmain:#fff;--wrong:#a3261c;
+  --head:"Sitka Display","Sitka",Georgia,serif;--text:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--gap:18px;--r:28px;color-scheme:light}
+:root[data-night]{--ground:#0e1626;--paper:#1a253a;--ink:#f0f4f7;--soft:#b3c0cc;--line:#ffffff1f;--lift:0 1px 2px #0006,0 16px 38px -14px #000a;--accent:#8fd6c8;--main:#f0f4f7;--onmain:#16222b;--wrong:#ffb0a6;color-scheme:dark}
+*{box-sizing:border-box;margin:0}html{background:var(--ground);transition:background .8s;height:100%;overflow:hidden}
+body{font:400 15px/1.45 var(--text);color:var(--ink);height:100%;overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none}
+[hidden]{display:none!important}input,textarea{user-select:text}
+h1,h2,.big{font-family:var(--head);font-weight:400;letter-spacing:-.012em;line-height:1.08;font-variant-numeric:lining-nums}h2{font-size:27px}h3{font-weight:600;font-size:16px;line-height:1.3}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer}button:disabled{opacity:.5;cursor:default}.name:disabled{opacity:1}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.icon{width:22px;height:22px;flex:none}
+
+/* The edge of the window. Drift's notch hangs over its middle, so nothing stands there. */
+#top{position:fixed;inset:0 0 auto 0;height:44px;z-index:8;display:flex;justify-content:flex-end;pointer-events:none}
+#drag{position:absolute;inset:0;app-region:drag;-webkit-app-region:drag;pointer-events:auto}#top>*:not(#drag){position:relative;pointer-events:auto;app-region:no-drag;-webkit-app-region:no-drag}
+.edge{width:46px;height:40px;display:grid;place-items:center;color:var(--soft);transition:background .15s,color .15s}.edge svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1;overflow:visible}.edge:hover{background:var(--line);color:var(--ink)}#shut:hover{background:#c42b1c;color:#fff}.edge:focus-visible{outline-offset:-3px}
+:root:not([data-host]) .edge,[data-host=mac] .edge{display:none}
+.steady{position:absolute!important;left:122px;top:11px;font-size:14px;font-weight:600;color:var(--wrong)}
+
+#rail{position:fixed;inset:18px auto 18px 18px;width:84px;background:var(--paper);border-radius:var(--r);box-shadow:var(--lift);display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px 10px;z-index:9;transition:background .8s}
+#rail .list{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;display:flex;flex-direction:column;gap:2px;width:100%;align-items:center}
+#rail [data-page]{width:68px;height:54px;flex:none;border-radius:18px;display:grid;place-items:center;align-content:center;gap:2px;font-size:12.5px;line-height:1.3;color:var(--soft);transition:background .2s,color .2s}#rail [data-page]:hover{background:var(--line);color:var(--ink)}#rail [data-page][aria-current]{background:#1f7a70;color:#fff}#rail [data-page]:focus-visible{outline-offset:-3px}
+.plus{height:50px;width:50px;flex:none;border-radius:50%;background:var(--main);color:var(--onmain);margin-bottom:8px;display:grid;place-items:center;transition:scale .18s}.plus:hover{scale:1.06}
+
+#pages{position:fixed;inset:44px 0 0 120px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:0 18px 32px 0}
+.page{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gap);max-width:2240px;margin:0 auto}
+.alone{grid-column:1/-1;padding:18vh 40px;text-align:center;color:var(--soft);font-size:17px}
+/* The heading of a page that has no scene: its name, one sentence, and at the right what one can do. */
+.top{grid-column:1/-1;display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;min-height:74px;padding:6px 6px 4px 6px}.top h1{font-size:46px}.top p{color:var(--soft);font-size:17px;margin-top:4px}.top>div:first-child{flex:1;min-width:260px}
+
+.card{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:var(--lift);background:var(--paper);min-height:320px;display:flex;flex-direction:column;transition:background-color .8s,color .8s;grid-column:span 4}
+[data-motion=on] .page:not([hidden])>.card{animation:come .46s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(var(--n,0)*26ms)}@keyframes come{from{opacity:0;translate:0 14px}}
+.card>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.card>*:not(canvas){position:relative}
+.card>header{padding:20px 22px 0;pointer-events:none}.card>header>*{pointer-events:auto}.card>header p{color:var(--soft);margin-top:3px}.card>.body{flex:1;min-height:0;display:flex;flex-direction:column;pointer-events:none}.card>.body>*{pointer-events:auto}
+.card>footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 20px 18px;pointer-events:none}.card>footer>*{pointer-events:auto}
+.card .dots{position:absolute!important;right:12px;top:12px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;opacity:.75}.card .dots:hover{background:var(--line);opacity:1}
+.w3{grid-column:span 3}.w4{grid-column:span 4}.w5{grid-column:span 5}.w6{grid-column:span 6}.w7{grid-column:span 7}.w8{grid-column:span 8}.w9{grid-column:span 9}.w12{grid-column:1/-1}
+.big{font-size:44px}.wide.card{min-height:250px}
+
+.go,.soft{min-height:44px;padding:0 20px;border-radius:22px;font-weight:600;font-size:15px;white-space:nowrap;transition:scale .18s,background .2s}.go{background:var(--main);color:var(--onmain)}.go:hover{background:color-mix(in oklab,var(--main) 86%,#7fa0ae)}.go:active,.soft:active,.round:active{scale:.95}
+.soft{background:color-mix(in oklab,var(--ink) 9%,transparent)}.soft:hover{background:color-mix(in oklab,var(--ink) 15%,transparent)}
+.round{width:44px;height:44px;flex:none;border-radius:50%;background:#ffffffd9;color:#1b2830;font-size:22px;line-height:1;display:grid;place-items:center;transition:scale .18s,background .2s}.round:hover{background:#fff}
+.link{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0 4px}.away{color:var(--wrong);margin-left:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{min-height:36px;padding:0 14px;border-radius:18px;background:color-mix(in oklab,var(--ink) 8%,transparent);font-weight:500;transition:background .2s,color .2s}.chip:hover{background:color-mix(in oklab,var(--ink) 14%,transparent)}.chip[aria-pressed=true]{background:var(--main);color:var(--onmain)}
+.ticker{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%}
+.tick{width:30px;height:30px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;transition:background .25s,border-color .25s}.ticker:not([aria-pressed=true]):hover .tick{border-color:var(--ink);background:var(--line)}
+.tick svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .35s .06s}
+[aria-pressed=true]>.tick{background:#1f7a70;border-color:#1f7a70}[aria-pressed=true] .tick svg{stroke-dashoffset:0}
+.empty{margin:auto;max-width:30em;padding:20px 28px;text-align:center;display:grid;gap:8px;justify-items:center}.empty p{color:var(--soft)}.empty .go{margin-top:8px}
+
+/* Rows: a time or a sign, a name, what one can do. */
+.rowlist{list-style:none;padding:12px 14px 14px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:10px;padding:0 6px 0 10px;min-height:48px;border-radius:14px;transition:background .2s}.row:hover{background:var(--line)}.row time{font-variant-numeric:tabular-nums;color:var(--soft);font-size:14.5px}
+.row .name{font-weight:600;font-size:16px;text-align:left;line-height:1.3;padding:4px 0;min-width:0;overflow-wrap:anywhere}.row .name span{background:linear-gradient(currentColor,currentColor) no-repeat 0 56%/0 1.5px;transition:background-size .4s,opacity .4s}.row .name small{display:block;font-weight:400;font-size:13.5px;color:var(--soft)}
+.row.done .name span{background-size:100% 1.5px;opacity:.74}.row.now{background:color-mix(in oklab,#1f7a70 13%,var(--paper))}
+
+/* The colours of cards. Each has its own ink, by day and by night. */
+.water{background:linear-gradient(168deg,#d9f0f1,#93cfda);color:#0f2c38;--soft:#234a57;--ink:#0f2c38}
+.sand{background:linear-gradient(168deg,#fbebc6,#eec787);color:#3a2708;--soft:#5d4215;--ink:#3a2708}
+.night{background:linear-gradient(172deg,#161d4a,#43377f 88%);color:#fff;--soft:#ced2f2;--ink:#fff;--main:#f0f4f7;--onmain:#16222b;--line:#ffffff26}
+.blush{background:linear-gradient(168deg,#fde3d9,#f5bdae);color:#43201a;--soft:#6b3a30;--ink:#43201a}
+.leaf{background:linear-gradient(168deg,#e6f1d6,#b4d594);color:#1f3312;--soft:#3c5629;--ink:#1f3312}
+.mist{background:linear-gradient(168deg,#eef3f8,#c4d5e6);color:#1c2d3d;--soft:#3f5468;--ink:#1c2d3d}
+.sky{background:linear-gradient(168deg,#cfe0f5,#9db9e4 60%,#b7b1e0);color:#14264a;--soft:#2f4470;--ink:#14264a}
+.lilac{background:linear-gradient(168deg,#ece3f6,#cdb9e6);color:#2c1c45;--soft:#523d72;--ink:#2c1c45}
+.wood{background:linear-gradient(168deg,#f1e2d0,#d3b08c);color:#38220f;--soft:#5f4025;--ink:#38220f}
+[data-night] .water{background:linear-gradient(168deg,#12444f,#0c2d3d);color:#e8f8fa;--soft:#b5dbe2;--ink:#e8f8fa}[data-night] .sand{background:linear-gradient(168deg,#5a4118,#352409);color:#fff3da;--soft:#ecd3a0;--ink:#fff3da}
+[data-night] .blush{background:linear-gradient(168deg,#60302c,#3b1c24);color:#ffe9e2;--soft:#f0c0b2;--ink:#ffe9e2}[data-night] .leaf{background:linear-gradient(168deg,#30491f,#1b2e14);color:#eef7e2;--soft:#c8dfae;--ink:#eef7e2}
+[data-night] .mist{background:linear-gradient(168deg,#263a50,#152335);color:#eaf2fa;--soft:#b9cde0;--ink:#eaf2fa}[data-night] .sky{background:linear-gradient(168deg,#22335f,#2b2850);color:#eef2ff;--soft:#bfcbee;--ink:#eef2ff}
+[data-night] .lilac{background:linear-gradient(168deg,#3f2c5c,#251a3c);color:#f5eeff;--soft:#d4c3ec;--ink:#f5eeff}[data-night] .wood{background:linear-gradient(168deg,#523821,#2f1e10);color:#fff0e0;--soft:#e6c7a6;--ink:#fff0e0}
+
+/* The scene at the top of Today. Words stand on clear sky at the left, nothing else lies on the picture. */
+.hero{grid-column:1/-1;height:clamp(340px,44vh,470px);min-height:0;background:linear-gradient(#5aa5df,#a9d5ee 46%,#7fb35c 60%,#4f8f3f)}.hello{position:absolute!important;left:36px;top:32px;max-width:38%;pointer-events:none;color:var(--hi,#0f2836);transition:color .6s}
+.hero[data-plain]:not([data-dark]){--hi:#0f2836!important}.page:focus{outline:none}
+.hero[data-plain][data-dark]{background:linear-gradient(#0f1838,#2c3a6d 46%,#23454a 60%,#16323a)}.hello h1{font-size:clamp(44px,4.4vw,72px)}.hello p{font-size:18px;line-height:1.45;margin-top:12px;max-width:26em}
+.sun{position:absolute!important;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;cursor:grab;touch-action:none}.sun:active{cursor:grabbing}
+
+#note{position:fixed;right:28px;bottom:28px;transform:translateY(20px);padding:8px 20px;min-height:44px;border-radius:22px;background:var(--main);color:var(--onmain);display:flex;align-items:center;gap:14px;opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s;z-index:20;width:max-content;max-width:min(640px,calc(100vw - 40px));box-shadow:0 12px 32px -14px #0b1a2480}#note[data-on]{opacity:1;visibility:visible;transform:none}#note .link{flex:none;white-space:nowrap}
+
+/* The sheet to write things down in. */
+.sheet{margin:auto;width:min(480px,calc(100vw - 40px));max-height:calc(100vh - 80px);border:0;border-radius:var(--r);background:var(--paper);color:var(--ink);padding:0;box-shadow:0 30px 80px -20px #0b1a2480,0 2px 6px #0b1a2426;overflow:hidden auto}.sheet::backdrop{background:#0e1b2659;backdrop-filter:blur(3px)}
+[data-motion=on] .sheet[open]{animation:come .3s cubic-bezier(.2,.8,.25,1)}.sheet form{padding:24px 26px 22px;display:grid;gap:16px}.sheet header p{color:var(--soft);margin-top:4px}.sheet footer{display:flex;gap:10px;align-items:center;margin-top:4px}
+.field{display:grid;gap:6px}.field label{font-weight:600;font-size:14px}.field input,.field textarea{font:inherit;color:inherit;width:100%;min-height:44px;padding:9px 14px;border-radius:14px;border:1.5px solid color-mix(in oklab,var(--ink) 34%,transparent);background:color-mix(in oklab,var(--paper) 70%,var(--ground));resize:vertical}.field input:focus,.field textarea:focus{outline:3px solid color-mix(in oklab,var(--accent) 55%,transparent);outline-offset:0;border-color:var(--accent)}
+.field ::placeholder{color:var(--soft);opacity:1}.field .hint{color:var(--soft);font-size:13.5px}.wrong{color:var(--wrong);font-weight:600}
+.field.switch{grid-template-columns:1fr auto;align-items:center}.field.switch .hint{grid-column:1/-1}button.switch{width:52px;height:30px;border-radius:15px;background:color-mix(in oklab,var(--ink) 34%,transparent);position:relative;transition:background .2s}button.switch::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate .2s}button.switch[aria-checked=true]{background:#1f7a70}button.switch[aria-checked=true]::after{translate:22px 0}
+
+@media (max-width:1240px){.w3,.w4{grid-column:span 6}.w5,.w7,.w8,.w9{grid-column:span 6}.w6{grid-column:1/-1}}
+@media (max-width:900px){:root{--gap:12px;--r:24px}#rail{inset:12px auto 12px 12px;width:60px;padding:10px 6px}#rail [data-page]{width:48px;height:46px}#rail [data-page] span{display:none}.plus{width:46px;height:46px}#pages{left:84px;padding-right:12px}.w5,.w7,.w8,.w9{grid-column:1/-1}.hero{height:380px}.hello{left:24px;top:24px;max-width:46%}.hello h1{font-size:40px}.hello p{font-size:16px}.top h1{font-size:38px}}
+@media (max-width:660px){.w3,.w4{grid-column:1/-1}.hello{max-width:80%}}
+@media (max-height:820px) and (min-width:901px){#rail [data-page]{height:42px}#rail [data-page] span{display:none}}
+/* Larger type: everything grows together. */
+[data-big] .page,[data-big] .sheet form{zoom:1.13}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{transition:none!important;animation:none!important}

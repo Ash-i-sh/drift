@@ -9,9 +9,8 @@ from core import *
 from kinds import *
 from plays import Plays,TRICKS,SMALL
 from performer import hoverer
-from cast_routines import PROPS,JOB_STYLES
 from suit_idle import GESTURES,flames,readable
-import random,re,time,acts,real,armour,stories,report,native,screen_play,spider,doom,scarlet,strange,superman,thor
+import random,re,time,acts,cloth,real,living,supple,armour,stories,report,native,screen_play,spider,doom,scarlet,strange,superman,thor
 from PySide6.QtCore import QTimer,QRect,QPoint
 from PySide6.QtGui import QRegion,QCursor,QTransform
 from PySide6.QtWidgets import QWidget
@@ -29,7 +28,7 @@ poses['invert']=(22,45,-35,-57,11,2,-31,-3)
 class Chain:
     """Verlet rope. Pinned at the top, and at the bottom while somebody holds it."""
     def __init__(self,a,b,length,style,color):
-        self.n=max(6,min(22,round(length/11)));self.length=length;self.style=style;self.color=color;self.age=0.;self.free=False;self.grow=1.;self.seed=random.random()*9
+        self.n=max(6,min(22,round(length/11)));self.length=length;self.style=style;self.color=color;self.age=0.;self.free=False;self.grow=1.;self.after=();self.seed=random.random()*9
         self.p=[[lerp(a[0],b[0],k/self.n),lerp(a[1],b[1],k/self.n)] for k in range(self.n+1)];self.q=[v[:] for v in self.p]
     def step(self,dt,top=None,end=None):
         self.age+=dt;drag=math.exp(-dt*1.6)
@@ -45,11 +44,11 @@ class Chain:
         if top:self.p[0][:]=top
         if end:self.p[-1][:]=end
     def path(self):
-        pts=self.p[:max(2,round(1+self.n*self.grow))];path=QPainterPath(QPointF(*pts[0]))
+        pts=[*self.p[:max(2,round(1+self.n*self.grow))],*self.after];path=QPainterPath(QPointF(*pts[0]))
         for a,b in zip(pts[1:],pts[2:]):path.quadTo(QPointF(*a),QPointF((a[0]+b[0])/2,(a[1]+b[1])/2))
         path.lineTo(QPointF(*pts[-1]));return path
     def rect(self):
-        xs,ys=[v[0] for v in self.p],[v[1] for v in self.p];return QRectF(min(xs),min(ys),max(xs)-min(xs),max(ys)-min(ys)).adjusted(-12,-12,12,12)
+        xs,ys=[v[0] for v in (*self.p,*self.after)],[v[1] for v in (*self.p,*self.after)];return QRectF(min(xs),min(ys),max(xs)-min(xs),max(ys)-min(ys)).adjusted(-12,-12,12,12)
     def draw(self,p):
         a=1-smooth((self.age-.5)/.7) if self.free else 1
         if a>0:strand(p,self.path(),self.style,self.color,a,self.seed)
@@ -61,6 +60,10 @@ class Sprite:
     def draw(self,p,swap=None):acts.stamp(p,self.rows,lambda k:(swap or {}).get(k) or self.colors.get(k),self.x,self.y,self.store,id(swap) if swap else 0)
 class Character:
     """Checked contents of character.json."""
+    @property
+    def unit(self):
+        """How many pixels one unit of his body is. A living body may say it for itself, so the pixel look keeps its size."""
+        return self.parts.size if self.parts and self.parts.living and self.parts.size else self.size
     def __init__(self,folder,built=False):
         d=json.loads((folder/'character.json').read_text('utf-8-sig'));self.folder=folder;self.built=built;self.id=str(d['id']);self.version=int(d['version']);self.name=str(d.get('name') or self.id)[:40]
         if not re.fullmatch(r'[a-z0-9-]{1,40}',self.id):raise ValueError('Bad id')
@@ -72,8 +75,8 @@ class Character:
         l=d.get('limbs') or {};self.limbs={k:l[k] if good(l.get(k)) else '' if k=='tail' else '#5fd3a6' for k in ('arm','hand','leg','foot','tail')}
         l=d.get('villainLimbs') or {};self.foe={k:l[k] if good(l.get(k)) else '#6b5a8e' for k in ('arm','hand','leg','foot')}
         r=d.get('rope') or {};self.style=r.get('style') if r.get('style') in LINES else 'cord';self.line=r.get('color') if good(r.get('color')) else '#ffffff'
-        self.length=clamp(float(r.get('length',110)),14,240);self.unit=clamp(float(d.get('scale',3)),1.5,5);self.tricks=[t for t in d.get('tricks') or [] if t in TRICKS];num=lambda k,low,high,v:clamp(float(d[k]),low,high) if isinstance(d.get(k),(int,float)) else v
-        self.upright=self.body not in ('climber','bat') or bool(d.get('upright'));self.pack=d['pack'] if good(d.get('pack')) else '';self.reach=num('reach',.6,2,1.);self.tempo=num('tempo',.3,1.5,1.);self.ownhat=int(num('hatRows',0,20,0));self.small=Sprite(dict(rows=self.head.rows[self.ownhat:],x=self.head.x,y=self.head.y+self.ownhat),self.colors) if self.ownhat and self.head else None
+        self.length=clamp(float(r.get('length',110)),14,240);self.size=clamp(float(d.get('scale',3)),1.5,5);self.tricks=[t for t in d.get('tricks') or [] if t in TRICKS];num=lambda k,low,high,v:clamp(float(d[k]),low,high) if isinstance(d.get(k),(int,float)) else v
+        self.steady=self.body not in ('climber','bat') or bool(d.get('upright'));self.pack=d['pack'] if good(d.get('pack')) else '';self.reach=num('reach',.6,2,1.);self.tempo=num('tempo',.3,1.5,1.);self.ownhat=int(num('hatRows',0,20,0));self.small=Sprite(dict(rows=self.head.rows[self.ownhat:],x=self.head.x,y=self.head.y+self.ownhat),self.colors) if self.ownhat and self.head else None
         e=d.get('face') or {};self.anchors={k:clamp(float(e[k]),-8,40) for k in ('eye','mouth','x','top') if isinstance(e.get(k),(int,float))};self.box=[float(v) for v in e['box']][:4] if isinstance(e.get('box'),list) and len(e['box'])==4 else None
         if not self.head or not self.head.cells:raise ValueError('A character needs a head')
         self.parts=None
@@ -88,8 +91,6 @@ class Character:
         self.role=str(d.get('role') or '')[:65]
         self.routine=str(d.get('routine') or '')[:70]
         self.partner=str(d.get('partner') or '')[:40]
-        self.prop=next((k for k in PROPS if k==d.get('prop')),None)
-        self.job_style=next((k for k in JOB_STYLES if k==d.get('style')),None)
         self.cape=d['cape'] if good(d.get('cape')) else ''
         physics=d.get('physics') if isinstance(d.get('physics'),dict) else {}
         def limit(key,default,minimum,maximum):
@@ -121,8 +122,19 @@ class Character:
         if spider.available(self):
             self.tricks.extend(key for key in spider.MOVES if key not in self.tricks)
     @property
+    def own(self):
+        """The actions only this character has. The Pixel look has no pictures of them."""
+        if armour.layers(self):
+            from suit_own import OWN
+            return {**self.parts.own,**OWN}   # his are scenes of the rig, not rows of pictures
+        return self.parts.own if self.parts else {}
+    @property
+    def upright(self):
+        """Whether he hangs by a hand. The Pixel look of a climber may still hang by its tail."""
+        return self.steady or bool(self.parts and self.parts.upright)
+    @property
     def face(self):
-        """Where the props of an activity go, in units of the pets' pixel grid."""
+        """Where the props of an activity go, in units of the pixel grid they are drawn on."""
         h=self.head;bx,by,bw,bh=self.box or (h.x,h.y,h.w,h.h);z=bw/16;l=bx/z;e=self.anchors;eye=e.get('eye',h.h*.38);mouth=e.get('mouth',h.h*.78)
         return acts.Face(l,l+16,(by+e.get('top',0))/z,(h.y+eye)/z,(h.x+e.get('x',h.w/2))/z,(h.y+mouth)/z,(by+bh)/z),z
     def picture(self,k):
@@ -135,10 +147,14 @@ class Character:
             k='head-bare' if self.small and outfit and outfit.get('hat') and self.parts.can('head-bare','head-bare-shut') else 'head'
             self.parts.draw(p,k+'-shut' if shut else k)
         else:(self.small if self.small and outfit and outfit.get('hat') else self.head).draw(p,self.blink if shut else None)
+        self.clothed(p,outfit)
+    def clothed(self,p,outfit,soft=False):
+        """The outfit alone, over a head that is already there."""
         if outfit:
             f,z=self.face
             if self.small and outfit.get('hat'):f.top+=self.ownhat/z
-            p.save();p.scale(z,z);wear(p,outfit,f);p.restore()
+            if soft and self.parts:f.eye+=self.parts.eyes/z
+            p.save();p.scale(z,z);wear(p,outfit,f,soft=soft);p.restore()
     def act(self,p,kinds,t,side=1,flip=False):
         f,z=self.face;p.save();p.scale(z,z);acts.Props(p,f,t,toy='#ff8fab',side=side,flip=flip).draw(kinds);p.restore()
 class Body:
@@ -149,6 +165,7 @@ class Body:
         self.joints=[Spring(a,.4) for a in poses['stand']];self.phase=0.;self.running=False;self.blink=0.;self.look=Spring(0,.02);self.nose=True;self.scale=Spring(1,.004);self.wrap=0.;self.dazed=0.;self.hop=0.;self.low=False
         self.foot=FOOT[kind];self.reach=1. if foe else look.reach;self.pack='' if foe else look.pack;self.tempo=1. if foe else look.tempo;self.jet=0.;self.open=Spring(0,.01);self.shy=Spring(0,.01);self.snap=False;self.full=True
         self.stance='stand';self.sprite_action=None;self.clip_frame=None;self.aperture=None
+        self.moves=living.Moves();self.give=supple.Give();self.doing=self.act='';self.landed=-9.;self.was=None   # for a body drawn whole: the move it is in, one it was asked for, the word of a story, when it came down and where it was
         self.armour=armour.for_body(self)
         self.hoverer=None if foe else hoverer(look)
         self.bounce=0. if foe else look.rebound;self.grav=1. if foe else look.gravity;self.hidden=False;self.guard_start=None;self.goal=None;self.pull=26.;self.kinds=();self.outfit=None;self.spin=0.;self.slow=0.;self.now=0.
@@ -159,7 +176,7 @@ class Body:
             if now:s.snap()
     def aim(self,to,n=0):
         """Point an arm at a place on the screen."""
-        x,y=self.spot(3,-6);dx,dy=to[0]-x,to[1]-y;t=math.radians(self.turn.v+self.tilt.v)
+        x,y=self.spot(*(living.on(self) and self.art_point('shoulder') or (3,-6)));dx,dy=to[0]-x,to[1]-y;t=math.radians(self.turn.v+self.tilt.v)
         a=math.degrees(math.atan2((dx*math.cos(t)+dy*math.sin(t))*self.face,-dx*math.sin(t)+dy*math.cos(t)));j=self.joints[2*n]
         self.joints[2*n].to=self.joints[2*n+1].to=j.v+(a-j.v+180)%360-180
     def spot(self,lx,ly):
@@ -172,13 +189,12 @@ class Body:
             return self.armour.pose().points.get(name)
         parts=self.c.parts
         if not self.foe and parts and (parts.motion or self.kind=='sprite'):
-            return parts.point(sprite_frame(self),name)
+            key=sprite_frame(self);at=parts.point(key,name);return supple.moved(self,key,at) if supple.on(self) else at
     def hand(self,n=0):
         if n==0 and (hand:=self.art_point('carry')):
             point=self.picture_transform().map(QPointF(*hand))
             return point.x(),point.y()
         a,b=(math.radians(self.joints[2*n+k].v) for k in (0,1))
-        if self.kind=='astromech':return self.spot(4.9,-4.7)
         if self.kind=='snowman':return self.spot(4.5+7.5*math.sin(a),-9+7.5*math.cos(a))
         return self.spot((3 if n==0 else -3)+4.2*math.sin(a)+4.6*math.sin(b),-6+4.2*math.cos(a)+4.6*math.cos(b))
     def step(self,dt):
@@ -205,12 +221,12 @@ class Body:
             self.vx*=math.exp(-dt*.5);self.x+=self.vx*dt;self.y+=self.vy*dt
             if self.y>=floor and self.vy>225 and not self.foe and getattr(self.c,'helmsman',False) and not self.s.sea_landing:
                 self.s.sea_landing=(self.s.clock,self.x,self.u/3.1,min(1.,self.vy/950))
-            if self.y>=floor and self.vy>160 and self.bounce:self.y=floor;self.squash.vel+=2+6*min(1,self.vy/900);self.s.dust(self.x,ground,2);self.vy*=-self.bounce
+            if self.y>=floor and self.vy>160 and self.bounce and not living.catches(self):self.y=floor;self.squash.vel+=2+6*min(1,self.vy/900);self.s.dust(self.x,ground,2);self.vy*=-self.bounce
             elif self.y>=floor and self.vy>0:
                 if self.guard_start is not None:
                     self.guard_start=None
                     self.bounce=self.c.rebound
-                hard=min(1,self.vy/1200);self.y=floor;self.mode='floor';self.squash.vel+=7*hard+2;self.vy=0;self.vx*=.25;self.s.dust(self.x,ground,int(4+8*hard))
+                hard=min(1,self.vy/1200);self.y=floor;self.mode='floor';self.landed=self.s.clock if self.vy>150 else -9.;self.squash.vel+=7*hard+2;self.vy=0;self.vx*=.25;self.s.dust(self.x,ground,int(4+8*hard))
                 if self.armour and self.stance=='flail':
                     self.armour.recovery=self.s.clock
                     self.stand('stand')
@@ -218,13 +234,12 @@ class Body:
             self.y+=(floor-self.y)*min(1,dt*20);self.x+=self.vx*dt
             if self.armour:self.armour.walk.follow(self.vx*dt,dt)
             if self.running:
-                wheel_radius=2.2 if self.kind=='astromech' else 5.2
-                self.phase+=dt*abs(self.vx)/(self.u*wheel_radius)
+                self.phase+=dt*abs(self.vx)/(self.u*5.2)
                 if self.kind=='climber':
                     k=self.phase;amp=min(1,abs(self.vx)/200)
                     for n,sign in ((4,1),(6,-1)):h=48*math.sin(k)*sign;self.joints[n].to=h*amp+6;self.joints[n+1].to=(h-46*(1+math.cos(k)*sign)*.8)*amp
                     for n,sign in ((0,-1),(2,1)):h=46*math.sin(k)*sign;self.joints[n].to=h*amp+10;self.joints[n+1].to=h*amp+64
-                elif self.kind in HOPS:
+                elif self.kind in HOPS and not living.on(self):   # a living body hops in its pictures
                     self.hop=abs(math.sin(self.phase*.55));low=self.hop<.16
                     if low and not self.low:self.squash.vel+=3.2;self.s.dust(self.x,ground,2)
                     self.low=low
@@ -233,7 +248,13 @@ class Body:
         for s in self.joints:s.step(dt,'lead' if self.running else 'settle')
         if self.mode!='drift':self.turn.step(dt,'soft')
         self.squash.step(dt,'pop',1.2);self.tilt.step(dt,'settle');self.lag.step(dt,'trail');self.common(dt)
+    def carried(self,dt):
+        """Somebody else moves him along, on a rope of his own: he trails behind, as on Drift's own rope."""
+        if self.was is not None and dt>0:
+            self.lag.to=clamp(-(self.x-self.was)/dt*.02,-9,9);self.lag.step(dt,'settle')
+        self.was=self.x
     def common(self,dt):
+        if supple.whole(self):self.give.step(self,dt)
         self.look.step(dt,'settle');self.scale.step(dt,'pop');self.open.step(dt,'soft');self.shy.step(dt,'settle');self.blink=max(0,self.blink-dt);self.dazed=max(0,self.dazed-dt)
         if not self.blink and random.random()<dt/3.3:self.blink=.14
     def rect(self):
@@ -244,6 +265,7 @@ class Body:
             if key:
                 art=self.picture_transform().mapRect(self.c.parts.box[key])
                 return bounds.united(art.adjusted(-2,-2,2,2))
+        if living.on(self):return bounds.united(self.picture_transform().mapRect(self.c.parts.box[sprite_frame(self)]).adjusted(-2,-2,2,2))
         return bounds
     def picture_transform(self):
         """Map sprite coordinates through the current squash, rotation and scale."""
@@ -283,7 +305,7 @@ class Body:
         elif self.armour and self.armour.active():
             self.armour.draw(p)
         else:
-            draw=sprite_character if not self.foe and self.c.parts and self.c.parts.motion.get('idle') else DRAW[self.kind]
+            draw=living.draw if living.on(self) else sprite_character if not self.foe and self.c.parts and self.c.parts.motion.get('idle') else DRAW[self.kind]
             draw(self,p)
         if self.hoverer is scarlet.Witch:
             scarlet.enchant(p,self,story)
@@ -357,7 +379,9 @@ class Thing:
         if self.show<1:p.setClipRect(QRectF(self.p.x,self.p.y+self.p.h*(1-self.show),self.p.w,self.p.h*self.show),Qt.IntersectClip)
         if self.eaten:p.setClipRect(QRectF(self.p.x+self.p.w*self.eaten,self.p.y,self.p.w*(1-self.eaten),self.p.h),Qt.IntersectClip)
         if self.bite:p.setClipRect(QRectF(self.p.x,self.p.y,self.p.w*(1-self.bite),self.p.h),Qt.IntersectClip)
-        self.p.draw(p);p.restore()
+        if type(self.p) is Sprite and living.whole(self.s.c):cloth.toy(p,self.p)   # beside a living body squares look out of place
+        else:self.p.draw(p)
+        p.restore()
 class Shot:
     """A thrown line with a suction cup, or a shard of ice on its way."""
     def __init__(self,stage,who,to,speed=1500,line=True):
@@ -390,9 +414,11 @@ class Shot:
         style=self.who.c.style;strand(p,path,'silk' if style in ('tail','mist','goo') else style,self.who.c.line,alpha,self.seed)
         if style not in ('cord','tether'):return
         p.save();p.setOpacity(p.opacity()*alpha);p.translate(*b);p.rotate(turn);p.setPen(QPen(col('#0b1020',.3),1));p.setBrush(QColor('#ff8a4c'));p.drawChord(QRectF(-7,-7,12,14),90*16,180*16);p.restore()
+DUST=120   # how fast dust falls, and how it is told from sparks
 class Stage(QWidget,Plays):
     """Clear window over one display. Only drawn pixels react to the mouse, everything else passes through."""
-    cond=None;limit=0.;dt=1/60;playing=theatre=leaving=None;wings=ground_rows=();hovers=False;lasttrick='';steer=None;over=False;failed=False;extra={}
+    cond=None;limit=0.;dt=1/60;playing=theatre=leaving=None;wings=ground_rows=();hovers=False;lasttrick=lastown='';steer=None;over=False;failed=False;extra={}
+    crossed=lost=False  # while held: moved to another display, over a display without a notch
     def __init__(self,hub,island,look,guest=False):
         super().__init__(None,Qt.FramelessWindowHint|Qt.WindowStaysOnTopHint|Qt.Tool|Qt.WindowDoesNotAcceptFocus|Qt.NoDropShadowWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground);self.setAttribute(Qt.WA_ShowWithoutActivating);self.setWindowTitle('Drift character');self.setMouseTracking(True)
@@ -402,7 +428,7 @@ class Stage(QWidget,Plays):
         self.stroke=screen_play.Stroke()
         self.guest=guest;self.marks=[];self.strings=[];self.mouse=(0.,0.);self.mousestill=0.;self.checked=0.
         self.things=[];self.shots=[];self.loose=[];self.bits=[];self.foes=[];self.dirty=QRegion();self.grab=None;self.at=self.throw=self.grab_offset=(0.,0.);self.pressed=(0,0,0);self.moved=0;self.still=0.
-        self.top=not look.upright;self.hero=h=Body(self,look,look.limbs,look.unit,look.body,look.head,look.torso);self.want=look.length;self.len=Spring(12,.2);self.gx,self.gy=self.anchor();self.gx+=3;self.gvx=self.gvy=0.;self.rope=None
+        self.whole=living.whole(look);self.top=not look.upright;self.hero=h=Body(self,look,look.limbs,look.unit,look.body,look.head,look.torso);self.want=look.length;self.len=Spring(12,.2);self.spare=Spring(0,.1);self.gx,self.gy=self.anchor();self.gx+=3;self.gvx=self.gvy=0.;self.rope=None
         self.hoverer=h.hoverer
         if self.hoverer:
             self.want=look.length*.8
@@ -435,8 +461,9 @@ class Stage(QWidget,Plays):
             from suit_director import Director
             self.director = Director(self)
     def anchor(self):
-        """Under the notch, towards its right end. It follows while the notch opens."""
-        g=self.geometry();me=self.i.island();return float(me.center().x()-g.x()+min(me.width()*.27,120)*(-1 if self.guest else 1)),float(me.bottom()-g.y()-3)
+        """Under the notch, towards its right end, or under the lyrics that hang there. It follows while the notch opens."""
+        g=self.geometry();me=self.i.island();words=getattr(self.h,'words',None);low=words.drop(self.i) if words else 0
+        return float(me.center().x()-g.x()+min(me.width()*.27,120)*(-1 if self.guest else 1)),float(me.bottom()-g.y()-3+low)
     def shares(self,island):
         """Whether another display takes part in what fills the displays: its notch is there and visible."""
         return (not self.guest and getattr(getattr(self.h,'cast',None),'stage',None) is self and
@@ -465,7 +492,7 @@ class Stage(QWidget,Plays):
         return 'drift' if self.c.body=='climber' else 'stand'
     def grip(self):
         """Where the body holds the rope: the tail when upside down, a hand otherwise, the hat for a snowman."""
-        if self.hoverer:return 0.,-6.-1.24*math.sin(self.clock*2.45)
+        if self.hoverer:return 0.,-6.-(self.hoverer.bob(self.hero) if hasattr(self.hoverer,'bob') else 1.24*math.sin(self.clock*2.45))
         if self.hero.stance=='invert':
             hero=self.hero
             hands=hero.art_point('grip') or (-2,-8)
@@ -491,7 +518,7 @@ class Stage(QWidget,Plays):
             self.grab.held=False
         self.grab=None
     def dust(self,x,y,n):
-        for _ in range(n):self.bits.append([x+wish(-9,9),y-2,wish(-70,70),wish(-60,-8),wish(2,4.5),'#ffffff' if self.c.style in ('ice','mist') else '#c9ced8',0.,wish(.3,.55),120])
+        for _ in range(n):self.bits.append([x+wish(-9,9),y-2,wish(-70,70),wish(-60,-8),wish(2,4.5),'#ffffff' if self.c.style in ('ice','mist') else '#c9ced8',0.,wish(.3,.55),DUST])
     def spark(self,x,y,n,colors,force=170):
         for _ in range(n):a=wish(0,6.28);v=wish(.3,1)*force;self.bits.append([x,y,math.cos(a)*v,math.sin(a)*v-40,wish(2,4.5),random.choice(colors),0.,wish(.35,.7),500])
     def frame(self):
@@ -500,8 +527,8 @@ class Stage(QWidget,Plays):
         try:self.advance(dt);self.redraw()
         except Exception as ex:self.fail(ex);return
         # Hanging still needs only a slow heartbeat for the blinking, a gentle sway half the frames.
-        rest=self.hero.mode=='rope' and not (self.performing or self.visitors or self.shots or self.things or self.foes or self.loose or self.bits or self.grab or self.marks or self.strings) and not self.len.moving and not any(s.moving for s in self.hero.joints);speed=math.hypot(self.gvx,self.gvy);calm=rest and speed<5
-        self.still=self.still+dt if calm else 0.;pace=66 if self.still>.6 and not self.hero.kinds and not self.hovers and not self.hoverer else 33 if rest and speed<45 else self.pace
+        rest=self.hero.mode=='rope' and not (self.performing or self.hero.doing or self.visitors or self.shots or self.things or self.foes or self.loose or self.bits or self.grab or self.marks or self.strings) and not self.len.moving and not any(s.moving for s in self.hero.joints);speed=math.hypot(self.gvx,self.gvy);calm=rest and speed<5
+        self.still=self.still+dt if calm else 0.;pace=66 if self.still>.6 and not self.hero.kinds and not self.whole and not self.hovers and not self.hoverer else 33 if rest and speed<45 else self.pace
         if self.timer.interval()!=pace:self.timer.setInterval(pace)
     def advance(self,dt):
         self.clock+=dt;self.dt=dt;h=self.hero;self.notice(dt)
@@ -511,7 +538,8 @@ class Stage(QWidget,Plays):
         if self.crossing and (self.clip_effect or self.crossing.guest):self.crossing.sync()
         if not self.grab or self.grab is not h:self.think()
         if h.armour:h.armour.step(dt)
-        self.len.step(dt,'soft',.8*h.tempo)
+        long=self.len.v;self.len.step(dt,'soft',.8*h.tempo)
+        if living.hands(h):living.climb(h,self.len,long,dt)
         for _ in range(4):self.swing(dt/4)
         if h.mode!='rope':
             if self.grab is h:
@@ -523,7 +551,13 @@ class Stage(QWidget,Plays):
             for s in (*h.joints,h.squash,h.lag):s.step(dt*h.tempo,'settle')
             h.turn.step(dt,'soft',.8);h.lag.to=clamp(-self.gvx*.02,-9,9);h.common(dt);self.hang()
         if self.spectacle:self.spectacle.settle()
-        if self.rope:self.rope.length=max(10,self.len.v);self.rope.step(dt,self.rope_anchor(),(self.gx,self.gy))
+        if self.rope:
+            self.rope.length=max(10,self.len.v);self.rope.step(dt,self.rope_anchor(),(self.gx,self.gy))
+            if living.on(h) and h.mode=='rope':
+                # The rope runs on through his fist, along his body.
+                self.spare.to=living.slack(h)*h.u*h.scale.v;self.spare.step(dt,'soft');a=math.radians(h.tilt.v);x,y=-math.sin(a),math.cos(a);q=self.spare.v
+                self.rope.after=[[self.gx+x*q*k+h.lag.v*k*k*.5,self.gy+y*q*k] for k in (.34,.67,1.)] if q>.5 else ()
+            else:self.rope.after=()
         for group in (self.foes,self.things,self.shots):
             for a in group[:]:a.step(dt)
         for m in self.marks:m[4]+=dt
@@ -573,7 +607,7 @@ class Stage(QWidget,Plays):
         else:
             x,y=h.spot(*self.grip())
         h.x,h.y=self.gx-x,self.gy-y
-        if h.armour:h.y+=h.armour.bob()
+        if h.armour:h.x+=h.armour.drift();h.y+=h.armour.bob()
     # Stories. Each yields seconds to wait, or a condition to wait for.
     def think(self):
         if self.clock<self.until or self.cond and not self.cond() and self.clock<self.limit:return
@@ -583,7 +617,7 @@ class Stage(QWidget,Plays):
         if callable(v):self.cond=v;self.limit=self.clock+7
         else:self.until=self.clock+(v or 0)
     def begin(self,story):
-        self.hero.clip_frame=None
+        self.hero.clip_frame=None;self.hero.doing=self.hero.act=''
         self.clip_effect=None
         self.script=story
         self.until=0.
@@ -602,7 +636,7 @@ class Stage(QWidget,Plays):
         """Let go of the rope. The rest of it curls away."""
         h=self.hero
         if h.mode!='rope':return
-        self.pivot=None;self.rope.free=True;self.rope.age=0.
+        self.pivot=None;self.rope.after=();self.rope.free=True;self.rope.age=0.
         if not self.hoverer and not (h.armour and h.armour.float.v>.5):self.loose.append(self.rope)
         self.rope=None;h.mode='air';h.vx,h.vy=self.gvx+push[0],self.gvy+push[1];h.tilt.to=0;h.turn.to=360. if h.turn.v>90 else 0.
     def run(self,x,speed=300):
@@ -627,12 +661,16 @@ class Stage(QWidget,Plays):
             if h.mode!='rope':yield from self.comeback();continue
             if self.top:h.turn.to=180.
             self.idle();h.look.to=wish(-1,1);yield wish(4,9)
+            little=[t for t,a in self.c.own.items() if not a['big'] and a['place']!='floor']   # what he does for himself, now and then. He leaves his rope only when a trick is due.
             small=readable(self.h) if self.hovers else [t for t in self.c.tricks if t in SMALL]
-            big=[t for t in (*self.c.tricks,*self.stories) if t not in SMALL]
-            if self.ready and big and not self.h.calm():
+            big=[t for t in (*(t for t in self.c.own if t not in little),*self.c.tricks,*self.stories) if t not in SMALL]
+            if self.h.o.get('calm') and not self.director:big=[]   # Nobody knows which of these are gentle.
+            alone=self.guest or self.h.o['adventure']!='Never'   # Never: only what somebody picks. A visitor came to show something.
+            if self.ready and big and alone and not self.h.calm():
                 if self.c.partner and self.h.o.get('castVisits'):big.append('cast_visit')
                 big+=['theme']*(len(big) if self.toy and not self.hovers else 0)
-                trick=self.director.choose(big) if self.director else random.choice([t for t in big if t!=self.lasttrick or t=='theme'] or big)
+                own=[t for t in self.c.own if t not in little and t!=self.lasttrick]
+                trick=random.choice(own) if own and random.random()<.33 else self.director.choose(big) if self.director else random.choice([t for t in big if t!=self.lasttrick or t=='theme'] or big)
                 if trick!='battle' and not self.guest and self.h.o.get('screenPlay')=='Sometimes' and random.random()<.2:trick=random.choice([k for k in screen_play.SHOWS if k!=self.lasttrick])
                 self.lasttrick=trick
                 self.performing=True
@@ -640,13 +678,17 @@ class Stage(QWidget,Plays):
                 self.performing=False
                 self.next=self.clock+wish(*{'Calm':(240,480),'Lively':(12,28)}.get(self.h.o['adventure'],(45,110)))
             elif self.guest:yield from self.leave();return
-            elif small and random.random()<(.1 if self.hovers else .34):
+            elif little and alone and random.random()<(.6 if len(little)>1 else .25):
+                self.lastown=random.choice([t for t in little if t!=self.lastown] or little)
+                yield from self.play_trick(self.lastown)
+            elif small and alone and random.random()<(.1 if self.hovers else .34):
                 yield from self.play_trick(self.director.choose(small,small=True) if self.director else random.choice(small))
     def play_trick(self,trick):
         from suit_show import SCENES,play
         self.playing=trick
         try:
-            if trick in self.c.clips:
+            if trick in self.c.own:yield from self.own_action(trick)
+            elif trick in self.c.clips:
                 from sprite_stage import perform
                 yield from perform(self,self.c.clips[trick])
             elif trick in screen_play.PLAY:
@@ -679,10 +721,25 @@ class Stage(QWidget,Plays):
                 yield from getattr(self,'do_'+trick)()
         finally:self.playing=None
         if self.director:self.director.complete(trick)
+    def own_action(self,key):
+        """Something only this character does: its own row of pictures, on the rope or down on the dock."""
+        if key not in self.hero.c.parts.motion:
+            from suit_show import play
+            yield from play(self,key);return
+        h=self.hero;act=self.c.own[key];once=len(h.c.parts.motion[key])/h.c.parts.pace[key];long=act['times']*once
+        if not living.on(h):   # a hero who hovers does it where he is
+            if steady:=getattr(self.hoverer,'steady',None):yield from steady(h)
+            if settle:=getattr(self.hoverer,'settle',None):yield from settle(self)
+            start=self.clock
+            while (at:=self.clock-start)<long:h.sprite_action=(key,at/once%1);yield 0
+            self.idle();h.sprite_action=None;yield .3;return
+        if act['place']=='floor':yield from self.land();yield self.getting_up();h.act=key
+        else:h.doing=key
+        yield long;h.act=h.doing='';yield .2
     def perform(self,trick):
         """Play one trick now."""
         if self.hero.mode!='rope' or self.grab or self.performing or self.foes or self.things:return False
-        if trick not in (*self.c.tricks,*self.stories,'wave','swing','theme','cast_visit','cast_ensemble',*screen_play.PLAY) and not (self.hovers and trick in GESTURES):return False
+        if trick not in (*self.c.own,*self.c.tricks,*self.stories,'wave','swing','theme','cast_visit','cast_ensemble',*screen_play.PLAY) and not (self.hovers and trick in GESTURES):return False
         def story():
             yield from self.play_trick(trick)
             self.next=self.clock+20
@@ -718,9 +775,11 @@ class Stage(QWidget,Plays):
         if h.armour and h.armour.active():
             yield from self.suit_action('wave',1.62)
             return
+        if living.on(h) and h.mode=='rope':
+            row=h.c.parts.motion.get('greeting');h.doing='greeting' if row else '';yield len(row or ())/max(1.,h.c.parts.pace.get('greeting',10.));h.doing='';return
         if self.c.clips and 'greet' in h.c.parts.motion:
-            frames=h.c.parts.motion['greet']
-            for n in range(len(frames)):
+            frames=h.c.parts.motion['greet'];held=[n for n,k in enumerate(frames) if (at:=h.c.parts.point(k,'grip')) and at[1]<0]   # with a hand up on the rope; the others stand on both feet
+            for n in held if held and h.mode=='rope' else range(len(frames)):
                 h.sprite_action=('greet',n/len(frames))
                 yield .16
             self.idle()
@@ -735,8 +794,12 @@ class Stage(QWidget,Plays):
             return
         if self.hoverer:
             start=self.clock
-            while self.clock-start<1.44:
-                h.sprite_action=self.hoverer.greeting((self.clock-start)/1.44)
+            if steady:=getattr(self.hoverer,'steady',None):yield from steady(h)
+            if gather:=getattr(self.hoverer,'gather',None):yield from gather(self)
+            long=1.44-(self.clock-start);start=self.clock   # what goes before is part of the same 1.44 seconds
+            while self.clock-start<long:
+                u=(self.clock-start)/long
+                h.sprite_action=('greet',u) if h.c.parts and 'greet' in h.c.parts.motion else self.hoverer.greeting(u)   # a pack may bring a greeting with more pictures
                 yield 0
             self.idle()
             yield .3
@@ -828,6 +891,11 @@ class Stage(QWidget,Plays):
         n.gone=True;h.nose=True;self.spark(*h.spot(4,-16),8,['#ffb067','#ffffff'],120);h.stand('cheer')
         for _ in range(3):h.squash.vel+=3.8;yield .24
         yield from self.comeback()
+    def getting_up(self):
+        """Seconds until he has caught his fall and stands again."""
+        h=self.hero;parts=h.c.parts;row=parts.motion.get('land') if parts and parts.motion else None
+        if not row:return .1
+        return max(.1,h.landed+(len(row)/parts.pace.get('land',16.) if living.on(h) else LANDING)-self.clock)
     def comeback(self):
         """Back under the notch, a new line up, and home."""
         h=self.hero;h.jet=0.;h.grav=self.c.gravity
@@ -849,7 +917,7 @@ class Stage(QWidget,Plays):
             # He takes off where he is. No line.
             from suit_show import return_home
             h.slow=0.;h.bounce=self.c.rebound;h.turn.snap(0);h.running=False;yield lambda:abs(h.vx)<12;h.vx=0.;yield .3;yield from return_home(self);return
-        h.slow=0.;h.bounce=self.c.rebound;h.turn.snap(0);yield .1;yield from self.run(lambda:self.anchor()[0],340);h.look.to=0;h.stand('crouch');h.squash.vel+=3;yield .2;h.stand('reach')
+        h.slow=0.;h.bounce=self.c.rebound;h.turn.snap(0);yield self.getting_up();yield from self.run(lambda:self.anchor()[0],340);h.look.to=0;h.stand('crouch');h.squash.vel+=3;yield .2;h.stand('reach')
         if self.c.style=='ice':
             # The line freezes its way up from the hat.
             b=h.spot(*self.grip());ice=Chain(b,self.anchor(),99,'ice',self.c.line);self.loose.append(ice);t0=self.clock
@@ -913,12 +981,16 @@ class Stage(QWidget,Plays):
             if not friend.hoverer:line.draw(p)
             friend.draw(p)
         rig=self.hero.armour;held=1-clamp(rig.float.v) if rig and self.hovers else 1.
-        if rig and self.hovers and self.hero.mode=='rope' and not self.suit_scene and not self.hero.hidden:flames(p,self.hero)
+        if rig and self.hovers and self.hero.mode!='floor' and not self.suit_scene and not self.hero.hidden:flames(p,self.hero)
         if self.rope and not self.hoverer and held>.01:p.save();p.setOpacity(p.opacity()*held);self.rope.draw(p);p.restore()
+        dust=[b for b in self.bits if b[8]==DUST] if living.on(self.hero) else []
+        if dust:living.puffs(p,dust)
         for a in (*self.loose,*self.foes,*(t for t in self.things if not t.bite and not t.front),self.hero,*(t for t in self.things if t.bite or t.front),*self.shots):a.draw(p)
         if self.spectacle:p.save();self.spectacle.front(p);p.restore()
         p.setPen(Qt.NoPen)
-        for x,y,_,_,s,c,t,life,_ in self.bits:k=s*(1-t/life)**.6;p.fillRect(QRectF(x-k/2,y-k/2,k,k),QColor(c))
+        for x,y,_,_,s,c,t,life,g in self.bits:
+            if dust and g==DUST:continue
+            k=s*(1-t/life)**.6;p.fillRect(QRectF(x-k/2,y-k/2,k,k),QColor(c))
         if self.sea_landing:
             from jinbe_crossing import landing
             at,x,k,strength=self.sea_landing
@@ -957,15 +1029,55 @@ class Stage(QWidget,Plays):
                 h.tilt.snap(0.)
                 self.begin(self.life())
                 self.grab_offset=(h.x-q.x(),h.y-q.y())
-            elif self.performing or self.foes:
-                return
             else:
+                if self.performing or self.foes:
+                    # A hand always wins, also in the middle of a story on the floor.
+                    self.clear()
+                    self.begin(self.life())
+                    h.mode='air'
                 self.grab_offset=(h.x-q.x(),h.y-q.y())
             self.grab=h
             h.stand('invert' if h.mode=='rope' and spider.available(self.c) else 'flail')
             h.look.to=0.
         if self.grab and self.timer.isActive():
             self.timer.setInterval(self.pace)
+
+    def under(self,e):
+        """The pointer in this window. A held character first moves to the display below the pointer."""
+        at=e.globalPosition()
+        if self.grab is self.hero:self.cross(at)
+        # Events that were already on their way still count from where the window was before it moved.
+        return at-QPointF(self.geometry().topLeft()) if self.crossed else e.position()
+
+    def cross(self,at):
+        cast=getattr(self.h,'cast',None);self.lost=False
+        if self.guest or not cast or cast.stage is not self:return
+        screen=self.h.app.screenAt(at.toPoint())
+        if not screen or screen==self.i.scr:return
+        there=lambda:next((i for i in cast.notches() if i.scr==screen),None)
+        if not there() and self.h.o['mode']=='Follow pointer':self.h.visibility()
+        island=there()
+        if island:self.settle(island)
+        else:self.lost=True
+
+    def settle(self,island):
+        """Live on another display from here on. The window itself moves, so the drag goes on without a break."""
+        if self.hero.mode=='rope':self.untie()
+        if self.crossing:self.crossing.close();self.crossing.window=island
+        old=self.geometry().topLeft();self.crossed=True
+        self.things=[];self.shots=[];self.loose=[];self.bits=[];self.marks=[];self.strings=[];self.sea_landing=None
+        self.i=island;self.setScreen(island.scr);g=self.area=native.area(island.scr);self.setGeometry(g)
+        self.left,self.right,self.floor=0,g.width(),g.height()-2;self.pace=max(8,int(1000/max(60,island.scr.refreshRate())))
+        d=QPointF(old-g.topLeft());self.at=(self.at[0]+d.x(),self.at[1]+d.y());self.hero.x+=d.x();self.hero.y+=d.y()
+        self.dirty=QRegion(self.rect());self.update();self.i.raise_()
+
+    def untie(self):
+        """The hand takes the body off its line and holds it by the same spot."""
+        a=self.hero
+        self.grab_offset=(self.grab_offset[0]+a.x-self.gx,self.grab_offset[1]+a.y-self.gy)
+        self.release()
+        self.begin(self.life())
+        a.mode='air'
 
     def mouseDoubleClickEvent(self,e):
         q=e.position();h=self.hero
@@ -986,10 +1098,11 @@ class Stage(QWidget,Plays):
             grip=(pos[0]+self.grab_offset[0],pos[1]+self.grab_offset[1])
             if math.dist(grip,anchor)<=self.want+330:
                 return
-            self.grab_offset=(self.grab_offset[0]+a.x-self.gx,self.grab_offset[1]+a.y-self.gy)
-            self.release()
-            self.begin(self.life())
+            self.untie()
         a.x,a.y=(point+offset for point,offset in zip(pos,self.grab_offset))
+        if a is self.hero and self.lost:
+            # There is no notch to hang from over there, so it stops at the edge.
+            a.x,a.y=clamp(a.x,self.left,self.right),clamp(a.y,0,self.floor)
         a.vx=a.vy=0.
         if a is self.hero:
             a.mode='air'
@@ -998,9 +1111,9 @@ class Stage(QWidget,Plays):
         if not self.grab:
             self.setCursor(Qt.OpenHandCursor)
             q=e.position();h=self.hero
-            if self.stroke.move(q.x(),math.hypot(h.x-q.x(),h.y-q.y())<24*h.u,self.clock) and h.mode=='rope' and not self.performing:screen_play.hearts(self)
+            if self.stroke.move(q.x(),math.hypot(h.x-q.x(),h.y-q.y())<24*h.u,self.clock) and h.mode=='rope' and not self.performing:screen_play.hearts(self);self.h.care('Pet')
             return
-        self.drag_to(e.position(),time.perf_counter())
+        self.drag_to(self.under(e),time.perf_counter())
         self.setCursor(Qt.ClosedHandCursor)
 
     def mouseReleaseEvent(self,e):
@@ -1008,8 +1121,15 @@ class Stage(QWidget,Plays):
             return
         a=self.grab
         now=time.perf_counter()
-        self.drag_to(e.position(),now)
+        self.drag_to(self.under(e),now)
         self.grab=None
+        crossed,lost,self.crossed,self.lost=self.crossed,self.lost,False,False
+        if crossed:self.h.cast.keep(self.i)
+        if lost:
+            screen=self.h.app.screenAt(e.globalPosition().toPoint());there=[i for i in self.h.windows.values() if i.scr==screen]
+            if any(i.isVisible() for i in there):self.i.card('The notch there is not at the top','Characters hang from a notch at the top of a display.',symbol='Screen')
+            elif any(k in self.h.full for k,i in self.h.windows.items() if i in there):self.i.card('A full-screen app is on that display','Its notch comes back when that app closes.',symbol='Screen')
+            else:self.i.card('No notch on that display','Turn it on in Settings, Displays, and drag again.',symbol='Screen')
         self.setCursor(Qt.ArrowCursor)
         fresh=now-self.moved<.10
         vx,vy=(clamp(v,-1500,1500) if fresh else 0. for v in self.throw)
@@ -1040,32 +1160,12 @@ class Stage(QWidget,Plays):
 class Cast:
     """Keeps the chosen character on the main display, and lets a guest of the season drop by next to it."""
     def __init__(self,hub):
-        from cast_scenes import SCENES, SceneDirector
-
-        class InstalledSceneDirector(SceneDirector):
-            def start(self,key=None,automatic=False,now=None):
-                if automatic and key is None:
-                    previous=self.last
-                    seen=set()
-                    try:
-                        while (candidate:=self.choose()) not in seen:
-                            if all(actor in self.h.packs.cast for actor in SCENES[candidate].actors):
-                                key=candidate
-                                break
-                            seen.add(candidate)
-                            self.last=candidate
-                    finally:
-                        self.last=previous
-                    if key is None:return 'Download a scene cast from Companion settings.'
-                return super().start(key,automatic,now)
-
         self.h=hub
         self.stage=self.guest=None
-        self.away={}
+        self.away={};self.strikes={};self.eased={};self.trying=False
         self.told=set();self.news=None
         self.visit=time.time()+wish(60,150)
         self.song=False
-        self.scenes=InstalledSceneDirector(self)
     @property
     def look(self):
         look=self.h.packs.cast.get(self.h.o['character'])
@@ -1076,45 +1176,76 @@ class Cast:
         return look.id,look.version,str(look.folder)
     def resting(self,look):
         return time.time()<self.away.get(self.pack(look),(0,0))[1]
+    PAUSES=(0,1500,6000)   # How long to wait before each new try, in milliseconds.
+    def write(self,look,ex,stage=None):
+        """The failure, and what was going on when it came. None of that names anybody or anything of the user."""
+        if report.caught(ex,'character '+(look.id if look.built else 'download'))!=1:return
+        try:
+            h=self.h;s=stage or self.stage;say=lambda v,k:getattr(v,k,None) or 'none'
+            report.note(f"  while: trick {say(s,'trick')}, activity {h.expression('') or 'none'}, theme {say(h.packs.now,'id')}, outfit {h.o['outfit']}, music {bool(h.track.get('playing'))}, {len(h.windows)} displays, {report.memory()}")
+        except Exception:report.note('  while: unknown, '+report.memory())
     def unfit(self,look,ex,stage=None):
-        """This character failed. It stays away for a minute, or for the rest of the run when it fails again soon."""
-        report.caught(ex,'character '+(look.id if look.built else 'download'))
+        """This character failed. Most of the time that is a hiccup of the moment, so it is made anew at once and nobody hears of it.
+        When that does not help after a few tries, it stays away for a minute, or for the rest of the run when it fails again soon."""
+        self.write(look,ex,stage)
         if stage is not None and stage is self.guest:QTimer.singleShot(0,self.drop);return
-        # The face in the notch and the one on the rope often fail together. That counts once.
-        if self.resting(look):return
-        k=self.pack(look);now=time.time();out=now-self.away.get(k,(0,0))[0]<600
+        if self.resting(look) or self.trying:   # The face in the notch and the one on the rope often fail together. That counts once.
+            if self.ease(look)<2:self.eased[self.pack(look)]=(2,time.time()+1.5)   # Another one is being made anew at this moment, so this one waits for its turn.
+            return
+        self.trying=True;k=self.pack(look);now=time.time();tries=[a for a in self.strikes.get(k,()) if 0<=now-a<60]
+        tries.append(now);self.strikes[k]=tries
+        if len(tries)<=len(self.PAUSES):
+            wait=self.PAUSES[len(tries)-1];self.eased[k]=(2,now+max(250,wait)/1000);QTimer.singleShot(wait,self.settle)
+            if wait<250:QTimer.singleShot(270,self.h.refresh)   # The face follows a moment later.
+            return
+        del self.strikes[k];self.eased.pop(k,None);out=now-self.away.get(k,(0,0))[0]<600
         self.away[k]=(now,math.inf if out else now+60)
-        if (k,out) not in self.told:self.news=(look,out)
+        if out and k not in self.told:self.news=look   # Only what does not go away by itself is worth a word.
         QTimer.singleShot(0,self.settle)
+    def ease(self,look):
+        """How the face in the notch is drawn: 0 as always, 1 plainly, without activity and outfit, 2 somebody stands in, until the next try."""
+        n,end=self.eased.get(self.pack(look),(0,0));return n if time.time()<end else 0
+    def stumble(self,look,ex):
+        """The face could not be drawn. Try it plainly for a minute. When that fails too, it is the character itself."""
+        if self.ease(look):self.unfit(look,ex)
+        else:self.write(look,ex);self.eased[self.pack(look)]=(1,time.time()+60)
     def settle(self):
+        self.trying=False
+        if self.stage and self.stage.failed:self.stop_host()
         self.sync();self.h.refresh()
-    def tell(self,look,out=False):
-        """Say it once, and once more when the character stays away. Waits while notices are held back."""
+    def tell(self,look):
+        """Say it once, when the character stays away. Waits while notices are held back."""
         if self.h.quiet:return
-        self.news=None;self.told.add((self.pack(look),out))
-        s=self.h.Signal('note','Drift',look.name+' could not be drawn','Pick it again in Settings, Characters to give it another try, or copy a report in Settings, About.' if out
-            else 'The standard pet is standing in. Drift tries again in a minute.',seconds=15,session='drift-character')
+        self.news=None;self.told.add(self.pack(look))
+        s=self.h.Signal('note','Drift',look.name+' could not be drawn','Pick it again in Settings, Characters to give it another try, or copy a report in Settings, About.',seconds=15,session='drift-character')
         s.icon='Pet';self.h.relay.push(s)
     def forgive(self,key):
         """Picked again in Settings, so give it another try."""
-        for k in [k for k in self.away if k[0]==key]:del self.away[k];self.told-={(k,False),(k,True)}
+        for a in (self.away,self.strikes,self.eased):
+            for k in [k for k in a if k[0]==key]:del a[k]
+        self.told={k for k in self.told if k[0]!=key}
         self.news=None
-    def scene_failed(self,ex):
-        """End the scene and leave some time before the next one."""
-        report.caught(ex,'scene');self.scenes.next_at=time.monotonic()+600;QTimer.singleShot(0,self.scenes.stop)
+    def notches(self):return [i for i in self.h.windows.values() if i.isVisible() and i.placement()[0]=='Top']
+    def keep(self,island):
+        """The display it was dropped on is its home, also after a restart. The main display is the default."""
+        h=self.h;h.suit_home=None;h.o['characterScreen']='' if island.scr==h.app.primaryScreen() else island.name;h.save();self.drop();self.sync()
+    move=keep
     def place(self):
         if not self.h.o['motion']:
             return None
-        primary=self.h.app.primaryScreen()
-        visible=[i for i in self.h.windows.values() if i.isVisible() and i.placement()[0]=='Top']
+        primary=self.h.app.primaryScreen();home=self.h.o['characterScreen']
+        visible=self.notches()
         from suit_director import preferred
         pinned=preferred(self.h,visible)
         if pinned is not None:return pinned
+        if home and (chosen:=next((i for i in visible if i.name==home),None)):return chosen
         return next((i for i in visible if i.scr==primary),visible[0] if visible else None)
     def sync(self):
-        if self.news:self.tell(*self.news)
+        if self.news:self.tell(self.news)
         h=self.h;look=self.look;i=self.place();s=self.stage;ok=bool(look and i)
-        if s and (not ok or s.c is not look or s.i is not i or s.area!=native.area(i.scr) or native.misplaced(s)):self.stop_host();s=None
+        # While it is held, the hand decides which display it is on.
+        held=ok and s and s.grab is s.hero and s.c is look and s.i in h.windows.values()
+        if s and not held and (not ok or s.c is not look or s.whole!=living.whole(look) or s.i is not i or s.area!=native.area(i.scr) or native.misplaced(s)):self.stop_host();s=None
         if ok and not s:
             try:self.stage=Stage(h,i,look);self.stage.show()
             except Exception as ex:self.stage=None;self.unfit(look,ex)
@@ -1125,24 +1256,20 @@ class Cast:
                 if fresh:self.stage.cue('sound')
                 if self.stage.sprite_cues:self.stage.sprite_cues.sync(on)
             except Exception as ex:self.stage.fail(ex)
-        try:self.scenes.sync()
-        except Exception as ex:self.scene_failed(ex)
         name=h.packs.now.guest if h.packs.now and h.packs.now.guests and time.time()>self.visit else ''
         if i and self.stage and name and h.o['guests'] and not h.calm():self.invite(name)
     def invite(self,name):
         """Somebody of the season comes down on the other side, shows something and leaves."""
         look=self.h.packs.cast.get(name);i=self.place();self.visit=time.time()+wish(*{'Calm':(900,1800),'Lively':(90,180)}.get(self.h.o['adventure'],(300,700)))
-        if not look or not i or self.guest or look is self.look or self.scenes.window and self.scenes.window.i is i:return
+        if not look or not i or self.guest or look is self.look:return
         try:self.guest=g=Stage(self.h,i,look,True);g.next=0.;g.until=0.;g.begin(g.appear());g.show()
         except Exception as ex:report.caught(ex,'guest');self.drop()
     def drop(self):
         if self.guest:self.guest.timer.stop();self.guest.hide();self.guest.deleteLater();self.guest=None
-    def stop(self):
-        self.scenes.stop(restore=False)
-        self.stop_host()
     def stop_host(self):
         self.drop()
         if self.stage:self.stage.timer.stop();self.stage.hide();self.stage.deleteLater();self.stage=None
+    stop=stop_host
 def portrait(p,look,x,base,unit,phase=0.,turn=0,kinds=(),t=0.,side=1,outfit=None,options=None):
     """The character's face inside the notch."""
     if (look.body=='sprite' and look.parts and look.parts.clips
@@ -1156,7 +1283,7 @@ def portrait(p,look,x,base,unit,phase=0.,turn=0,kinds=(),t=0.,side=1,outfit=None
         return
     if stories.available(look):
         import story_portrait
-        if look.parts and look.parts.motion.get('idle'):
+        if look.parts and look.parts.motion.get('idle') and (look.parts.painted or not look.parts.living):
             story_portrait.miniature(p,look,x,base,unit,phase,turn,kinds,t,side,outfit,options)
             return
         outfit=story_portrait.costume(outfit,kinds,options or {})
@@ -1168,7 +1295,7 @@ def portrait(p,look,x,base,unit,phase=0.,turn=0,kinds=(),t=0.,side=1,outfit=None
         p.scale(unit,unit)
         story_portrait.badge(p,look,kinds,t,side)
         p.restore()
-    if look.parts and (look.body=='sprite' or look.parts.motion.get('idle')):
+    if look.parts and not look.parts.living and (look.body=='sprite' or look.parts.motion.get('idle')):
         box=look.parts.box['head']
         scale=unit*min(13/box.height(),15/box.width())
         p.save()
@@ -1182,5 +1309,6 @@ def portrait(p,look,x,base,unit,phase=0.,turn=0,kinds=(),t=0.,side=1,outfit=None
     if whole:DRAW[look.body](Still(look),p)
     look.dressed(p,outfit,shut)
     if look.nose:p.save();p.translate(1.4,.6);look.picture('nose').draw(p);p.restore()
-    if kinds:look.act(p,kinds,t,side)
+    if look.parts and look.parts.living:living.worn(p,look.parts,kinds,t)
+    elif kinds:look.act(p,kinds,t,side)
     p.restore()

@@ -1,6 +1,7 @@
 """Settings controls. Each one is painted by hand and moves on a spring."""
 from art import *
 from motion import *
+from core import tabname
 import time
 from PySide6.QtCore import QTimer,Signal,QRect,QSize
 from PySide6.QtWidgets import (QWidget,QComboBox,QStyledItemDelegate,QStyle,QListView,QHBoxLayout,QVBoxLayout,QLabel,
@@ -193,7 +194,7 @@ class Chips(Moving):
         self.names=names;self.on=[k for k in names if k in on];self.hover=-1;m=QFontMetricsF(font(12,True))
         self.spots=[];x=y=0
         for k in names:
-            w=m.horizontalAdvance(k)+44
+            w=m.horizontalAdvance(tabname(k))+44
             if x+w>width:x=0;y+=40
             self.spots.append(QRectF(x,y,w,32));x+=w+8
         super().__init__(*[Spring(1 if k in on else 0,.004) for k in names]);self.setFixedSize(width,y+32);self.setMouseTracking(True)
@@ -211,7 +212,7 @@ class Chips(Moving):
         for j,(k,r) in enumerate(zip(self.names,self.spots)):
             v=self.springs[j].v;a=clamp(v)
             rect(p,r.x(),r.y(),r.width(),32,11,col(mix(mix(RAISED,'#2d2d32',self.hover==j),Look.accent,.2*a)))
-            c=col(mix(MUTED,Look.accent if a>.5 else TEXT,max(a,.5*(self.hover==j))));icon(p,r.x()+17,r.y()+16,k,c,15*(.9+.1*v));label(p,r.x()+31,r.y(),r.width()-36,32,k,12,c,True)
+            c=col(mix(MUTED,Look.accent if a>.5 else TEXT,max(a,.5*(self.hover==j))));icon(p,r.x()+17,r.y()+16,k,c,15*(.9+.1*v));label(p,r.x()+31,r.y(),r.width()-36,32,tabname(k),12,c,True)
         self.ring(p,11);p.end()
 class Rows(QStyledItemDelegate):
     def sizeHint(self,o,i):return QSize(140,32)
@@ -357,11 +358,12 @@ class Card(QFrame):
         super().__init__();self.box=QVBoxLayout(self);self.box.setContentsMargins(18,5,16,5);self.box.setSpacing(0);self.first=True
         self.setStyleSheet(f'Card{{background:{CARD};border-radius:18px}}')
     def add(self,name,control=None,hint='',stack=False):
+        line=None
         if not self.first:
             line=QFrame();line.setFixedHeight(1);line.setStyleSheet(f'background:{LINE}');self.box.addWidget(line)
         self.first=False;row=QWidget();out=QVBoxLayout(row) if stack else QHBoxLayout(row);out.setContentsMargins(0,11,0,11);out.setSpacing(11 if stack else 16)
         words=QVBoxLayout();words.setSpacing(2);title=QLabel(name);title.setStyleSheet(f'color:{TEXT};font-size:13px;font-weight:600;background:transparent');words.addWidget(title)
-        row.note=None;row.title=title
+        row.note=None;row.title=title;row.line=line
         if hint:
             note=QLabel(hint);note.setWordWrap(True);note.setStyleSheet(f'color:{MUTED};font-size:12px;background:transparent');words.addWidget(note);row.note=note
         out.addLayout(words,1)

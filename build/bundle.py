@@ -23,7 +23,7 @@ def code():
         yield 'characters/catalogue.json',catalog
         # The catalogue pictures ship with the app, so the Characters page shows every card offline.
         data=json.loads(catalog.read_text('utf-8-sig'))
-        for row in data.get('characters',[])+data.get('companions',[]):
+        for row in data.get('bodies',[])+data.get('characters',[])+data.get('companions',[]):
             for shot in (row.get('previews') or {}).values():
                 picture=Path('characters')/shot['file']
                 if picture.is_file():yield f"characters/{shot['file']}",picture
@@ -38,6 +38,11 @@ def code():
             yield f'{kind}/{path.as_posix()}',p
 def papers():
     for n in ('NOTICE.txt','GPL-3.0-only.txt','LGPL-3.0-only.txt'):yield n,Path('build')/n
+def planner(box):
+    """The planner of Windows: its window, the two files of Microsoft it needs, and the page."""
+    import planner_host
+    planner_host.build(box);shutil.copytree('planner/web',Path(box)/'web',ignore=shutil.ignore_patterns('.*','__pycache__'))
+    for n in ('LICENSE.txt','NOTICE.txt'):shutil.copy(planner_host.tools()/n,Path(box)/('WebView2-'+n))
 def win():
     root=DIST/'stage'/'Drift';shutil.rmtree(root.parent,ignore_errors=True);runtime=root/'runtime';runtime.mkdir(parents=True);py=TOOLS/'py';libs=py/'Lib/site-packages'
     csc=next(Path('C:/Windows/Microsoft.NET/Framework64').glob('v4*/csc.exe'))
@@ -46,6 +51,7 @@ def win():
     for f in py.iterdir():
         if f.is_file() and f.suffix in ('.dll','.zip','.pyd','.exe') or f.name=='LICENSE.txt':shutil.copy(f,runtime)
     for n,p in code():(runtime/n).parent.mkdir(parents=True,exist_ok=True);shutil.copy(p,runtime/n)
+    planner(runtime/'planner')
     (runtime/'python312._pth').write_text('python312.zip\n.\nLib/site-packages\nimport site\n')
     for f in libs.rglob('*'):
         if not f.is_file():continue

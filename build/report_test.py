@@ -1,6 +1,7 @@
 """The error log on this computer, and the report a user can copy. Private details stay out of both."""
 import os,sys;os.environ.setdefault('QT_QPA_PLATFORM','offscreen');sys.path.insert(0,'app')
 import native;native.foreground=lambda notice=False:((0,0,0,0),'',False,0,False);native.keypress=lambda:[]
+native.media=lambda *a:{}   # Never the real player, whatever state Windows is in.
 from drift import *
 import tempfile,threading,urllib.error,clips,report,preferences,studio
 from PySide6.QtTest import QTest
@@ -55,7 +56,7 @@ for n in range(3000):report.note(f'line {n} '+'x'*120)
 check('the log stays small',log.stat().st_size<=210_000 and 'line 2999' in read(),log.stat().st_size)
 
 # Work in the background, and the report itself.
-(spot/'c.json').write_text(json.dumps(dict(season='Off',character='None',hover=False,updates='Off',themeSync=False,claude=False,media=False,sensors=False,hotkey=False,downloads=False,notes=[['my secret note',0,False]],city='Chennai')))
+(spot/'c.json').write_text(json.dumps(dict(season='Off',character='None',pet=False,hover=False,updates='Off',themeSync=False,claude=False,media=False,sensors=False,hotkey=False,downloads=False,notes=[['my secret note',0,False]],city='Chennai')))
 h=Hub(app,spot/'c.json');QTest.qWait(400)
 def fail(ex):
     def go():raise ex

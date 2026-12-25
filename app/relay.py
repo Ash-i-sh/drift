@@ -77,6 +77,8 @@ class Signal:
         self.pid,self.session,self.app=pid,session,app
         self.born=time.time();self.expire=self.born+seconds if seconds else 0
         self.socket=None;self.reply=None;self.buttons=();self.act=self.gone=self.progress=None;self.icon=''
+        # Set for tasks: the row, the time left in words and as a part of the bar, and the colour.
+        self.task=self.share=None;self.left=self.tone=''
 class Relay(QObject):
     def __init__(self,hub):
         super().__init__(hub)

@@ -4,14 +4,20 @@
 from art import *
 from core import *
 from motion import smooth,clamp
-import limits
+import limits,tasks
+try:import yearview   # The pages of the year. Drift also starts without them.
+except Exception as ex:
+    import report
+    yearview=None;report.caught(ex,'yearview')
 from PySide6.QtCore import QRectF,QPointF,Qt
-views=('Tools','Devices','Phone','Prompter','AI usage')
+views=('Tasks','Year','Tools','Devices','Phone','Prompter','AI usage')
 # These stay open when the pointer leaves. A script keeps running until it is closed.
 sticky=('Prompter','Phone')
 def size(h,v):
     """Width and height of a page that depends on what it shows."""
     y=h.handy
+    if v=='Tasks':n=len(h.o['tasks']);return 500,96+46*min(5,n)+(18 if n>5 else 6) if n else 232
+    if v=='Year':return yearview.SIZE if yearview else (500,284)
     if v=='Prompter':return 540,206
     if v=='Phone':return 500,254
     if v=='Devices':n=len(y.gear);return 500,102+37*min(4,n) if n else 232
@@ -23,9 +29,11 @@ def tools(h):
     return [('Weather','Weather','Weather',s.degrees(sky['temperature_2m']) if sky else ''),('Calendar','Calendar','Calendar',clocktext(o,dt.datetime.fromtimestamp(meet['start']),False) if meet else dt.datetime.now().strftime('%d %b').lstrip('0')),('System','System','System',f'{h.stats[0]:.0f}% memory' if h.stats[2] else ''),('Battery','Battery','Battery',f'{bat.percent:.0f}%' if bat else 'Plugged in'),
         ('Keep awake','Awake','Keep awake',y.staying()),('Copy text','Scan text','Copy text',''),('Phone','Phone','Phone','Receiving' if y.phone.server else ''),('Prompter','Prompter','Prompter',''),
         ('Live video','Video','Live video','On' if h.live.source else ''),('Inbox','Mail','Inbox',f'{len(s.inbox)} new' if s.inbox else ''),('Alerts','Alerts','Alerts','' if o['alerts'] else 'Off'),('AI usage','AI usage','AI usage',f'{max(used):.0f}% used' if used else '' if o['ai'] else 'Off'),
-        ('Companion','Paw','Pet','Level '+str(1+o['xp']//10)),('Output','Sound','Sound',f'{h.vol}%'),('Devices','Devices','Devices',f'{low}% lowest' if low is not None else ''),('Displays','Screen','Displays',f'{len(h.windows)} in use')]
+        ('Companion','Paw','Companion','Level '+str(1+o['xp']//10)),('Output','Sound','Sound',f'{h.vol}%'),('Devices','Devices','Devices',f'{low}% lowest' if low is not None else ''),('Displays','Screen','Displays',f'{len(h.windows)} in use')]
 def draw(i,p,v,w,ht,k):
     h=i.h;o=i.o;y=h.handy;fg,mut,acc,bg=k.fg,k.mut,k.acc,k.bg;txt=k.txt
+    if v=='Tasks':todo(i,p,w,ht,k);return
+    if v=='Year':year(i,p,w,ht,k);return
     if v=='Tools':
         for j,(key,ic,name,val) in enumerate(tools(h)):
             x=20+j%4*116;t=54+j//4*49;on=key=='Keep awake' and y.awake or key=='Phone' and y.phone.server
@@ -35,7 +43,8 @@ def draw(i,p,v,w,ht,k):
             if val:txt(x+41,t+5,70,17,name,12,fg,True);txt(x+41,t+21,70,15,val,10,acc if on else mut,True)
             else:txt(x+41,t,70,42,name,12,fg,True)
     elif v=='Devices':
-        txt(24,53,200,28,'Devices',16,fg,True);k.btn('Bluetooth',366,53,110,28,'Bluetooth')
+        if y.gear:txt(24,53,200,28,f"{len(y.gear)} connected",14,mut)
+        k.btn('Bluetooth',366,53,110,28,'Bluetooth')
         if not y.gear:
             k.badge(w/2-23,100,46,'Devices');txt(22,158,456,24,'No devices connected',15,fg,True,True);txt(22,181,456,20,'Headphones, mice and keyboards show their battery here.',12,mut,False,True)
         for j,a in enumerate(y.gear[:4]):
@@ -47,6 +56,11 @@ def draw(i,p,v,w,ht,k):
     elif v=='Phone':phone(i,p,w,ht,k)
     elif v=='Prompter':prompter(i,p,w,ht,k)
     elif v=='AI usage':usage(i,p,w,ht,k)
+def year(i,p,w,ht,k):
+    if yearview:yearview.draw(i,p,w,ht,k);return
+    today=dt.date.today();n=(dt.date(today.year,12,31)-today).days
+    k.txt(22,96,w-44,44,'The last day' if not n else f"{n} {'day' if n==1 else 'days'} left",30,k.fg,False,True);k.txt(22,140,w-44,22,f"in {today.year}",13,k.mut,False,True)
+    k.btn('year:open',w/2-84,184,168,32,'Open the day' if i.h.opens else 'Open your tasks',True)
 def phone(i,p,w,ht,k):
     f=i.h.handy.phone;fg,mut,acc=k.fg,k.mut,k.acc;txt=k.txt
     if not f.server:
@@ -158,10 +172,37 @@ def detail(i,p,w,ht,k):
         k.right(392,y,84,23,money(m['cost']),12,fg if m['cost'] is not None else mut,m['cost'] is not None)
 def limits_age(s):return f'{round(s/3600)} h' if s<86400 else f'{round(s/86400)} days'
 def num(n):return f'{n/1e9:.2f}B' if n>=1e9 else f'{n/1e6:.2f}M' if n>999999 else f'{n/1e3:.1f}K' if n>999 else str(n)
+def todo(i,p,w,ht,k):
+    """Tasks: late ones first, then by date. The buttons of a row show under the pointer."""
+    h=i.h;o=i.o;rows=o['tasks'];now=dt.datetime.now();fg,mut,acc,bg=k.fg,k.mut,k.acc,k.bg;txt=k.txt;say=lambda t:clocktext(o,t,False)
+    done,there=tasks.tally(rows,now);ready=sum(bool(a[2]) for a in rows);i.pages=max(1,math.ceil(len(rows)/5));i.page=min(i.page,i.pages-1)
+    txt(24,53,240,28,f'{done} of {there} done today' if there else f"{len(rows)-ready} task{'s' if len(rows)-ready!=1 else ''}" if rows else '',14,mut)
+    k.btn('New',380,53,96,28,'New task',True)
+    if ready:k.btn('Clear done',282,53,92,28)
+    if not rows:
+        k.badge(w/2-23,100,46,'Tasks');txt(22,158,456,24,'Nothing to do',15,fg,True,True);txt(22,181,456,20,'Type “Gym every monday at 7am” and Drift reminds you.',12,mut,False,True);return
+    for j,n in enumerate(tasks.order(rows,now)[i.page*5:i.page*5+5]):
+        row=rows[n];x=tasks.info(row);y=92+46*j;id=tasks.ident(row);key=lambda act:f'row:{act}:Tasks:{id}';tick=tasks.ticked(row,now);left,kind=tasks.left(row,now,say);line=tasks.line(row,now,say);near=i.hot in [key(a) for a in ('edit','focus','remove')]
+        tone={'late':'#ff8a80','soon':'#ffc46b','today':fg}.get(kind,mut) if not tick else mut
+        k.tile(key('edit'),54,y+2,426,41,False,r=11);k.ib(key('done'),36,y+23,'Done' if tick else 'Todo',19,acc if tick else tone if kind in ('late','soon') else mut,n=14)
+        room=(296 if near else 372-(k.wide(left,12,True) if left else -40));txt(62,y+(5 if line else 13),room,19,row[0],13,mut if tick else fg,not tick)
+        if line:
+            if x['repeat'] and not (kind=='late' and not tick):icon(p,68,y+31,'Repeat',col(mut),12)
+            txt(79 if x['repeat'] and not (kind=='late' and not tick) else 62,y+23,300,16,line,11,mut)
+        if near:
+            for at,act,ic in ((408,'focus','Timer'),(434,'edit','Edit'),(460,'remove','Close')):k.ib(key(act),at,y+22,ic,15,mut,n=13)
+        else:
+            for at,act in ((408,'focus'),(460,'remove')):k.hit(key(act),at-13,y+9,26,26)
+            secs=row[1]-now.timestamp();bar=not tick and x['deadline'] and 0<secs<=3600
+            k.right(330,y+(8 if bar else 13),144,18,left,12,tone,kind in ('late','soon','today') and not tick)
+            if bar:k.bar(384,y+30,90,secs/3600,tone,3)
+        if j<4 and i.page*5+j<len(rows)-1:rect(p,24,y+45,452,1,0,col(fg,.06))
+    if i.pages>1:
+        for j in range(min(9,i.pages)):rect(p,w/2-min(9,i.pages)*5+j*10,ht-13,5,5,2.5,col(fg if j==i.page else mut,1 if j==i.page else .35))
 def upnext(i,p,w,ht,k):
     """Meetings and task reminders of the next hours, in order."""
     h=i.h;o=i.o;m=h.handy.meet;now=time.time();fg,mut,acc=k.fg,k.mut,k.acc;txt=k.txt
-    rows=[(a[1],a[0],'','',0) for a in o['tasks'] if a[1] and not a[2]]+[(a['start'],a['title'],a['link'],a['room'],a['end']) for a in m.rows if a['end']>now]
+    rows=[(a[1],a[0],'','',0) for a in o['tasks'] if a[1]>now and not a[2]]+[(a['start'],a['title'],a['link'],a['room'],a['end']) for a in m.rows if a['end']>now]
     rows=sorted(rows)[:3];k.ib('Meetings',464,67,'Meeting',16,acc if m.urls else mut,n=13)
     for j,(at,title,link,room,end) in enumerate(rows):
         y=90+j*44;when=dt.datetime.fromtimestamp(at);soon=link and at-now<900

@@ -83,12 +83,14 @@ def render():
         str(OUT/'Comparison.webp')],stdin=subprocess.PIPE)
     with loop, encoder('Comparison.mp4',1280,720) as close, encoder('In-Drift.mp4',1360,720) as wide:
         for index,(trick,count,title) in enumerate(SCENES):
+            film.h.o['character'] = 'iron-man'
             film.cast('iron-man',11,88)
             old = film.stage
             old.timer.stop()
             old.hero.armour = None
             old.hang()
             film.stage = None
+            film.h.o['character'] = 'iron-man'
             film.cast('iron-man',11,88)
             new = film.stage
             new.timer.stop()

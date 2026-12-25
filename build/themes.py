@@ -31,8 +31,7 @@ def both():
 def preview():
     sys.path.insert(0,'build')
     from film import Film,QImage,QPainter,QColor,Clock,dt
-    import art
-    f=Film(size=(620,300),season='Off');h,i=f.h,f.i;shots=[]
+    f=Film(size=(620,300),season='Off',character='moko');h,i=f.h,f.i;shots=[]
     for k in h.packs.all:
         h.o['season']=k;h.packs.refresh(True);i.showpanel('');f.run(1.5,False);shots.append(f.shot('#5d7590'))
         h.studio.forced=True;i.showpanel('Home');i.leaveAt=0;f.run(.28,False);shots.append(f.shot('#5d7590'));f.run(1.4,False);shots.append(f.shot('#5d7590'));i.deco.celebrate();f.run(.5,False);shots.append(f.shot('#5d7590'));f.run(2.5,False)

@@ -4,6 +4,7 @@ from math import ceil, cos, pi, sin
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QColor
 
+import supple
 from motion import clamp, lerp
 from sprite_adventures import arc, ramp
 from sprite_crossing import edge_position as position, seam as _seam
@@ -163,6 +164,6 @@ def guest(p,s,t):
         p.translate(s.dx,s.dy-b.foot*3.1)
         p.rotate(b.tilt.v*s.side)
         p.scale(3.1*b.face*s.side,3.1)
-        s.parts.draw(p,b.clip_frame)
+        supple.draw(b,p,b.clip_frame) if supple.on(b) else s.parts.draw(p,b.clip_frame)
         p.restore()
     draw(p,s,t,False,True)

@@ -14,6 +14,8 @@ import native
 native.foreground=lambda notice=False:((0,0,0,0),'',False,0,False)
 native.volume=lambda delta:(42,False)
 native.keypress=lambda:[]
+import psutil
+psutil.cpu_percent=lambda *a,**k:12.   # A busy computer makes characters act too hot.
 from PySide6.QtSvg import QSvgRenderer
 import tempfile,subprocess
 from PySide6.QtGui import QFontDatabase,QImage
@@ -46,14 +48,25 @@ real_sleep=time.sleep
 MORNING=datetime.datetime(2026,12,14,10,9,12).timestamp()
 pointer=QSvgRenderer((Path(os.environ.get('DRIFT_TOOLS','toolchain'))/'icons/assets/fill/cursor-fill.svg').read_bytes().replace(b'currentColor',b'#ffffff'))
 outline=QSvgRenderer((Path(os.environ.get('DRIFT_TOOLS','toolchain'))/'icons/assets/fill/cursor-fill.svg').read_bytes().replace(b'currentColor',b'#101014'))
+def listed(panel):
+    out=[];walk=lambda menu:[walk(a.menu()) if a.menu() else out.append(a.text()) for a in menu.actions() if a.text()];menu=panel.trick_menu();walk(menu);return out
+def trick(panel,name):
+    """An entry of the All tricks menu, played like a click on it."""
+    found={}
+    def walk(menu):
+        for a in menu.actions():
+            if a.menu():walk(a.menu())
+            elif a.isEnabled():found[a.text()]=a
+    menu=panel.trick_menu();walk(menu);found[name].trigger();return found
+
 def finish(code=0):
     """Leave without tearing Qt down widget by widget, which can fail after hundreds of test stages."""
     import os;sys.stdout.flush();os._exit(int(code))
 class Film:
     def __init__(self,size=(1180,300),zoom=2,stamp=MORNING,fps=60,backdrop=None,focus=None,**options):
-        self.tmp=tempfile.TemporaryDirectory();(Path(self.tmp.name)/'c.json').write_text(json.dumps(dict(character='None',season='Off')));self.h=h=Hub(app,Path(self.tmp.name)/'c.json')
+        self.tmp=tempfile.TemporaryDirectory();(Path(self.tmp.name)/'c.json').write_text(json.dumps(dict(character='None',pet=False,season='Off')));self.h=h=Hub(app,Path(self.tmp.name)/'c.json')
         h.relay.listen(False);h.hotkey and h.hotkey.set(False)
-        h.o.update(**{**dict(hover=False,claude=True,water=3,season='Off',character='None',version=h.updater.version),**options});h.packs.refresh(True)
+        h.o.update(**{**dict(hover=False,claude=True,water=3,season='Off',character='None',pet=True,version=h.updater.version),**options});h.packs.refresh(True)
         for _ in range(30):app.processEvents();real_sleep(.05)
         h.pulse.stop();h.tray.hide();h.relay.items.clear()
         self.all=list(h.windows.values());self.i=i=self.all[0]

@@ -3,7 +3,7 @@
 The link opens the whole calendar, so it is kept encrypted for this user and never written to a log or the settings file.
 Drift asks the calendar service directly. There is no server in between."""
 from core import *
-import bridge,math,re
+import bridge,hashlib,math,re
 from PySide6.QtCore import QTimeZone,QDateTime,QDate,QTime,QUrl
 from PySide6.QtGui import QDesktopServices
 from urllib.parse import urlsplit,unquote
@@ -156,6 +156,41 @@ def read(f,skip,extra,zones,begin,end,far):
     get=lambda k:words(f.get(k,('',))[0]);name,link=room(*(get(k) for k in ('X-GOOGLE-CONFERENCE','X-MICROSOFT-SKYPETEAMSMEETINGURL','X-MICROSOFT-ONLINEMEETINGEXTERNALLINK','CONFERENCE','URL','LOCATION','DESCRIPTION')))
     title=' '.join(get('SUMMARY').split())[:120] or 'Meeting'
     return [dict(start=t,end=t+long,title=title,room=name,link=link) for t,a in times if begin<=t+long and t<=end and t not in gone and a.strftime('%Y%m%d') not in gonedays]
+def day(text):
+    """The date a value of an all-day entry means. Some programs write a local midnight as UTC."""
+    if text.endswith('Z') and text[9:15]!='000000':return QDateTime.fromSecsSinceEpoch(int(naive(text).replace(tzinfo=dt.timezone.utc).timestamp())).date().toPython()
+    return naive(text[:8]).date()
+def whole(text,begin,end):
+    """Entries without a time that touch the dates between two moments: first date, last date, title. A date is the same date in every zone."""
+    one=dt.timedelta(1);a,b=(dt.datetime.fromtimestamp(t).date() for t in (begin,end));out=set();moved=set();series=[]
+    for block in re.findall(r'BEGIN:VEVENT(.*?)END:VEVENT',text,re.S):
+        timed=not re.search(r'^DTSTART[^:\r\n]*:\d{8}\r?$',block,re.M);change='RECURRENCE-ID' in block
+        if timed and not change:continue
+        f={};skip=set();extra=set()
+        try:
+            for k,_,v in fields(re.sub(r'BEGIN:VALARM.*?END:VALARM\s*','',block,flags=re.S)):
+                if k in ('EXDATE','RDATE'):(skip if k=='EXDATE' else extra).update(day(c) for c in v.split(',') if c[:8].isdigit())
+                else:f.setdefault(k,v)
+            uid=f.get('UID','')
+            # One date of a series that was moved, cancelled or got a time leaves the series.
+            if change:moved.add((uid,day(f['RECURRENCE-ID'])))
+            if timed or f.get('STATUS')=='CANCELLED':continue
+            first=day(f['DTSTART']);long=1;m=re.match(r'P(?:(\d+)W)?(?:(\d+)D)?',f.get('DURATION',''))
+            # The end of the file format is the day after the last one.
+            if re.match(r'\d{8}',f.get('DTEND','')):long=(day(f['DTEND'])-first).days
+            elif m:long=int(m[1] or 0)*7+int(m[2] or 0)
+            more=one*(max(1,long)-1);starts={first}|extra
+            if 'RRULE' in f and not change:
+                rule=f['RRULE'];m=re.search(r'UNTIL=(\w+)',rule,re.I);stop=min(b,day(m[1])) if m else b;starts=set(extra)
+                for c in repeat(re.sub(r';?UNTIL=\w+','',rule,flags=re.I),dt.datetime.combine(first,dt.time()),dt.datetime.combine(stop,dt.time())):
+                    if c.date()>stop:break
+                    starts.add(c.date())
+            title=' '.join(words(f.get('SUMMARY','')).split())[:120] or 'All day'
+            rows=[(c,c+more,title) for c in starts if c<=b and c+more>=a and c not in skip]
+        except (ValueError,KeyError,IndexError,OverflowError):continue
+        if change:out.update(rows)
+        else:series+=[(uid,r) for r in rows]
+    return sorted(out|{r for uid,r in series if (uid,r[0]) not in moved})
 def links(text):
     """Calendar links from what the user pasted. Only encrypted addresses are accepted."""
     found=re.findall(r'(?:https|webcals?)://[^\s<>"]+',text,re.I);return list(dict.fromkeys(re.sub(r'^webcals?://','https://',a,flags=re.I) for a in found))[:5]
@@ -177,11 +212,24 @@ def fetch(urls,kept,now=None):
             if ex.code!=304:raise ValueError('The calendar link no longer works. Copy it again.' if ex.code in (401,403,404,410) else 'The calendar did not answer.') from None
         if 'BEGIN:VCALENDAR' not in text[:2000]:raise ValueError('This link is a web page. Use the one that ends in .ics.')
         keep[url]=(tag,text);rows+=parse(text,now-3600,now+8*86400)
-    return sorted(rows,key=lambda a:a['start']),keep
+    # The same meeting in two calendars is one meeting. The entry with a link wins.
+    same={}
+    for a in rows:
+        k=key(a)
+        if k not in same or a['link'] and not same[k]['link']:same[k]=dict(a,key=k)
+    return sorted(same.values(),key=lambda a:a['start']),keep
+def key(row):
+    """A name for this meeting that stays the same after every reading and tells nothing about it."""
+    return 'm:'+hashlib.sha256(f"{round(row['start'])}|{row['title']}".encode('utf8','replace')).hexdigest()[:10]
+def look(urls,kept):
+    """One round for the worker thread: the meetings of the next days, and the all-day entries from 1 January to a year ahead."""
+    rows,kept=fetch(urls,kept);now=dt.datetime.now();a,b=dt.datetime(now.year,1,1).timestamp(),now.timestamp()+370*86400
+    return urls,rows,kept,sorted({d for _,text in kept.values() for d in whole(text,a,b)})
 
 class Meetings:
+    key=staticmethod(key)
     def __init__(self,hub):
-        self.h=hub;self.o=hub.o;self.file=hub.path.with_name('calendar.bin');self.rows=[];self.kept={};self.error='';self.told=set();self.due=0;self.card=None;self.checked=0
+        self.h=hub;self.o=hub.o;self.file=hub.path.with_name('calendar.bin');self.rows=[];self.days=[];self.kept={};self.error='';self.told=set();self.due=0;self.card=None;self.checked=0
         self.urls=links(bridge.unseal(self.file)) if self.file.exists() else []
     def change(self,text):
         """Save what the user pasted. Returns a sentence for the settings page."""
@@ -190,12 +238,12 @@ class Meetings:
         try:bridge.seal('\n'.join(urls),self.file)
         except OSError:
             return 'That calendar link could not be saved securely. Your existing settings are unchanged.'
-        self.urls=urls;self.rows=[];self.kept={};self.error='';self.due=0;self.checked=0
+        self.urls=urls;self.rows=[];self.days=[];self.kept={};self.error='';self.due=0;self.checked=0
         return 'Looking for meetings…' if urls else ''
     def tick(self,now):
         if not self.urls:return
         self.recount(now)
-        if now>=self.due:self.due=now+600;urls,kept=self.urls,self.kept;self.h.job('meetings',lambda:(urls,*fetch(urls,kept)))
+        if now>=self.due:self.due=now+600;urls,kept=self.urls,self.kept;self.h.job('meetings',lambda:look(urls,kept))
         lead=self.o['meetLead']
         if not lead:return
         for a in self.rows:
@@ -205,8 +253,11 @@ class Meetings:
     def got(self,v,err):
         self.checked=time.time()
         if err:self.error=str(err) if isinstance(err,ValueError) else 'The calendar could not be reached. Drift will try again.';self.due=min(self.due,time.time()+120);return
-        urls,rows,kept=v
-        if urls==self.urls:self.rows,self.kept,self.error=rows,kept,''
+        urls,rows,kept,days=v
+        if urls==self.urls:self.rows,self.kept,self.days,self.error=rows,kept,days,''
+    def find(self,key):
+        """The meeting with this name, or None when it is over or was changed."""
+        return next((a for a in self.rows if self.key(a)==key),None)
     def next(self,now=None,timed=3600*18):
         """The meeting that runs now or comes next."""
         now=now or time.time();return next((a for a in self.rows if a['end']>now+60 and a['start']-now<timed),None)

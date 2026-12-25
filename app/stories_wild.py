@@ -693,7 +693,8 @@ def _garden(p,s,t,g):
     elif s.slot==1:
         x = 108-98*ease(t,.21,1.96)+98*ease(t,2.54,3.04)-38*ease(t,3.7,5.12)
         y = -29+8*sin(5*t)-32*arc(t,2.55,3.49)
-        flower(p,9,-17,6.6,ROSE,14*sin(7*t))
+        k = s.body.u/3.2                 # she wears it on her head, whatever her size
+        flower(p,9*k,-17*k,6.6*k,ROSE,14*sin(7*t))
         _visitor(p,s,t,x,y,1,-360*ease(t,2.59,3.25),t>4)
         for i in range(18):
             q = _toss(t,2.57+.01*i,3.01+.052*i)

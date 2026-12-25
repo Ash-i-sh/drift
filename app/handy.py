@@ -95,7 +95,7 @@ class Handy(QObject):
         if i and i.panel!='Prompter':i.card(title,sub,seconds=seconds,symbol=symbol)
     def say(self,kind,source,title,body='',icon='',buttons=(),act=None,seconds=0):
         s=self.h.Signal(kind,source,title,body,seconds=seconds or max(8,self.o['signalSecs']));s.icon=icon;s.buttons=buttons;s.act=act;self.h.relay.push(s);return s
-    def panel(self,k):return any(i.panel==k and i.isVisible() for i in self.h.windows.values())
+    def panel(self,k):return any(i.panel==k and i.isVisible() for i in self.h.notches())
     def tick(self,now):
         h=self.h;o=self.o
         if h.ready('handy',1):

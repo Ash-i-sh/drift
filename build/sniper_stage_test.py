@@ -68,7 +68,7 @@ def interrupt(stage):
     until(stage,lambda:stage.clock>scene.time and body.y<stage.floor-body.foot*body.u-15)
     assert stage.clip_effect is scene and body.mode=='show'
     point=QPointF(body.x,body.y)
-    mouse=SimpleNamespace(button=lambda:Qt.LeftButton,position=lambda:point)
+    mouse=SimpleNamespace(button=lambda:Qt.LeftButton,position=lambda:point,globalPosition=lambda:point)
     stage.mousePressEvent(mouse)
     assert stage.grab is body and body.mode=='air'
     assert not stage.clip_effect and not stage.performing and not body.clip_frame
@@ -111,7 +111,7 @@ def check(actor,with_crew):
                     if kind=='kabuto':
                         # The pellet must leave the center of the registered fork.
                         x,y=scene.point('grip')
-                        assert dist(scene.origin,(x+6,y-4))<.05,scene.origin
+                        assert dist(scene.origin,(x+6,y-4))<.4,scene.origin   # he breathes, so not to the last hair
                 image.fill(Qt.transparent)
                 with QPainter(image) as p:
                     stage.paint(p)

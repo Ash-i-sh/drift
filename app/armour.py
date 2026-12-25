@@ -127,8 +127,11 @@ class Armour:
     """One pose is shared by the rope, held props, the suit and all four jets."""
     def __init__(self, body, plates):
         from suit_walk import Walk
+        from suit_life import Life
         self.body = body
         self.walk = Walk(self)
+        self.life = Life(self)
+        self.charge = self.holo = self.aim = self.air = self.visor = self.turn = self.rise = self.hips = 0.
         self.scene = None
         self.recovery = -10.
         # 1 while the boots carry him, 0 while he holds the line.
@@ -144,7 +147,7 @@ class Armour:
         action = b.sprite_action[0] if b.sprite_action else ''
         return (b.c.parts is self.parts and (self.scene is not None or
             (b.mode == 'rope' and action in ('','wave','scan','meteor')) or
-            (b.mode == 'air' and b.stance=='flail') or
+            (b.mode == 'air' and not action) or
             (b.mode == 'floor' and action == 'catch') or
             (b.mode == 'fly' and action.startswith('jet-'))))
 
@@ -157,16 +160,21 @@ class Armour:
             self.float.to = float(hands_free(trick))
         # Letting go of the line, or reaching for it, is an unhurried movement of the whole arm.
         self.float.step(dt,'soft',.55,'None')
+        self.life.step(dt)
 
     def bob(self):
         # Two slow waves that never line up, so the drift does not read as a loop.
         t = self.body.s.clock
-        return self.float.v*(2.3*sin(t*1.45)+.9*sin(t*2.31+.8))
+        return self.float.v*(2.3*sin(t*1.45)+.9*sin(t*2.31+.8)+self.life.y)
+
+    def drift(self):
+        """How far his small corrections have taken him to the side."""
+        return self.float.v*self.life.x
 
     def pose(self):
         b = self.body
         stamp = (b.s.clock, b.mode, b.sprite_action, b.face, b.turn.v, b.vx, b.vy, b.lag.v, b.tilt.v,
-                 b.look.v, b.s.gvy, self.side, self.float.v, self.target)
+                 b.look.v, b.s.gvy, self.side, self.float.v, self.target, self.life.lean.at)
         if stamp == self.stamp:
             return self
         self.stamp = stamp
@@ -177,6 +185,7 @@ class Armour:
         breath = lerp(sin(2.7*t),.8*sin(1.45*t-.5),free)
         after = lerp(sin(2.7*t-.65),.8*sin(1.45*t-1.1),free)
         scene = self.scene
+        life = self.life
         sway = clamp(b.lag.v*b.face/4,-1.,1.)
         wave = interval(f,0,.23)*interval(f,1,.76) if action == 'wave' else 0.
         scan = interval(f,0,.20)*interval(f,1,.81) if action == 'scan' else 0.
@@ -217,11 +226,27 @@ class Armour:
         self.head = (self.lean*.38 + 2.5*after + 3*b.look.v + 9*hello
                      + 12*scan + 4*sin(f*6*pi)*self.holo - b.tilt.v*b.face*.24)
         self.head += -14*brace + (11+4*sin(f*7))*catch
+        if not scene and b.mode=='rope':
+            # He looks where the pointer is, and turns his shoulders a little after his head.
+            self.visor += life.yaw()*(1-tracking)*(1-.6*max(wave,scan))
+            self.head += 5*life.pitch.at*b.face*(1 if life.yaw()*b.face>=0 else -1)*free
+        # He leans into a correction before it moves him, and his head stays level.
+        slope = free*life.lean.at*b.face*(1. if b.mode=='rope' else .35)
+        self.lean += slope
+        self.head -= .45*slope
         pulling = b.s.grab is b and b.mode=='rope'
         falling = b.mode=='air' and b.stance=='flail'
         if falling:
             self.seal=False
             self.head=clamp(b.vx*.03,-13,13)*b.face+5*sin(t*12)
+        dropping = b.mode=='air' and not falling and not scene
+        if dropping:
+            # He falls with his arms up and his knees drawn in, and brakes with palms and boots just above the ground.
+            self.seal = False
+            drop,brake,burn = life.drop()
+            tuck = .62*abs(drop)*(1-brake)
+            self.lean += clamp(b.vx*.022,-12,12)*b.face
+            self.head += 5*drop*sin(t*6)-.4*self.lean
         if scene:
             self.lean = scene.lean + 1.35*breath
             self.head = scene.nod + self.lean*.27 + 1.8*after
@@ -231,9 +256,16 @@ class Armour:
         if pulling:
             self.lean += clamp(b.s.gvx*.026,-11,11)*b.face
             self.head -= 14+6*sin(t*12)
-        self.neck = pin((84+2*b.look.v+scan*3,84+2*breath+5*tuck+3*scan),self.lean)
+        self.lean = life.blend('lean',self.lean)
+        self.head = life.blend('head',self.head)
+        self.visor = life.blend('yaw',self.visor)
+        # The breath lifts chest, shoulders and head. The hips stay with the legs, and the belly bends in between.
+        inhale = .5+.5*lerp(sin(2.7*t-.3),sin(1.45*t-.35),free)
+        self.rise = 2.6*inhale-life.lift.at if not self.seal else 0.
+        self.hips = self.lean*(.34 if scene and scene.kneel else .22)
+        self.neck = self.up(pin((84+2*b.look.v+scan*3+5*self.visor,84+2*breath+5*tuck+3*scan-.8*self.rise),self.lean))
         self.points = {}
-        self.arms, self.legs, self.hands = {}, {}, {}
+        self.arms, self.legs, self.hands, self.near = {}, {}, {}, {}
         self.axes, self.power = {}, {}
         # The short repulsor run is spring driven. A strong horizontal push
         # brings one fist forward. The free palm and boots carry the load.
@@ -246,13 +278,14 @@ class Armour:
         jet = -b.vx*dash,lerp(150,-b.vy,dash)
         climb = clamp(-b.s.gvy/155,-1.,1.)*(1-air)
         # Seen from the side, shoulders and hips lie behind each other.
-        depth = abs(scene.turn) if scene else 0.
+        self.turn = life.blend('turn',scene.turn if scene else 0.)
+        depth = abs(self.turn)
         # Tony's jacket sits inside the shoulder caps. Move the whole arm
         # into its socket as the breastplate arrives, before either cap locks.
         jacket = 1-interval(scene.assembly,.38,.60) if scene and scene.assembly is not None else 0.
         self.shoulder_offset = 39-33*depth-6.5*jacket
         for side, name in ((LEFT,'left'),(RIGHT,'right')):
-            root = pin((84+side*self.shoulder_offset,98+1.2*jacket),self.lean)
+            root = self.up(pin((84+side*self.shoulder_offset,98+1.2*jacket),self.lean))
             upper = side*(14+breath*3) + 12*sway
             lower = side*(21+3*after) + 19*sway
             hand = lower+4*side
@@ -321,8 +354,25 @@ class Armour:
                 upper=side*(85+21*sin(t*12+side))
                 lower=side*(116+28*sin(t*12+side-.49))
                 hand=lower+9*side
+            elif dropping:
+                high = max(0.,drop)*(1-brake)
+                flutter = 5*high*sin(t*17+2*side)
+                upper = side*(18+62*high+14*brake)+flutter
+                lower = side*(24+104*high+22*brake)+1.6*flutter
+                hand = lower+side*(5+14*high)
             elif pulling and side==RIGHT:
                 upper,lower,hand = 84+30*sin(t*16),141+29*sin(t*16-.5),152+20*sin(t*14)
+            held = self.seal and side==LEFT
+            behind = 0. if held else life.swing(side)
+            steady = 0. if held or scene else life.steady[side].at*free
+            if steady:
+                # A palm that helps the boots: the arm goes out a little and the hand turns to the ground.
+                upper += side*17*steady
+                lower += side*30*steady
+                hand = lerp(hand,side*58,clamp(steady))
+            upper = life.blend('upper',upper+.8*behind,side,held)
+            lower = life.blend('lower',lower+1.25*behind,side,held)
+            hand = life.blend('hand',hand+1.6*behind,side,held)
             if scene:
                 power = (scene.palms or {}).get(side,0.)
                 direction = scene.exhaust_direction
@@ -336,6 +386,14 @@ class Armour:
                 glove = glove.towards(hands.FIST,forward*(1-reach))
                 power = smooth((air-.72)/.28)*(1-smooth(forward/.4))*(1-smooth(reach/.5))
                 direction = jet
+                if steady > .02:
+                    glove = glove.towards(hands.PUSH,smooth(steady*1.4))
+                    power = max(power,.42*smooth((steady-.5)/.35))
+                    direction = side*b.face*55.,130.
+                if dropping:
+                    glove = glove.towards(hands.PUSH,brake)
+                    power = .6*burn
+                    direction = side*b.face*30.,150.
             if self.seal and side == LEFT:
                 power = 0.
             axis = hand
@@ -343,10 +401,13 @@ class Armour:
                 hand,axis,power = hands.steer(b,lower,hand,power,direction)
             if scene:
                 glove = hands.gesture(scene,side,power)
+            glove = life.clasp(side,glove,held)
             self.hands[side],self.axes[side],self.power[side] = glove,axis,power
+            # An arm that he holds towards us is larger from the elbow on.
+            self.near[side] = size = 1+getattr(scene,'near',0.)*(side==scene.work) if scene else 1.
             elbow = offset(root,24,upper)
-            wrist = offset(elbow,25,lower)
-            palm = offset(wrist,13 if side == LEFT and self.seal else glove.length(),hand)
+            wrist = offset(elbow,25*size,lower)
+            palm = offset(wrist,13 if side == LEFT and self.seal else glove.length()*size,hand)
             self.arms[side] = root,upper,elbow,lower,wrist,hand,palm
             self.points['palm-'+name] = local(palm)
             self.points['palm-'+name+'-tip'] = local(offset(palm,10,axis))
@@ -386,6 +447,10 @@ class Armour:
             elif pulling:
                 thigh += side*22*sin(t*13)
                 shin += side*28*sin(t*13-.8)
+            behind = life.legs()
+            thigh = life.blend('thigh',thigh+.55*behind-.35*slope,side)
+            shin = life.blend('shin',shin+1.05*behind-.75*slope,side)
+            toe = life.blend('toe',toe+1.3*behind-.5*slope,side)
             knee = offset(hip,30,thigh)
             ankle = offset(knee,25,shin)
             # The toe of the left boot ends four pixels above the right one.
@@ -406,6 +471,33 @@ class Armour:
         return self
 
 
+    def up(self,point):
+        """A point of the chest while he breathes in."""
+        t = radians(self.lean)
+        return point[0]+self.rise*sin(t),point[1]-self.rise*cos(t)
+
+    def core(self):
+        """The middle of the light in his chest."""
+        return self.up(pin((84,107),self.lean))
+
+    def torso(self,p,at,yaw=0.,lean=None,hips=None,rise=None):
+        """The body from the shoulders to the hips, bent at the waist, with the light in the chest."""
+        from suit_life import bent,reactor
+        from suit_views import views
+        lean,hips,rise = (own if v is None else v for v,own in ((lean,self.lean),(hips,self.hips),(rise,self.rise)))
+        image,left,top,middle = views(self.parts).trunk(yaw,self.plates)
+        p.save()
+        if yaw<0:
+            # The view is mirrored, the angles are not.
+            p.translate(2*at[0],0)
+            p.scale(-1,1)
+            lean,hips = -lean,-hips
+        bent(p,image,left,top,at,lean,hips,rise)
+        t = radians(lean)
+        x,y = middle,-37-rise
+        reactor(p,at[0]+x*cos(t)-y*sin(t),at[1]+x*sin(t)+y*cos(t),self.life.core,1-.45*abs(yaw))
+        p.restore()
+
     def draw(self,p):
         self.pose()
         p.setRenderHint(QPainter.SmoothPixmapTransform)
@@ -425,28 +517,27 @@ class Armour:
             place(p,'shin'+suffix,knee,(-2 if right else 9)-shin)
             joint(p,ankle,9)
             place(p,'boot'+suffix,ankle,-toe)
-        place(p,'chest',(84,144),self.lean)
+            jet = self.life.flame(side)[0]
+            if jet > .02:glow(p,offset(ankle,14,toe),20,min(1.,jet*.66))
+        self.torso(p,(84,144))
         for side,(root,upper,elbow,lower,wrist,hand,palm) in self.arms.items():
             right = side == RIGHT
             shoulder(p,root,side,self.lean)
             joint(p,elbow,ELBOW_RADIUS)
             joint(p,wrist,WRIST_RADIUS)
             place(p,'bicep',root,side*15-upper,right)
-            place(p,'cap',root,self.lean*.6-upper*.21,right)
+            place(p,'cap',root,self.life.bearing(side),right)
             place(p,'gauntlet',elbow,side*31-lower,right)
             if self.seal and not right:
                 place(p,'fist',wrist,-165-hand)
             else:
                 hands.draw(p,self,wrist,hand,side)
-        if self.visor:
-            from suit_views import views
-            p.save()
-            p.translate(*self.neck)
-            p.rotate(self.head)
-            views(self.parts).face(p,self.visor)
-            p.restore()
-        else:
-            place(p,'helmet',self.neck,self.head)
+        from suit_views import views
+        p.save()
+        p.translate(*self.neck)
+        p.rotate(self.head)
+        views(self.parts).face(p,self.visor,0.,self.life.eyes)
+        p.restore()
         if self.charge:
             glow(p,self.arms[RIGHT][-1],27,self.charge)
         if self.holo:
@@ -458,7 +549,7 @@ class Armour:
         b = self.body
         x,y = b.s.anchor()
         dx,dy = local(GRIP)
-        return x-dx*b.face*b.u, y+b.s.want-dy*b.u+self.bob()
+        return x-dx*b.face*b.u+self.drift(), y+b.s.want-dy*b.u+self.bob()
 
 
 def shoulder(p,root,side,lean):

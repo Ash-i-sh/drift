@@ -44,7 +44,7 @@ def exercise(app,w):
                 for j in range(940):
                     w.step(1/30)
                     if j%65==0:w.grab()
-                    if j==114 and k=='festival' and key=='pam-beesly':
+                    if j==114 and k=='festival' and key=='lupe':
                         w.grab().save('dist/motion-lab/cast-studio.png')
                     if w.t.done:break
                 assert w.t.done

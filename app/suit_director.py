@@ -154,7 +154,7 @@ class Director:
 
     def complete(self,key):
         # An idle gesture is no adventure. Counting them would keep him too tired to fly.
-        if not isinstance(key,str) or key in GESTURES or getattr(self.stage,'guest',False):
+        if not isinstance(key,str) or key in GESTURES or key in getattr(self.stage.c,'own',()) or getattr(self.stage,'guest',False):
             return
         if self._commit and key in ('transfer','portal'):
             # The destination can still disappear before the queued Qt swap.
@@ -364,10 +364,8 @@ class Director:
         if (getattr(s,'suit_preview',False) or
                 getattr(getattr(self.hub,'cast',None),'stage',None) is not s):
             return []
-        scene = getattr(getattr(self.hub.cast,'scenes',None),'window',None)
-        busy = getattr(scene,'i',None)
         return [i for i in getattr(self.hub,'windows',{}).values()
-                if i is not s.i and i is not busy and i.isVisible() and i.placement()[0]=='Top']
+                if i is not s.i and i.isVisible() and i.placement()[0]=='Top']
 
     def destination(self):
         other = self._screens()

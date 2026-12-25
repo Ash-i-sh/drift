@@ -422,4 +422,5 @@ class ImportTest(unittest.TestCase):
 
 
 if __name__=='__main__':
-    unittest.main()
+    from film import finish
+    finish(not unittest.main(exit=False).result.wasSuccessful())

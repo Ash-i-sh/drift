@@ -112,7 +112,7 @@ def reactions(actor):
     h.windows={1:w}
     h.battery=SimpleNamespace(percent=80,power_plugged=False)
     h.suit_delivery=4
-    h.o.update(character=actor.id,sceneFrequency='Manual only',power=True,media=True,downloads=True,
+    h.o.update(character=actor.id,power=True,media=True,downloads=True,
                motion=True,react=True,guests=False)
     h.packs.cast={actor.id:actor}
     track={'playing':False}

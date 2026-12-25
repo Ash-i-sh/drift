@@ -39,6 +39,12 @@ o['outfit']='With the theme'
 h.quiet=False
 for v,full,want in (('Always',False,True),('Automatic',False,False),('Automatic',True,True),('Never',True,False)):o['chill']=v;h.full=full;check(bool(h.calm())==want,'chill',v,full,h.calm())
 h.full=False;o['chill']='Automatic'
+# Without theme effects nothing falls, and the theme stays.
+f.i.show()
+for name in ('desert-night','coffeehouse','rainy-rooftops'):
+    a=k.all[name];check(bool(a.colors and a.hang and a.fall and a.art),'complete',name);o['season']=name;k.refresh(True)
+    for on_ in (False,True):o['themeEffects']=on_;check(f.i.deco.fall is (a.fall if on_ else None) and k.now is a,'effects',name,on_)
+o['season']='Off';k.refresh(True)
 print('Plan and switching',len(bad),'problems')
 if not quick:
     toys=[a for a in all_ if a.toy];who=sys.argv[1:] or ['moko','sundae','gloop','wisp','echo','snowman']

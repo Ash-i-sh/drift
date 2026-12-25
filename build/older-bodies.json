@@ -1,0 +1,336 @@
+[
+ {
+  "id": "batman",
+  "name": "Batman",
+  "collection": "Superheroes",
+  "version": 6,
+  "size": 468860,
+  "sha256": "5ade9662368cc0597828753e095454e11a7c439a784829100112926f38fe875f",
+  "file": "library/batman-6-5ade9662368c.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/batman-real-9a3a52fb3a66.webp",
+    "size": 10854,
+    "sha256": "9a3a52fb3a66fbf32f70173b790d1088eea4fcdd9b46961fc3081eec2e460d7a"
+   }
+  }
+ },
+ {
+  "id": "doctor-doom",
+  "name": "Doctor Doom",
+  "collection": "Superheroes",
+  "version": 1,
+  "size": 11724784,
+  "sha256": "1e43d8ae6a0d283a2442a32f8cf46a7feaa02ee79d4f8bb2565287cc1af32ace",
+  "file": "library/doctor-doom-1-1e43d8ae6a0d.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/doctor-doom-real-974cd26959de.webp",
+    "size": 11538,
+    "sha256": "974cd26959de2485ff417d77e0bd7d25c3985de3ff83eba42e4cf67e264d6db1"
+   }
+  }
+ },
+ {
+  "id": "doctor-strange",
+  "name": "Doctor Strange",
+  "collection": "Superheroes",
+  "version": 3,
+  "size": 10945441,
+  "sha256": "733bcea7200805c6ce4223d595cd0065af51314362ee367478b16820bf5c12bd",
+  "file": "library/doctor-strange-3-733bcea72008.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/doctor-strange-real-6eb3fc669642.webp",
+    "size": 13272,
+    "sha256": "6eb3fc669642105504fa668ddcab008a82430a4172437ff9d4a25088c383e599"
+   }
+  }
+ },
+ {
+  "id": "echo",
+  "name": "Echo the Bat",
+  "collection": "Drift originals",
+  "version": 1,
+  "size": 713988,
+  "sha256": "3b7d7baa660a6d8a7d5e108942136e254d7587cc3ea5abe7e7d137308d891e5b",
+  "file": "library/echo-1-3b7d7baa660a.zip",
+  "look": "real",
+  "previews": {
+   "pixel": {
+    "file": "library/previews/echo-pixel-237981e642b0.webp",
+    "size": 6386,
+    "sha256": "237981e642b090289e75a1abe686a8235b4f8a549ce497a49369ace5355db6ed"
+   },
+   "real": {
+    "file": "library/previews/echo-real-5b246d943288.webp",
+    "size": 12438,
+    "sha256": "5b246d943288e6b9a0f051742bf40fa1672c904e1b352fdfc1b63517ec30c52a"
+   }
+  }
+ },
+ {
+  "id": "fern",
+  "name": "Fern the Sprout",
+  "collection": "Drift originals",
+  "version": 1,
+  "size": 463151,
+  "sha256": "79499e360d79de4bfad50606d7c8a0d1fe96e3eb81e775914eec3fa5e2079eca",
+  "file": "library/fern-1-79499e360d79.zip",
+  "look": "real",
+  "previews": {
+   "pixel": {
+    "file": "library/previews/fern-pixel-043815de1fb0.webp",
+    "size": 5636,
+    "sha256": "043815de1fb0779016eb36336640a24828fa6747bd47eb5f989a09ade1f8a806"
+   },
+   "real": {
+    "file": "library/previews/fern-real-6277df61a7d3.webp",
+    "size": 10612,
+    "sha256": "6277df61a7d343a1f551c9df7fdacaeb95a450f17c5878ad63f0425b7bd415e2"
+   }
+  }
+ },
+ {
+  "id": "gloop",
+  "name": "Gloop the Slime",
+  "collection": "Drift originals",
+  "version": 1,
+  "size": 298590,
+  "sha256": "8158aeab6b291a8a9e0174e2b09f573fd733bbc0bf200ef7e99137afd86974b3",
+  "file": "library/gloop-1-8158aeab6b29.zip",
+  "look": "real",
+  "previews": {
+   "pixel": {
+    "file": "library/previews/gloop-pixel-618510a3c33f.webp",
+    "size": 7402,
+    "sha256": "618510a3c33fd513eccd1de44b22c5c76684f8653f08d7905bd131e5845a6e63"
+   },
+   "real": {
+    "file": "library/previews/gloop-real-6452714f1659.webp",
+    "size": 6084,
+    "sha256": "6452714f1659c0c1633d27ef18c537e6aee4a2f8b7b64c92900ff8cf713c3bf3"
+   }
+  }
+ },
+ {
+  "id": "lupe",
+  "name": "Lupe the Sugar Skull",
+  "collection": "Seasonal visitors",
+  "version": 4,
+  "size": 1099136,
+  "sha256": "5a9bd845a43efa8f3225e20870ab4ea1eed6ab76ae9495fb63f0496782b75a7b",
+  "file": "library/lupe-4-5a9bd845a43e.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/lupe-real-cdd3c5f23ae1.webp",
+    "size": 20840,
+    "sha256": "cdd3c5f23ae1a2fd19d01618734f2ff8bac0a489602b2e991163bd939058d490"
+   }
+  }
+ },
+ {
+  "id": "moko",
+  "name": "Moko",
+  "collection": "Drift originals",
+  "version": 1,
+  "size": 3705320,
+  "sha256": "7ec3154a159b4b612efbf9cf00e2221384770d17e9f83a655610fc220847a801",
+  "file": "library/moko-1-7ec3154a159b.zip",
+  "look": "real",
+  "previews": {
+   "pixel": {
+    "file": "library/previews/moko-pixel-e940475aee1c.webp",
+    "size": 6954,
+    "sha256": "e940475aee1c2a2159ce38ac92dc9b89b84f159d2226504cd5fdb59fb3973b36"
+   },
+   "real": {
+    "file": "library/previews/moko-real-8f1b31d5e101.webp",
+    "size": 13216,
+    "sha256": "8f1b31d5e1014ee6a06802670803c51173329fbac07a5e8dbfcb8b53d7b189ff"
+   }
+  }
+ },
+ {
+  "id": "pinch",
+  "name": "Pinch the Crab",
+  "collection": "Drift originals",
+  "version": 1,
+  "size": 424710,
+  "sha256": "9191daf35158e96d25c239c85aae03db1b3a5951353e0bcb6aa26190d109f4c9",
+  "file": "library/pinch-1-9191daf35158.zip",
+  "look": "real",
+  "previews": {
+   "pixel": {
+    "file": "library/previews/pinch-pixel-e87d20b7cc47.webp",
+    "size": 5050,
+    "sha256": "e87d20b7cc47b57cb727a46666a6f0c7d56794cd19173a246bd82c07bd7aec88"
+   },
+   "real": {
+    "file": "library/previews/pinch-real-b73b6bd55afe.webp",
+    "size": 8804,
+    "sha256": "b73b6bd55afee202734299f0f2d033fce6dcbae97ab4f667a049553c2c04937d"
+   }
+  }
+ },
+ {
+  "id": "scarlet-witch",
+  "name": "Scarlet Witch",
+  "collection": "Superheroes",
+  "version": 2,
+  "size": 10973521,
+  "sha256": "1261a2294c7f8f67040e31cfc38b3a0067794bdf9c76248a9b28ffeef466f280",
+  "file": "library/scarlet-witch-2-1261a2294c7f.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/scarlet-witch-real-d53cf895e0bc.webp",
+    "size": 12940,
+    "sha256": "d53cf895e0bcc16b23992b05dea2ba2620a0fdf4841ee7418e46211fdceb466e"
+   }
+  }
+ },
+ {
+  "id": "snowman",
+  "name": "Snowman",
+  "collection": "Drift originals",
+  "version": 1,
+  "size": 1025803,
+  "sha256": "462e69a458e2c55501c639b9cee91ad77c3d4980d6e8b3cc52e0b875c3c6e646",
+  "file": "library/snowman-1-462e69a458e2.zip",
+  "look": "real",
+  "previews": {
+   "pixel": {
+    "file": "library/previews/snowman-pixel-f6fa1d4e1a1b.webp",
+    "size": 5288,
+    "sha256": "f6fa1d4e1a1b4473ded0d32af6df176e5ef4112b735f7eb2821c17b99b691109"
+   },
+   "real": {
+    "file": "library/previews/snowman-real-c6ae612656ad.webp",
+    "size": 8610,
+    "sha256": "c6ae612656adcaa3f047b6117ec31d92bb06e91c9a290326c14587f8f4d93d57"
+   }
+  }
+ },
+ {
+  "id": "sundae",
+  "name": "Sundae the Ice Cream",
+  "collection": "Drift originals",
+  "version": 1,
+  "size": 663577,
+  "sha256": "bae4146a866d8c288a8ece2a9c151541309971abba455925fb6e16185c1fdecd",
+  "file": "library/sundae-1-bae4146a866d.zip",
+  "look": "real",
+  "previews": {
+   "pixel": {
+    "file": "library/previews/sundae-pixel-c1044ae714ed.webp",
+    "size": 4162,
+    "sha256": "c1044ae714ed801e3c3d477cab1d79350eb68a5c9709f17009d160af08883f9e"
+   },
+   "real": {
+    "file": "library/previews/sundae-real-c22a27351409.webp",
+    "size": 9168,
+    "sha256": "c22a2735140977fa39fcb62e7408748c6cae4722e270b11259f19df2dfed7d0b"
+   }
+  }
+ },
+ {
+  "id": "superman",
+  "name": "Superman",
+  "collection": "Superheroes",
+  "version": 1,
+  "size": 9896968,
+  "sha256": "b4861a6928be15e99373a1680e742c3905a4430c04435363fd9100fcbc47ecfe",
+  "file": "library/superman-1-b4861a6928be.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/superman-real-8f888d12bdf7.webp",
+    "size": 10608,
+    "sha256": "8f888d12bdf7c10ed66ed827718a8dc65e8d6d19390bb0002629d68bf46db8bf"
+   }
+  }
+ },
+ {
+  "id": "thanos",
+  "name": "Thanos",
+  "collection": "Superheroes",
+  "version": 4,
+  "size": 10067221,
+  "sha256": "ed3dea4af76d4d81e308b20ea6df6eb9644b9a60c04d84015fac3d19b601bf5e",
+  "file": "library/thanos-4-ed3dea4af76d.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/thanos-real-96b30068fdfb.webp",
+    "size": 14456,
+    "sha256": "96b30068fdfba1aa828f504d0c177c283e2bbf6e2000e19c8f7237aca7caf1e9"
+   }
+  }
+ },
+ {
+  "id": "thimble",
+  "name": "Thimble the Spider",
+  "collection": "Drift originals",
+  "version": 1,
+  "size": 532627,
+  "sha256": "1982929e526fe60f6ac4fb2227c9f7b6ea866c7851f9e1e59ec67a4cef4bf207",
+  "file": "library/thimble-1-1982929e526f.zip",
+  "look": "real",
+  "previews": {
+   "pixel": {
+    "file": "library/previews/thimble-pixel-7124467f5661.webp",
+    "size": 7042,
+    "sha256": "7124467f5661674a2b12cfdd9351001b1bcfc96d07312554748247f0c06b0195"
+   },
+   "real": {
+    "file": "library/previews/thimble-real-af6362193c46.webp",
+    "size": 9796,
+    "sha256": "af6362193c46e409298e82cebee65b1276190a883db0705fd3397a938ed0b13a"
+   }
+  }
+ },
+ {
+  "id": "thor",
+  "name": "Thor",
+  "collection": "Superheroes",
+  "version": 6,
+  "size": 14160257,
+  "sha256": "e40bbe342a52d37d0c85a199d9c26d92f192f99907e866d055b86c467dccdd25",
+  "file": "library/thor-6-e40bbe342a52.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/thor-real-69fdda670380.webp",
+    "size": 11380,
+    "sha256": "69fdda67038030831c47904b267f03e3b5cda80eae3d2cac9e8f0f760777cc1f"
+   }
+  }
+ },
+ {
+  "id": "wisp",
+  "name": "Wisp the Shy Ghost",
+  "collection": "Drift originals",
+  "version": 1,
+  "size": 391315,
+  "sha256": "215b9d04f6e39eaea837d5c454bc1eaead1abc5df98bec64c7fcf776a3379983",
+  "file": "library/wisp-1-215b9d04f6e3.zip",
+  "look": "real",
+  "previews": {
+   "pixel": {
+    "file": "library/previews/wisp-pixel-89f2ac8ccaf9.webp",
+    "size": 11274,
+    "sha256": "89f2ac8ccaf91c366f7ffb04b0fee864808fb02b18af2f4deb6a84a8dc57325b"
+   },
+   "real": {
+    "file": "library/previews/wisp-real-b667b86b993c.webp",
+    "size": 6856,
+    "sha256": "b667b86b993c2700832e682dbd49c0e3598146c6d4b278a0ed6275b10dc90867"
+   }
+  }
+ }
+]

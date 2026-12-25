@@ -165,15 +165,17 @@ class Packs(QObject):
                 except (OSError,ValueError,KeyError,TypeError):continue
                 if character_library.retired(a.id):continue
                 if a.id not in self.cast or a.version>=self.cast[a.id].version:self.cast[a.id]=a
-        if character_library.retired(self.o.get('character')):
-            self.o['character']='moko' if 'moko' in self.cast else 'None'
-        if self.o.get('scenePack') in ('rooftop-takeout','rebel-relay','bench-test'):
-            self.o['scenePack']='Pack visits only'
+        if self.mend_choices():self.h.save()   # Once: the next start finds the new choice.
         for actor in self.cast.values():
             members=self.castmates(actor)
             if not any(a.id==actor.partner for a in members):
                 actor.partner=members[0].id if members else ''
         self.apply_looks()
+    def mend_choices(self):
+        """A saved character that has left Drift makes way for one that is here, and so does the small pet that once took the place of a character. True when something changed."""
+        o=self.o;pet=o.get('character')=='None' and o.get('pet') and not o.get('companionWas');gone=bool(pet or character_library.retired(o.get('character')))
+        if gone:o['character']='moko' if 'moko' in self.cast else 'None'
+        return gone
     def apply_looks(self):
         """Each character wears its chosen look: realistic when downloaded, unless Pixel was picked."""
         looks=self.o.get('looks') or {}
@@ -284,7 +286,6 @@ class Packs(QObject):
                 if swap and o['motion'] and i.isVisible():i.deco.shake(5)
                 i.refresh()
             self.changed.emit()
-        art.outfit=self.outfit
         if not new or quiet or self.trial:return
         if o['season']=='Automatic' and o['seasonSeen']!=self.stamp(new) and (new.on or new.dates or new.start) and hasattr(self.h,'updater'):
             mark=o['seasonSeen']=self.stamp(new);self.h.save()
@@ -299,7 +300,7 @@ class Packs(QObject):
                 o['moment']=key;self.h.save();self.h.updater.say('note',m['title'],m['body'],20,icon='Gift')
                 if m['burst'] and not self.h.full:self.celebrate()
                 break
-        if new.hourly and now.minute==0 and self.hour!=now.hour and hasattr(self.h,'cast') and self.h.cast.stage and not self.h.calm():self.hour=now.hour;self.h.cast.stage.perform('theme')
+        if new.hourly and now.minute==0 and o['adventure']!='Never' and self.hour!=now.hour and hasattr(self.h,'cast') and self.h.cast.stage and not self.h.calm():self.hour=now.hour;self.h.cast.stage.perform('theme')
     def celebrate(self):
         for i in self.h.windows.values():
             if i.isVisible():i.deco.celebrate()
@@ -544,8 +545,11 @@ class Decor:
         path=QPainterPath(QPointF(w/2-half-7,h-2));last=(w/2-half-7,h-2)
         for x,s,k in spots+[(w/2+half+7,1,None)]:
             y=h-1.2;path.quadTo(QPointF((last[0]+x)/2,h+5.5*min(1,abs(x-last[0])/gap)),QPointF(x,y if k is not None else h-2));last=(x,y)
-        p.save();p.setBrush(Qt.NoBrush);p.setPen(QPen(col(g['cable']),1.3));p.drawPath(path);p.setPen(Qt.NoPen)
-        beat=int(time.time()) if i.o['motion'] else 0
+        beat=int(time.time()) if i.o['motion'] and g['twinkle'] else 0;still=all(not l[0] for l in self.lights)
+        if not still:self.string(p,g,path,spots,n,beat)
+        else:i.kept(p,'lights',(self.pack.id,round(w,2),round(h,2),beat,i.o['corner'],i.o['shoulders']),QRectF(w/2-half-24,h-8,2*half+48,g['length']+g['size']*3+22),lambda q:self.string(q,g,path,spots,n,beat))
+    def string(self,p,g,path,spots,n,beat):
+        p.save();p.setBrush(Qt.NoBrush);p.setPen(QPen(col(g['cable']),1.3));p.drawPath(path);p.setPen(Qt.NoPen);h=self.i.ht
         for x,s,k in spots:
             a=self.lights[k+n][0];c=g['colors'][k%len(g['colors'])];lit=not g['twinkle'] or (k*7+beat)%3!=0;z=g['size']*s;y=h-.5
             p.save();p.translate(x,y);p.rotate(math.degrees(a));stem=g['length']*s

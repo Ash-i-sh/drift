@@ -1,0 +1,85 @@
+{
+ "version": 2,
+ "sessions": [
+  {
+   "id": "minute",
+   "name": "Between two things",
+   "what": "Four slow breaths, and on you go.",
+   "lengths": [60],
+   "sound": {"music": null, "scene": {"wind": 0.25}, "breath": 0.8},
+   "steps": [
+    {"kind": "words", "secs": 8, "say": [{"at": 0.4, "secs": 7.2, "text": "Let your shoulders drop."}], "to": {"wind": 0.1}},
+    {"kind": "breath", "times": 4, "shape": [4, 0, 6, 0], "main": true, "cue": 4, "seeds": 3, "say": [{"breath": 4, "part": "out", "secs": 6, "text": "Let this one go all the way."}]},
+    {"kind": "words", "secs": 12, "seeds": 14, "say": [{"at": 2, "secs": 8.5, "text": "That was a minute."}], "end": true}
+   ]
+  },
+  {
+   "id": "longout",
+   "name": "Just quiet",
+   "what": "Breathe with the dandelion. Few words, then none.",
+   "lengths": [300, 180, 600],
+   "sound": {"music": "now", "musicLevel": 0.4, "scene": {"wind": 0.2}, "breath": 0.8},
+   "steps": [
+    {"kind": "words", "secs": 19, "say": [{"at": 0.4, "secs": 6.4, "text": "Sit the way you like."}, {"at": 8, "secs": 9.5, "text": "When it opens, breathe in. When it lets go, breathe out."}], "to": {"wind": 0.1}},
+    {"kind": "breath", "times": 3, "shape": [3, 0, 4, 0], "cue": 3, "seeds": 1},
+    {"kind": "breath", "times": 23, "shape": [4, 0, 6, 0], "main": true, "cue": 2, "seeds": 2, "say": [
+      {"breath": 4, "part": "in", "secs": 9, "text": "There is nothing to do here."},
+      {"breath": 9, "part": "in", "secs": 9.5, "text": "If your thoughts wander off, let them. Come back with the next breath."},
+      {"breath": 15, "part": "in", "secs": 9, "text": "Let your hands be heavy."},
+      {"breath": -2, "part": "in", "secs": 9, "text": "One more after this, as slow as you like."}]},
+    {"kind": "words", "secs": 24, "seeds": 14, "say": [{"at": 1, "secs": 8, "text": "Now breathe as it comes."}, {"at": 12, "secs": 9, "text": "Stay a little, or go on. Both are fine."}], "end": true}
+   ]
+  },
+  {
+   "id": "eyes",
+   "name": "Tired eyes",
+   "what": "Look far away, blink, and rest them in the dark.",
+   "lengths": [120, 240],
+   "sound": {"music": null, "scene": {"wind": 0.2}, "breath": 0},
+   "steps": [
+    {"kind": "words", "secs": 9, "say": [{"at": 0.4, "secs": 7.4, "text": "Sit back a little."}]},
+    {"kind": "words", "secs": 17, "follow": true, "say": [{"at": 0.4, "secs": 8, "text": "One of them is leaving. Follow it with your eyes."}]},
+    {"kind": "words", "secs": 34, "main": true, "say": [{"at": 0.4, "secs": 9.5, "text": "Now look at something far away. A roof, a tree, the end of the room."}, {"at": 13, "secs": 8, "text": "Stay there until you hear a soft tone.", "silent": "Stay there for ten slow breaths."}]},
+    {"kind": "words", "secs": 16, "tone": true, "blink": true, "say": [{"at": 1, "secs": 8, "text": "Blink slowly, a few times."}]},
+    {"kind": "words", "secs": 30, "main": true, "say": [{"at": 0.4, "secs": 10, "text": "Close your eyes and lay your warm hands over them. Only dark, no pressing."}], "to": {"night": 1}},
+    {"kind": "words", "secs": 14, "tone": true, "say": [{"at": 1, "secs": 8.5, "text": "Open them slowly, when you like."}], "to": {"night": 0}, "end": true}
+   ]
+  },
+  {
+   "id": "sitting",
+   "name": "After sitting long",
+   "what": "Stand up and move the way the flower does.",
+   "lengths": [180, 300],
+   "sound": {"music": "now", "musicLevel": 0.55, "scene": {"wind": 0.3}, "breath": 0},
+   "steps": [
+    {"kind": "words", "secs": 11, "say": [{"at": 0.4, "secs": 8.6, "text": "Stand up. Or sit tall, if that is better today."}], "open": 0.6},
+    {"kind": "words", "secs": 14, "say": [{"at": 0.4, "secs": 9, "text": "Reach up, with both hands."}], "open": 1, "tall": 1},
+    {"kind": "words", "secs": 13, "main": true, "say": [{"at": 0.4, "secs": 8, "text": "Lean to the left, slowly."}], "open": 0.85, "lean": -1, "tall": 0.6},
+    {"kind": "words", "secs": 13, "main": true, "say": [{"at": 0.4, "secs": 8, "text": "And to the right."}], "open": 0.85, "lean": 1, "tall": 0.6},
+    {"kind": "words", "secs": 20, "main": true, "say": [{"at": 0.4, "secs": 9, "text": "Roll your shoulders back. Five times, large and slow."}], "open": 0.75, "circle": true},
+    {"kind": "words", "secs": 13, "say": [{"at": 0.4, "secs": 8, "text": "Shake out your hands."}], "open": 0.9, "shake": true, "seeds": 9},
+    {"kind": "words", "secs": 13, "main": true, "say": [{"at": 0.4, "secs": 9, "text": "Look over your left shoulder, only as far as it is easy."}], "open": 0.8, "lean": -0.6},
+    {"kind": "words", "secs": 13, "main": true, "say": [{"at": 0.4, "secs": 8, "text": "Now over the right one."}], "open": 0.8, "lean": 0.6},
+    {"kind": "words", "secs": 52, "main": true, "say": [{"at": 0.4, "secs": 9.5, "text": "Walk a few steps. To the window, or to a glass of water."}, {"at": 40, "secs": 8, "text": "A little longer, there is time."}], "tone": true},
+    {"kind": "words", "secs": 18, "tone": true, "seeds": 14, "say": [{"at": 1, "secs": 9, "text": "Sit down again when you like."}], "end": true}
+   ]
+  },
+  {
+   "id": "lastlight",
+   "name": "Before sleep",
+   "what": "Slow breaths while the light goes. At the end it stays dark.",
+   "lengths": [420, 300, 600],
+   "sound": {"music": "night", "musicLevel": 0.4, "scene": {"crickets": 0.3, "wind": 0.15}, "breath": 0.6},
+   "steps": [
+    {"kind": "words", "secs": 20, "say": [{"at": 0.4, "secs": 6.6, "text": "The day is done."}, {"at": 9, "secs": 9, "text": "Lie down if you can. The light goes by itself."}], "to": {"wind": 0.08}},
+    {"kind": "breath", "times": 3, "shape": [3, 0, 4, 0], "cue": 3, "seeds": 1, "to": {"night": 0.15}},
+    {"kind": "breath", "times": 29, "shape": [4, 0, 6, 0], "main": true, "cue": 2, "seeds": 1, "to": {"night": 1}, "say": [
+      {"breath": 4, "part": "in", "secs": 9, "text": "Out a little longer than in."},
+      {"breath": 10, "part": "in", "secs": 9, "text": "What is left can wait until morning."},
+      {"breath": 17, "part": "in", "secs": 9, "text": "Let your face go soft."}]},
+    {"kind": "words", "secs": 70, "say": [{"at": 1, "secs": 9, "text": "Close your eyes, if they want to."}, {"at": 34, "secs": 8, "text": "Nothing more to do."}], "to": {"dim": 0.55}, "brief": 45},
+    {"kind": "words", "secs": 20, "say": [{"at": 1, "secs": 9, "text": "Good night."}], "to": {"dim": 1}, "end": true, "dark": true}
+   ]
+  }
+ ]
+}

@@ -4,11 +4,12 @@ import sys, os, json, time, tempfile
 from pathlib import Path
 sys.path.insert(0, 'app')
 from drift import *
+native.media=lambda *a:{}   # Never the real player, whatever state Windows is in.
 from PySide6.QtGui import QImage, QColor
 
 app = QApplication.instance() or QApplication([]); app.setQuitOnLastWindowClosed(False)
 folder = tempfile.TemporaryDirectory(); path = Path(folder.name) / 'c.json'
-path.write_text(json.dumps(dict(character='None', season='Off', clipboard=True, claude=False, themeSync=False, updates='Off', motion=False)))
+path.write_text(json.dumps(dict(character='None', pet=False, season='Off', clipboard=True, claude=False, themeSync=False, updates='Off', motion=False)))
 
 class Board(QObject):
     """Stands in for the system clipboard."""

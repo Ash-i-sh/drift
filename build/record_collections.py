@@ -32,11 +32,12 @@ film.shot=captioned
 film.record(OUTPUT,crf=24)
 for name, routine, title, description, seconds in (
     ('iron-man','repulsor','Iron Man','Repulsor test',3.6),
-    ('marty-mcfly','hoverboard','Marty McFly','Hoverboard run',4.2),
-    ('monica-geller','cast_ensemble','Friends','The whole cast visits',4.5),
+    ('batman','cape_glide','Batman','Cape glide',4.2),
+    ('thor','cast_ensemble','Superheroes','Five others drop by',4.5),
 ):
     caption.title,caption.activity=title,description
     if film.stage:film.stage.deleteLater()
+    film.h.o['character']=name
     film.cast(name,3)
     film.run(.24)
     assert film.stage.perform(routine),name

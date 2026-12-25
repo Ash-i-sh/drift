@@ -17,7 +17,7 @@ from controls import Choice, Press
 from catalogue import CharacterCard
 from crew_library import crew_rows
 from cast import Character
-from film import Film, finish
+from film import Film, finish, trick, listed
 
 
 source=Path('characters').resolve()
@@ -34,7 +34,7 @@ assert not old_keys & crew_ids
 assert set(rows)==old_keys|crew_ids
 # Desktop releases before 1.6 read 'characters' only. Avoid offering them unsupported sprites.
 old=json.loads(catalog_path.read_bytes())
-del old['companions']
+del old['companions'],old['bodies']
 assert set(catalog(json.dumps(old).encode()))==old_keys
 with tempfile.TemporaryDirectory() as tmp:
     def read_asset(url,limit):
@@ -71,8 +71,9 @@ for row in rows.values():
         assert len(data)==shot['size'] and hashlib.sha256(data).hexdigest()==shot['digest'],shot['file']
         assert QImage.fromData(data).width()>=200,shot['file']
 broken=json.loads(catalog_path.read_bytes())
-broken['characters'][0]['previews']={'real':{'file':'../x.webp','size':1,'sha256':'0'*64}}
-assert catalog(json.dumps(broken).encode())[broken['characters'][0]['id']]['previews']=={}
+newer={r['id'] for r in broken['bodies']};plain=next(r for r in broken['characters'] if r['id'] not in newer)   # the others are read from their newer row
+plain['previews']={'real':{'file':'../x.webp','size':1,'sha256':'0'*64}}
+assert catalog(json.dumps(broken).encode())[plain['id']]['previews']=={}
 # A catalogue from before the Characters page (no format) is refused rather than mixed in.
 try:catalog(json.dumps({'characters':broken['characters']}).encode())
 except ValueError:pass
@@ -124,7 +125,7 @@ with tempfile.TemporaryDirectory() as tmp:
         return data
     character_library.updates.fetch=local_fetch
     hub.quiet=False
-    hub.o.update(chill='Never', sceneFrequency='Manual only')
+    hub.o['chill']='Never'
     hub.settings('Companion')
     panel=hub.pref
 
@@ -144,37 +145,62 @@ with tempfile.TemporaryDirectory() as tmp:
 
     assert requests==[]
     def wait():
-        for _ in range(1200):
+        for _ in range(9000):   # unpacking takes long on a busy computer
             if not hub.packs.library_job and not hub.packs.queue:break
             QTest.qWait(20)
         assert not hub.packs.library_job,(hub.packs.library_status,requests)
-    card=next(c for c in panel.findChildren(CharacterCard) if c.accessibleName()=='Dwight Schrute')
+    card=next(c for c in panel.findChildren(CharacterCard) if c.accessibleName()=='Batman')
     assert card.entry['state']=='download'
-    card.chosen.emit('dwight-schrute',card.entry['look']);wait()
-    assert requests==[rows['dwight-schrute']['file']]
-    assert hub.packs.cast['dwight-schrute'].parts.can('head','idle','hang','stride-a','stride-b','give')
-    assert hub.o['character']=='dwight-schrute' and card.caption()=='In use'
+    card.chosen.emit('batman',card.entry['look']);wait()
+    assert requests==[rows['batman']['file']]
+    assert hub.packs.cast['batman'].parts.can('head','idle','hang','stride-a','stride-b','offer')
+    assert hub.o['character']=='batman' and card.caption()=='In use'
     if hub.cast.stage:hub.cast.stage.timer.stop()
-    select('Choose a scene to play','staff-meeting')
-    click('Download cast')
-    for key in ('michael-scott','dwight-schrute','pam-beesly'):
-        assert hub.packs.cast[key].parts is not None
-    click('Play scene')
-    assert hub.cast.scenes.window is not None
-    click('Stop')
-    assert hub.cast.scenes.window is None
+    # Others of the same collection can only be asked once they are here.
+    assert not any(a.startswith('Invite') or a=='Gather the cast' for a in listed(panel)),list(listed(panel))
+    hub.packs.install_characters(['iron-man','superman']);wait()
+    for key in ('iron-man','batman','superman'):
+        assert hub.packs.cast[key].parts is not None and requests.count(rows[key]['file'])==1,key
+    assert hub.o['character']=='batman'
+    stage=hub.cast.stage;stage.timer.stop()
+    for name,guests in (('Invite '+hub.packs.cast[hub.packs.cast['batman'].partner].name,1),('Gather the cast',2)):
+        trick(panel,name)
+        for _ in range(2400):
+            stage.advance(1/60)
+            if len(stage.visitors)==guests:break
+        assert len(stage.visitors)==guests,name
+        for _ in range(2400):
+            if not stage.performing:break
+            stage.advance(1/60)
+        assert not stage.performing and not stage.visitors,name
     # The first visit to the Characters page in a session checks GitHub once.
     count=len(requests)
     panel.nav.select(panel.catalogue_index);wait()
     panel.nav.select(0);panel.nav.select(panel.catalogue_index);wait()
     assert requests[count:]==['catalogue.json'],requests[count:]
-    bad={**rows['dwight-schrute'],'digest':'0'*64}
+    bad={**rows['batman'],'digest':'0'*64}
     try:
         character_library.install('Vijay-Janarthanan/drift',bad,hub.packs.actors)
     except ValueError:
-        assert (hub.packs.actors/'dwight-schrute/parts/parts.json').is_file()
+        assert (hub.packs.actors/'batman/parts/parts.json').is_file()
     else:
         raise AssertionError('Corrupted pack was accepted')
+    # Unpacking hundreds of pictures goes on while the notch draws without a pause. It once took a minute, because every small step waited for the drawing.
+    import threading
+    from PySide6.QtCore import QElapsedTimer   # the film's own clock stands still
+    from PySide6.QtGui import QPainter,QColor,QRadialGradient
+    paper=QImage(900,700,QImage.Format_ARGB32_Premultiplied);took=[];watch=QElapsedTimer();watch.start()
+    def unpack(where):
+        start=watch.elapsed();character_library.install('Vijay-Janarthanan/drift',rows['moko'],where);took.append((watch.elapsed()-start)/1000)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as spare:
+        unpack(Path(spare)/'alone');worker=threading.Thread(target=unpack,args=(Path(spare)/'busy',),daemon=True);start=watch.elapsed();worker.start()
+        while len(took)<2 and watch.elapsed()-start<40000:
+            p=QPainter(paper);p.setRenderHint(QPainter.Antialiasing)
+            for i in range(12):
+                light=QRadialGradient(450,350,300);light.setColorAt(0,QColor(20*i,90,90,40));p.fillRect(paper.rect(),light);sum(range(200))
+            p.end()
+        assert len(took)==2 and took[1]<max(8.,10*took[0]),('unpacking starves while the notch draws',took)
+        worker.join(5)
     film.close()
-print('Slim install downloaded only selected characters, loaded rendered parts, and played the optional scene.')
+print('Slim install downloaded only selected characters, loaded rendered parts, and played a visit.')
 finish()

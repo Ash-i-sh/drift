@@ -24,7 +24,7 @@ app = QApplication([])
 native.foreground = lambda notice: ((0,0,0,0), "", False, 0, False)
 with tempfile.TemporaryDirectory() as temp:
     path = Path(temp) / "preview.json"
-    path.write_text(json.dumps(dict(character="None", season="Off", media=False, hover=False,
+    path.write_text(json.dumps(dict(character="None", pet=False, season="Off", media=False, hover=False,
         hotkey=False, claude=False, themeSync=False, downloads=False, system=False)), encoding="utf-8")
     hub = drift.Hub(app, path)
     hub.pulse.stop()

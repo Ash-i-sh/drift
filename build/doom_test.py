@@ -3,7 +3,8 @@ import math,random,sys
 from types import SimpleNamespace
 sys.path[:0]=['app','build']
 from PySide6.QtCore import QEvent,QPointF,Qt
-from PySide6.QtGui import QMouseEvent
+from PySide6.QtGui import QImage,QMouseEvent,QPainter
+import supple
 from cast import Stage
 from doom import EVENTS,ID,MOVES,Monarch,ready
 from doom_ball import palm
@@ -12,6 +13,9 @@ from film import Film,finish
 from kinds import sprite_frame
 from performer import Swinger,performer
 from screen_play import PLAY,menu
+
+CUT=3.9           # body units in one tick of 1/60 s
+ALLOWED={}
 
 film=Film(size=(960,540),themeSync=False,season='Off',updates='Off',claude=False,codex=False)
 look=film.h.packs.cast[ID]
@@ -81,7 +85,11 @@ for _ in range(120):
     if s.hero.sprite_action:
         k=sprite_frame(s.hero)
         if not wave or k!=wave[-1]:wave.append(k)
-assert tuple(wave)==parts.motion['doom-channel'],wave
+row=parts.motion['doom-channel']
+poses=[k for k in wave if k in row]
+assert tuple(poses)==row[-len(poses):] and len(poses)>=len(row)-2,wave
+fine=set(parts.motion['doom-channel-fine'])
+assert len(fine)>len(set(row)) and len(fine-set(wave))<=2,wave         # and the pictures between the poses
 clean(s)
 
 for key in ('charging','delivery','cursor','perch_edge','boundary','dance_music'):
@@ -112,6 +120,170 @@ for key,kind in GAMES.items():
     if key=='ribbon':assert z.tip and z.path
     print(key,len(frames),'poses')
     clean(s)
+
+
+def far(a,b):
+    return max(math.dist(parts.point(a,name),parts.point(b,name)) for name in ('carry','other'))
+
+
+def shown(s):
+    rig=getattr(s.suit_scene,'rig',None)
+    return rig.key if rig else sprite_frame(s.hero)
+
+
+# At rest he breathes, and the breath keeps time with the way he bobs: 64 pictures in two bobs.
+s=stage()
+row=parts.motion['doom-rest']
+seen,quiet,own=[],0,set()
+while quiet<480:                         # he does things of his own in between: look at a stretch without one
+    s.advance(1/60)
+    assert s.clock<240,'He never rests'
+    quiet=quiet+1 if not s.hero.sprite_action and s.hero.mode=='rope' else 0
+    if s.hero.sprite_action:own.add(s.hero.sprite_action[0])
+    seen.append((s.clock,sprite_frame(s.hero)))
+assert len({k for _,k in seen[-320:]})==len(row)==64,'He stands still between two pictures'
+for t,k in seen[-320:]:
+    late=(row.index(k)-t*2.45/(4*math.pi)*64)%64
+    assert late<.01 or late>62.9,(t,k,late)
+s.deleteLater()
+
+# The poses of the great moves are all still there, with pictures in between, and the moves take as long as before.
+old={k for name,row in parts.motion.items() if not name.endswith('-fine') for k in row}
+new={k for name,row in parts.motion.items() if name.endswith('-fine') for k in row}-old
+for key,long in (('mirror_gate',8.12),('iron_ward',8.05),('gauntlet_charge',8.05)):
+    s=stage()
+    assert s.perform(key)
+    seen,first=[],s.clock
+    while s.performing:
+        s.advance(1/60)
+        seen.append(shown(s))
+        assert s.clock-first<12
+    assert len(new&set(seen))>=20 and abs(s.clock-first-long)<.06,(key,s.clock-first)
+    print(key,round(s.clock-first,2),'seconds',len(set(seen)),'pictures')
+    s.deleteLater()
+
+# From any picture to any other he goes over pictures in between. No hand is somewhere else at once.
+for key in (*MOVES,*parts.own,'character_bit','patrol','ledge','perch_edge','charging','delivery','wake_up','transfer','wave'):
+    s=stage()
+    for _ in range(90):s.advance(1/60)
+    assert s.perform(key),key
+    last,cuts=shown(s),0
+    for _ in range(900):
+        s.advance(1/60)
+        k=shown(s)
+        if k!=last and far(k,last)>CUT:cuts+=1
+        last=k
+        if not s.performing and not s.hero.sprite_action:break
+    assert cuts<=ALLOWED.get(key,0),(key,cuts)
+    s.deleteLater()
+
+
+# His own actions are never a way to somewhere else: no green eyes and no cape in the middle of a game.
+own={k for name,row in parts.motion.items() if name.startswith('act-') for k in row[1:-1]}
+for key in GAMES:
+    s=start(key)
+    seen,last=set(),shown(s)
+    for _ in range(960):
+        s.advance(1/60)
+        k=shown(s)
+        assert far(k,last)<CUT,(key,last,k)
+        seen.add(k)
+        last=k
+    assert not own&seen,(key,sorted(own&seen))
+    s.clear()
+    s.deleteLater()
+
+# Broken off in the middle of one of them he goes back without a flash of another, and his cape never lets the desktop through.
+for name in parts.own:
+    others={k for other,row in parts.motion.items() if other.startswith('act-') and other!=name for k in row[1:-1]}
+    for at in (.2,.35,.5,.7):
+        s=stage()
+        for _ in range(60):s.advance(1/60)
+        for n in range(60):
+            s.hero.sprite_action=name,at*n/60
+            s.advance(1/60)
+            shown(s)
+        s.hero.sprite_action=None
+        for _ in range(40):
+            s.advance(1/60)
+            k=shown(s)
+            page=QImage(8,8,QImage.Format_ARGB32_Premultiplied)
+            p=QPainter(page)
+            s.hero.hoverer.paint(s.hero,p,k)
+            p.end()
+            assert k not in others,(name,at,k)
+            now,_,before,_,_=s.hero.melting
+            assert not before or now not in own and before not in own,(name,at,before,now)
+        s.deleteLater()
+
+# He floats through his stories, and does not stand up for a moment when one begins or ends.
+standing=set(parts.motion['idle'])
+for key in ('craft','festival','charging','cursor','dance_music','wake_up'):
+    s=stage()
+    assert s.perform(key),key
+    for _ in range(600):
+        s.advance(1/60)
+        assert not (s.suit_scene and shown(s) in standing),(key,shown(s))
+        if not s.performing:break
+    s.deleteLater()
+
+# Torn off his place he lifts his arm, as painted, and gets there without a cut.
+s=stage()
+for _ in range(60):s.advance(1/60)
+b=s.hero
+x,y=b.x,b.y
+
+
+def mouse(kind,x,y):
+    pt=QPointF(x,y)
+    button=Qt.NoButton if kind==QEvent.MouseMove else Qt.LeftButton
+    e=QMouseEvent(kind,pt,pt,button,Qt.NoButton if kind==QEvent.MouseButtonRelease else Qt.LeftButton,Qt.NoModifier)
+    {QEvent.MouseButtonPress:s.mousePressEvent,QEvent.MouseMove:s.mouseMoveEvent,QEvent.MouseButtonRelease:s.mouseReleaseEvent}[kind](e)
+
+
+mouse(QEvent.MouseButtonPress,x,y)
+assert s.grab is b
+seen=[shown(s)]
+for n in range(90):
+    a=min(1.,n/60)
+    mouse(QEvent.MouseMove,x-420*math.sin(a*math.pi/2),y+330*a*a)
+    s.advance(1/60)
+    seen.append(shown(s))
+assert 'hang' in seen,seen
+assert all(far(a,c)<5.5 for a,c in zip(seen,seen[1:])),'A cut on the way to the raised arm'
+mouse(QEvent.MouseButtonRelease,x-420,y+330)
+s.clear()
+s.deleteLater()
+
+# Two pictures of the rest are truly mixed: what is solid stays solid, and the edge of the cape is not there twice.
+s=stage()
+b=s.hero
+for _ in range(400):
+    s.advance(1/60)
+    if b.sprite_action or b.mode!='rope':continue
+    key=shown(s)
+
+    def picture(draw):
+        im=QImage(400,400,QImage.Format_ARGB32_Premultiplied)
+        im.fill(0)
+        p=QPainter(im)
+        p.translate(200,200)
+        p.scale(7,7)
+        draw(p)
+        p.end()
+        return im
+
+
+    mixed=picture(lambda p:supple.draw(b,p,key))
+    now,since,before=b.melting[:3]
+    k=(s.clock-since+.017)/(b.melting[3]+.017)
+    if not before or not .35<k<.65:continue
+    one,two=(picture(lambda p:supple.bent(b,p,q)) for q in (before,now))
+    worst=max(abs(mixed.pixelColor(x,y).alpha()-(1-k)*one.pixelColor(x,y).alpha()-k*two.pixelColor(x,y).alpha()) for y in range(0,400,3) for x in range(0,400,3))
+    assert worst<4,('The pictures are not mixed',worst)
+    break
+else:raise AssertionError('No picture turned into the next')
+s.deleteLater()
 
 
 def throw(s,ball,vx):

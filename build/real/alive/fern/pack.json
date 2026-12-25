@@ -1,0 +1,38 @@
+{
+ "foot": 6.6,
+ "cycle": 8.6667,
+ "jumps": [
+  "pose-cheer",
+  "walk"
+ ],
+ "acts": {
+  "act-bloom": {
+   "title": "Open a flower",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-drop": {
+   "title": "Catch a drop of water",
+   "place": "floor",
+   "times": 1,
+   "big": false
+  },
+  "act-sneeze": {
+   "title": "Sneeze pollen",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-sun": {
+   "title": "Bask in the sun",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  }
+ },
+ "scale": 4.5,
+ "signed": [
+  "water"
+ ]
+}

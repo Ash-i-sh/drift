@@ -11,9 +11,10 @@ class Done:
 class Player:
     """One app's entry in Windows' list of media players."""
     def __init__(self,app,title='',artist='',status=5,length=0):
-        self.source_app_user_model_id=app;self.title,self.artist,self.status,self.length=title,artist,status,length;self.pressed=[]
+        self.source_app_user_model_id=app;self.title,self.artist,self.status,self.length=title,artist,status,length;self.pressed=[];self.at,self.told=0.,None
     def try_get_media_properties_async(self):return Done(NS(title=self.title,artist=self.artist,thumbnail=None))
-    def get_timeline_properties(self):return NS(position=NS(total_seconds=lambda:0.),end_time=NS(total_seconds=lambda:float(self.length)))
+    def get_timeline_properties(self):return NS(position=NS(total_seconds=lambda:float(self.at)),end_time=NS(total_seconds=lambda:float(self.length)),last_updated_time=self.told)
+    def try_change_playback_position_async(self,at):self.pressed.append(('seek',at));return Done(True)
     def get_playback_info(self):return NS(playback_status=self.status,controls=NS(is_playback_position_enabled=bool(self.length)))
     def try_toggle_play_pause_async(self):self.pressed.append('play');return Done(True)
     def try_play_async(self):self.pressed.append('start');self.status=4;return Done(True)
@@ -48,6 +49,31 @@ assert show(music,both,prefer='Spotify.exe')['title']=='Other tune'
 assert show(radio,song,prefer='Spotify.exe')['title']=='Radio'
 # With nothing playing, the pick is shown, then Windows' current one.
 song.status=5;assert show(video,song,prefer='Spotify.exe')['title']=='A song' and show(video,song)['title']=='A video'
+# The clock. Windows keeps a position together with the time it was told, and many players tell it only once a song.
+import playhead,datetime as dt
+class Now:
+    at=1000.
+    def time(self):return dt.datetime(2026,12,23,12,tzinfo=dt.timezone.utc).timestamp()+self.at
+    def monotonic(self):return self.at
+now=playhead.time=Now();stamp=lambda ago:dt.datetime.fromtimestamp(now.time()-ago,dt.timezone.utc)
+tune=Player('Cosmotune.exe','A tune','A singer',status=4,length=254);native.heads.clear()
+def clock(p=tune):native.manager=Players(p);return round(native.media()['pos'],1)
+tune.told=stamp(219.5);assert clock()==219.5,'the song is as far as the time since the player told its position'
+now.at+=1.5;assert clock()==221.,'and goes on from there, not back to 0'
+tune.status=5;assert clock()==221.;now.at+=60;assert clock()==221.,'a pause holds it, even when the player says nothing about it'
+tune.status=4;assert clock()==221.;now.at+=2;assert clock()==223.,'and it goes on after the pause'
+native.media('seek',30);assert clock()==30.;now.at+=1;assert clock()==31.,'a jump made in Drift counts, also when the player does not repeat it'
+tune.at,tune.told=90,stamp(0);assert clock()==90.,'the word of the player wins'
+tune.title='Next tune';assert clock()==0.,'a new song starts at 0, also before the player tells its position'
+tune.at,tune.told=0,stamp(3);assert clock()==3.
+native.media('seek',60);clock();now.at+=300;assert clock()==60.,'minutes on another player, or asleep, are not part of the song';now.at+=2;assert clock()==62.
+native.media('seek',250);clock();now.at+=15;assert clock()==254.,'never past the end'
+odd=Player('Old.exe','Old tune','Band',status=4,length=200);odd.told=dt.datetime(1601,1,1,tzinfo=dt.timezone.utc);assert clock(odd)==0.
+now.at+=2;assert clock(odd)==2.,'a player without a usable time is counted by Drift itself'
+odd.at,odd.told=50,stamp(-30);assert clock(odd)==50.,'a time in the future does not count'
+paused=Player('Paused.exe','Held','Band',status=5,length=200);paused.at,paused.told=70,stamp(500);assert clock(paused)==70.
+clock();assert clock(paused)==70. and clock()==254.,'every player keeps its own clock'
+playhead.time=time;native.heads.clear()
 # A pick that is empty is dropped.
 assert show(song,empty,prefer='Cosmotune.exe')['title']=='A song'
 # The players list: playing first, readable names, the shown one marked, empty ones left out, three at most.
@@ -158,7 +184,7 @@ h.job=keep
 assert queued==['switch','control'],queued
 # Lyrics keep the row too, 40 px further down.
 track(two);film.open('Lyrics');film.run(.4,False)
-assert 'player:Brave' in keys() and i.wide('Lyrics')[1]==326+40,i.wide('Lyrics')
+assert 'player:Brave' in keys() and i.wide('Lyrics')[1]==378+40,i.wide('Lyrics')
 film.still(shots/'players-lyrics.png')
 # The source menu names players the same way, and picking one switches to it.
 native.sources=['Cosmotune.exe','Brave'];asked.clear()

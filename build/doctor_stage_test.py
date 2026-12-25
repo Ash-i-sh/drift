@@ -86,7 +86,7 @@ def interrupt(stage):
     until(stage,lambda:stage.clock>=scene.time+1.45)
     assert body.mode=='show' and body.scale.v>1.35
     point=QPointF(body.x,body.y)
-    mouse=SimpleNamespace(button=lambda:Qt.LeftButton,position=lambda:point)
+    mouse=SimpleNamespace(button=lambda:Qt.LeftButton,position=lambda:point,globalPosition=lambda:point)
     stage.mousePressEvent(mouse)
     assert stage.grab is body and body.mode=='air'
     assert not stage.clip_effect and not stage.performing and not body.clip_frame

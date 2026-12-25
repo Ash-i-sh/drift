@@ -1,0 +1,8 @@
+{"foot": 7.0, "cycle": 12.0, "bodyVersion": 2, "jumps": ["walk", "pose-cheer", "land", "bare-walk"],
+ "acts": {"act-shake": {"title": "Shake the snow off", "place": "rope", "times": 1, "big": false},
+          "act-sneeze": {"title": "Sneeze the carrot off", "place": "rope", "times": 1, "big": false},
+          "act-ball": {"title": "Pack and toss a snowball", "place": "rope", "times": 1, "big": false},
+          "act-flake": {"title": "Watch a snowflake land", "place": "rope", "times": 1, "big": false}},
+ "back": ["pose-offer", "pose-reach", "pose-punch", "pose-wind", "pose-crouch", "pose-sneak"],
+ "signed": ["worried", "snow"],
+ "same": {"sun": "worried", "snow": "act-flake"}}

@@ -6,7 +6,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtGui import QImage
 out=Path('dist/preview');out.mkdir(parents=True,exist_ok=True)
 app=QApplication([]);app.setQuitOnLastWindowClosed(False)
-d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(character='None',season='Off')))
+d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(character='None',pet=False,season='Off')))
 h=Hub(app,Path(d.name)/'c.json');o=h.o
 o.update(hover=False,motion=False,tasks=[['Review the new artwork',time.time()+3600,False],['Call Sam about Friday',time.time()+9000,False],['Export the final mix',0,True]],
     notes=[['Use the sunset cover for Afterglow',time.time(),True],['Book the train before Thursday',time.time(),False]],clipboard=True,ai=True,alerts=True,water=3)

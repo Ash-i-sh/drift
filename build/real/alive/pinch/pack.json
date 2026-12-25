@@ -1,0 +1,5 @@
+{"foot": 5.2, "cycle": 9.655, "jumps": [], "acts": {
+ "act-bubbles": {"title": "Blow foam bubbles", "place": "rope", "times": 1, "big": false},
+ "act-polish": {"title": "Polish the shell", "place": "rope", "times": 1, "big": false},
+ "act-threat": {"title": "Claws up, then shy", "place": "floor", "times": 1, "big": false},
+ "act-dig": {"title": "Dig into the sand", "place": "floor", "times": 1, "big": false}}}

@@ -1,14 +1,14 @@
-"""Speech balloons shared by character routines and scripted visits."""
+"""The speech balloon of a character routine."""
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QFontMetricsF, QPainterPath
 from art import col, font, label, rect
+from kinds import sprite_frame
 from motion import clamp, smooth
 
 
 class SpeechBubble:
     def __init__(self, actor, text, accent, width, height):
         self.actor = actor
-        self.clear_below = 0.
         self.name = actor.c.name.split()[0]
         self.text = text
         self.accent = accent
@@ -24,7 +24,11 @@ class SpeechBubble:
 
     def box(self):
         x = clamp(self.actor.x-self.width/2,10,max(10,self.screen_width-self.width-10))
-        y = min(max(self.actor.y+40,self.clear_below),max(16,self.screen_height-self.height-16))
+        below = self.actor.y+40
+        if self.actor.stance=='invert' and (key:=sprite_frame(self.actor)):
+            # Head down, his face is the lowest part. The words go under it.
+            below = self.actor.picture_transform().mapRect(self.actor.c.parts.box[key]).bottom()+12
+        y = min(max(below,0.),max(16,self.screen_height-self.height-16))
         return QRectF(x,y,self.width,self.height)
 
     def dirty(self):

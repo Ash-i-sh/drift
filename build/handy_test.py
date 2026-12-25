@@ -1,6 +1,7 @@
 """Runs the everyday tools in the real notch with made-up devices, meetings and limits. Nothing is sent, opened or copied."""
 import sys;sys.path.insert(0,'app')
 from drift import *
+native.media=lambda *a:{}   # Never the real player, whatever state Windows is in.
 import tempfile,relay,bridge,handy,meet,downloads,types
 from PySide6.QtTest import QTest
 from PySide6.QtGui import QImage
@@ -9,7 +10,7 @@ def check(text,ok,more=''):print('ok  ' if ok else 'FAIL',text,more if not ok el
 relay.channel=lambda:'drift-relay-test'
 # Use a foreground state that permits notification cards throughout the test.
 native.foreground=lambda notice:((0,0,0,0),'',False,0,False)
-app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(season='Off',character='None',hover=False,downloads=False,fullscreen=False,gear=False)))
+app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(season='Off',character='None',pet=False,hover=False,downloads=False,fullscreen=False,gear=False)))
 h=Hub(app,Path(d.name)/'c.json');QTest.qWait(700);y=h.handy;o=h.o
 opened=[];copied=[];shown=[]
 for m in (handy,meet,downloads):m.QDesktopServices=types.SimpleNamespace(openUrl=lambda u:opened.append(u.toString()))

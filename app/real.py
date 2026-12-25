@@ -23,17 +23,18 @@ def triangle(q):
     path=QPainterPath(q[0]);path.lineTo(q[1]);path.lineTo(q[2]);path.closeSubpath();return path
 class SpriteImages(Mapping):
     """Keep portraits ready, but decode long sprite sequences only as they play."""
-    def __init__(self,folder,keys):
-        self.files={k:folder/f'{k}.png' for k in keys}
+    def __init__(self,folder,keys,keep=12,ready=None):
+        self.keep=keep
+        self.files={k:next((f for f in (folder/f'{k}.webp',folder/f'{k}.png') if f.is_file()),folder/f'{k}.png') for k in keys}
         if any(not path.is_file() for path in self.files.values()):
             raise ValueError('A sprite picture is missing')
         self.frames=OrderedDict()
-        self.portraits={k:QImage(str(self.files[k])) for k in ('head','head-shut')}
+        self.portraits={k:QImage(str(self.files[k])) for k in ('head','head-shut')};self.portraits.update(ready or {})   # and what came on a sheet
         if any(i.isNull() for i in self.portraits.values()):
             raise ValueError('A sprite portrait is missing')
-    def __iter__(self):return iter(self.files)
-    def __len__(self):return len(self.files)
-    def __contains__(self,key):return key in self.files
+    def __iter__(self):return iter({**self.files,**self.portraits})
+    def __len__(self):return len({**self.files,**self.portraits})
+    def __contains__(self,key):return key in self.files or key in self.portraits
     def __getitem__(self,key):
         if key in self.portraits:return self.portraits[key]
         if key in self.frames:
@@ -43,7 +44,7 @@ class SpriteImages(Mapping):
         # A visitor may be finishing a scene while its download is removed.
         if image.isNull():return self.portraits['head']
         self.frames[key]=image
-        if len(self.frames)>12:self.frames.popitem(last=False)
+        if len(self.frames)>self.keep:self.frames.popitem(last=False)
         return image
 
 
@@ -80,7 +81,11 @@ def sheet_frames(folder,sheets,parts):
 class Parts:
     def __init__(self,folder):
         doc=json.loads((folder/'parts.json').read_text('utf-8'));d=doc['parts']
-        d={k:v for k,v in list(d.items())[:160] if re.fullmatch(r'[a-z0-9-]{1,40}',k) and isinstance(v,dict)}
+        # One whole body in every picture (see living.py). It needs more of them than a body put together from parts.
+        self.living=doc.get('living')==1;self.upright=self.living and doc.get('upright') is True
+        ways=doc.get('between') if isinstance(doc.get('between'),dict) else {}   # pictures for the way from one pose to another: supple.py
+        most,moves,long=(720,56,64) if self.living or ways else (160,24,32)
+        d={k:v for k,v in list(d.items())[:most] if re.fullmatch(r'[a-z0-9-]{1,40}',k) and isinstance(v,dict)}
         if not {'head','head-shut'}<=d.keys():raise ValueError('A head picture is missing')
         sheets=sheet_frames(folder,doc.get('sheets',{}),d)
         self.box={k:QRectF(*(float(v) for v in d[k]['box'])) for k in d}
@@ -95,12 +100,39 @@ class Parts:
         self.motion={}
         sequences=doc.get('motion')
         if isinstance(sequences,dict):
-            for action,frames in list(sequences.items())[:24]:
+            for action,frames in list(sequences.items())[:moves]:
                 if (re.fullmatch(r'[a-z][a-z-]{0,24}',action) and isinstance(frames,list)
-                        and 0<len(frames)<=32 and all(isinstance(k,str) and k in d for k in frames)):
+                        and 0<len(frames)<=long and all(isinstance(k,str) and k in d for k in frames)):
                     self.motion[action]=tuple(frames)
-        if self.clips and not sheets and not doc.get('limbs') and 'frame-01' in d:
-            self.raw=SpriteImages(folder,d)
+        self.between={}
+        for way,row in list(ways.items())[:400]:
+            ends=tuple(str(way).split('>'))
+            if len(ends)==2 and isinstance(row,list) and 0<len(row)<=4 and all(isinstance(k,str) and k in d for k in (*ends,*row)):self.between[ends]=tuple(row)
+        number=lambda v,low,high,other:min(high,max(low,float(v))) if isinstance(v,(int,float)) and math.isfinite(v) else other
+        self.pace={**dict.fromkeys(self.motion,10.),**{k:number(v,0.,60.,10.) for k,v in dict(doc.get('pace') or {}).items() if k in self.motion}};self.cycle=number(doc.get('cycle'),2.,60.,12.)
+        self.painted=self.living and doc.get('face')=='painted'   # a figure painted elsewhere: the notch shows its face as it is
+        span=doc.get('reach');self.span=(10.,110.)   # how far down and up the pictures of the aiming arm go, in degrees
+        if isinstance(span,list) and len(span)==2:
+            low,high=number(span[0],0.,170.,10.),number(span[1],10.,180.,110.)
+            if high-low>=10:self.span=(low,high)
+        self.eyes=number(doc.get('eyes'),-6.,6.,0.)   # how much lower the eyes are than in the pixel look, in body units: glasses sit there
+        self.size=number(doc.get('scale'),1.5,5.,0.)   # pixels to a unit, when a living body needs another size than the pixel look
+        self.signed=frozenset(k for k in doc['signed'][:24] if isinstance(k,str) and re.fullmatch(r'[a-z]{1,16}',k)) if isinstance(doc.get('signed'),list) else frozenset()   # activities whose signs (notes, drops of sweat) are in his pictures already
+        self.own={}   # what only this character does: a row of its own, with a name people can read
+        for key,act in list((doc.get('acts') if isinstance(doc.get('acts'),dict) else {}).items())[:12]:
+            if not doc.get('limbs') and str(key).startswith('act-') and key in self.motion and isinstance(act,dict) and isinstance(act.get('title'),str) and act['title'].strip() and self.pace[key]>=1:
+                self.own[key]=dict(title=act['title'].strip()[:40],place='floor' if act.get('place')=='floor' else 'rope',big=act.get('big') is True,times=int(number(act.get('times'),1,8,1)))
+        self.breathing=frozenset(k for row,keys in self.motion.items() if row in ('rest','sway') or row in self.own for k in keys)   # his breath and his weight are painted in here: supple.py
+        self.painted_in=self.breathing-(frozenset(self.motion.get('sway',()))-frozenset(self.motion.get('rest',())))   # dragged to the side he still breathes there
+        self.neighbours=frozenset(pair for (a,b),row in self.between.items() for x,y in zip((a,*row),(*row,b)) for pair in ((x,y),(y,x)))   # neighbours: one follows the other without a fade
+        self.home={k:self.motion[to][0] for row,to in (('walk','walk'),('sway','rest'),('rest','rest')) for k in self.motion.get(row,())} if 'rest' in self.motion else {}
+        self.home.update((k,row[0]) for name,row in self.motion.items() if name.startswith('held-') for k in row)   # a way that starts in the first picture of the rest or of the walk is good for all of them
+        self.slow=frozenset(k for name,row in self.motion.items() if name.startswith('held-') for k in row)   # a pose somebody holds for long: only the cloth moves, and one picture melts into the next
+        if self.living and not {'hang','idle'}<=self.motion.keys():raise ValueError('A body needs a way to hang and to stand')
+        if self.living:self.raw=SpriteImages(folder,d,96)
+        elif self.clips and not sheets and not doc.get('limbs') and 'frame-01' in d:
+            self.raw=SpriteImages(folder,d,48 if ways else 12)
+        elif ways and not doc.get('limbs'):self.raw=SpriteImages(folder,[k for k in d if k not in sheets],64,sheets)
         else:
             self.raw={k:sheets[k] if k in sheets else QImage(str(folder/f'{k}.png')) for k in d}
             if any(i.isNull() for i in self.raw.values()):raise ValueError('A part picture is missing')
@@ -119,6 +151,9 @@ class Parts:
     def prop(self,name):
         key='prop-'+name
         if key in self.raw:return PropPicture(self,key)
+    def way(self,a,b):
+        """The pictures painted for the way from a to b."""
+        return self.between.get((a,b)) or self.between.get((self.home.get(a,a),self.home.get(b,b)),())
     def point(self,part,name):
         attrs=self.extra.get(part,{})
         x,y=attrs.get(name+'-x'),attrs.get(name+'-y')

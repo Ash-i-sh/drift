@@ -4,17 +4,17 @@ import psutil
 
 WIN=sys.platform=='win32'
 defaults=dict(mode="All displays",selected=[],positions={},theme="Dark",scale=100,opacity=100,style="Docked",
-              motion=True,hover=True,delay=700,fullscreen=True,pet=True,animal="Cat",xp=0,fur=0,hat="None",
-              calm=False,scene="Plain",roam=False,notice=False,react=True,media=True,power=True,system=True,
-              suitBehaviour='Playful',displayActions='On events',portalFights='Sometimes',battleFoes={},screenPlay='Sometimes',suitMemory={},castMemories={},
+              motion=True,hover=True,pinned='',last='',popouts=[],popoutSpots={},companionWas=[],lastCharacter='',visitorsWas=[],delay=700,fullscreen=True,pet=True,xp=0,hat="None",
+              calm=False,scene="Plain",notice=False,react=True,media=True,power=True,system=True,
+              characterScreen='',suitBehaviour='Playful',displayActions='On events',portalFights='Sometimes',battleFoes={},screenPlay='Sometimes',suitMemory={},castMemories={},
               clipboard=False,ai=False,aiPeriod=1,alerts=False,limit=10,water=0,goal=8,date="",drink=0,rest=0,eyes=0,
-              start=8,end=22,minutes=25,breaklen=5,born=time.time(),meals=0,smart=True,interval=30,
+              start=8,end=22,minutes=25,breaklen=5,born=time.time(),meals=0,smart=True,
               pause=0,clock24=True,quiet=False,sensors=True,hotkey=True,look=2,
               seconds=False,ampm=True,datefmt='Mon 14',weekstart='Monday',unit='Celsius',
               left='Time',center='Companion',right='Date',idlew=196,idleh=36,corner=30,shoulders=True,shadow=True,glow=True,
-              speed='Normal',bounce='Subtle',grow=True,accentc='#85e6ca',tabs=['Timer','Tasks','Notes','Shelf','Clipboard','Tools'],
+              speed='Normal',bounce='Subtle',grow=True,accentc='#85e6ca',yearTab=1,tabs=['Year','Timer','Tasks','Notes','Shelf','Clipboard','Tools'],
               covers=False,musicPill=True,timerPill=True,claude=True,codex=False,signalSecs=10,signalPlace='Beside',signalFold='Show, then fold',
-              version='',askedStart=False,updates='Ask me',checkEvery='Every day',checkedAt=0,themeSync=True,character='moko',looks={},castVisits=False,sceneDialogue=True,scenePack='Pack visits only',sceneDisplay='any-visible',sceneFrequency='Manual only',themeEffects=True,adventure='Normal',season='Automatic',guests=True,outfit='With the theme',region='Automatic',chill='Automatic',rainlook=True,nightlook=True,seasonSkip='',seasonSeen='',moment='')
+              version='',askedStart=False,updates='Ask me',checkEvery='Every day',checkedAt=0,themeSync=True,character='moko',looks={},castVisits=False,sceneDialogue=True,themeEffects=True,adventure='Normal',season='Automatic',guests=True,outfit='With the theme',region='Automatic',chill='Automatic',rainlook=True,nightlook=True,seasonSkip='',seasonSeen='',moment='')
 dates={'Mon 14':'%a %d','14 Dec':'%d %b','Dec 14':'%b %d','14/12':'%d/%m','12/14':'%m/%d','2026-12-14':'%Y-%m-%d','Monday':'%A'}
 def clocktext(o,now=None,seconds=None):
     """The time the way the user set it."""
@@ -22,6 +22,9 @@ def clocktext(o,now=None,seconds=None):
     tail=':%S' if (o['seconds'] if seconds is None else seconds) else ''
     if o['clock24']:return now.strftime('%H:%M'+tail)
     return now.strftime('%I:%M'+tail).lstrip('0')+(now.strftime(' %p') if o['ampm'] else '')
+def tabname(k):
+    """The name of a widget as people read it. The key of the year tab stays the same, its name changes on 1 January."""
+    return str(dt.date.today().year) if k=='Year' else 'Music' if k=='Home' else k
 def screen_id(s):
     # Identical external displays can share a model name on macOS.
     from PySide6.QtGui import QGuiApplication

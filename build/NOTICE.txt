@@ -8,4 +8,6 @@ Windows packages contain the Python 3.12 embeddable distribution from python.org
 
 Icons: Phosphor Icons, MIT licence, see Phosphor-license.txt. The website uses the DM Sans typeface, SIL Open Font License 1.1, see website/assets/DM-Sans-license.txt in the repository. Other included libraries keep their licences next to them in the runtime folder.
 
+The planner's meadow is drawn with three.js, MIT licence, see planner/web/three/LICENSE in the runtime folder. On Windows its window uses the WebView2 library of Microsoft; its licence and notices are the WebView2 files in runtime/planner.
+
 Weather data by Open-Meteo.com, CC BY 4.0.

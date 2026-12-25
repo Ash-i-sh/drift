@@ -1,0 +1,13 @@
+/* What single pages need beyond look.css. One block for each page, under its own #page-name. */
+@import "today.css";
+@import "week.css";
+@import "habits.css";
+@import "health.css";
+@import "goals.css";
+@import "home.css";
+@import "money.css";
+@import "books.css";
+@import "journal.css";
+@import "calm.css";
+@import "year.css";
+@import "settings.css";

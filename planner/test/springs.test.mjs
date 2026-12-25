@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createSpring} from '../web/springs.js';
+const run=(s,seconds,step)=>{for(let t=0;t<seconds-1e-9;t+=step)s.step(step);return s.v};
+test('it comes to rest at its aim and stays there',()=>{const s=createSpring({v:0});s.to=100;assert.equal(s.still(),false);run(s,2,1/60);assert.equal(s.still(),true);assert.equal(s.v,100);assert.equal(s.vel,0);s.step(1);assert.equal(s.v,100)});
+test('the same path at 30, 60 and 144 pictures a second',()=>{const at=step=>{const s=createSpring({v:0});s.to=100;return run(s,.25,step)};assert.ok(Math.abs(at(1/60)-at(1/144))<1.2);assert.ok(Math.abs(at(1/240)-at(1/120))<1e-6)});
+test('a long pause cannot blow it up',()=>{const s=createSpring({k:900,c:4,v:0});s.to=50;for(const t of [.5,3,.001,10]){s.step(t);assert.ok(Math.abs(s.v)<=120,s.v)}});
+test('the default hardly swings over',()=>{const s=createSpring({v:0});s.to=100;let most=0;for(let n=0;n<240;n++)most=Math.max(most,s.step(1/120));assert.ok(most<102,most)});
+test('a new aim keeps the speed of the moment before',()=>{const s=createSpring({v:0});s.to=100;run(s,.08,1/120);const v=s.vel,x=s.v;assert.ok(v>100);s.to=0;assert.equal(s.vel,v);s.step(1/240);assert.ok(s.v>x,'it goes on for a moment')});
+test('speed can be given to it, and set() stops it',()=>{const s=createSpring({v:10});s.vel=500;s.step(1/60);assert.ok(s.v>15);s.set(3);assert.deepEqual([s.v,s.to,s.vel,s.still()],[3,3,0,true])});
+test('slow and stiff springs work too',()=>{for(const [k,c] of [[100,20],[100,60],[20,2]]){const s=createSpring({k,c,v:0});s.to=1;s.eps=.0005;run(s,12,1/60);assert.ok(Math.abs(s.v-1)<.002,`${k} ${c} ${s.v}`)}});

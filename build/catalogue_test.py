@@ -13,6 +13,7 @@ sys.path[:0]=['app','build']
 import bundle
 import character_library
 import packs
+import report
 from PySide6.QtTest import QTest
 from film import Film, finish
 
@@ -60,10 +61,64 @@ with tempfile.TemporaryDirectory() as tmp:
         old=json.loads((source/'moko/character.json').read_bytes())
         old['id']=key
         (path/'character.json').write_text(json.dumps(old),encoding='utf-8')
-        h.o.update(character=key,scenePack='rooftop-takeout')
+        h.o['character']=key
         h.packs.load_cast()
         assert key not in h.packs.cast and (path/'character.json').is_file()
-        assert h.o['character']=='moko' and h.o['scenePack']=='Pack visits only'
+        assert h.o['character']=='moko'
+
+    # Whoever left Drift later is hidden too, also when an older catalogue still offers them. The choice is mended once, on the disk as well.
+    def saves(run):
+        count=[0];save=h.save
+        def counted():count[0]+=1;return save()
+        h.save=counted
+        try:run()
+        finally:h.save=save
+        return count[0]
+    left=('marty-mcfly','princess-leia','r2-d2','dwight-schrute','jim-halpert','michael-scott','pam-beesly','jesse-pinkman','saul-goodman','walter-white',
+          'chandler-bing','joey-tribbiani','monica-geller','phoebe-buffay','rachel-green','ross-geller')
+    older=subprocess.run(['git','show','22bd070:characters/catalogue.json'],capture_output=True,check=True).stdout   # Drift 1.6.2
+    assert set(left)<={row['id'] for row in json.loads(older)['characters']} and not set(left)&set(character_library.catalog(older))
+    saved_fetch=character_library.updates.fetch;asked=[]
+    def olden(url,limit):asked.append(url.rsplit('/characters/',1)[1]);return older
+    character_library.updates.fetch=olden
+    # The short scenes left with their casts. What was saved about them does nothing, whatever it says.
+    scenes=('breakfast','coffeehouse-reunion','blue-candy','staff-meeting','All visits','Match the theme','Alternate both','Crossovers only')
+    wrong=[];caught=report.caught
+    def noted(ex,where='',trace=True):wrong.append((where,ex));return caught(ex,where,trace)
+    report.caught=noted
+    for n,key in enumerate(left):
+        path=user/key
+        path.mkdir(parents=True)
+        old=json.loads((source/'moko/character.json').read_bytes())
+        old['id']=key;old['version']=1
+        (path/'character.json').write_text(json.dumps(old),encoding='utf-8')
+        h.o.update(character=key,scenePack=scenes[n%len(scenes)],sceneFrequency='Every 5 minutes',sceneDisplay='screen:gone',
+                   looks={key:'real'},battleFoes={key:True},lastCharacter=key)
+        assert saves(h.packs.load_cast)==1,key
+        assert key not in h.packs.cast and (path/'character.json').is_file()
+        assert h.o['character']==json.loads(h.path.read_text())['character']=='moko'
+        assert saves(h.packs.load_cast)==0,'the choice was mended before'
+        h.packs.refresh_library()
+        for _ in range(3000):
+            if not h.packs.library_job and not h.packs.queue:break
+            QTest.qWait(20)
+        assert asked==['catalogue.json']*(n+1) and not h.packs.wanted,asked
+        assert not set(left)&{x['id'] for x in h.packs.entries()}
+        # Settings that could be read only later bring such a choice as well.
+        h.path.write_text(json.dumps({**h.o,'character':key}))
+        h.known=False;h.start=json.loads(json.dumps(h.o))
+        assert h.save() and h.o['character']==json.loads(h.path.read_text())['character']=='moko'
+        h.start=None
+        for _ in range(3):h.cast.sync()
+        assert not wrong,wrong
+    # Choices that exist stay as they are.
+    for key in starters:
+        h.o['character']=key
+        assert saves(h.packs.load_cast)==0 and h.o['character']==key,key
+    report.caught=caught
+    for key in ('scenePack','sceneFrequency','sceneDisplay'):h.o.pop(key)
+    h.o.update(character='moko',lastCharacter='',looks={},battleFoes={})
+    character_library.updates.fetch=saved_fetch;h.packs.library=character_library.catalog((source/'catalogue.json').read_bytes())
 
     # Someone who used Moko (Pixel) in 1.3.0 ends up on Moko with the Pixel look.
     old_pixel_pack(user)
@@ -119,33 +174,33 @@ with tempfile.TemporaryDirectory() as tmp:
     h.packs.remove_download('batman')
     assert h.o['character']=='moko' and 'batman' not in h.packs.cast and not (user/'batman').exists()
     assert entry('batman')['state']=='download'
-    # Pixel film characters from 1.2 are replaced by their current version.
-    install_old('walter-white',1)
-    assert entry('walter-white')['state']=='update'
-    assert h.packs.update_outdated()==['walter-white'];wait_idle()
-    assert h.packs.cast['walter-white'].parts is not None and entry('walter-white')['state']=='ready'
+    # An early download is replaced by the current version.
+    install_old('thor',1)
+    assert entry('thor')['state']=='update'
+    assert h.packs.update_outdated()==['thor'];wait_idle()
+    assert h.packs.cast['thor'].parts is not None and entry('thor')['state']=='ready'
     # A pick made while the catalogue check runs starts once the check is done.
     h.packs.refresh_library();assert h.packs.library_job=='character-catalog'
-    h.packs.use('michael-scott');wait_idle()
-    assert h.o['character']=='michael-scott' and entry('michael-scott')['state']=='ready',h.packs.library_status
+    h.packs.use('superman');wait_idle()
+    assert h.o['character']=='superman' and entry('superman')['state']=='ready',h.packs.library_status
     # Offline: the old copy stays, the card goes back to download, nothing hangs.
     character_library.updates.fetch=offline
-    install_old('chandler-bing',2)
+    install_old('spider-man-stark',2)
     h.packs.update_outdated();wait_idle()
-    assert h.packs.cast['chandler-bing'].version==2 and entry('chandler-bing')['state']=='update'
+    assert h.packs.cast['spider-man-stark'].version==2 and entry('spider-man-stark')['state']=='update'
     assert h.packs.library_status
     before=h.o['character']
-    h.packs.use('princess-leia');wait_idle()
-    assert 'princess-leia' not in h.packs.cast and entry('princess-leia')['state']=='download' and h.o['character']==before
+    h.packs.use('iron-man');wait_idle()
+    assert 'iron-man' not in h.packs.cast and entry('iron-man')['state']=='download' and h.o['character']==before
     # Start-up: with theme sync on, the catalogue is checked once and old downloads are replaced.
     character_library.updates.fetch=local;requests.clear()
-    install_old('jesse-pinkman',1)
-    assert entry('jesse-pinkman')['state']=='update' and entry('chandler-bing')['state']=='update'
+    install_old('lupe',1)
+    assert entry('lupe')['state']=='update' and entry('spider-man-stark')['state']=='update'
     h.packs.catalogue_checked=False;h.o['checkedAt']=h.updater.start+1  # no theme or app update check is due
     h.o['themeSync']=False;h.updater.tick(h.updater.start+1);wait_idle()
     assert requests==[],requests
     h.o['themeSync']=True;h.updater.tick(h.updater.start+1);wait_idle()
-    for key in ('jesse-pinkman','chandler-bing'):
+    for key in ('lupe','spider-man-stark'):
         assert h.packs.cast[key].parts is not None and requests.count(rows[key]['file'])==1,(key,requests)
     assert requests.count('catalogue.json')==1
     h.updater.tick(h.updater.start+2);wait_idle()
@@ -161,19 +216,20 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'Try again' not in h.packs.library_status and not h.packs.catalogue_checked,h.packs.library_status
     character_library.updates.fetch=local
     # Removing a download while no character hangs keeps the notch empty.
-    h.change('character','None')
-    h.packs.remove_download('walter-white')
+    h.change('pet',False);h.change('character','None')   # hidden, the way the settings do it
+    h.packs.remove_download('thor')
     assert h.o['character']=='None'
+    h.change('pet',True)
     # A Pixel pick made while Realistic downloads is the one that counts.
     h.packs.use('fern','real');h.packs.use('fern','pixel');wait_idle()
     assert h.o['character']=='fern' and h.packs.cast['fern'].parts is None and h.o['looks'].get('fern')=='pixel'
     # A card picked by hand goes ahead of background updates.
-    for key in ('pam-beesly','jim-halpert','ross-geller'):install_old(key,1)
+    for key in ('iron-man','batman','thanos'):install_old(key,1)
     h.packs.update_outdated()
-    h.packs.use('rachel-green');h.packs.use('joey-tribbiani')
-    assert h.packs.queue[:2]==['rachel-green','joey-tribbiani'],h.packs.queue
+    h.packs.use('doctor-strange');h.packs.use('scarlet-witch')
+    assert h.packs.queue[:2]==['doctor-strange','scarlet-witch'],h.packs.queue
     wait_idle()
-    assert h.o['character']=='joey-tribbiani'
+    assert h.o['character']=='scarlet-witch'
     # Someone on a realistic original in 1.3.0 gets that look back after the upgrade, once the catalogue is checked.
     h.o['version']='1.3.0';h.o['looks']={};h.change('character','moko')
     h.packs.restore=h.packs.upgrade_pick()

@@ -1,25 +1,44 @@
 # Publishing Drift
 
-Run the commands below from the repository root. Windows releases use `toolchain/py/python.exe`. The release toolchain is separate from the repository. Set `DRIFT_TOOLS` to its location if it lives elsewhere. Some visual tests load `icons/assets/fill/cursor-fill.svg` from that directory.
+Run every command in this folder. `python` here means `toolchain/py/python.exe`, which is not part of the repository. `node` is Node.js, needed for the planner page, its demo and the download counts.
 
 ## Before opening a pull request
 
-1. Start from the latest upstream `main`. Keep the upstream repository and release version in `app/channel.json` for feature changes.
-2. Run the relevant checks below. For character changes, follow the [character guide](characters/README.md) and run `node build/downloads-site.mjs --gallery` to refresh just the gallery. Use `node --test build/downloads-site.test.mjs` to compare it with the catalogue and published download snapshot.
-3. Review the diff for unrelated pack rebuilds. Include the changed source, tests, artwork, matching previews, archives and catalogue together. Keep local toolchains, recordings and installers out of the pull request.
-4. Describe the behavior, how to try it, which platforms you tested and any remaining gaps. The [release checklist](CHECKLIST.md) covers manual checks.
-
-## What goes live
-
-Installed copies read pack data from the configured repository’s default branch. Merging a catalogue change makes the new artwork available to existing clients before the next app release. Keep older archives and provide a fallback for clients without the new movement code. The [website workflow](.github/workflows/website.yml) publishes changes under `website/` on `main` and can also run manually.
+1. Create an empty public repository on GitHub.
+2. `python build/release.py repo your-name/drift` writes its address into the app, and into the download links and the preview picture of the website. Until you do this, Drift never looks for updates.
+3. Commit and push this folder. `.gitignore` leaves out `toolchain/`, `dist/` and the downloads, which are too big for Git.
+4. In the repository settings, open Pages and choose GitHub Actions. `.github/workflows/website.yml` then publishes `website/` after every push to `main` that changes it.
+5. For the planner window, put four files of the package `Microsoft.Web.WebView2` from nuget.org into `toolchain/webview2/`: `Microsoft.Web.WebView2.Core.dll` (for .NET Framework), `WebView2Loader.dll` (64 bit), `LICENSE.txt` and `NOTICE.txt`.
 
 ## A new version
 
-1. Set the version in `app/channel.json`. Run `python build/catalogue_previews.py` and `python build/character_library.py` from the project root. Run the catalogue, character library, companion, cast and desktop test suites. Push the candidate to the `mac-check` branch, which runs `build/mac_test.py` on real Macs and keeps pictures of the notch over another app.
-2. Publish the checked data and source together. Confirm the public `characters/catalogue.json` matches your checkout. Keep the older `characters/library.json` and its archives for 1.3.0.
-3. Run `python build/bundle.py` with the release toolchain. Check each ZIP, generate `SHA256SUMS.txt` and attach the ZIPs and checksums to a draft GitHub release that targets the tested commit.
-4. Run the **Windows Setup** and **macOS disk images** workflows for the draft tag. Check all three runners. Download the tested Windows workflow artifact, attach `Drift-Setup-x64.exe` to the release, verify the DMGs and regenerate the checksums for all seven downloads before publishing.
-5. Run `node build/downloads-site.mjs` after publication. This refreshes the gallery artwork, metadata and data snapshot. Match the release links, versions, byte sizes and fallback counts in `website/index.html` and the README. Verify the rendered pages, then publish GitHub Pages and the Drift Firebase target.
+The order matters. The website and the README link to files of the release, so **the GitHub release comes first and the website after it**. A push to `main` that changes `website/` publishes the website at once.
+
+**1. Get it ready**
+
+1. `python build/release.py version 1.7.0` sets the version. Set the default tag in `.github/workflows/windows-setup.yml` and `.github/workflows/macos-dmg.yml` to the same version.
+2. When artwork changed, run `python build/catalogue_previews.py` and `python build/character_library.py`.
+3. `python build/site_planner.py` and `python build/site_gecko.py` bring the demo and the gecko of the website up to date. With `--check` they only say what is out of date.
+4. `python build/release.py` runs the tests, packs everything into `dist/` and checks the packages and the links in the documents. The tests of the planner page need Node, and the planner window is tested on a desktop that nobody sees.
+5. Write the release notes in `docs/release-1.7.0.md`.
+6. Push the candidate to the branch `mac-check`. It runs `build/mac_test.py` on real Macs and keeps pictures of the notch over another app.
+
+**2. Publish the source and the characters**
+
+7. Push the source and `characters/` to `main`, but leave out `website/` and `README.md`. Drift downloads characters from `main`, so the new ones have to be there before anybody has the new version. Check that the public `characters/catalogue.json` matches yours.
+8. Older versions read the same catalogue. Keep `characters/library.json`, its archives for 1.3.0, and the archives named in `build/older-bodies.json` for 1.6 and older.
+
+**3. The GitHub release**
+
+9. Make a draft release `v1.7.0` for the tested commit. Attach the ZIPs from `dist/` and `SHA256SUMS.txt`.
+10. Run the workflows **Windows Setup** and **macOS disk images** for that tag and check all three runners. Attach `Drift-Setup-x64.exe` and the two DMGs, and make the checksums again for all seven downloads.
+11. Paste the release notes and publish it. From then on, Drift offers the update.
+
+**4. The website and the README**
+
+12. `node build/downloads-site.mjs` reads the published release and refreshes the sizes, the counts and the pictures of the gallery. It stops if a link to a download is missing or the version differs. The titles of the download links in the README end in a size, such as `· 39.8 MB`, and the counts stand between the two `download-counts` comments. Leave both as they are.
+13. Look at the website with `python build/serve.py`, also at the planner under `/planner/`.
+14. Push `website/` and `README.md`. This publishes GitHub Pages. Then publish the `drift` target of Firebase, which serves drift.shutterisland.in: `firebase deploy --only hosting:drift`.
 
 ## A new theme or character
 
@@ -30,10 +49,29 @@ For themes, see the [theme guide](themes/README.md). For characters, see the [ch
 | Command | Makes |
 | --- | --- |
 | `python build/record.py` | Every clip on the website. Add names such as `player` or `moko` for single ones |
-| `python build/site_art.py` | Pictures of pets, characters and themes, and `website/looks.js` |
+| `python build/site_art.py` | Pictures of characters and themes, and `website/looks.js` |
 | `python build/media.py` | The pictures in this README, from the clips |
 | `python build/record_miniatures.py` | The 30 fps lossless README animation, recorded directly from Drift with the character packs present |
+| `node build/record_planner.mjs` | The film and the pictures of the planner on the website, and `media/planner.webp`. Names behind the command make only a part, see the first lines of the file |
+| `python build/site_planner.py` | The planner to try on the website, `website/planner/`, from the page Drift ships and the stand-in for Drift in `planner/test` |
+| `python build/site_gecko.py` | Moko on the website, `website/assets/gecko/`, from his rendered pictures |
 | `python build/serve.py` | Shows the website at http://localhost:8737 |
+
+`build/record_planner.mjs` starts its own hidden Chrome with an empty profile and needs ffmpeg. `build/record.py` runs Drift without a window in a temporary folder. Both use invented examples, never your own data.
+
+## The planner window
+
+The planner is a small Windows program, `planner/host/Planner.cs`, around a page in `planner/web`. Drift starts it and talks to it over its standard input and output. There is no server and no port.
+
+| Command | Does |
+| --- | --- |
+| `python build/planner_host.py` | Builds `DriftPlanner.exe` into `dist/planner-window` with the compiler that is part of Windows. Drift does it by itself when you run it from source |
+| `node planner/test/server.mjs` | Serves the page with a stand-in for Drift behind it, and prints the address to open |
+| `node planner/test/shoot.mjs` | Takes pictures of the page in a hidden Chrome |
+| `python build/planner_data.py` | Says how large the page is, and fails above 12 MB |
+| `python build/holidays.py 2026 2028` | Works out the holidays in `app/holidays.json`. Run it again before the last year comes near |
+
+After a change in `planner/web` or `planner/test`, run `python build/site_planner.py` again, so the demo on the website shows the same planner.
 
 ## Tests
 
@@ -49,6 +87,27 @@ For themes, see the [theme guide](themes/README.md). For characters, see the [ch
 | `python build/placement_test.py` | Top edge, camera clearance and companion window placement |
 | `python build/mac_test.py app` | Real Mac windows, focus, clicks and swipes with Finder in front |
 | `python build/drag_test.py` | Grabbing and throwing a character, with simulated mouse events |
+| `python build/living_test.py` | A character as one body: which picture shows, and that rope, hat and hand fit |
+| `python build/body_pack_test.py` | The download of such a character, and what an older Drift gets instead |
+| `python build/alive_kit_test.py` | The guide for people who make a character, and its kit from the starter to the finished folder |
+| `python build/monitors_test.py` | Dragging the character to another display |
+| `python build/companion_test.py` | The Companion page in the settings |
+| `python build/one_companion_test.py` | The chosen companion is the only creature, whatever an old settings file says |
+| `python build/popout_test.py`, `reopen_test.py` | A widget in its own notch, pinned widgets, and both after a restart |
+| `python build/tasks_test.py`, `app/test_tasks.py` | Tasks, sentences, reminders and the window for a new task |
+| `python build/lyrics_test.py` | Lyrics that follow the song, and their own notch |
+| `python build/basics_test.py` | Every icon says what it does, and no question opens behind another window |
+| `python build/daybook_test.py` | What is written down stays, whatever happens to the computer |
+| `python build/trackers_test.py`, `home_test.py`, `year_test.py` | The rules of habits, health, goals, home, money, books, the plus and the year |
+| `python build/year_tab_test.py`, `yearpages_test.py`, `yearview_test.py` | The year tab: its pages, every press, and how it is drawn |
+| `python build/skyclock_test.py`, `sky_forecast_test.py` | The light of the day, the holidays and the forecast |
+| `node --test planner/test/*.test.mjs` | The planner page, without a browser |
+| `python build/planner_same_test.py` | Drift and the stand-in behind the demo give the same answers |
+| `python build/planner_link_test.py` | The link between Drift and the planner window |
+| `python build/planner_window_test.py` | The planner window itself: opening, sizes, displays, and what happens after a crash |
+| `python build/planner_join_test.py` | A press in the tab shows in the planner and the other way round. About a minute |
+| `python build/planner_pack_test.py` | The planner as it is packed, with its licences |
+| `node --test build/site_planner_test.mjs` | The planner to try on the website |
 | `python build/alerts.py` | Claude alerts from start to finish, with temporary settings |
 | `python build/update_test.py` | Finding, checking and installing an update |
 | `python build/sync_test.py` | Theme downloads, the legacy character index and current miniature packs |

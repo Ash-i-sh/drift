@@ -82,5 +82,6 @@
     "stone_balance",
     "character_bit"
   ],
-  "parts": "parts"
+  "parts": "parts",
+  "bodyVersion": 5
 }

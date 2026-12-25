@@ -1,6 +1,6 @@
 """What the companion is doing right now, acted out with small pixel props.
 
-The same props fit the pets and every hanging character: they are placed by a Face, which says where the ears,
+The same props fit every character: they are placed by a Face, which says where the ears,
 eyes and mouth of a drawing are. An activity is a word such as 'music', two can run together ('focus music')."""
 from PySide6.QtCore import Qt,QPointF,QRectF
 from PySide6.QtGui import QColor,QPainter,QImage
@@ -27,7 +27,7 @@ signs={}
 class Face:
     """Edges of a head in the pixels of its own drawing."""
     def __init__(self,l,r,top,eye,mx,my,base):self.l,self.r,self.top,self.eye,self.mx,self.my,self.base=l,r,top,eye,mx,my,base;self.w=r-l
-PET=Face(2,18,3,8,10,11,13)
+HEAD=Face(2,18,3,8,10,11,13)   # The head that signs without a body of their own are placed by.
 art=dict(
  note=['..xx.','..x.x','..x..','xxx..','xxx..'],pair=['.xxxx','.x..x','.x..x','xx.xx','xx.xx'],heart=['.x.x.','xxxxx','xxxxx','.xxx.','..x..'],
  bolt=['..xx','.xx.','xxxx','..xx','.xx.','.x..'],zed=['xxxx','..x.','.x..','xxxx'],tick=['....x','...xx','x.xx.','xxx..','.x...'],drop=['..x..','.xxx.','xxxxx','xxxxx','.xxx.'],

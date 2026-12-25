@@ -1,0 +1,65 @@
+{
+ "id": "starter",
+ "name": "Starter",
+ "version": 1,
+ "body": "climber",
+ "scale": 3,
+ "colors": {
+  "F": "#e79a5b",
+  "P": "#fbe6c8",
+  "D": "#a85f34",
+  "R": "#ff8f8a",
+  "K": "#2a1a16",
+  "W": "#ffffff"
+ },
+ "blink": {
+  "K": "#a85f34",
+  "W": "#a85f34"
+ },
+ "limbs": {
+  "arm": "#e79a5b",
+  "hand": "#a85f34",
+  "leg": "#e79a5b",
+  "foot": "#a85f34",
+  "tail": "#a85f34"
+ },
+ "rope": {
+  "style": "cord",
+  "color": "#ffe9c9",
+  "length": 105
+ },
+ "tricks": [
+  "climb",
+  "wave",
+  "swing"
+ ],
+ "head": {
+  "x": -6.5,
+  "y": -6.5,
+  "rows": [
+   "..D.......D..",
+   ".DFD.....DFD.",
+   ".FFF.....FFF.",
+   ".FFFFFFFFFFF.",
+   "FFFFFFFFFFFFF",
+   "FFKWFFFFFKWFF",
+   "FFKKFFFFFKKFF",
+   "FRFFFKFKFFFRF",
+   "FFPPPPKPPPPFF",
+   ".FPPPPPPPPPF.",
+   "..PPPPPPPPP.."
+  ]
+ },
+ "torso": {
+  "x": -4,
+  "y": -6,
+  "rows": [
+   ".FFFFFF.",
+   "FFPPPPFF",
+   "FFPPPPFF",
+   "FFPPPPFF",
+   ".FPPPPF.",
+   "..FFFF.."
+  ]
+ }
+}

@@ -1,6 +1,7 @@
 """Drift offers once to start at sign-in. The sign-in entry is a stand-in, so the real one is never touched."""
 import os,sys;os.environ.setdefault('QT_QPA_PLATFORM','offscreen');sys.path.insert(0,'app')
 import native;native.foreground=lambda notice=False:((0,0,0,0),'',False,0,False);native.keypress=lambda:[]
+native.media=lambda *a:{}   # Never the real player, whatever state Windows is in.
 from drift import *
 import tempfile,updates,preferences
 from PySide6.QtTest import QTest
@@ -18,7 +19,7 @@ native.autostart=autostart;updates.packaged=lambda:True
 app=QApplication([]);app.setQuitOnLastWindowClosed(False)
 def start(spot=None,**more):
     spot=spot or Path(tempfile.mkdtemp())
-    if not (spot/'c.json').exists():(spot/'c.json').write_text(json.dumps(dict(season='Off',character='None',hover=False,updates='Off',themeSync=False,claude=False,media=False,sensors=False,hotkey=False,downloads=False,**more)))
+    if not (spot/'c.json').exists():(spot/'c.json').write_text(json.dumps(dict(season='Off',character='None',pet=False,hover=False,updates='Off',themeSync=False,claude=False,media=False,sensors=False,hotkey=False,downloads=False,**more)))
     h=Hub(app,spot/'c.json');QTest.qWait(250);return h,spot
 def stop(h):h.cleanup();[a.hide() for a in h.windows.values()]
 def tick(h,seconds=40):ahead[0]+=seconds;h.next.clear();h.loop();QTest.qWait(30)

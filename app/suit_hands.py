@@ -69,27 +69,65 @@ def gesture(scene, side, power):
     return pose.towards(PUSH,smooth(power/.16))
 
 
+CHANGE = .07   # seconds in which one painted view of a hand goes over into the next
+
+
+def view(hand, fingers):
+    """Which picture shows this hand."""
+    if fingers is None and 122 <= hand.turn <= 188 and (hand.flex < 21 or hand.curl > .52):
+        return 'fist' if hand.curl > .6 else 'relaxed'
+    if fingers is None and hand.flex >= 21:
+        return 'push'
+    if fingers is None and hand.turn < 28:
+        return 'palm'
+    return 'glove'
+
+
 def draw(p, rig, at, angle, side, fingers=None):
-    from suit_views import views
     hand = rig.hands[side]
-    atlas = views(rig.parts)
+    life,now = rig.life,rig.body.s.clock
+    if hand == REST and life.squeeze[side].at > .02:
+        hand = hand.towards(FIST,life.squeeze[side].at)
+    kind = view(hand,fingers)
+    # The view it had before stays below until the new one is there.
+    last = life.grips.get(side)
+    if last is None or now < last['since'] or now-last['seen'] > .3:
+        last = life.grips[side] = dict(kind=kind,since=-9.,old=None,seen=now)
+    elif kind != last['kind']:
+        last.update(kind=kind,since=now,old=(last['hand'],last['fingers']))
+    last.update(hand=hand,fingers=fingers,seen=now)
     p.save()
     p.setRenderHint(QPainter.SmoothPixmapTransform)
     p.translate(*at)
     p.rotate(-angle)
+    p.scale(rig.near[side],rig.near[side])
     p.translate(0,hand.length())
     p.rotate(rig.arms[side][-2]-rig.axes[side])
     p.scale(side,1)
     p.translate(0,-9)
-    if fingers is None and 122 <= hand.turn <= 188 and (hand.flex < 21 or hand.curl > .52):
+    age = (now-last['since'])/CHANGE
+    base = p.opacity()
+    if age < 1 and last['old']:
+        p.setOpacity(base*(1-smooth(2*age-1)))
+        paint(p,rig,*last['old'],side)
+        p.setOpacity(base*smooth(2*age))
+    paint(p,rig,hand,fingers,side)
+    p.restore()
+
+
+def paint(p, rig, hand, fingers, side):
+    from suit_views import views
+    atlas = views(rig.parts)
+    kind = view(hand,fingers)
+    p.save()
+    if kind == 'fist':
         # These views come from the same painted shell as the forearm.
-        if hand.curl > .6:
-            p.scale(-1,1)
-            p.drawImage(QRectF(-15,-4,29,26),atlas.fist)
-        else:
-            p.rotate(7+19*(hand.curl-.36)-.45*hand.flex)
-            p.drawImage(QRectF(-12,-4,23,31),atlas.relaxed)
-    elif fingers is None and hand.flex >= 21:
+        p.scale(-1,1)
+        p.drawImage(QRectF(-15,-4,29,26),atlas.fist)
+    elif kind == 'relaxed':
+        p.rotate(7+19*(hand.curl-.36)-.45*hand.flex)
+        p.drawImage(QRectF(-12,-4,23,31),atlas.relaxed)
+    elif kind == 'push':
         # Keep the centre of the nozzle stationary as the fingers fold
         # back and the thumb swings clear of the plume.
         p.translate(0,9)
@@ -108,7 +146,7 @@ def draw(p, rig, at, angle, side, fingers=None):
         p.rotate(32+.49*hand.flex)
         p.drawImage(-4,-1,atlas.thumb)
         p.restore()
-        power = rig.power[side]
+        power = rig.life.blast(side)
         if power > .05:
             from armour import glow
             p.setOpacity(p.opacity()*smooth(power/.4))
@@ -116,7 +154,7 @@ def draw(p, rig, at, angle, side, fingers=None):
             p.setPen(Qt.NoPen)
             p.setBrush(QColor('#c1eeff'))
             p.drawEllipse(QRectF(-4,7,8,1.45))
-    elif fingers is None and hand.turn < 28:
+    elif kind == 'palm':
         rig.plates.place(p,'palm',(0,0),27,True)
     else:
         # Intermediate rolls, cupping, and individually animated fingertips.

@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import struct
@@ -13,9 +14,10 @@ import updates
 
 ID = re.compile(r'[a-z0-9-]{1,40}')
 MAX_ZIP = 20_000_000
-MAX_FILES = 164
+MAX_FILES = 740
 MAX_UNPACKED = 36_000_000
 MAX_PICTURE = 400_000
+MAX_PIXELS = 32_000_000
 LOOKS = ('pixel', 'real')
 # Catalogues before the Characters page (Drift 1.3.0) have no format and list pixel originals as separate rows.
 FORMAT = 2
@@ -23,7 +25,10 @@ FORMAT = 2
 # Older installations can have downloaded copies outside the application directory.
 # Hide those IDs even offline and leave the user's files and imports intact.
 RETIRED = frozenset(('c-3po','darth-vader','doc-brown','hare','kinako','mosso',
-                     'nyx','orbit','rattle','ruyi','yoda','spider-man'))
+                     'nyx','orbit','rattle','ruyi','yoda','spider-man',
+                     'marty-mcfly','princess-leia','r2-d2','dwight-schrute','jim-halpert',
+                     'michael-scott','pam-beesly','jesse-pinkman','saul-goodman','walter-white',
+                     'chandler-bing','joey-tribbiani','monica-geller','phoebe-buffay','rachel-green','ross-geller'))
 
 
 def retired(key):
@@ -41,7 +46,11 @@ def catalog(data):
     companions = document.get('companions', [])
     if not isinstance(companions, list):
         raise ValueError('Invalid companion catalog.')
-    for row in (document['characters'][:200] + companions[:200])[:200]:
+    # Characters that are one body in every picture. Drift 1.6 and older cannot draw them, so it finds an earlier version among the characters.
+    bodies = document.get('bodies', [])
+    if not isinstance(bodies, list):
+        raise ValueError('Invalid companion catalog.')
+    for row in (bodies[:50] + document['characters'][:200] + companions[:200])[:250]:
         if not isinstance(row,dict):
             continue
         key, digest = row.get('id', ''), row.get('sha256', '')
@@ -123,8 +132,24 @@ def refresh(repo):
 
 def allowed(filename):
     return (filename in {'character.json', 'parts/parts.json'} or
-            re.fullmatch(r'parts/[a-z0-9-]{1,40}\.png', filename) and
+            re.fullmatch(r'parts/[a-z0-9-]{1,40}\.(png|webp)', filename) and
             Path(filename).stem not in {'con','aux','prn','nul',*(f'com{i}' for i in range(1,10)),*(f'lpt{i}' for i in range(1,10))})
+
+
+def measure(header):
+    """Width and height from the first 30 bytes of a WebP or PNG picture, or None when it is neither."""
+    if header[:8]==b'\x89PNG\r\n\x1a\n' and header[8:16]==b'\0\0\0\rIHDR':
+        return struct.unpack('>II',header[16:24])
+    if len(header)<30 or header[:4]!=b'RIFF' or header[8:12]!=b'WEBP':
+        return None
+    kind=header[12:16]
+    if kind==b'VP8X':
+        return int.from_bytes(header[24:27],'little')+1,int.from_bytes(header[27:30],'little')+1
+    if kind==b'VP8L' and header[20]==0x2f:
+        bits=int.from_bytes(header[21:25],'little');return (bits&0x3fff)+1,(bits>>14&0x3fff)+1
+    if kind==b'VP8 ' and header[23:26]==b'\x9d\x01\x2a':
+        return int.from_bytes(header[26:28],'little')&0x3fff,int.from_bytes(header[28:30],'little')&0x3fff
+    return None
 
 
 def remove(root, key):
@@ -160,23 +185,30 @@ def install(repo, row, root):
             if manifest['parts'] != 'parts' or 'parts/parts.json' not in names:
                 raise ValueError('The character pack has no render metadata.')
             parts = json.loads(archive.read('parts/parts.json')).get('parts', {})
-            if not {'head', 'head-shut'} <= parts.keys() or any(f'parts/{part}.png' not in names for part in parts):
+            if not {'head', 'head-shut'} <= parts.keys() or any((f'parts/{part}.png' in names)==(f'parts/{part}.webp' in names) for part in parts):
                 raise ValueError('The character pack has missing artwork.')
         pixels=0
+        for folder in {(staged / item.filename).parent for item in files}:
+            folder.mkdir(parents=True, exist_ok=True)
+        # Every call to the disk gives way to the drawing, and has to wait for it to come back. So: few calls for each of the 700 pictures.
         for item in files:
             target = staged / item.filename
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with archive.open(item) as source, target.open('xb') as output:
-                if target.suffix=='.png':
-                    header=source.read(24)
-                    if len(header)!=24 or header[:8]!=b'\x89PNG\r\n\x1a\n':
-                        raise ValueError('The character pack has an invalid picture.')
-                    length, kind, width, height=struct.unpack('>I4sII',header[8:])
-                    pixels+=width*height
-                    if length!=13 or kind!=b'IHDR' or not (0<width<=2048 and 0<height<=2048) or pixels>20_000_000:
-                        raise ValueError('The character pictures exceed the size limit.')
-                    output.write(header)
-                shutil.copyfileobj(source, output)
+            content = archive.read(item)
+            if target.suffix in ('.png','.webp'):
+                header=content[:30]
+                size=measure(header)
+                if size is None or (header[:4]==b'RIFF')!=(target.suffix=='.webp'):
+                    raise ValueError('The character pack has an invalid picture.')
+                width, height=size
+                pixels+=width*height
+                if not (0<width<=2048 and 0<height<=2048) or pixels>MAX_PIXELS:
+                    raise ValueError('The character pictures exceed the size limit.')
+            output = os.open(target, os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,'O_BINARY',0), 0o644)
+            try:
+                while content:
+                    content = content[os.write(output, content):]
+            finally:
+                os.close(output)
         target = root / key
         old = root / ('.'+key+'.previous')
         if any(path.is_symlink() or path.resolve().parent!=root.resolve() for path in (target,old)):

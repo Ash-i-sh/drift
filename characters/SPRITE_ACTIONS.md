@@ -56,7 +56,7 @@ The first three PNGs in this example are 32 × 32 body drawings. Frames 44 and 4
 
 The optional `poses` object lets you choose frames for `idle`, `walk`, `hang`, `climb`, `drag`, `air` and `sit`. You can also supply `front`, `side`, `reach`, `crouch`, `land` and `greet`. Set only the movements you want to change. Drift uses its usual Shimeji frame choices for the rest.
 
-Each list contains 1–32 integer frame numbers. Every number must refer to a visible PNG in the same folder. You can repeat a number to hold a pose longer. Drift controls the movement speed. Use `actions` to specify exact durations.
+Each list contains 1 to 32 integer frame numbers. Every number must refer to a visible PNG in the same folder. You can repeat a number to hold a pose longer. Drift controls the movement speed. Use `actions` to specify exact durations.
 
 The `angler` and `gust` effects can use separate prop artwork. In `poses`, give the `fish` and `hat` keys a list containing the respective prop’s frame number, such as `"fish": [93]` and `"hat": [94]`. Draw each prop by itself on a transparent canvas.
 
@@ -176,7 +176,7 @@ Use `carry` for the active staff tip, clenched umbrella hand, palm or compass. T
 | `brush` | 2.00 | Mark the tip of the hairbrush. | 2.59 |
 | `compass` | 1.60 | Track the local pointer with the compass needle. | 3.00 |
 
-The offline player’s **Preview weather** submenu plays one of six sample conditions. The full app uses the cached conditions from the configured weather city. With weather disabled or unavailable, the navigator checks her compass. The effect makes no network requests. In the supplied pack, the weather poses are 37 for snow, 72 for sun, 73 for clouds, 75–77 for a storm, rain or wind, and 81 for a clear night.
+The offline player’s **Preview weather** submenu plays one of six sample conditions. The full app uses the cached conditions from the configured weather city. With weather disabled or unavailable, the navigator checks her compass. The effect makes no network requests. In the supplied pack, the weather poses are 37 for snow, 72 for sun, 73 for clouds, 75 to 77 for a storm, rain or wind, and 81 for a clear night.
 
 ## Slingshot and crew routines
 
@@ -202,12 +202,12 @@ All times are seconds relative to the cue. The first and last columns of numbers
 | `treasurehit` | 2.50 | Hit the chest and brace for Nami’s lightning at 2.89. | 4.20 |
 | `kitchen` | 2.50 | Make Sanji’s stove flare up. | 3.50 |
 | `shipwright` | 2.40 | Hammer at −0.56, 0 and 0.52, then launch the boat. | 4.20 |
-| `haki` | 2.20 | Follow the pointer with binoculars. Frames 87–89 look ahead, up and down. | 3.50 |
+| `haki` | 2.20 | Follow the pointer with binoculars. Frames 87 to 89 look ahead, up and down. | 3.50 |
 | `workshop` | 2.40 | Wind up a runaway machine. | 3.60 |
 | `banner` | 2.40 | Mark the brush tip and reveal the flag. | 3.30 |
 | `balance` | 2.10 | Toss a ball onto the nose. Lose balance at 1.33. | 3.40 |
 | `hide` | 2.00 | Pretend to sleep as the drone passes overhead. | 3.40 |
-| `grapple` | 2.20 | Launch the hook. Use hanging poses 5–8 with a registered grip on each. | 5.00 |
+| `grapple` | 2.20 | Launch the hook. Use hanging poses 5 to 8 with a registered grip on each. | 5.00 |
 
 The hook uses the nearest other enabled display with a visible notch. With only one display or mirrored screens the rider swings locally. A second stage draws the crossing from 0.89 to 2.96, then the home stage resumes drawing. Dragging the character cancels the routine.
 
@@ -217,7 +217,7 @@ The doctor pack has 20 actions and the shared **Crew rope race**. It uses 94 ful
 
 The rope catches the antler on hanging and greeting poses. Set `grip` where the antler meets the hand or cap. For medical poses set `carry` on the instrument itself. A roll, bottle and stethoscope each have a different point of contact. All coordinates are measured on the source PNG. The player accounts for which way the character faces, and scales the art around the registered feet.
 
-A quick throw after pulling the rope free triggers Guard Point. At release, speeds above 380 logical pixels per second select frames 74–76 for inflation, bounce and compression. A gentle drop keeps its regular landing. Grabbing during a routine restores the usual scale and hands control back to the pointer.
+A quick throw after pulling the rope free triggers Guard Point. At release, speeds above 380 logical pixels per second select frames 74 to 76 for inflation, bounce and compression. A gentle drop keeps its regular landing. Grabbing during a routine restores the usual scale and hands control back to the pointer.
 
 Times below are in seconds, relative to each action’s cue.
 
@@ -236,7 +236,7 @@ Times below are in seconds, relative to each action’s cue.
 | `triage` | 2.45 | Listen until 1.25, then bandage Luffy until 2.15. | 4.30 |
 | `kungfu` | 2.30 | Two punches land at 0.56 and 0.94, followed by a kick at 1.82. | 4.50 |
 | `candyfloss` | 2.00 | Mark the muzzle through 2.25 to attach the cotton candy. | 4.00 |
-| `tinyride` | 2.10 | Luffy and Usopp lift a stretcher. Use baby poses 93–96. | 4.20 |
+| `tinyride` | 2.10 | Luffy and Usopp lift a stretcher. Use baby poses 93 to 96. | 4.20 |
 | `brainpoint` | 2.05 | Move the pointer to guide the scanner within the stage. | 3.50 |
 | `hatdrop` | 2.00 | Land at 0 and pull the brim down over the eyes. | 3.50 |
 | `hiding` | 2.00 | Peek around the wrong side of a ship’s mast. | 3.80 |
@@ -255,10 +255,10 @@ Seconds below are relative to the cue. The complete timing is in `drift-actions.
 | Effect | Before | What to align | After |
 | --- | ---: | --- | ---: |
 | `seis` | 2.30 | Cross arms on frames 27 and 28. Open into the six-hand fan. | 4.38 |
-| `headpats` | 2.20 | Kneel on 61–63 and pat Chopper's hat. | 4.71 |
+| `headpats` | 2.20 | Kneel on 61 to 63 and pat Chopper's hat. | 4.71 |
 | `lunchtrap` | 2.55 | Block Luffy's reach, let go at 0.79 and throw him lunch at 2.21. | 4.56 |
 | `demonio` | 2.30 | Transform on 57, spread wings on 58 and land at 2.09 on 60. | 4.565 |
-| `puppets` | 2.40 | Use 69–71 for the show with Luffy, Chopper and Usopp. Bow on 72. | 5.75 |
+| `puppets` | 2.40 | Use 69 to 71 for the show with Luffy, Chopper and Usopp. Bow on 72. | 5.75 |
 | `gigantesco` | 2.30 | Catch the falling parcel at 0.93. | 4.66 |
 | `tickles` | 2.40 | Alternate the hands until Luffy tips over. | 4.389 |
 | `wings` | 2.30 | Play five wing beats in 3.62 seconds and land on 56. | 4.40 |
@@ -266,20 +266,20 @@ Seconds below are relative to the cue. The complete timing is in `drift-actions.
 | `cuerpo` | 2.30 | The double meets the hand on 26 at 2.12. Set its fingertip contact. | 4.27 |
 | `wrongturn` | 2.20 | Redirect Zoro with moving signposts. | 4.60 |
 | `heartcatch` | 2.20 | Catch Sanji's hearts. Extend the hands at 2.23. | 4.58 |
-| `chartroom` | 2.30 | Share the chart with Nami on 85–88 and watch for treasure. | 4.63 |
+| `chartroom` | 2.30 | Share the chart with Nami on 85 to 88 and watch for treasure. | 4.63 |
 | `poneglyph` | 2.30 | Put the contact at the brush tip on 90. Switch to the loupe on 91. | 4.60 |
 | `petaljump` | 2.30 | Visit the nearest other visible Drift display from 0.40 to 2.85, or cross the current screen. | 4.30 |
-| `stairs` | 2.30 | Play 93–96 three times, planting a foot every 0.40, then leap down. | 4.56 |
+| `stairs` | 2.30 | Play 93 to 96 three times, planting a foot every 0.40, then leap down. | 4.56 |
 | `cursorbloom` | 2.30 | A hand reaches toward the pointer without moving it. | 4.36 |
-| `booknap` | 2.30 | Sit on 45–46, doze on 47 and stretch on 48. | 4.605 |
-| `cafe` | 2.30 | Set the cup rim as the contact on 41–44 for steam. | 4.51 |
+| `booknap` | 2.30 | Sit on 45 to 46, doze on 47 and stretch on 48. | 4.605 |
+| `cafe` | 2.30 | Set the cup rim as the contact on 41 to 44 for steam. | 4.51 |
 | `milfleur` | 2.30 | Lift Robin on a palm between 0.28 and 3.73 as the garden grows. | 5.00 |
 
 ## Cyborg workshop and shipbuilding
 
 Franky's pack contains 25 timed routines and a separate rope race with Usopp and Luffy. The Windows preview bundles all seven visitor packs. In the desktop build, import the crew separately. If a guest is missing, Franky can still play the routine.
 
-Each action has 2.40 seconds before the cue and 4.90 seconds from the cue to the end. The cue marks time zero. The controller times each hit, jump and change of equipment from the same clock that selects the sprite. Use the authored foot markers for the body. On frames 5–8 the grip attaches the raised fist to the rope. Frames 23–24 are the two notch portraits. Frame 32 is the separate mechanical fist.
+Each action has 2.40 seconds before the cue and 4.90 seconds from the cue to the end. The cue marks time zero. The controller times each hit, jump and change of equipment from the same clock that selects the sprite. Use the authored foot markers for the body. On frames 5 to 8 the grip attaches the raised fist to the rope. Frames 23 to 24 are the two notch portraits. Frame 32 is the separate mechanical fist.
 
 | Effect | Timing or interaction |
 | --- | --- |
@@ -289,25 +289,25 @@ Each action has 2.40 seconds before the cue and 4.90 seconds from the cue to the
 | `misbutton` | Luffy hits the switch. Fire both palm jets from 0.43 to 2.52 on 46. |
 | `radical` | Charge at the palms, then hit the drone at 0.50. Use the palm contacts through recoil. |
 | `roboeyes` | Chopper watches the armor lock into place. Grow through 1.08 and shrink by 4.15. |
-| `shoulders` | For 93–96, put carry on the left shoulder and grip on the right as viewed. The riders hop off at 3.18. |
+| `shoulders` | For 93 to 96, put carry on the left shoulder and grip on the right as viewed. The riders hop off at 3.18. |
 | `weaponsleft` | Fire from the forearm on 35 and 36 at 0.12, 0.57 and 1.02. |
 | `shipyard` | Assemble the hull and sails. Launch the ship at 1.45. |
 | `coupvent` | Mark the pipe opening on 43. Catch the recoil at 0.41 and land at 1.48. |
 | `crossedwires` | Chopper and Usopp reverse the switches. Franky walks backwards between 1.28 and 3.25. |
-| `general` | Equip armor on 73–76, punch, jump and land at 3.04 on 80. |
+| `general` | Equip armor on 73 to 76, punch, jump and land at 3.04 on 80. |
 | `skybridge` | Weld before zero. Run along the bridge and fly to the nearest other enabled display, or stay on the same display. Return at 2.75. |
 | `stoneface` | Try three hairstyles on Robin. She holds her reaction until 2.70. |
 | `hairdial` | Press the nose on 65. Change hair at 0, 0.83 and 1.66. |
 | `receipt` | Present the drone, then react to Nami's invoice at 2.36. |
 | `superchef` | Upgrade Sanji's oven. Use the top of the hair as the landing point on 57 and 59. |
-| `skywalksteel` | Step up one platform every 0.40 seconds using 85–88. Leap down at 2.98. |
+| `skywalksteel` | Step up one platform every 0.40 seconds using 85 to 88. Leap down at 2.98. |
 | `gps` | Hand Zoro a navigator. The compass spins at 2.65. |
-| `repair` | Set carry on the exposed gears of 81–84. Spark when the tool slips. |
-| `notchweld` | The telescoping torch follows the moving underside of the notch from the tip on 53–54. |
+| `repair` | Set carry on the exposed gears of 81 to 84. Spark when the tool slips. |
+| `notchweld` | The telescoping torch follows the moving underside of the notch from the tip on 53 to 54. |
 | `colacell` | Reveal the cola compartment, drink and refill the gauge. |
-| `speakers` | Pulse from both speaker centers on 69–72 in quarter-second steps. |
+| `speakers` | Pulse from both speaker centers on 69 to 72 in quarter-second steps. |
 | `delivery` | Catch the parcel on 89 at 0.72, then send it to the notch. |
-| `jetpack` | Roll during flight and reverse course. Use both palm nozzles for 46–47 and the rear one for 48. |
+| `jetpack` | Roll during flight and reverse course. Use both palm nozzles for 46 to 47 and the rear one for 48. |
 
 The full desktop build reacts to playback starting, a completed download, and an unplugged battery crossing into the low range (15% or below). Respective media, downloads and power settings must be on. Reactions respect motion, quiet time, idle and companion settings. They use existing status signals. The portable preview plays the same scenes from its menu without listening for desktop events.
 
@@ -345,7 +345,7 @@ Start the opening poses 2.4 seconds before the cue and run the second phase for 
 | `spotlight` | Dance under a light that follows the pointer inside the scene. |
 | `skulljuggle` | Toss the skull, a bone and a shoe. Catch at 3.56. |
 
-Measure `foot` on the support line, `grip` at the rope hand, and `carry` at the prop contact. The sword uses the tip, the guitar uses the strings, and the cane uses the hook. Frame 50 uses both hand points. Frames 52, 57–60, 65–72 and 76 are separate parts or spirits. The notch uses portraits 23 and 24.
+Measure `foot` on the support line, `grip` at the rope hand, and `carry` at the prop contact. The sword uses the tip, the guitar uses the strings, and the cane uses the hook. Frame 50 uses both hand points. Frames 52, 57 to 60, 65 to 72 and 76 are separate parts or spirits. The notch uses portraits 23 and 24.
 
 In the full app, playback starting, low battery at or below 15% while unplugged, plugging in, starting a focus session and reaching local midnight can trigger the concert, collapse, rebuild, violin and ghost choir respectively. The portable preview plays these scenes from its menu. Music scenes are silent and leave the user's audio alone.
 
@@ -383,16 +383,16 @@ Each clip has a 2.4 second lead-in, followed by 4.9 seconds of action. Times bel
 | `currentride` | Ride the wave out, jump, turn and surf back. |
 | `fullsail` | Steer the ship with nine visitors split across two decks. |
 
-Use frames 1–12 for core actions, 13–22 for walking and turning, and 23–24 for the two notch portraits. The action sheets cover strikes (25–36), water handling (37–48), diving and swimming (49–60), reactions and catches (61–72) and navigation (73–84). Each `foot` marks the support line. Measure `grip` at the closed rope hand for 5–8. The `carry` point follows the palm, fist or prop. Keep these contacts when replacing art so the water meets the hands.
+Use frames 1 to 12 for core actions, 13 to 22 for walking and turning, and 23 to 24 for the two notch portraits. The action sheets cover strikes (25 to 36), water handling (37 to 48), diving and swimming (49 to 60), reactions and catches (61 to 72) and navigation (73 to 84). Each `foot` marks the support line. Measure `grip` at the closed rope hand for 5 to 8. The `carry` point follows the palm, fist or prop. Keep these contacts when replacing art so the water meets the hands.
 
 On an extended desktop, the full app can trigger the dive after the pointer moves to another enabled display and stays for 1.25 seconds. A single screen gets two local pools. Plugging in while power reactions are enabled plays High tide. Starting a focus session can play Still water. These reactions follow the companion's quiet and motion settings. The standalone player lets you select the same scenes manually.
 
 ## Format and limits
 
 - Save one UTF-8 JSON file per set, up to 64 KiB, with `"version": 1`. Use only the fields shown above. Duplicate keys are rejected.
-- Include 1–25 actions. Each `id` must be unique and use 1–18 lowercase ASCII letters or hyphens, beginning with a letter.
-- Choose a printable plain-text `title` of 1–48 characters with no surrounding whitespace, angle brackets or line breaks.
-- Each action has 1–128 pairs of `[frame number, milliseconds]`. Both values must be integers. Each sample lasts 16–1,500 milliseconds. The entire action lasts 200–12,000 milliseconds. Frames can repeat.
+- Include 1 to 25 actions. Each `id` must be unique and use 1 to 18 lowercase ASCII letters or hyphens, beginning with a letter.
+- Choose a printable plain-text `title` of 1 to 48 characters with no surrounding whitespace, angle brackets or line breaks.
+- Each action has 1 to 128 pairs of `[frame number, milliseconds]`. Both values must be integers. Each sample lasts 16 to 1,500 milliseconds. The entire action lasts 200 to 12,000 milliseconds. Frames can repeat.
 - Each image must fit within 1,024 × 1,024 pixels and 2 MB. One companion can contain at most 16 million decoded pixels. Import up to 16 sets and 40 MB of files at a time.
 - Use only PNG artwork and declarative timing data. Drift ignores unrelated files such as Shimeji XML and JARs. Script fields and unknown commands in the action file fail validation.
 

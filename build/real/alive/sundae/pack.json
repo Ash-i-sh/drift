@@ -1,0 +1,37 @@
+{
+ "foot": 9.0,
+ "scale": 4,
+ "cycle": 14.0,
+ "bodyVersion": 2,
+ "jumps": [
+  "pose-cheer",
+  "walk",
+  "pose-sneak"
+ ],
+ "acts": {
+  "act-sprinkles": {
+   "title": "Shake the sprinkles",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-drip": {
+   "title": "Catch a runaway drip",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-freeze": {
+   "title": "Brain freeze",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-cherry": {
+   "title": "Toss the cherry",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  }
+ }
+}

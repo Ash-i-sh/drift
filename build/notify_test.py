@@ -1,6 +1,7 @@
 """Clicking an app notification brings that app forward, or opens it. Nothing is really opened or read."""
 import sys;sys.path.insert(0,'app')
 from drift import *
+native.media=lambda *a:{}   # Never the real player, whatever state Windows is in.
 import tempfile,relay
 from PySide6.QtTest import QTest
 bad=[]
@@ -31,7 +32,7 @@ native.foreground=lambda notice:((0,0,0,0),'',False,0,False)
 native.notifications=lambda:None
 shown=[];native.show_app=lambda name,app='':shown.append((name,app)) or True
 app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.TemporaryDirectory()
-(Path(d.name)/'c.json').write_text(json.dumps(dict(season='Off',character='None',hover=False,alerts=True,updates='Off',themeSync=False,claude=False)))
+(Path(d.name)/'c.json').write_text(json.dumps(dict(season='Off',character='None',pet=False,hover=False,alerts=True,updates='Off',themeSync=False,claude=False)))
 h=Hub(app,Path(d.name)/'c.json');QTest.qWait(500);h.quiet=False
 h.receive('alerts',None,None)
 h.receive('alerts',(123.0,'WhatsApp','Asha  See you at 6','Asha','See you at 6','5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App'),None)

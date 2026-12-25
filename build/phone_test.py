@@ -3,6 +3,7 @@
     python build/phone_test.py [folder with the "qrcode" library, to compare every code with another program]"""
 import sys;sys.path.insert(0,'app')
 from drift import *
+native.media=lambda *a:{}   # Never the real player, whatever state Windows is in.
 import phone,tempfile,http.client,threading,random
 
 # Exercise delivery of the notification on a desktop that can show it.
@@ -20,7 +21,7 @@ if len(sys.argv)>1:
             same+=q.get_matrix()==phone.qr(text,m)
     check(f'{same} of 96 codes match another QR program',same==96)
 check('names stay inside the folder',[phone.clean(a) for a in ('../../x.txt','C:\\Windows\\a.dll','CON.txt','  .. ','a<b>|c?.png','ok photo.jpg')]==['x.txt','a.dll','File CON.txt','File ','a_b__c_.png','ok photo.jpg'])
-app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(season='Off',character='None',hover=False,downloads=False)))
+app=QApplication([]);app.setQuitOnLastWindowClosed(False);d=tempfile.TemporaryDirectory();(Path(d.name)/'c.json').write_text(json.dumps(dict(season='Off',character='None',pet=False,hover=False,downloads=False)))
 h=Hub(app,Path(d.name)/'c.json');p=h.handy.phone;box=Path(d.name)/'in'
 check('starts',p.start('127.0.0.1'));p.server.folder=box;port=p.server.server_address[1];key=p.server.key;out={}
 def ask(tag,method,path,body=None,headers={}):

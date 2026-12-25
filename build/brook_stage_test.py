@@ -98,7 +98,7 @@ def crossing(actor):
             until(s,lambda:s.clock>=scene.time+1.65)
             assert trip.guest
             point=QPointF(s.hero.x,s.hero.y)
-            mouse=SimpleNamespace(button=lambda:Qt.LeftButton,position=lambda:point)
+            mouse=SimpleNamespace(button=lambda:Qt.LeftButton,position=lambda:point,globalPosition=lambda:point)
             s.mousePressEvent(mouse)
             s.advance(1/60)
             assert s.grab is s.hero and not s.clip_effect and not trip.guest
@@ -115,7 +115,7 @@ def reactions(actor):
     h.windows={1:w}
     h.battery=SimpleNamespace(percent=80,power_plugged=False)
     h.timer=SimpleNamespace(until=0,label='Focus')
-    h.o.update(character=actor.id,sceneFrequency='Manual only',power=True,media=True,
+    h.o.update(character=actor.id,power=True,media=True,
                motion=True,react=True,guests=False,chill='Automatic')
     h.packs.cast={actor.id:actor}
     track={'playing':False}

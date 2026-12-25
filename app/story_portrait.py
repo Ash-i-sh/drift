@@ -133,11 +133,10 @@ def miniature(p,look,x,base,unit,phase,turn,kinds,t,side,outfit,options):
     p.translate(-box.center().x(),-box.center().y())
     parts.draw(p,'head-shut' if shut else 'head')
     p.restore()
-    eye={'thor':.03,'superman':.03,'doctor-strange':.03,'scarlet-witch':.06,'doctor-doom':-.036,'batman':.22,'princess-leia':.13,'ross-geller':0,'marty-mcfly':.14,
-         'dwight-schrute':.06,'michael-scott':-.01,'r2-d2':-.05}.get(look.id,.075)
+    eye={'thor':.03,'superman':.03,'doctor-strange':.03,'scarlet-witch':.06,'doctor-doom':-.036,'batman':.22}.get(look.id,.075)
     f=acts.Face(-w/2,w/2,-h/2,h*eye,1.4,h*.30,h/2)
     if hat:
-        # Centre each wardrobe hat on the crown, even for the wide droid dome.
+        # Centre each wardrobe hat on the crown.
         width=len(hat['rows'][0])
         hat={**hat,'y':5-len(hat['rows']),'x':2+w/2-width/2}
         p.save()
@@ -152,7 +151,7 @@ def miniature(p,look,x,base,unit,phase,turn,kinds,t,side,outfit,options):
         # Several supplied sheets use the same art for head and head-shut.
         # Rest a sleep mask on the eye line while keeping the breath visible.
         p.save()
-        p.translate(0 if look.body=='astromech' else .85,f.eye)
+        p.translate(.85,f.eye)
         p.rotate(-3)
         span=w*.44
         tile(p,-span,-1.66,span*2,3.5,1.42,'#273556',colour)

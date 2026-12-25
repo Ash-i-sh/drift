@@ -14,7 +14,7 @@ import acts,random,time
 from PySide6.QtCore import QPoint
 from PySide6.QtGui import QCursor,QPainter
 wish=lambda a,b:random.uniform(a,b)
-TRICKS=('climb','wave','swing','grab','pointer','villain','nose','snowball','laser','bungee','leaf','moth','haunt','split','space','berry','scoop','rattle','dance','scuttle','catch','web_patrol','repulsor','cape_glide','hoverboard','desktop_job','character_bit',*SPECIAL_TRICKS)
+TRICKS=('climb','wave','swing','grab','pointer','villain','nose','snowball','laser','bungee','leaf','moth','haunt','split','space','berry','scoop','rattle','dance','scuttle','catch','web_patrol','repulsor','cape_glide','character_bit',*SPECIAL_TRICKS)
 SMALL=('climb','wave','swing')
 TOYS=('catch','rise','rocket','toss','shoot','stack','bounce','grow','ride','ribbon','flip','glide','pile','build','sparkler','icicles','mirror','unroll','lights','steps','fish','feast','mug','juggle','swarm','dance')
 P=dict(a='#ff6b6b',b='#ffc94d',c='#4fd69c',d='#6fb6ff',K='#2a2233',W='#ffffff')
@@ -71,7 +71,7 @@ class Plays(CharacterRoutines):
     def cue(self,k):
         """The world around it gave a reason to do something."""
         want={'sound':'moth'}.get(k);h=self.hero
-        if want in self.c.tricks and h.mode=='rope' and not self.things and not self.h.calm() and self.clock>8:self.perform(want)
+        if want in self.c.tricks and self.h.o['react'] and h.mode=='rope' and not self.things and not self.h.calm() and self.clock>8:self.perform(want)
     def splash(self,x,y,c,n=10):
         c=c if isinstance(c,(list,tuple)) else [c]
         for _ in range(n):self.marks.append([x+wish(-26,26),y-abs(random.gauss(0,5)),wish(2.5,8),random.choice(c),wish(-.1,0),wish(1.8,3.2)])

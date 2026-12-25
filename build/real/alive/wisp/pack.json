@@ -1,0 +1,43 @@
+{
+ "foot": 8.5,
+ "cycle": 14.0,
+ "jumps": [
+  "pose-cheer",
+  "walk",
+  "idle"
+ ],
+ "acts": {
+  "act-boo": {
+   "title": "Say boo",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-fade": {
+   "title": "Fade to a smile",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-knot": {
+   "title": "Knot in the hem",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-lantern": {
+   "title": "Let the light out",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  }
+ },
+ "raise": {
+  "pose-crouch": 0.7,
+  "pose-offer": 0.35,
+  "pose-punch": 0.65,
+  "pose-reach": -0.4,
+  "pose-sneak": 0.85,
+  "pose-wind": 0.65
+ }
+}

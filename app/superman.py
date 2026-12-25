@@ -1,5 +1,6 @@
 """Superman's two lead arms, cape flight, desktop reactions and handoff between displays."""
 from math import atan2, cos, degrees, dist, pi, radians, sin, tau
+import super_cape
 from airborne import Conjurer, around, inside, mix, spell_frame, spell_tracks
 from motion import clamp, smooth
 from screen_play import ink
@@ -56,8 +57,17 @@ class Kryptonian(Conjurer):
         self.effect = None
         self.thrust = 0.
 
+    bob = staticmethod(super_cape.bob)
+    shape = staticmethod(super_cape.shape)
+    paint = staticmethod(super_cape.draw)
+
     @staticmethod
     def rest_frame(b):
+        return super_cape.frame(b,Kryptonian.hold)
+
+    @staticmethod
+    def hold(b):
+        """The rest of a download without the pictures for the new one."""
         tick = int(b.s.clock*9)
         blink = b.c.parts.motion.get(PREFIX+'blink',())
         if tick%48<len(blink):return blink[tick%48]
@@ -92,7 +102,7 @@ class Kryptonian(Conjurer):
         self.thrust = 0.
 
     def launch(self,u):
-        return self.frame('ward',5*sin(pi*u))
+        return self.frame('ward',5*sin(pi*u)*smooth(u/.4))     # first the knee comes down
 
     def soar(self,center,direction,power,amount=1.):
         # Opposite arms have separate frames to keep the badge the right way round.

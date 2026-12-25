@@ -5,6 +5,7 @@ Record the commit, operating system, display setup and results with each release
 ## Companions and displays
 
 - [ ] Start with an offline profile. Check the nine pixel originals, then download a miniature, switch characters and remove the download.
+- [ ] Pat, feed and play with the companion in the notch, hide it, and bring it back from there. Nobody but the chosen companion is ever on the screen, apart from visitors.
 - [ ] Try all five games. Catch a second throw, interrupt an effect and check that the companion returns to the notch.
 - [ ] Check a transfer between top notches, including a display to the left or above the primary one. Try different scaling on each screen. Disconnect and reconnect a display during play.
 - [ ] On Windows, move a companion window and check that it returns. On macOS, switch apps and confirm the companion stays visible without taking keyboard focus.

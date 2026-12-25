@@ -82,5 +82,6 @@
     "mirror_gate",
     "character_bit"
   ],
-  "parts": "parts"
+  "parts": "parts",
+  "bodyVersion": 2
 }

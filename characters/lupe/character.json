@@ -69,5 +69,6 @@
   },
   "guest": true,
   "parts": "parts",
-  "upright": true
+  "upright": true,
+  "bodyVersion": 5
 }

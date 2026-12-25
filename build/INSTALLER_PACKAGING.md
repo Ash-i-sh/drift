@@ -2,6 +2,23 @@
 
 The published ZIPs remain available for portable Windows use and as alternate Mac downloads. These steps create additional installation formats.
 
+## The planner window in the Windows package
+
+`Drift-Windows-x64.zip` holds the planner in `Drift/runtime/planner/`. Windows Setup and the Store package take it from there, so nothing has to be added for them. The Mac packages do not have it.
+
+| In `runtime/planner/` | What it is |
+| --- | --- |
+| `DriftPlanner.exe` | The window, built from `planner/host` by `build/planner_host.py` |
+| `Microsoft.Web.WebView2.Core.dll`, `WebView2Loader.dll` | The two files of Microsoft that connect it to WebView2 |
+| `web/` | The page and its pictures, a copy of `planner/web` |
+| `WebView2-LICENSE.txt`, `WebView2-NOTICE.txt` | The licence and notices for the two files |
+
+`build/bundle.py` builds and copies all of it. It needs `toolchain/webview2/` with the two DLLs, `LICENSE.txt` and `NOTICE.txt` from the package `Microsoft.Web.WebView2` on nuget.org, and stops with a message when one of the DLLs is missing. The compiler is the one of .NET Framework 4, which is part of Windows. Check the result with `python build/planner_pack_test.py`.
+
+The package does not contain the WebView2 runtime itself. Windows 11 has it, and so do most computers with Windows 10. When it is missing, Drift says so, offers the page of Microsoft and opens the tasks instead. Do not install it from Setup without asking the user.
+
+`DriftPlanner.exe` is a second program in the package. Sign it together with `Drift.exe` when there is a certificate. It writes only into `%LOCALAPPDATA%\Drift\planner`, and that folder can be deleted while Drift is closed: what people write is in `planner.json` beside it.
+
 ## Windows Setup
 
 The **Windows Setup** workflow takes a release tag. It downloads `Drift-Windows-x64.zip` and `SHA256SUMS.txt`, checks the version and SHA-256, and builds an unsigned per-user EXE with NSIS and the .NET Framework compiler. The Windows runner installs the exact EXE, compares every installed file with the ZIP, exercises reinstall, a simulated update, downgrade refusal and uninstall, and checks custom folders and Windows registration. Publish the EXE from the successful run’s **Drift-Windows-Setup** artifact. Add its SHA-256 to the release checksums without dropping the other assets.

@@ -51,4 +51,17 @@ check('old files are gone',not (old/'runtime/only-2.1.0.txt').exists() and not l
 lock=subprocess.Popen([str(old/'runtime/pythonw.exe'),'-c','import time;time.sleep(30)'],cwd=str(old/'runtime'));time.sleep(.6)
 ok=updates.swap(stage,old,3);lock.kill();lock.wait();check('a blocked update rolls back',not ok and (old/'runtime/only-2.2.0.txt').exists() and (old/'Drift.exe').exists() and not list(old.glob('*.old')))
 mark=list(old.rglob('*'));check('no Mark of the Web on new files, so Windows shows no prompt',not any(Path(str(f)+':Zone.Identifier').exists() for f in mark if f.is_file()))
-web.shutdown();time.sleep(.5);shutil.rmtree(tmp,ignore_errors=True);print('FAILED' if bad else 'All update checks passed');sys.exit(bool(bad))
+# Drift itself: when it may do that by itself, and what comes back afterwards. Nothing is installed here.
+os.environ['QT_QPA_PLATFORM']='offscreen';sys.path.insert(0,'build')
+from film import Film,finish
+import updater,types
+f=Film(size=(500,284));h=f.h;U=h.updater;P=h.planner;began=[];updater.updates.home=lambda:old;updater.updates.begin=lambda *a:began.append(a);updater.QApplication=types.SimpleNamespace(quit=lambda:began.append('quit'))
+def alone(idle=250):began.clear();U.state='staged';U.start=0;U.repo='someone/drift';h.idle=idle;h.o.update(updates='Automatic',checkedAt=time.time(),themeSync=False);U.tick(time.time());return began[-1:]==['quit']
+P.shown=True;check('nothing is installed while the planner is open',not alone() and U.busy());check('but one that was only left open does not keep it back for ever',alone(1900));P.shown=False;P.wish={},None,f.i.scr;check('nor while it is on its way',not alone() and U.busy());P.wish=None;h.rest(600);check('nor while somebody rests',U.busy() and not alone());h.rested();check('but it is when nobody is there',not U.busy() and alone())
+opened=[];h.openday=lambda *a:opened.append(a)
+def after(shown):
+    U.folder.mkdir(parents=True,exist_ok=True);P.shown=shown;U.state='staged';U.install();P.shown=False;U.welcome()
+    while U.folder.exists():time.sleep(.02)   # It is cleared away in the background.
+    return len(opened)
+check('the planner stays closed when it was',after(False)==0);again=after(True);U.welcome();check('and comes back, once, when it was open',(again,len(opened))==(1,1))
+web.shutdown();shutil.rmtree(tmp,ignore_errors=True);print('FAILED' if bad else 'All update checks passed');finish(bool(bad))

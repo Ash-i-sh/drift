@@ -3,10 +3,11 @@ import random
 from math import exp, sin, cos, pi, radians, atan2, degrees
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPen, QPainter, QPainterPath
-from armour import local, offset, pin, glow, plume, interval
+from armour import local, offset, glow, interval
 from motion import clamp, lerp, smooth
 from suit_flight import Route, Wings
 from suit_idle import GESTURES
+from suit_own import OWN
 
 SIGNATURE = dict(assembly='Suit assembly', landing='Three-point landing', workshop='Holographic workshop',
                  misfire='Thruster trouble', service='Taskbar tune-up', escape='Meteor dodge', loop='Barrel roll')
@@ -94,7 +95,7 @@ class Scene:
         return self.pixels(offset(r.neck,-40,-r.head))
 
     def chest(self):
-        return self.pixels(pin((84,107),self.body.armour.pose().lean))
+        return self.pixels(self.body.armour.pose().core())
 
     def hand(self,side=1):
         return self.pixels(self.body.armour.pose().arms[side][-1])
@@ -138,27 +139,8 @@ class Scene:
         p.restore()
 
     def exhaust(self,p):
-        for side,key in ((-1,'left'),(1,'right')):
-            strength = self.thrust if self.jets is None else self.jets[side]
-            if strength<.025:continue
-            origin = self.boot(side)
-            x,y = self.body.armour.pose().points['boot-'+key+'-tip']
-            direction = x*self.body.u-origin[0],y*self.body.u-origin[1]
-            plume(p,QPointF(*origin),direction,(40+6*sin(self.t*39+side))*strength,
-                  4.4*strength,self.t,side+1)
-        if not self.palms:
-            return
-        rig = self.body.armour.pose()
-        for side,strength in rig.power.items():
-            if strength < .05:continue
-            points = rig.points
-            name = 'palm-left' if side<0 else 'palm-right'
-            (x,y),(u,v) = ((a*self.body.u for a in points[k]) for k in (name,name+'-tip'))
-            # At desktop size the first few pixels are behind the glove.
-            # Give the core enough length to clear the wrist even in a glide.
-            fire = smooth(strength/.18)
-            plume(p,QPointF(x,y),(u-x,v-y),fire*(7+(33+4*sin(self.t*43+side))*strength),
-                  fire*(.7+2.45*strength),self.t,side+4)
+        from suit_idle import jets
+        jets(p,self.body)
 
     def bounds(self):
         r = QRectF(self.body.x-242,self.body.y-206,484,398)
@@ -175,6 +157,8 @@ def module_for(key):
         import suit_display as module
     elif key in GESTURES:
         import suit_idle as module
+    elif key in OWN:
+        import suit_own as module
     elif key in BOT:
         import suit_bot as module
     elif key in SIGNATURE or key in PHYSICS or key in ('portal','transfer'):
@@ -323,7 +307,7 @@ def play(stage,key):
         return (yield from travel(scene))
     # Face the open side. Keep the active grip for hanging actions unless
     # there is no room there for a visitor.
-    if (stage.right-b.x if b.face>0 else b.x-stage.left)<152 and key!='cursor' and key not in GESTURES and key not in DISPLAY:
+    if (stage.right-b.x if b.face>0 else b.x-stage.left)<152 and key!='cursor' and key not in GESTURES and key not in OWN and key not in DISPLAY:
         b.face *= -1
         stage.hang()
     if scene.ground or scene.hover:
@@ -372,6 +356,11 @@ def descend(scene):
         scene.base = lerp(x,dst,smooth(k)),lerp(y,end,k*k)
         scene.right = (35+44*k,51+42*k,40)
         scene.left = tuple(-a for a in scene.right)
+        if scene.key=='landing':
+            # He draws the fist down and in before he hits the ground, so that it is there when the sparks fly.
+            scene.fold = interval(k,.55,.95)
+            scene.right,scene.left = (tuple(lerp(u,v,scene.fold) for u,v in zip(old,new))
+                                      for old,new in ((scene.right,(-5,14,0)),(scene.left,(-22,-39,-20))))
         scene.hold = 1-interval(k,0,.42)
         scene.set_pose()
         yield 0

@@ -1,6 +1,7 @@
 """Pinned clipboard items survive a restart, in a file only this user can open. The clipboard is a stand-in."""
 import os,sys;os.environ.setdefault('QT_QPA_PLATFORM','offscreen');sys.path.insert(0,'app')
 import native;native.foreground=lambda notice=False:((0,0,0,0),'',False,0,False);native.keypress=lambda:[]
+native.media=lambda *a:{}   # Never the real player, whatever state Windows is in.
 from drift import *
 import tempfile,clips,report
 from PySide6.QtTest import QTest
@@ -20,7 +21,7 @@ board=Board();app.clipboard=lambda:board
 clips.QApplication=type('Stand',(),{'clipboard':staticmethod(lambda:board)})
 native.clip_seq=lambda:board.seq;native.has_format=lambda name:False;native.clip_marker=lambda name:None;native.clip_source=lambda:'SnippingTool.exe'
 noted=[];report.caught=lambda ex,where='',trace=True:noted.append(where)
-(spot/'c.json').write_text(json.dumps(dict(character='None',season='Off',clipboard=True,claude=False,themeSync=False,updates='Off',motion=False,media=False,sensors=False,hotkey=False,downloads=False)))
+(spot/'c.json').write_text(json.dumps(dict(character='None',pet=False,season='Off',clipboard=True,claude=False,themeSync=False,updates='Off',motion=False,media=False,sensors=False,hotkey=False,downloads=False)))
 def start():
     h=Hub(app,spot/'c.json');QTest.qWait(200);until(lambda:h.pins.ready);return h
 def stop(h):

@@ -21,6 +21,8 @@ class Updater(QObject):
         try:failed=not json.loads(result.read_text())['ok'];result.unlink()
         except (OSError,ValueError,KeyError):pass
         if before!=self.version:self.h.save()
+        try:(self.folder/'planner').unlink();self.h.openday()   # It was open when Drift ended for the update.
+        except OSError:pass
         if failed:self.say('note','The update could not be installed','Drift is still on '+self.version+'. It will try again later.')
         elif before and updates.newer(self.version,before):self.say('done','Updated to '+self.version,'Everything is where you left it.')
         if self.managed:return
@@ -41,7 +43,8 @@ class Updater(QObject):
         if self.release and self.state=='found' and now>self.later and not self.card and o['updates']=='Ask me':self.offer()
         if self.state=='staged' and o['updates']=='Automatic' and self.h.idle>240 and not self.busy():self.install()
     def busy(self):
-        return any(s.kind=='ask' for s in self.h.relay.items) or any(i.panel for i in self.h.windows.values()) or bool(self.h.timer.until or self.h.live.source)
+        p=self.h.planner   # Somebody who reads or listens there touches nothing for a long time. After half an hour it was only left open.
+        return any(s.kind=='ask' for s in self.h.relay.items) or any(i.panel for i in self.h.windows.values()) or bool(self.h.timer.until or self.h.live.source or p and (p.shown or p.wish) and self.h.idle<1800) or self.h.resting>time.time()
     def check(self,asked=False):
         """Look for a newer release and newer theme packs."""
         if not self.repo:return
@@ -98,7 +101,9 @@ class Updater(QObject):
     def install(self):
         target=updates.home()
         if self.state!='staged' or not target:return
-        self.state='installing';self.h.save()
+        self.state='installing';self.h.save();p=self.h.planner
         try:updates.begin(self.stage,target)
         except OSError:self.state='staged';self.say('note','The update could not start','Drift will try again later.');return
+        try:p and (p.shown or p.wish) and (self.folder/'planner').touch()   # So it comes back.
+        except OSError:pass
         QApplication.quit()

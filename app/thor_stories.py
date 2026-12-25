@@ -3,7 +3,7 @@ from math import cos, pi, sin, tau
 from stories_screen_art import ease, gate, place, sparkle, thunderbolt
 from suit_fx import flare, line, ring
 from screen_play import ink
-from thor import glide, sample
+from thor import calm, glide, held, raised, sample
 from thunder import GOLD, HOT, ICE, SKY, aurora, bolt, bridge, flash, lightning, sky, storm
 
 
@@ -27,7 +27,7 @@ def animate(s,t):
         side = 1 if int(u)%2==0 else -1
         f = u%1
         lift = min(1.,min(f,1-f)/.28)*k
-        s.pose = glide(s.body.c.parts,side,lift,(f-.28)*16/.44,f>.5)
+        s.pose = held(s.body,glide(s.body.c.parts,side,lift,(f-.28)*16/.44,f>.5))
         s.bob -= k*(26+min(74,s.surface*.13)*sin(pi*f)**2)
         x = s.base[0]
         reach = min(x-s.stage.left,s.stage.right-x)*.72
@@ -37,7 +37,7 @@ def animate(s,t):
     # Shift weight over the supporting boot while the weapon moves.
     s.dx = -3*k*sin(3*t)
     s.bob = 0.
-    s.pose = sample(s.body.c.parts,name,index*k)
+    s.pose = held(s.body,sample(s.body.c.parts,name,index*k))
 
 
 def react(s,t):
@@ -45,19 +45,20 @@ def react(s,t):
     k = gate(t,0,s.duration,.53)
     if s.key=='perch_edge':
         s.bob = -(15+4*sin(t*4))*k
-        s.pose = sample(s.body.c.parts,'drift',int(t*9)%16)
+        s.pose = calm(s.body)
         return
     # Drop clear of the notch before swinging the long haft overhead.
     if s.key in ('cursor','boundary'):s.bob += 5*s.body.u*k
     if s.key=='cursor':
-        name,index = 'sweep',s.extra['cursor'][1]*24
+        s.pose = held(s.body,raised(s.body.c.parts,s.extra['cursor'][1]*24,k))
+        return
     elif s.key=='boundary':
         name,index = 'ward',9+2*sin(t*5)
     elif s.key=='dance_music':
         name,index = 'bolt',8+7*sin(s.phase*.8)
     else:
         name,index = 'ward',5+4*gate(t,.71,s.duration-.5,.37)
-    s.pose = sample(s.body.c.parts,name,index*k)
+    s.pose = held(s.body,sample(s.body.c.parts,name,index*k))
 
 
 def backdrop(p,s):

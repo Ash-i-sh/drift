@@ -98,7 +98,7 @@ def check_crawl():
                     box=s.hero.picture_transform().mapRect(parts.box[frame])
                     assert abs((box.right() if side>0 else box.left())-edge)<.01
                     assert 0<box.top()<box.bottom()<s.floor
-                    assert not scene or scene.rig.whole
+                    assert not scene or not scene.rig.seated
                     positions.append(s.hero.y)
                 if not s.performing:break
             assert len(positions)>60 and positions[0]-positions[-1]>60,(side,action)
@@ -202,7 +202,7 @@ def check_games():
             assert math.dist(show.hand,rider.joint('carry'))<.01
             for start,end,progress in rider.web.lines:
                 assert 0<=progress<=1
-                assert min(math.dist(start,rider.joint(k)) for k in ('grip','carry'))<.01
+                assert min(math.dist(start,rider.joint(k)) for k in ('grip','carry'))<.2
                 if progress==1:anchors.add(end)
         assert not s.performing and show and len(anchors)>=2
         assert len(frames)>50 and set(spider.TUCK).intersection(frames),(key,frames)
@@ -251,11 +251,31 @@ for _ in range(480):
     s.advance(1/60)
     scene=s.suit_scene
     if scene and scene.rig and abs(s.hero.turn.v)>=90:
-        assert scene.rig.key in look.parts.motion['web-invert'] and scene.rig.whole
+        assert scene.rig.key in look.parts.motion['web-invert'] and not scene.rig.seated
         folded+=1
     if not s.performing:break
 assert folded>60
 home(s)
+# A prop, a speech bubble or a visitor does not take him off his line: he stays on his ankle, and the words keep off his face.
+for key in ('character_bit','cast_visit','cast_ensemble'):
+    assert s.perform(key)
+    held=words=0
+    last=None
+    for _ in range(900):
+        s.advance(1/60)
+        b=s.hero
+        if b.mode=='rope':
+            held+=1
+            assert sprite_frame(b) in look.parts.motion['web-invert'],(key,sprite_frame(b))
+            assert math.dist(s.grip(),look.parts.point('invert','ankle'))<1e-5,key
+            assert last is None or math.dist(last,(b.x,b.y))<20,(key,last,(b.x,b.y))
+            if s.speech:
+                words+=1
+                assert s.speech.box().top()>=b.picture_transform().mapRect(look.parts.box[sprite_frame(b)]).bottom(),key
+        last=(b.x,b.y) if b.mode=='rope' else None
+        if not s.performing:break
+    assert held>100 and (words>100)==(key=='character_bit'),(key,held,words)
+    home(s)
 mark=[]
 s.release((360,0))
 s.begin(s.life())

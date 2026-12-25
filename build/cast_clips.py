@@ -27,9 +27,9 @@ def movie(name,frames,w,h,hz):
 
 def highlights():
     groups=[
-        [('monica-geller',0),('batman',3),('pam-beesly',3),('wisp',1)],
-        [('r2-d2',3),('phoebe-buffay',0),('marty-mcfly',2),('dwight-schrute',3)],
-        [('ross-geller',1),('moko',3),('walter-white',0),('michael-scott',3)],
+        [('sundae',0),('batman',3),('spider-man-stark',3),('wisp',1)],
+        [('doctor-strange',3),('echo',2),('superman',2),('thor',0)],
+        [('gloop',1),('moko',3),('pinch',0),('lupe',3)],
     ]
     board=QImage(1100,684,QImage.Format_RGB32)
     for group in groups:

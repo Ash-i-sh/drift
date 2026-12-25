@@ -5,26 +5,40 @@ from PySide6.QtCore import Qt,QPoint,QUrl,QTimer,QFileInfo
 from PySide6.QtGui import QCursor,QDesktopServices,QPixmap,QIcon,QColor
 from PySide6.QtWidgets import (QApplication,QDialog,QLabel,QLineEdit,QPlainTextEdit,QDialogButtonBox,QVBoxLayout,
     QHBoxLayout,QMenu,QFileDialog,QFileIconProvider,QCheckBox,QMessageBox,QListWidget,QPushButton)
-import native
+import native,tasks
+from lyrics import parse as timed
+from front import front,pick
 ROOT=Path(__file__).resolve().parent
 tracks=['Afterglow','Still Water']
 extras=dict(notes=[],tasks=[],favorites=[],shortcuts=['','',''],dwell=260,accent='Mint',focuslog={},focusgoal=120,
     autoBreak=True,autoPause=True,city='',shelf=[],keepFiles=False,private=False,quietFeed=True,signals=False,clockface='Digital',
-    lasttask='',notifications=[],daily=0,lyrics=False)
+    lasttask='',notifications=[],daily=0,lyrics=False,lyricsView=False,lyricsNotch=False,lyricsSpot=[])
 def lookup(host,path,params):
     from urllib.parse import urlencode
     from urllib.request import Request,urlopen
     request=Request('https://'+host+path+'?'+urlencode(params),headers={'User-Agent':'DriftDesktop/2.1'})
     with urlopen(request,timeout=7) as r:return json.loads(r.read(2000000))
+def outlook(r):
+    """Seven days by the hour, as the picture of the lake needs them. t: seconds since 1970. cloud and wet (damp in the air): 0 to 1.
+    rain in mm and snow in cm fall in the hour that begins at t. wind in m/s, from in degrees. An hour nobody knows is left out."""
+    a=r['hourly'];n=len(a['time']);col=lambda k:a.get(k) or [None]*n;part=lambda v:round(min(1,max(0,(v or 0)/100)),2);out=[]
+    # The service writes down what fell in the hour before.
+    fell=lambda k:[v or 0 for v in col(k)[1:]]+[0]
+    for t,cloud,rain,shower,snow,wind,way,temp,wet in zip(a['time'],col('cloud_cover'),fell('rain'),fell('showers'),fell('snowfall'),col('wind_speed_10m'),col('wind_direction_10m'),col('temperature_2m'),col('relative_humidity_2m')):
+        if None in (cloud,wind,temp):continue
+        out.append({'t':int(dt.datetime.fromisoformat(t+'+00:00').timestamp())-r['utc_offset_seconds'],'cloud':part(cloud),'rain':round(max(0,rain+shower),2),'snow':round(max(0,snow),2),
+            'wind':round(max(0,wind)/3.6,1),'from':270 if way is None else round(way)%360,'temp':temp,'wet':part(wet)})
+    return out
 def weather(city):
-    row=lookup('geocoding-api.open-meteo.com','/v1/search',dict(name=city,count=1))['results'][0]
-    r=lookup('api.open-meteo.com','/v1/forecast',dict(latitude=round(row['latitude'],2),longitude=round(row['longitude'],2),
-        current='temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day',hourly='temperature_2m,weather_code,is_day',forecast_hours=12,
-        daily='weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',timezone='auto',forecast_days=5))
-    a,b=r['hourly'],r['daily']
-    return dict(place=row['name']+', '+row.get('country_code',''),now=r['current'],
-        hours=[dict(hour=t[11:13],temp=n,code=k,day=d) for t,n,k,d in zip(a['time'],a['temperature_2m'],a['weather_code'],a['is_day'])],
-        days=[dict(day=dt.date.fromisoformat(t),code=k,high=x,low=n,rain=p or 0) for t,k,x,n,p in zip(b['time'],b['weather_code'],b['temperature_2m_max'],b['temperature_2m_min'],b['precipitation_probability_max'])])
+    row=lookup('geocoding-api.open-meteo.com','/v1/search',dict(name=city,count=1))['results'][0];lat,lon=round(row['latitude'],2),round(row['longitude'],2)
+    r=lookup('api.open-meteo.com','/v1/forecast',dict(latitude=lat,longitude=lon,
+        current='temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day',
+        hourly='temperature_2m,weather_code,is_day,cloud_cover,rain,showers,snowfall,wind_speed_10m,wind_direction_10m,relative_humidity_2m',
+        daily='weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',timezone='auto',forecast_days=7))
+    a,b=r['hourly'],r['daily'];first=next((j for j,t in enumerate(a['time']) if t[:13]>=r['current']['time'][:13]),0)
+    return dict(place=row['name']+', '+row.get('country_code',''),now=r['current'],lat=lat,lon=lon,sky=outlook(r),
+        hours=[dict(hour=t[11:13],temp=n,code=k,day=d) for t,n,k,d in list(zip(a['time'],a['temperature_2m'],a['weather_code'],a['is_day']))[first:first+12]],
+        days=[dict(day=dt.date.fromisoformat(t),code=k,high=x,low=n,rain=p or 0) for t,k,x,n,p in list(zip(b['time'],b['weather_code'],b['temperature_2m_max'],b['temperature_2m_min'],b['precipitation_probability_max']))[:5]])
 noise={'official','video','song','audio','lyric','lyrics','lyrical','full','hd','hq','4k','music','visualizer','remastered','topic','vevo','ft','feat','the','from'}
 def words(text):
     """The words that identify a song, without brackets and upload clutter."""
@@ -50,20 +64,14 @@ def find_cover(title,artist):
             with urlopen(Request(url,headers={'User-Agent':'DriftDesktop/2.1'}),timeout=7) as r:return r.read(3000000)
     return None
 def lyrics(song):
-    r=lookup('lrclib.net','/api/get',dict(artist_name=song['artist'],track_name=song['title'],duration=round(song['duration'])))
-    return [(60*int(m)+float(s),line.strip()) for m,s,line in re.findall(r'\[(\d+):([\d.]+)\]([^\n]+)',r.get('syncedLyrics') or '') if line.strip()]
-def parse_task(text,now=None):
-    now=now or dt.datetime.now()
-    match=re.search(r'\s+(?:at\s+)?(\d{1,2})(?::(\d\d))?\s*(am|pm)?$',text,re.I)
-    if match and (match[2] or match[3]):
-        hr,minute=int(match[1]),int(match[2] or 0)
-        if minute<60 and (1<=hr<=12 if match[3] else 0<=hr<24):
-            if match[3]:hr=hr%12+12*(match[3].lower()=='pm')
-            target=now.replace(hour=hr,minute=minute,second=0,microsecond=0)
-            if target<=now:target+=dt.timedelta(days=1)
-            return text[:match.start()].strip(),target.timestamp()
-    return text,0
-
+    """Timed lines. The exact song first, then a version of it with the same length and another spelling."""
+    ask=dict(artist_name=song.get('artist') or '',track_name=song['title'],duration=round(song.get('duration') or 0))
+    try:rows=timed(lookup('lrclib.net','/api/get',ask).get('syncedLyrics'))
+    except Exception:rows=[]
+    if rows:return rows
+    want=words(song['title']);found=lookup('lrclib.net','/api/search',dict(track_name=' '.join(want) or song['title'],artist_name=ask['artist_name']))
+    close=[r for r in found if r.get('syncedLyrics') and abs((r.get('duration') or 0)-ask['duration'])<=3]
+    return timed(min(close,key=lambda r:abs(r['duration']-ask['duration']))['syncedLyrics']) if close else []
 class Ambient:
     def __init__(self):
         self.index=0;self.playing=False;self.offset=0;self.start=0
@@ -116,8 +124,8 @@ class Studio:
         self.forced=False;self.cover=None;self.icons={}
         self.weather=None;self.status='';self.lines=[];self.lyric_key=None
         self.focusstart=0;self.autopaused=False;self.inbox=[];self.laststat=0
-        self.search='';self.images=[];self.active=None;self.silent=False;self.lastTitle=''
-        self.focusTask='';self.hue=None;self.covers={};self.skytime=0
+        self.search={};self.images=[];self.active=None;self.silent=False;self.lastTitle=''
+        self.focusTask=self.focusId='';self.hue=None;self.covers={};self.skytime=self.skyat=0;self.asked=''
         h.files=list(self.o['shelf']) if self.o['keepFiles'] else []
     def song(self):
         if self.forced or not self.h.track:return self.ambient.info()
@@ -179,7 +187,7 @@ class Studio:
         l.addWidget(field);field.setFocus()
         buttons=QDialogButtonBox(QDialogButtonBox.Ok|QDialogButtonBox.Cancel)
         buttons.accepted.connect(dlg.accept);buttons.rejected.connect(dlg.reject);l.addWidget(buttons)
-        if dlg.exec():
+        if front(dlg).exec():
             return (field.toPlainText() if multi else field.text()).strip()
     def switch(self,source):
         """Show this system player and play it; the one playing pauses. A Drift ambient track stops."""
@@ -205,27 +213,31 @@ class Studio:
             if value is not None:
                 self.o['shortcuts'][j]=value;self.h.save();self.h.refresh()
         def choose(folder):
-            path=QFileDialog.getExistingDirectory(None,'Choose folder or Mac app') if folder else QFileDialog.getOpenFileName(None,'Choose application or file')[0]
+            path=pick(QFileDialog.getExistingDirectory,'Choose folder or Mac app') if folder else pick(QFileDialog.getOpenFileName,'Choose application or file')[0]
             if path:assign(path)
         self.popup('Shortcut',[('Choose app or file…',lambda:choose(False)),('Choose folder…',lambda:choose(True)),('Remove shortcut',lambda:assign(''))])
     def rows(self,k):
         rows=self.h.clips if k=='Clipboard' else self.o[k.lower()]
-        return [(j,r) for j,r in enumerate(rows) if self.search.lower() in r[0].lower() or k=='Tasks']
+        return [(j,r) for j,r in enumerate(rows) if self.search.get(k,'').lower() in r[0].lower()]
     def entry(self,kind,index=None,source=''):
-        items=self.o[kind.lower()]
-        if index is None and len(items)>=50:
-            return QMessageBox.information(None,'Drift','Remove an item first. This list holds 50 entries.')
-        task=kind=='Tasks'
-        before=items[index] if index is not None else None
-        initial=before[0] if before else source
-        if task and before and before[1]:initial+=' at '+dt.datetime.fromtimestamp(before[1]).strftime('%H:%M')
-        value=self.editor('Task' if task else 'Note','Add a reminder with “at 3pm” or “at 16:30”.' if task else 'Saved locally on this device.',initial,not task)
+        """Write something new, or change what is there: a note by its number, a task by its id."""
+        items=self.o[kind.lower()];most=200 if kind=='Tasks' else 50
+        if index is None and sum(kind!='Tasks' or not a[2] for a in items)>=most:
+            i=self.h.current()
+            if i:i.card('This list is full',f'Remove an entry first. It holds {most}.',symbol=kind)
+            return
+        before=None if index is None else tasks.find(items,index) if kind=='Tasks' else items[index]
+        if index is not None and not before:return   # Somebody removed it meanwhile.
+        if kind=='Tasks':
+            from task_window import TaskWindow
+            front(TaskWindow(self.h,before)).exec();return
+        value=self.editor('Note','Saved locally on this device.',before[0] if before else source,True)
         if not value:return
-        text,due=parse_task(value) if task else (value,time.time())
-        row=[text,due,before[2] if before else False]
-        if before:items[index]=row
+        items=self.o[kind.lower()];at=next((j for j,a in enumerate(items) if a is before),None)   # The list may have changed while somebody was writing.
+        row=[value,time.time(),*(before[2:] if before else [False])]   # With the parts this version does not know.
+        if at is not None:items[at]=row
         else:items.insert(0,row)
-        self.search='';self.h.save()
+        self.search.pop(kind,None);self.h.save()
     def remember(self):
         self.o['shelf']=self.h.files[:] if self.o['keepFiles'] else []
         self.h.save()
@@ -248,9 +260,7 @@ class Studio:
             self.autopaused=False
             if t.total and not t.until:t.pause()
             self.notice('Welcome back','Focus resumed · recent reminders')
-        for row in o['tasks']:
-            if row[1] and now>=row[1] and not row[2]:
-                row[1]=0;self.notice('Task reminder',row[0]);h.save()
+        h.reminders.tick()
         if o['signals']:
             path=h.path.with_name('activity.json')
             try:
@@ -281,7 +291,18 @@ class Studio:
         city=self.o['city']
         if city:
             self.status='Checking forecast…'
+            if 'forecast' not in self.h.queued:self.asked=city
             self.h.job('forecast',lambda:weather(city))
+    def got_weather(self,v,err):
+        now=time.time();asked,self.asked=self.asked,''
+        if asked and asked!=self.o['city']:self.status='';self.fetch_weather();return   # The city was changed while this one was on its way.
+        if not err:self.weather=v;self.skyat=now;self.status='';return
+        self.skytime=min(self.skytime,now+300);self.status=''
+        if self.weather and now-self.skyat<21600:return   # A lost connection does not take away what is known for days.
+        self.weather=None;self.status='Check the city name or connection'
+    def focus_on(self,row=None):
+        """The task the timer is for, or none."""
+        self.focusTask,self.focusId=(row[0],tasks.ident(row)) if row else ('','')
     def fetch_cover(self):
         """Look a cover up when the player sent none and the user switched this on."""
         song=self.h.track
@@ -297,15 +318,25 @@ class Studio:
         if (song.get('title'),song.get('artist'))!=key:return self.fetch_cover()
         if data and self.h.art.isNull():
             self.h.art.loadFromData(data);self.hue=None
-            for i in self.h.windows.values():i.fire('cover');i.keep(.6);i.refresh()
+            for i in self.h.notches():i.fire('cover');i.keep(.6);i.refresh()
+    lyric_len=lyric_fails=0;lyric_next=0.   # How often this song could not be asked for, and when it is tried again.
     def fetch_lyrics(self):
         song=self.song()
         if song.get('local'):return
-        key=(song['title'],song.get('artist'))
-        if self.lyric_key==key:return
-        self.lyric_key=key;self.lines=[]
-        self.status='Finding lyrics…'
+        key=(song['title'],song.get('artist'));length=song.get('duration') or 0
+        same=self.lyric_key==key
+        if same and (time.monotonic()<self.lyric_next if self.lyric_fails else self.lyric_len or not length or self.lines):return   # A length that comes late is a new chance.
+        self.lines=[];self.status='Finding lyrics…'
+        if 'lyrics' in self.h.queued:return   # Still busy with the song before. This one is next.
+        self.lyric_key,self.lyric_len=key,length
+        if not same:self.lyric_fails=0
         self.h.job('lyrics',lambda:(key,lyrics(song)))
+    def got_lyrics(self,v,err):
+        song=self.song()
+        if self.lyric_key!=(song.get('title'),song.get('artist')):return self.fetch_lyrics() if self.lyric_key else None
+        if v and v[0]==self.lyric_key:self.lines=v[1]
+        self.lyric_fails=self.lyric_fails+1 if err else 0;self.lyric_next=time.monotonic()+min(240,10*2**self.lyric_fails)   # No connection. The panel and the lyrics notch ask all the time, so not at once.
+        self.status='Lyrics unavailable' if err or not self.lines else ''
     def action(self,i,k,x):
         h=self.h;o=self.o;t=h.timer
         if k=='Source':self.sources()
@@ -315,7 +346,7 @@ class Studio:
             item=song['title']+' · '+song.get('artist','')
             if item in f:f.remove(item)
             else:f.insert(0,item)
-        elif k=='Scrub':self.media('seek',self.song()['duration']*min(1,max(0,(x-166)/308)))
+        elif k=='Scrub':self.media('seek',self.song()['duration']*i.along(x))
         elif k=='Output':
             QDesktopServices.openUrl(QUrl('ms-settings:sound' if WIN else 'x-apple.systempreferences:com.apple.preference.sound'))
         elif k=='Devices':
@@ -325,24 +356,30 @@ class Studio:
             if path and Path(path).exists():QDesktopServices.openUrl(QUrl.fromLocalFile(path))
             else:self.edit_slot(j)
         elif k=='New reminder':self.entry('Tasks')
+        elif k=='Clear done':o['tasks'][:]=[a for a in o['tasks'] if not a[2]]
         elif k=='New':self.entry(i.panel)
         elif k=='Search':
-            term=self.editor('Search','Filter this list. Clear the text to show all entries.',self.search)
-            if term is not None:self.search=term;i.page=0
+            term=self.editor('Search','Filter this list. Clear the text to show all entries.',self.search.get(i.panel,''))
+            if term is not None:self.search[i.panel]=term;i.page=0
         elif k.startswith('row:'):
-            _,action,group,j=k.split(':');j=int(j)
+            _,action,group,j=k.split(':',3)
             rows=h.clips if group=='Clipboard' else o[group.lower()]
-            if j>=len(rows):return True
-            row=rows[j]
-            if action=='done':row[2]=not row[2];self.h.act('cheer' if row[2] else 'tasks',2.5)
+            if group=='Tasks':   # By its id. Its place may have changed since it was drawn, for example in the planner.
+                row=tasks.find(rows,j)
+                if not row:h.refresh();return True
+            else:
+                j=int(j)
+                if j>=len(rows):return True
+                row=rows[j]
+            if action=='done':h.tick(j,not tasks.ticked(row,dt.datetime.now()))
             if action=='edit':self.entry(group,j)
             if action=='copy':clips.put(row) if group=='Clipboard' else QApplication.clipboard().setText(row[0])
             if action=='note' and not clips.picture(row):self.entry('Notes',source=row[0])
             if action=='pin':row[2]=not row[2];rows.sort(key=lambda r:not r[2])
-            if action=='remove':rows.pop(j)
-            if action=='focus':self.focusTask=row[0];i.showpanel('Timer')
+            if action=='remove':del rows[next(n for n,a in enumerate(rows) if a is row)]
+            if action=='focus':self.focus_on(row);i.showpanel('Timer')
         elif k=='Focus task':
-            self.popup('Focus on',[(row[0][:58],lambda s=row[0]:setattr(self,'focusTask',s)) for row in o['tasks'] if not row[2]]+[('Clear task',lambda:setattr(self,'focusTask',''))])
+            self.popup('Focus on',[(row[0][:58],lambda r=row:self.focus_on(r)) for row in o['tasks'] if not row[2]]+[('Clear task',self.focus_on)])
         elif k=='City':
             city=self.editor('Weather','Look up this city through Open-Meteo. Clear it to turn weather off.',o['city'])
             if city is not None:
@@ -351,8 +388,8 @@ class Studio:
         elif k=='Clear notices':self.inbox.clear()
         elif k=='Clear alerts':h.feed.clear()
         elif k=='Open folder':QDesktopServices.openUrl(QUrl.fromLocalFile(str(h.path.parent)))
-        elif k=='Lyrics' and not o['lyrics']:
-            if QMessageBox.question(None,'Synced lyrics','Send the current artist, title and length to LRCLIB when opening Lyrics? You can turn this off in Features.')==QMessageBox.Yes:
-                o['lyrics']=True;i.showpanel('Lyrics')
+        elif k=='Lyrics':o['lyricsView']=True;self.lyric_next=0.;i.showpanel('Lyrics')
+        elif k=='Show lyrics':o.update(lyrics=True,lyricsView=True,lyricsNotch=True);self.lyric_key=None;self.fetch_lyrics()
+        elif k=='Lyrics notch':o['lyricsNotch']=not o['lyricsNotch'];h.words.sync()
         else:return False
         h.save();h.refresh();return True

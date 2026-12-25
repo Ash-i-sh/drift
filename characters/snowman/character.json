@@ -1,24 +1,57 @@
 {
- "id": "snowman",
- "name": "Snowman",
- "version": 1,
- "body": "snowman",
- "hatRows": 4,
- "scale": 2.8,
- "parts": "parts",
- "colors": {"W": "#f7fbff", "K": "#2c3240", "E": "#2c3240", "B": "#4f7fd6", "T": "#dbe8fb", "O": "#ff9440"},
- "blink": {"E": "#c9d8e6"},
- "rope": {"style": "ice", "color": "#bfe6ff", "length": 120},
- "tricks": ["climb", "wave", "swing", "nose", "snowball"],
- "head": {"x": -4.5, "y": -6, "rows": [
-  "...BBB...",
-  "..BBBBB..",
-  ".BBBBBBB.",
-  ".TTTTTTT.",
-  ".WWWWWWW.",
-  "WWEWWWEWW",
-  "WWWWWWWWW",
-  "WWKWWWKWW",
-  ".WWKKKWW."]},
- "nose": {"x": 0, "y": -1.5, "rows": ["OOO..", "OOOOO", "OOO.."]}
+  "id": "snowman",
+  "name": "Snowman",
+  "version": 1,
+  "body": "snowman",
+  "hatRows": 4,
+  "scale": 2.8,
+  "parts": "parts",
+  "colors": {
+    "W": "#f7fbff",
+    "K": "#2c3240",
+    "E": "#2c3240",
+    "B": "#4f7fd6",
+    "T": "#dbe8fb",
+    "O": "#ff9440"
+  },
+  "blink": {
+    "E": "#c9d8e6"
+  },
+  "rope": {
+    "style": "ice",
+    "color": "#bfe6ff",
+    "length": 120
+  },
+  "tricks": [
+    "climb",
+    "wave",
+    "swing",
+    "nose",
+    "snowball"
+  ],
+  "head": {
+    "x": -4.5,
+    "y": -6,
+    "rows": [
+      "...BBB...",
+      "..BBBBB..",
+      ".BBBBBBB.",
+      ".TTTTTTT.",
+      ".WWWWWWW.",
+      "WWEWWWEWW",
+      "WWWWWWWWW",
+      "WWKWWWKWW",
+      ".WWKKKWW."
+    ]
+  },
+  "nose": {
+    "x": 0,
+    "y": -1.5,
+    "rows": [
+      "OOO..",
+      "OOOOO",
+      "OOO.."
+    ]
+  },
+  "bodyVersion": 2
 }

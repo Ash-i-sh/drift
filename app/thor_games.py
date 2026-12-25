@@ -7,6 +7,7 @@ from motion import clamp, smooth
 from bubble_finale import BoundedBubbles
 from screen_play import Picture, Planes, Ribbon, Stars, fade, ink
 from suit_fx import flare, line, ring
+from thor import whirl
 from thunder import GOLD, HOT, ICE, SKY, bolt, flash, impact, lightning, sky, storm
 
 
@@ -203,7 +204,7 @@ class Gale(Planes):
         if f<.13 or f>.87:
             key = self.actor.frame('rise',6*smooth(min(f,1-f)/.13))
         else:
-            key = self.actor.frame('bolt',1+int(30*(f-.13)/.74)%15)
+            key = whirl(self.actor.body.c.parts,30*(f-.13)/.74)
         return key,-9*sin(2*pi*f)
 
     def power_up(self):

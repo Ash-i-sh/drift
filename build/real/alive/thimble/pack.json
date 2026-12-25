@@ -1,0 +1,38 @@
+{
+ "foot": 5.8,
+ "cycle": 7.0,
+ "jumps": [
+  "pose-cheer"
+ ],
+ "acts": {
+  "act-knit": {
+   "title": "Knit a little scarf",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-yoyo": {
+   "title": "Play yo-yo with a spool",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-clean": {
+   "title": "Wash his eyes",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  },
+  "act-peek": {
+   "title": "Peekaboo",
+   "place": "rope",
+   "times": 1,
+   "big": false
+  }
+ },
+ "again": [
+  "work",
+  "nap"
+ ],
+ "raise": 0.55
+}

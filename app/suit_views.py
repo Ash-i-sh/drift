@@ -83,9 +83,60 @@ def turned(image, k, nodes, scale=3):
     return out
 
 
+def drape(p, image, nodes, top, high):
+    """Paint a picture column by column. `nodes` are pairs of columns: where it goes, and where it is in the picture."""
+    big = image.scaled(image.width()*8,image.height(),Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+    def column(x):
+        for (u,a),(v,b) in zip(nodes,nodes[1:]):
+            if x <= v:
+                return lerp(a,b,clamp((x-u)/max(.001,v-u)))
+        return nodes[-1][1]
+    for n in range(int(nodes[0][0]),int(nodes[-1][0])+1):
+        a,b = column(n),column(n+1)
+        p.drawImage(QRectF(n,top,1,high),big,QRectF(a*8,0,max(1.,(b-a)*8),big.height()))
+
+
+def woven(size, k, first, second):
+    """Two pictures of the same plates as one, `k` of the second. The outline lies in between and stays sharp."""
+    rows = []
+    for draw in (first,second):
+        image = QImage(*size,QImage.Format_ARGB32_Premultiplied)
+        image.fill(Qt.transparent)
+        with QPainter(image) as p:
+            p.setRenderHint(QPainter.SmoothPixmapTransform)
+            draw(p)
+        rows.append(bytes(image.constBits()))
+    out = bytearray(rows[0])
+    a,b = rows
+    for n in range(0,len(a),4):
+        u,v = a[n+3],b[n+3]
+        if not u and not v:
+            continue
+        full = u+(v-u)*k
+        edge = clamp((full/255-.5)*3.4+.5)
+        # Where only one of them has metal, its colour counts alone.
+        one,two = (1-k)*u,k*v
+        for i in range(n,n+3):
+            colour = (a[i]*(1-k)+b[i]*k)/(one+two)*255 if one+two else 0
+            out[i] = min(255,round(colour*edge))
+        out[n+3] = round(255*edge)
+    return QImage(bytes(out),*size,4*size[0],QImage.Format_ARGB32_Premultiplied).copy()
+
+
 # Columns of the helmet and the torso of `idle`, in the picture and in profile.
 HEAD = ((0,0),(10,15),(17,26),(47,55),(62,68),(82,81))
 BODY = ((0,0),(17,14),(33,32),(48,43),(58,50))
+# The same places on the helmet from the front and in the three-quarter view: shell, faceplate, both eyes, nose, faceplate, ear.
+ACROSS = ((0,0),(6,3),(13,19),(16,26),(33,46),(41,53),(48,61),(66,76),(69,77),(82,82))
+# And on the torso, from the middle of the chest: sides, gold plates, belly, reactor.
+WIDTH = ((-36,-34),(-29,-27),(-18,-13),(-14,-8),(0,4),(13,15),(18,20),(28,28),(36,33))
+WAYS = 7     # pictures from the front to the three-quarter view
+TURN = .04,.34
+
+
+def sideways(yaw):
+    """How far he has left the front view, 0 to 1 at the three-quarter view."""
+    return clamp((abs(yaw)-TURN[0])/(TURN[1]-TURN[0]))
 
 
 class Views:
@@ -99,6 +150,8 @@ class Views:
                                               (40,149),(41,142),(41,134),(39,128),(38,120),(40,112),(42,98)])
         self.boot = cutout(parts.raw['idle'],[(73,211),(101,209),(118,224),(118,236),(76,236)])
         self.torsos = {}
+        self.ways,self.lit,self.trunks = {},{},{}
+        self.chest = None
         # The palm seen from behind. Keep the thumb on its own hinge so
         # it can tuck beside the fingers, clear of the repulsor.
         self.hand = cutout(parts.raw['act'],[(2,137),(15,126),(34,121),(37,130),(40,137),(35,142),(26,141),(10,149),(2,143)])
@@ -117,20 +170,84 @@ class Views:
             self.torsos[n] = turned(self.torso,n/8,BODY)
         return self.torsos[n]
 
-    def face(self,p,yaw,shut=False):
+    def way(self,n):
+        """A picture between the front and the three-quarter view. The plates of both slide to the same places, and one
+        fades into the other, so nothing jumps while he turns his head."""
+        if n not in self.ways:
+            k = n/WAYS
+            self.ways[n] = woven((82,95),k,
+                lambda p:drape(p,self.faces[0],[(lerp(a,b,k),a) for a,b in ACROSS],0,89*lerp(1.,1.028,k)),
+                lambda p:drape(p,self.faces[1],[(lerp(a,b,k),b) for a,b in ACROSS],0,89*lerp(1/1.028,1.,k)))
+        return self.ways[n]
+
+    def head(self,a):
+        """The picture of the helmet for a turn, its name and its height."""
+        n = round(sideways(a)*WAYS)
+        if a>=.49:
+            frame = 2+round((min(a,1)-.49)*16)
+            if frame not in self.faces:
+                self.faces[frame] = turned(self.faces[1],(frame-1)/9,HEAD)
+            return frame,self.faces[frame],89.
+        if n==0 or n==WAYS:
+            return int(n>0),self.faces[int(n>0)],89.
+        return ('way',n),self.way(n),95.
+
+    def trunk(self,yaw,plates):
+        """The torso for a turn: picture, its left and upper edge from the pivot of the chest, and the middle of the light."""
         a = abs(yaw)
-        frame = 0 if a<.19 else 1 if a<.49 else 2+round((min(a,1)-.49)*16)
-        if frame not in self.faces:
-            self.faces[frame] = turned(self.faces[1],(frame-1)/9,HEAD)
+        k = sideways(a)
+        n = round(k*WAYS)
+        if self.chest is None:
+            self.chest = plates.layers['chest']
+        x,y,front = self.chest
+        if n==0:
+            return front,x,y,0.
+        size = 62,83
+        key = n if n<WAYS else ('side',round(clamp((a-.3)/.7)*8))
+        if key not in self.trunks:
+            if n==WAYS:
+                image = self.body(a).scaled(*size,Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+            else:
+                part = n/WAYS
+                side = self.body(.3).scaled(*size,Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+                low = 3*part
+                image = woven((72,90),part,
+                    lambda p:drape(p,front,[(36+lerp(u,v,part),u-x) for u,v in WIDTH],64+y-1.4*part,front.height()+low),
+                    lambda p:drape(p,side,[(36+lerp(u,v,part),v+29) for u,v in WIDTH],2+1.4*(1-part),83-3*(1-part)))
+            self.trunks[key] = image
+        image = self.trunks[key]
+        if n==WAYS:
+            return image,-31+6*a,-62,2+6*a
+        return image,-36,-64,4*n/WAYS
+
+    def lamps(self,name,image,high):
+        """What is lit in a picture of the helmet: the eyes."""
+        if name not in self.lit:
+            from suit_life import lamps
+            if (image.width(),image.height())!=(82,round(high)):
+                image = image.scaled(82,round(high),Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+            self.lit[name] = lamps(image,(40,60))
+        return self.lit[name]
+
+    def face(self,p,yaw,shut=0.,light=0.):
+        """The helmet. `shut` closes the lids over the lights, `light` brightens them or, below nought, dims them."""
+        a = abs(yaw)
+        name,image,high = self.head(a)
+        k = sideways(a)
         p.save()
         p.scale(-1 if yaw<0 else 1,1)
-        p.drawImage(QRectF(-41,-84,82,89),self.faces[frame])
+        p.drawImage(QRectF(-41,-84,82,high),image)
+        if abs(light)>.02 and shut<.6:
+            from suit_life import lit
+            lit(p,self.lamps(name,image,high),(-41,-84),light)
         if shut:
             # Narrow the visor lights while sleeping or blinking.
+            p.setOpacity(p.opacity()*clamp(shut))
             p.translate(0,-84)
-            for x,y,w in (((-16,48,19),(16,48,19)) if frame==0 else
-                          ((-5,50,22),(27,50,15)) if frame==1 else
-                          ((12+3*(frame-2),49,16),)):
+            frame = name if isinstance(name,int) else 0
+            for x,y,w in (((12+3*(frame-2),49,16),) if frame>1 else
+                          tuple(tuple(lerp(u,v,k) for u,v in zip(one,two)) for one,two in
+                                zip(((-16,48,19),(16,48,19)),((-5,50,22),(27,50,15))))):
                 p.save()
                 p.translate(x,y)
                 p.rotate(6 if x<0 else -6)
@@ -179,13 +296,20 @@ def _visor(p,atlas,lift,t):
     """Pivot the supplied gold shell about its brow, revealing a rotating servo."""
     if lift < .005:
         return
+    p.save()
+    p.scale(.204,.204)
+    p.translate(-41,-84+7.8/.204)
+    opened(p,atlas,lift,t)
+    p.restore()
+
+
+def opened(p,atlas,lift,t):
+    """The helmet with its faceplate up, in the pixels of the painted head."""
     if not hasattr(atlas,'visor'):
         atlas.visor = cutout(atlas.faces[0],[(12,18),(27,10),(55,10),(70,18),
                               (70,42),(74,54),(60,69),(56,77),(26,77),
                               (22,69),(8,54),(12,42)])
     p.save()
-    p.scale(.204,.204)
-    p.translate(-41,-84+7.8/.204)
     panel(p,metal((40,48),43,('#325565','#142837','#080f15')),
           (12,18),(27,10),(55,10),(70,18),(70,42),(74,54),(56,77),
           (26,77),(8,54),(12,42),edge='#562022',width=2)
@@ -347,10 +471,10 @@ def portrait(p,parts,x,base,unit,phase,turn,kinds,t,side,outfit,options):
         elif pitch and not shut:
             # The two source views have different lens centres. Keep the
             # moving glints inside the illuminated slits as the head turns.
-            angled = abs(.42*yaw)>=.19
-            for ex in ((-1.02,5.45) if angled else (-3.26,3.26)):
+            angled = sideways(.42*yaw)
+            for ex in (lerp(-3.26,-1.02,angled),lerp(3.26,5.45,angled)):
                 px=ex*(-1 if yaw<0 else 1)+.36*yaw
-                py=(.86 if angled else .46)+.22*pitch
+                py=lerp(.46,.86,angled)+.22*pitch
                 disk(p,(px,py),.6,.21,QColor('#efffff'))
     if 'pull' in kinds:
         acts.Props(p,face,t).sweat()

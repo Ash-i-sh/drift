@@ -87,7 +87,7 @@ def test(film,seed):
         assert stage.hero.mode=='rope','the detached character should climb back to the notch'
         assert not stage.foes and stage.grab is None
 
-    with actor(film,'r2-d2',seed) as stage:
+    with actor(film,'lupe',seed) as stage:
         x,y=grab(stage)
         # On slow frames the release can arrive before Qt sends another move.
         step(stage,1,1/24)

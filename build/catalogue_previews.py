@@ -63,7 +63,7 @@ def main():
         shots=(['real'] if rendered else [])+(['pixel'] if key in starters else [])
         for kind in shots:
             look.parts=rendered if kind=='real' else None
-            if key in miniatures:
+            if key in miniatures and not (look.parts and look.parts.living):
                 picture=look.parts.raw[miniatures[key]].scaled(WIDTH-2*MARGIN,HEIGHT-2*MARGIN,Qt.KeepAspectRatio,Qt.SmoothTransformation)
                 preview=QImage(WIDTH,HEIGHT,QImage.Format_ARGB32_Premultiplied)
                 preview.fill(0)

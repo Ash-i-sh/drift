@@ -2,7 +2,7 @@
 from math import atan2, cos, degrees, dist, pi, radians, sin, tau
 from PySide6.QtCore import QRectF
 from shiboken6 import isValid
-from airborne import Conjurer, around, inside, mix, spell_frame, spell_tracks
+from airborne import Conjurer, around, inside, mix, spell_tracks
 from motion import clamp, smooth
 from screen_play import ink
 from suit_fx import flare, ring
@@ -29,8 +29,164 @@ def ready(look):
                if name.startswith(PREFIX) for key in track for point in SOCKETS)
 
 
+def way(parts,a,b,f):
+    """The picture `f` of the way from pose a to pose b. Between two poses lie the ones painted for that way."""
+    row = (a,*between(parts,a,b),b)
+    return row[round(clamp(f)*(len(row)-1))]
+
+
+def between(parts,a,b):
+    return parts.between.get((a,b)) or parts.between.get((b,a),())[::-1]
+
+
 def sample(parts,name,index):
-    return spell_frame(parts,PREFIX,name,index)
+    seq = parts.motion[PREFIX+name]
+    index = clamp(index,0,len(seq)-1)
+    i = min(int(index),len(seq)-2)
+    return way(parts,seq[i],seq[i+1],index-i)
+
+
+def whirl(parts,x,turns=2):
+    """The hammer goes round `turns` times, 15 poses a turn. It comes out of the raised hand and ends there."""
+    bolt = parts.motion[PREFIX+'bolt'][1:-1]
+    up = parts.motion[PREFIX+'rise'][6]
+    i = min(max(0,int(x)),15*turns-1)
+    a,b = bolt[i%15],bolt[(i+1)%15]
+    if i==0:row = *between(parts,up,a),a
+    elif i==15*turns-1:row = a,*between(parts,a,up)
+    else:row = a,*between(parts,a,b)
+    return row[min(len(row)-1,int((x-i)*len(row)))]
+
+
+LOW = 14   # the place in the sweep where the axe hangs straight down
+
+
+def raised(parts,index,k):
+    """The axe on its way from the rest to a place in the sweep. It goes round by its lowest place."""
+    if k>=1:return sample(parts,'sweep',index)
+    x = (abs(index-LOW)+3)*k
+    if x<3:return way(parts,parts.motion[PREFIX+'drift'][0],sample(parts,'sweep',LOW),x/3)
+    return sample(parts,'sweep',LOW+(x-3 if index>LOW else 3-x))
+
+
+def line(parts,name):
+    """A row with the pictures painted between its poses."""
+    row = parts.motion[PREFIX+name]
+    return [row[0],*(key for a,b in zip(row,row[1:]) for key in (*between(parts,a,b),b))]
+
+
+def detour(parts,a,b):
+    """Between the sweep and the other rows the axe is far away. The pictures that bring it there, and the seconds for each."""
+    into = b.startswith('sweep-')
+    if into==a.startswith('sweep-'):return (),0.
+    other,n = (a,int(b[-2:])) if into else (b,int(a[-2:]))
+    low = sample(parts,'sweep',LOW)
+    ward = line(parts,'ward')
+    end = ward.index('ward-b-12' if 'ward-b-12' in ward else 'ward-12')
+    if other in ward[ward.index('ward-07'):end]:   # from above his head it falls over the shoulder
+        road = [key for key in ward[ward.index(other)+1:end+1] if key not in ('ward-08','ward-09','ward-c-10')]
+        down = [sample(parts,'sweep',i) for i in range(24,n,-1)]
+        road += down if len(down)<=6 else [down[round(i*(len(down)-1)/5)] for i in range(6)]
+        pace = .027
+    else:
+        start = 'channel-15' if other.startswith('channel-') else parts.motion[PREFIX+'drift'][0]
+        step = 1 if n>LOW else -1
+        road = [*between(parts,start,low),*(sample(parts,'sweep',i) for i in range(LOW,n,step))]
+        if len(road)>4:road = [road[round(i*(len(road)-1)/3)] for i in range(4)]
+        pace = .035
+    if not all(key in parts.box for key in road):return (),0.
+    return (road if into else road[::-1]),pace
+
+
+def follow(parts,last,key,dt):
+    """The axe has weight. When the place it is wanted at jumps, it swings there past every place in between."""
+    if last==key or not (last.startswith('sweep-') and key.startswith('sweep-')):return key
+    row = line(parts,'sweep')
+    if last not in row or key not in row:return key
+    a,b = row.index(last),row.index(key)
+    most = max(1,round(105*dt))
+    return key if abs(b-a)<=most else row[a+most if b>a else a-most]
+
+
+def held(b,key):
+    """Two poses he often stands in for seconds have rows of their own: the cape moves on behind him, the hammer swings out.
+    Where a move leaves him in the first picture of the rest, he rests, and the next pose starts from there."""
+    t = b.s.clock
+    rest = b.c.parts.motion.get('rest')
+    row = b.c.parts.motion.get({'ward-09':'held-ward','channel-15':'held-channel'}.get(key))
+    was,start,last = getattr(b,'stay',(None,0.,-1.))
+    if was!=key or not 0<=t-last<.1:start = t
+    b.stay = key,start,t
+    if rest and key==rest[0] and t-start>.12:return calm(b)
+    if rest and key not in rest[1:] and (back:=home_first(b)):return back
+    return row[int(6.5*(t-start))%len(row)] if row else key
+
+
+def falling(b):
+    """Thrown or dropped. While he goes up the hammer drags his arm down, as he falls it stays above him, and the cape flies."""
+    parts,t = b.c.parts,b.s.clock
+    at,since = getattr(b,'fall',(0.,-1.))
+    if not 0<=t-since<.25:at,since = 0.,t
+    goal = 1.9+clamp(b.vy/310,-1.3,3.7)
+    at += clamp(goal-at,-9*(t-since),13*(t-since))
+    b.fall = at,t
+    return sample(parts,'flight',at)
+
+
+REST = 4*pi/2.45   # seconds: two turns of the hover, which is one shift of his weight and two breaths
+
+
+def home_first(b,within=.15):
+    """Every move starts and ends in the first picture of the rest. From wherever he is in it he gets there at once, the shorter way."""
+    row = b.c.parts.motion.get('rest')
+    at,since = getattr(b,'calm',(0.,0.))
+    dt = b.s.clock-since
+    if not row or not at or not 0<=dt<.25:
+        b.calm = 0.,b.s.clock
+        return
+    n = len(row)
+    step = n/2/within*dt
+    at = max(0.,at-step) if at<n/2 else (at+step)%n if at+step<n else 0.
+    b.calm = at,b.s.clock
+    return row[int(at)] if at else None
+
+
+def calm(b):
+    """At rest: two heavy breaths while the weight goes from one leg to the other, in step with the hover. Pulled along,
+    his cape and the hammer trail behind."""
+    parts,t = b.c.parts,b.s.clock
+    at,fell = getattr(b,'fall',(0.,-1.))
+    if at and 0<=t-fell<.25:   # he has landed, and the arm comes down
+        at = max(0.,at-28*(t-fell))
+        b.fall = at,t
+        return sample(parts,'flight',at)
+    row = parts.motion.get('rest')
+    if not row:   # a pack from before 7
+        tick = int(9*t)
+        if tick%48<2:return sample(parts,'blink',tick%48)   # whole turns of the loop
+        return sample(parts,'drift',tick%16)
+    lean = getattr(getattr(b,'give',None),'lean',None)
+    pull = lean.v if lean else 0.
+    was,since = getattr(b,'trail',(0.,-1.))
+    if not 0<=t-since<.25:was,since = 0.,t
+    # A gentle pull is not worth holding his breath for. A strong one takes the cape along until it is over.
+    goal = pull if abs(pull)>(1. if was else 2.6) else 0.
+    if getattr(b,'homing',False) or goal or was:
+        if key:=home_first(b):return key
+        was += clamp(goal-was,-60*(t-since),60*(t-since))
+        b.trail = was,t
+        if 'sway' in parts.motion and not getattr(b,'homing',False):
+            sway = parts.motion['sway']
+            return sway[round((len(sway)-1)*(.5+.5*clamp(was*b.face/9,-1,1)))]
+        return row[0]
+    n = len(row)
+    at,since = getattr(b,'calm',(0.,-1.))
+    if not 0<=t-since<.25:at,since = 0.,t   # he comes from something else
+    goal = (t/REST-.125)%1*n
+    ahead = (goal-at+n/2)%n-n/2
+    at = (at+n/REST*clamp(1+.1*ahead,.7,1.6)*(t-since))%n
+    b.calm = at,t
+    return row[int(at)]
 
 
 def equip(p,b,story):
@@ -43,8 +199,8 @@ def equip(p,b,story):
     power = actor.charge if actor else .15+.14*sin(t*3)
     if power<.27:return
     # The weapons and fingers share the same rendered geometry.
-    if actor and not actor.loose and key.startswith(('bolt-','rise-','ward-','sweep-','east-','west-')):
-        pt = parts.point(key,'blade' if key.startswith(('ward-','sweep-')) else 'hammer')
+    if actor and not actor.loose and key.startswith(('bolt-','rise-','ward-','sweep-','held-ward-','east-','west-')):
+        pt = parts.point(key,'blade' if key.startswith(('ward-','sweep-','held-ward-')) else 'hammer')
         flash(p,pt,3.36,t,power*.67)
     for name in LIGHTS:
         if pt:=parts.point(key,name):
@@ -58,19 +214,29 @@ def sail(side,index):
     return f'{"east" if side>0 else "west"}-{index:02}'
 
 
+def sailing(parts,side,x,last=False):
+    """The pictures of the flight at any place. 8 to 23 go round, unless it is the last time."""
+    i = min(int(x),31)
+    a = sail(side,i)
+    row = a,*between(parts,a,sail(side,8 if i==23 and not last else min(i+1,31)))
+    return row[int((x-i)*len(row))] if i<31 else a
+
+
 def glide(parts,side,lift,phase,braking):
     """Bring the lowered hand through shoulder height before a new reach."""
-    if lift>=1:return sail(side,8+int(phase)%16)
-    if braking:return sail(side,31-round(7*lift))
+    if lift>=1:return sailing(parts,side,8+phase%16)
+    if braking:return sailing(parts,side,31-7*lift,True)
     if lift<.4:return sample(parts,'rise',6*lift/.4)
-    return sail(side,min(7,int(8*(lift-.4)/.6)))
+    return sailing(parts,side,min(7.99,8*(lift-.4)/.6))
 
 
 def touchdown(parts,side,u):
     """Reach out for balance, fold the knees on contact and stand back up."""
-    if u<.32:return sample(parts,'rise',6*smooth(u/.32))
-    if u<.64:return sail(side,round(4*smooth((u-.32)/.32)))
-    return sail(side,25+round(6*smooth((u-.64)/.36)))
+    x = 6*smooth(u/.32)+4*smooth((u-.32)/.32)+6*smooth((u-.64)/.36)
+    x += clamp((u-.32)/.06+.5)+clamp((u-.64)/.1+.5)   # the two ways from one row into the next
+    keys = *parts.motion[PREFIX+'rise'][:7],*(sail(side,i) for i in (*range(5),*range(25,32)))
+    i = min(int(x),len(keys)-2)
+    return way(parts,keys[i],keys[i+1],x-i)
 
 
 class HammerPull:
@@ -105,11 +271,13 @@ class HammerPull:
             self.y += self.vy*dt
         return mix((self.x,self.y),self.end,smooth((u-.86)/.14))
 
-    def frame(self,u):
-        if u<.24:index = int(8*u/.24)
-        elif u<.73:index = 8+int(16*self.cycles*(u-.24)/.49)%16
-        else:index = 24+min(7,int(8*(u-.73)/.27))
-        return sail(self.side,index)
+    def frame(self,u,parts):
+        if u<.03:return way(parts,parts.motion[PREFIX+'rise'][6],sail(self.side,0),u/.03)
+        if u<.24:return sailing(parts,self.side,8*u/.24)
+        if u<.73:
+            x = 16*self.cycles*(u-.24)/.49
+            return sailing(parts,self.side,8+x%16,x>=16*self.cycles-1)
+        return sailing(parts,self.side,min(31.,24+8*(u-.73)/.27))
 
 
 class Asgardian(Conjurer):
@@ -138,9 +306,26 @@ class Asgardian(Conjurer):
 
     @staticmethod
     def rest_frame(b):
-        tick = int(9*b.s.clock)
-        if tick%49<2:return sample(b.c.parts,'blink',tick%49)
-        return sample(b.c.parts,'drift',tick%16)
+        return calm(b)
+
+    standing = staticmethod(calm)   # on the floor too
+    falling = staticmethod(falling)
+    lives = True   # a pose he holds breathes and sways too: supple.py
+
+    @staticmethod
+    def steady(b):
+        """Before a greeting or something of his own: back to the picture it starts with."""
+        b.homing = True
+        end = b.s.clock+.3
+        try:
+            while getattr(b,'calm',(0.,0.))[0] and b.s.clock<end:yield 0
+        finally:b.homing = False
+
+    def frame(self,name,index):
+        return sample(self.body.c.parts,name,index)
+
+    def hover(self,t):
+        return calm(self.body)
 
     @staticmethod
     def greeting(u):
@@ -165,7 +350,7 @@ class Asgardian(Conjurer):
         end = 1. if follow else .8
         if u<.22:return self.frame('rise',6*smooth(u/.22))
         if u>=end:return self.frame('rise',6 if follow else 6*smooth((1-u)/.2))
-        return self.frame('bolt',1+int(30*(u-.22)/(end-.22))%15)
+        return whirl(self.body.c.parts,30*(u-.22)/(end-.22))
 
     def socket(self,name):
         pt = self.body.art_point(name)
@@ -186,11 +371,30 @@ class Asgardian(Conjurer):
         return degrees(atan2(x-hx,hy-y))
 
     def pose(self,key,center,angle=0.,amount=1.):
+        key = held(self.body,self.over(self.caught(key)))
         super().pose(key,center,angle,amount)
         b = self.body
         r = 6*b.u*b.scale.v
         b.x,b.y = center[0]-r*sin(radians(angle)),center[1]+r*cos(radians(angle))
         self.drive = 0.
+
+    def over(self,key):
+        """Into the sweep and out of it, in a third of a second at most, while the move goes on."""
+        now,parts = self.stage.clock,self.body.c.parts
+        road,at,last,pace = getattr(self,'road',((),0.,key,1.))
+        if not road and last!=key:(road,pace),at = detour(parts,last,key),now
+        if road and (j:=int((now-at)/pace))<len(road):shown = road[j]
+        else:road,shown = (),follow(parts,last,key,self.stage.dt)
+        self.road = road,at,shown,pace
+        return shown
+
+    def caught(self,key):
+        """After a fall his arm is up already. It does not come up a second time."""
+        b,now = self.body,self.stage.clock
+        at,fell = getattr(b,'fall',(0.,-1.))
+        if self.since-fell<.3 and now-self.since<.25 and key in (lift:=line(b.c.parts,'rise'))[:lift.index(b.c.parts.motion[PREFIX+'rise'][6])]:
+            return sample(b.c.parts,'flight',at+(3-at)*clamp((now-self.since)/.1))
+        return key
 
     def plant(self,surface,lift=0.,weight=1.):
         """Align the supporting boot after the pose, scale and lean have been applied."""
@@ -247,7 +451,7 @@ class Asgardian(Conjurer):
         lead = 0.
         for u in self.frames(duration):
             center = pull.advance(u)
-            key = pull.frame(u)
+            key = pull.frame(u,self.body.c.parts)
             drive = smooth(u/.24)*smooth((1-u)/.27)
             if u<.80:
                 if u>.12 and abs(pull.vx)+abs(pull.vy)>8:
@@ -267,10 +471,12 @@ class Asgardian(Conjurer):
             # the handle before the next swing, including after a timed offer.
             start,angle = self.loose
             for u in self.frames(.58):
-                if u<.3:
-                    key = self.frame('channel',15+2*smooth(u/.3))
+                if u<.24:
+                    key = self.frame('channel',15+2*smooth(u/.24))
+                elif u<.36:
+                    key = way(self.body.c.parts,self.frame('channel',17),self.frame('flight',13),(u-.24)/.12)
                 else:
-                    key = self.frame('flight',13-6*smooth((u-.3)/.7))
+                    key = self.frame('flight',13-6*smooth((u-.36)/.64))
                 self.pose(key,self.center)
                 x,y = mix(start,self.catch_point(),smooth(u))
                 self.loose = (x+44*sin(pi*u),y-7*sin(pi*u)),angle+(360+self.heading()-angle)*smooth(u)

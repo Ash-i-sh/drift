@@ -103,18 +103,25 @@ def feet(steps,direction,gait=WALK):
         yield side,direction*x,arc*(9+20*level)+hop,direction*arc*(13+24*level+(21+16*level)*cos(pi*w))
 
 
-def trunk(p,atlas,plates,x,y,angle,yaw):
-    p.save()
-    p.translate(x,y)
-    p.rotate(angle)
-    if yaw < 0:
-        p.scale(-1,1)
-    a = abs(yaw)
-    if a < .19:
-        plates.place(p,'chest',(0,0),0)
-    else:
-        p.drawImage(QRectF(-31+6*a,-62,62,83),atlas.body(a))
-    p.restore()
+def boot(p,rig,side,front,ankle,roll,turn,tip=0.):
+    """The boot from the front or from the side. When he turns, one fades into the other."""
+    base = p.opacity()
+    def paint(facing,k):
+        p.setOpacity(base*k)
+        if not facing:
+            rig.plates.place(p,'boot-r' if side>0 else 'boot',front,roll)
+            return
+        p.save()
+        p.translate(*ankle)
+        p.rotate(roll+tip*facing)
+        p.scale(facing,1)
+        p.drawImage(QRectF(-13,-6,40,26),views(rig.parts).boot)
+        p.restore()
+    new,old,k = rig.life.fade(('boot',side),0 if abs(turn) < .25 else 1 if turn > 0 else -1)
+    if k < 1:
+        paint(old,1-smooth(2*k-1))
+    paint(new,smooth(2*k))
+    p.setOpacity(base)
 
 
 class Walk:
@@ -216,10 +223,63 @@ class Walk:
                     pose[i+1] = max(0.,pose[i+1]+3*sin(pi*k)*clamp(abs(self.offset[i])/6))
         return pose
 
+    def legs(self,pose=None):
+        """Hip, thigh, knee, shin, ankle and boot of each leg, on the ground as the feet of the gait ask for."""
+        hip_y,_,*rest = pose or self.pose()
+        yaw = self.yaw
+        facing = 1 if yaw>=0 else -1
+        depth = abs(yaw)
+        targets = {-1:rest[:3],1:rest[3:6]}
+        # Standing, the hips go over one leg and the knee of the other one gives.
+        over = self.rig.life.shift()
+        aside = 7*over
+        hip_y += 1.7*abs(over)+max(-1.,self.rig.life.dip.at)
+        # The hips never rise further than the legs reach. They come up to that softly, so no knee snaps straight.
+        for side,(x,lift,_) in targets.items():
+            low = -20-lift-sqrt(max(0.,55.**2-(x-aside-side*(17-13*depth))**2))
+            hip_y = (hip_y+low+sqrt((hip_y-low)**2+9))/2
+        legs = {}
+        for side,(x,lift,roll) in targets.items():
+            root = (aside+side*(17-13*depth),hip_y)
+            ankle = (x,-20-lift)
+            upper,lower = hinge(root,ankle,30,26,facing)
+            knee = offset(root,30,upper)
+            # A straight-on knee bends in depth. Keep the cap centred on the thigh.
+            if depth<.55:
+                knee = (lerp((x+root[0])/2+5*side*max(0.,-side*over),knee[0],smooth(depth/.55)),knee[1])
+                upper = degrees(atan2(knee[0]-root[0],knee[1]-root[1]))
+                lower = degrees(atan2(x-knee[0],ankle[1]-knee[1]))
+            legs[side] = root,upper,knee,lower,ankle,roll,lift
+        return hip_y,legs
+
+    def joints(self,shown=False):
+        """The same names as in the pose of the rig, so that one can go over into the other."""
+        pose = self.pose()
+        lean = pose[1]
+        life = self.rig.life
+        over = life.shift()
+        look = life.yaw()*(1-clamp(self.strength*4))
+        out = {('lean',0):lean+3.2*over,('head',0):lean*.5-2.5*self.strength*self.direction-3.4*over+5*life.pitch.at*(1 if look>=0 else -1)*min(1.,6*abs(look)),
+               ('yaw',0):clamp(self.gaze+look,-1.,1.),('turn',0):self.yaw}
+        _,legs = self.legs(pose)
+        for side,(_,upper,_,lower,_,roll,_) in legs.items():
+            out.update({('thigh',side):upper,('shin',side):lower,('toe',side):-roll})
+        late = life.loose.at*(1-clamp(self.strength*4))-over
+        for side,upper,lower in ((-1,pose[8],pose[10]),(1,pose[9],pose[11])):
+            upper,lower = upper+7*late,lower+13*late
+            # A hand on the hip: the elbow stands out, the fist lies on the belt.
+            k = life.hip[side].at*(1-smooth(abs(self.yaw)/.35))
+            out.update({('upper',side):lerp(upper,side*56,k),('lower',side):lerp(lower,-side*44,k),('hand',side):lerp(lower+5*late,-side*78,k)})
+        if shown:
+            rest = self.rig.life.rest
+            out = {k:v+(rest[k][0] if k in rest and k[0] not in ('thigh','shin','toe','turn') else 0.) for k,v in out.items()}
+        return out
+
     def draw(self,p):
         b = self.rig.body
         atlas = views(self.rig.parts)
         plates = self.rig.plates
+        life = self.rig.life
         speed = self.strength
         # The ground stays fixed through landing compression and torso rotation.
         scale = b.u*b.scale.v
@@ -238,69 +298,57 @@ class Walk:
         facing = 1 if yaw>=0 else -1
         depth = abs(yaw)
         cycle = self.steps*pi
-        hip_y,lean,*rest = self.pose()
-        targets = {-1:rest[:3],1:rest[3:6]}
-        uppers,lowers = {-1:rest[6],1:rest[7]},{-1:rest[8],1:rest[9]}
-        # The hips never rise further than the legs reach. They come up to that softly, so no knee snaps straight.
-        for side,(x,lift,_) in targets.items():
-            low = -20-lift-sqrt(max(0.,55.**2-(x-side*(17-13*depth))**2))
-            hip_y = (hip_y+low+sqrt((hip_y-low)**2+9))/2
+        pose = self.pose()
+        hip_y,legs = self.legs(pose)
+        joints = self.joints()
+        lean = life.blend('lean',joints['lean',0])
+        head = life.blend('head',joints['head',0])
+        gaze = life.blend('yaw',joints['yaw',0])
+        # Standing he breathes, running the chest gives a little with every step.
+        rise = 3.4*(.5+.5*sin(b.s.clock*2.1))*(1-.75*speed)-life.lift.at*speed
+        aside = 7*life.shift()
         def leg(side):
-            x, lift, roll = targets[side]
-            root = (side*(17-13*depth),hip_y)
-            ankle = (x,-20-lift)
-            upper,lower = hinge(root,ankle,30,26,facing)
-            knee = offset(root,30,upper)
+            root,upper,knee,lower,ankle,roll,lift = legs[side]
+            x = ankle[0]
             self.soles[side] = (b.x+b.face*x*UNIT*scale,b.y+b.foot*scale-lift*UNIT*scale,lift)
-            # A straight-on knee bends in depth. Keep the cap centred on the thigh.
-            if depth<.55:
-                knee = (lerp((x+root[0])/2,knee[0],smooth(depth/.55)),knee[1])
-                upper = degrees(atan2(knee[0]-root[0],knee[1]-root[1]))
-                lower = degrees(atan2(x-knee[0],ankle[1]-knee[1]))
             suffix = '-r' if side>0 else ''
             joint(p,root,13)
             plates.place(p,'thigh'+suffix,root,(-2 if side>0 else -4)-upper)
             joint(p,knee,11)
             plates.place(p,'shin'+suffix,knee,(-2 if side>0 else 9)-lower)
             joint(p,ankle,9)
-            if depth<.25:
-                plates.place(p,'boot'+suffix,(x,-26-lift),roll)
-            else:
-                p.save()
-                p.translate(*ankle)
-                p.rotate(roll)
-                p.scale(facing,1)
-                p.drawImage(QRectF(-13,-6,40,26),atlas.boot)
-                p.restore()
+            boot(p,self.rig,side,(x,-26-lift),ankle,roll,yaw)
 
         def arm(side):
-            sx = side*(39-32*depth)+lean*.9
-            root = (sx,hip_y-56+side*lean*.65)
-            upper,lower = uppers[side],lowers[side]
+            sx = aside+side*(39-32*depth)+lean*.9
+            root = (sx,hip_y-56+side*lean*.65-rise)
+            upper = life.blend('upper',joints['upper',side],side)
+            lower = life.blend('lower',joints['lower',side],side)
+            hand = life.blend('hand',joints['hand',side],side)
             elbow = offset(root,24,upper)
             wrist = offset(elbow,25,lower)
             shoulder(p,root,side,lean)
             joint(p,elbow,ELBOW_RADIUS)
             joint(p,wrist,WRIST_RADIUS)
             plates.place(p,'bicep',root,15*side-upper,side>0)
-            plates.place(p,'cap',root,-upper*.32,side>0)
+            plates.place(p,'cap',root,life.bearing(side),side>0)
             plates.place(p,'gauntlet',elbow,31*side-lower,side>0)
             p.save()
             p.translate(*wrist)
-            p.rotate(-lower)
+            p.rotate(-hand)
             p.scale(facing,1)
             p.drawImage(QRectF(-12,-4,29,26),atlas.fist)
             p.restore()
 
         arm(facing)
         leg(facing)
-        trunk(p,atlas,plates,0,hip_y-10,lean,yaw)
+        self.rig.torso(p,(aside,hip_y-10),yaw,lean,lean*.35-4.5*life.shift(),rise)
         leg(-facing)
         arm(-facing)
         p.save()
-        p.translate(lean*1.2+2*self.gaze,hip_y-70+1.3*sin(2*cycle)*speed)
-        p.rotate(lean*.5-2.5*speed*self.direction)
-        atlas.face(p,self.gaze)
+        p.translate(aside+lean*1.2+2*gaze,hip_y-70+1.3*sin(2*cycle)*speed-1.2*rise)
+        p.rotate(head)
+        atlas.face(p,gaze,0.,life.eyes)
         p.restore()
 
 

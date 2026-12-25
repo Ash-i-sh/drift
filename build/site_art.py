@@ -1,9 +1,8 @@
 """Draws the small pictures of the website with the app's own code and writes website/looks.js.
 
-    python build/site_art.py [cast] [pets] [trim] [themes]        (no names: everything)"""
+    python build/site_art.py [cast] [trim] [themes]        (no names: everything)"""
 import sys;sys.path.insert(0,'app');sys.path.insert(0,'build')
 from record import *
-import acts,art
 from cast import portrait
 S=Path('website');A=S/'assets';want=set(sys.argv[1:]);do=lambda k:not want or k in want
 def raw(f):im=f.convertToFormat(QImage.Format_ARGB32);return bytes(im.constBits())
@@ -15,39 +14,31 @@ def webp(path,frames,fps=15,quality=None):
 def blank(w,h):im=QImage(w,h,QImage.Format_ARGB32_Premultiplied);im.fill(0);return im
 # What each character does in its clip, for the page and for screen readers.
 CAST=dict(
-    moko=('villain','Moko is a gecko with a climbing line. It grabs at things, sometimes misses, and deals with intruders.','Moko the gecko ties up an intruder, drops down, knocks it out and climbs back.'),
-    snowman=('nose','The snowman drops his carrot and cuts his rope to fetch it. You can pick the carrot up and hide it from him.','The snowman loses his carrot nose, chases it across the screen and freezes a new rope back up.'),
-    thimble=('bungee','Thimble is a round spider that uses its thread as a bungee cord.','Thimble the spider drops on its thread, bounces and climbs back up.'),
-    echo=('moth','Echo is a bat that sleeps in its wings until a moth flies past.','Echo the bat opens its wings and flies after a glowing moth.'),
-    wisp=('haunt','Wisp is a shy ghost. It sneaks up behind things and hides when you look at it.','Wisp the ghost fades away, floats around and covers its face when the pointer comes near.'),
-    gloop=('split','Gloop is a slime. It drips, splits into small ones and pulls itself together.','Gloop the slime drops to the ground, splits into three and merges again.'),
-    fern=('berry','Fern is a sprout on a vine. Water it and it grows a berry.','Fern the sprout grows a berry on its vine, which falls and bounces.'),
-    sundae=('scoop','Sundae is a melting ice cream that keeps losing its scoop.','Sundae the ice cream loses its scoop, hops after it and puts it back on.'))
+    moko=('villain','Moko is a gecko. He changes colour when he feels like it and catches flies with his tongue.','Moko the gecko turns blue, then orange and green again. Then he catches a fly with his tongue.'),
+    snowman=('nose','The snowman rolls himself a snowball, then loses his carrot and cuts his rope to fetch it. You can pick the carrot up and hide it from him.','The snowman throws a snowball in the air, loses his carrot nose, fetches it from the ground and hangs from his rope again.'),
+    thimble=('bungee','Thimble is a round, furry spider. It knits a scarf and plays with a yo-yo.','Thimble the spider knits a striped scarf, holds it up and then plays with a yo-yo.'),
+    echo=('moth','Echo is a bat that sleeps in its wings until a moth flies past.','Echo the bat peeks out of its wings, flies after a glowing moth and hangs upside down again.'),
+    wisp=('haunt','Wisp is a shy ghost. It practises its boo, laughs about it and looks after a small light.','Wisp the ghost spreads its cloth and shouts, then lights up from the inside and lifts a small light.'),
+    gloop=('split','Gloop is a slime. It swallows a star, glows for a moment and lets a small Gloop go for a walk.','Gloop the slime swallows a star, then drips a small slime that hops around and jumps back in.'),
+    fern=('berry','Fern is a sprout on a vine. It opens a flower and sneezes pollen.','Fern the sprout opens a pink flower on its head, closes it again and sneezes a cloud of pollen.'),
+    sundae=('scoop','Sundae is a melting ice cream. It juggles its cherry and keeps losing its scoop.','Sundae the ice cream throws its cherry up and catches it, then its scoop falls out, hops around and jumps back into the cone.'),
+    pinch=('nap','Pinch is a crab. It blows bubbles and lifts its claws at whatever comes too close.','Pinch the crab blows bubbles on its rope, drops down and lifts both claws.'))
 def look_at(h,name):return h.packs.cast[name]
+EYES=dict(moko=(15,18),snowman=(15,17),thimble=(15,17),echo=(9,10),wisp=(18,20),gloop=(22,24),fern=(17,19),sundae=(12,15),pinch=(22,24))   # two pictures of their rest a moment apart: eyes open, eyes shut
 def cast():
     """Each character at rest, hanging from the point (80,60), with and without open eyes, and its face for the picker."""
     f=Film(size=(400,400),zoom=1);rows=[]
-    for name,(_,text,alt) in CAST.items():
+    for name,(_,text,alt) in CAST.items():   # their realistic looks, which lie in this folder
         import random
         from cast import Stage
         random.seed(3);look=look_at(f.h,name);s=Stage(f.h,f.i,look)
         for _ in range(400):s.begin(iter([1e9]));s.advance(1/60)
-        hero=s.hero;hero.look.snap(0);hero.tilt.snap(0)
+        hero=s.hero;hero.look.snap(0);hero.tilt.snap(0);row=look.parts.motion['hang'];pair=[row[k] for k in EYES[name]]
         for k,shut in (('',0),('-blink',1)):
-            hero.blink=shut;hero.kinds=();im=blank(320,340);p=QPainter(im);p.scale(2,2);p.translate(80-s.gx,60-s.gy);hero.draw(p);p.end();webp(A/f'cast/{name}{k}.webp',[im])
+            hero.clip_frame=pair[shut];hero.kinds=();im=blank(320,340);p=QPainter(im);p.scale(2,2);p.translate(80-s.gx,60-s.gy);hero.draw(p);p.end();webp(A/f'cast/{name}{k}.webp',[im])
         im=blank(96,96);p=QPainter(im);portrait(p,look,48,86,5.4);p.end();webp(A/f'cast/{name}-face.webp',[im]);s.deleteLater()
         rows.append(dict(id=name,name=look.name.split(' the ')[0],line=look.line,rope=look.style,length=round(look.length),text=text,alt=alt))
     f.close();return rows
-BODY=('rest','music','focus','happy','eat','play','nap');HEAD=BODY+('writing','tasks','calendar','files','clip','sun','alert','code')
-def pets():
-    """The cat busy with every activity, as small looping pictures."""
-    art.outfit=None;opt=dict(animal='Cat',fur=0,hat='None',scene='Plain')
-    for head,kinds,w,h,u,x,y in ((False,BODY,300,330,10,150,322),(True,HEAD,144,132,4,72,124)):
-        for k in kinds:
-            frames=[]
-            for n in range(45):
-                t=1.2+n/15;im=blank(w,h);p=QPainter(im);art.pet(p,x,y,u if head else 9,opt,t*4,'' if k=='rest' else k,head,t=t);p.end();frames.append(im)
-            webp(A/f"pet/{'head' if head else 'body'}-{k}.webp",frames);webp(A/f"pet/{'head' if head else 'body'}-{k}-still.webp",frames[17:18])
 def plans(h):
     """When each theme is on, for the coming years."""
     out={}
@@ -74,16 +65,15 @@ def themes():
         data.append(dict(id=a.id,name=a.name,text=a.about,back=a.colors[0],glow=a.glow or a.colors[3],trim=bool(a.hang),on=when.get(a.id,[])))
     p.end();webp(A/'themes/tiles.webp',[im]);f.close();return data
 def stills():
-    """A close look at every theme: the notch with its trim, the cat and one character in their outfits."""
+    """A close look at every theme: the notch with its trim, and a character in its outfit."""
     import random
     names=list(CAST);Hub.expression=lambda *a:'';f=Stunt(size=(420,240),zoom=10/3,backdrop=A/'dusk.jpg',focus=176);k=f.h.packs;walls=[Film.cover(QImage(str(A/w)),1400,800) for w in ('dusk.jpg','alpine.jpg')];shot=f.shot
     for n,a in enumerate(order(f.h)):
         who=a.guest if a.guests else names[n%len(names)];random.seed(n);k.trial=a;k.trialend=1e12;k.refresh(True);f.wall=walls[n%2 and a.id!='island'];day=k.days(a,dt.date(2027,6,1))[0] or dt.date(2027,5,12);f.h.o['clock24']=True;freeze(datetime.datetime(day.year,day.month,day.day,10,9,12).timestamp()-Clock.at);k.trial=a;k.trialend=1e12;k.refresh(True);f.shot=lambda back=None:None
-        f.stage and f.stage.deleteLater();f.cast(who,n,62);f.run(1.3,False);f.i.deco.shake(1.2);f.shot=shot;f.run(.5,False);webp(A/f'themes/{a.id}.webp',[f.shot()],quality=91)
+        f.stage and f.stage.deleteLater();f.h.o['character']=who;f.cast(who,n,62);f.run(1.3,False);f.i.deco.shake(1.2);f.shot=shot;f.run(.5,False);webp(A/f'themes/{a.id}.webp',[f.shot()],quality=91)
 if __name__=='__main__':
     keep=S/'looks.js';old=json.loads(keep.read_text('utf8').split('=',1)[1]) if keep.exists() else {}
     if do('cast'):old['cast']=cast()
-    if do('pets'):pets()
     if do('trim'):trim()
     if do('themes'):old['themes']=themes()
     if do('stills'):stills()

@@ -74,7 +74,8 @@ class Live(QObject):
         self.server=QWebSocketServer('Drift',QWebSocketServer.NonSecureMode,self)
         if not self.server.listen(QHostAddress.SpecialAddress.LocalHost,49731):
             self.stop()
-            QMessageBox.warning(None,'Drift','The local pairing port is in use.')
+            i=self.h.current()
+            if i:i.card('Browser video is busy','Another program uses the port it needs',symbol='Video')
             return
         self.code=secrets.token_hex(6)
         self.server.newConnection.connect(self.accept)
@@ -85,7 +86,8 @@ class Live(QObject):
         self.pairbox.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.pairbox.setStandardButtons(QMessageBox.Cancel)
         self.pairbox.finished.connect(self.cancel_pair)
-        self.pairbox.show()
+        from front import front
+        front(self.pairbox).show()
         self.pairbox.raise_()
     def cancel_pair(self,*args):
         if not self.peer and self.server:self.stop()

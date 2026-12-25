@@ -21,6 +21,7 @@ def render():
     ], stdin=subprocess.PIPE) as proc:
         film.pipe = proc
         for actor, action in [('iron-man','repulsor'),('batman','cape_glide')]:
+            film.h.o['character'] = actor
             film.cast(actor, 11, 88)
             stage = film.stage
             stage.timer.stop()

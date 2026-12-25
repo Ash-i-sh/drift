@@ -1,0 +1,172 @@
+[
+ {
+  "id": "brook",
+  "name": "Brook",
+  "collection": "One Piece",
+  "version": 2,
+  "size": 6489269,
+  "sha256": "d5451f80e09e18965aa460840532ad63793b7ff199e4a89dfcef8b1f073962ab",
+  "file": "library/brook-2-d5451f80e09e.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/brook-real-787a517b9b59.webp",
+    "size": 14486,
+    "sha256": "787a517b9b595742ee04195dd6112db40ec7b65fc33f6a2585a05d6e550418da"
+   }
+  }
+ },
+ {
+  "id": "chopper",
+  "name": "Chopper",
+  "collection": "One Piece",
+  "version": 2,
+  "size": 10884332,
+  "sha256": "f8e28794da360193ca2b9430d858c3ed76e65ce1ac6aa3a5ac143afb4eef32c0",
+  "file": "library/chopper-2-f8e28794da36.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/chopper-real-44a34bae3031.webp",
+    "size": 23216,
+    "sha256": "44a34bae303120a4c13a74690dac8b705181c47b9b86a9697670a84ee3f921d5"
+   }
+  }
+ },
+ {
+  "id": "franky",
+  "name": "Franky",
+  "collection": "One Piece",
+  "version": 2,
+  "size": 10405479,
+  "sha256": "557e2d5be42833946f816cfb5c9110a9e256ed2909d54f8f2f124f406429b97d",
+  "file": "library/franky-2-557e2d5be428.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/franky-real-1931c33edb85.webp",
+    "size": 22222,
+    "sha256": "1931c33edb8566aeee544b1face1724ee86a2c23d148bbecf39fbe861f3b9a01"
+   }
+  }
+ },
+ {
+  "id": "jinbe",
+  "name": "Jinbe",
+  "collection": "One Piece",
+  "version": 2,
+  "size": 7948865,
+  "sha256": "1935b1b0d9b0c9ca85165e69832c7fdb7ec2ef8ff204c2192833f404de2d55b5",
+  "file": "library/jinbe-2-1935b1b0d9b0.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/jinbe-real-e8e58d8c2acb.webp",
+    "size": 19730,
+    "sha256": "e8e58d8c2acb975cd11c3b791c2454b40d1a0572de4e46c6b1a5e157ac0644a1"
+   }
+  }
+ },
+ {
+  "id": "luffy",
+  "name": "Luffy",
+  "collection": "One Piece",
+  "version": 2,
+  "size": 10634641,
+  "sha256": "88a4f8639778620cb4e957ad42b425f173f9ba768956aaa36992419532a40922",
+  "file": "library/luffy-2-88a4f8639778.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/luffy-real-707410e4701a.webp",
+    "size": 25022,
+    "sha256": "707410e4701ac1c787fea278fd2964559568cf3c100f0ad3e7a479f95b31077f"
+   }
+  }
+ },
+ {
+  "id": "nami",
+  "name": "Nami",
+  "collection": "One Piece",
+  "version": 2,
+  "size": 9577693,
+  "sha256": "2abc48c7b779255fb822be5f3cb53addec68f038a12dbbbffa4cf4c46ddf740a",
+  "file": "library/nami-2-2abc48c7b779.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/nami-real-1f3372857f32.webp",
+    "size": 22548,
+    "sha256": "1f3372857f3222772bc2899ec15c9e66382757df69a4e382fc9497d940091323"
+   }
+  }
+ },
+ {
+  "id": "robin",
+  "name": "Robin",
+  "collection": "One Piece",
+  "version": 2,
+  "size": 6539719,
+  "sha256": "d7d718dabf263606f818f484304b1c03cbf8495e08800a7687d713ada3fa8d2c",
+  "file": "library/robin-2-d7d718dabf26.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/robin-real-5bcd6b37303f.webp",
+    "size": 17352,
+    "sha256": "5bcd6b37303f9955ac7166e0e3e39e28e98068322d532dc661a023fbd4265700"
+   }
+  }
+ },
+ {
+  "id": "sanji",
+  "name": "Sanji",
+  "collection": "One Piece",
+  "version": 2,
+  "size": 8116624,
+  "sha256": "199e43c765277da32921113a80d074d7d965fe32fc34564eb42fdf814d7cec82",
+  "file": "library/sanji-2-199e43c76527.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/sanji-real-aa7b9e017f77.webp",
+    "size": 19002,
+    "sha256": "aa7b9e017f771e8d72b7bcc1c972a8e607e406e3f913eb301c18c32355c8001e"
+   }
+  }
+ },
+ {
+  "id": "usopp",
+  "name": "Usopp",
+  "collection": "One Piece",
+  "version": 2,
+  "size": 8126147,
+  "sha256": "c1a892e6f31c579bd60ab59b1715149183241070f6a30f46936fd9143d0bcaa8",
+  "file": "library/usopp-2-c1a892e6f31c.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/usopp-real-5ceee37074ba.webp",
+    "size": 21882,
+    "sha256": "5ceee37074ba7dd7ea0686e518f9f0d9309c0914cfb599df1dc77c12bc126913"
+   }
+  }
+ },
+ {
+  "id": "zoro",
+  "name": "Zoro",
+  "collection": "One Piece",
+  "version": 2,
+  "size": 9189654,
+  "sha256": "782760e0ec99ab69e458c1cf65eca37730e85eabf156ffe425c1b3bca83294ba",
+  "file": "library/zoro-2-782760e0ec99.zip",
+  "look": "real",
+  "previews": {
+   "real": {
+    "file": "library/previews/zoro-real-0cc952624974.webp",
+    "size": 23158,
+    "sha256": "0cc9526249742781c454629f3c3644855baf027d82ac3bfb91287990846c452a"
+   }
+  }
+ }
+]

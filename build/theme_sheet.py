@@ -2,7 +2,7 @@
 import sys;sys.path.insert(0,'app');sys.path.insert(0,'build')
 from film import Film,QImage,QPainter,QColor
 from PySide6.QtCore import Qt
-f=Film(size=(620,250),zoom=1,hat='None',animal='Cat');k=f.h.packs;only=sys.argv[1:];rows=sorted((a for a in k.all.values() if not only or a.id in only),key=lambda a:(a.week,a.id));C=4
+f=Film(size=(620,250),zoom=1,hat='None');k=f.h.packs;only=sys.argv[1:];rows=sorted((a for a in k.all.values() if not only or a.id in only),key=lambda a:(a.week,a.id));C=4
 ims=[]
 for a in rows:
     k.trial=a;k.trialend=1e12;k.refresh(True);f.open('Home');f.run(2.4,keep=False);ims.append(f.shot(back=QColor('#8fa3b8')))

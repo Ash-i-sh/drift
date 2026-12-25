@@ -293,7 +293,7 @@ def reach_over(p,s,side):
 
 
 def dance_music(p,s,t):
-    from acts import Props, PET
+    from acts import Props, HEAD
     x,y = s.hand()
     nx,ny = s.hand(-1)
     # The fretting hand grips the neck. Leave the strumming wrist loose.
@@ -320,7 +320,7 @@ def dance_music(p,s,t):
     reach_over(p,s,1)
     x,y = x-3,y+3
     panel(p,QColor(FROST),(x-3,y-2),(x+3,y-2),(x,y+4),edge='#d79638')
-    notes = Props(p,PET,t)
+    notes = Props(p,HEAD,t)
     for i in range(5):
         u = (t*.68+i*.2)%1
         notes.g('note' if i%2 else 'pair',
@@ -392,8 +392,8 @@ def focus_mode(p,s,t):
 def wake_up(p,s,t):
     x,y = s.head()
     if t<1.4:
-        from acts import Props, PET
-        props = Props(p,PET,t)
+        from acts import Props, HEAD
+        props = Props(p,HEAD,t)
         for i in range(2):
             u = (t+i*.5)%1
             props.g('zed',x+16+u*14,y-13-22*u,ICE,1+u,window(u,0,1,.24),9)
@@ -442,7 +442,7 @@ def shower(p,s,t):
 def invasion(p,s,t):
     from suit_bot import draw_bot
     from suit_meteor import star
-    from acts import Props, PET
+    from acts import Props, HEAD
     invite = interval(t,3.15,4.42)
     hx,hy = s.hand()
     if invite>0:
@@ -471,7 +471,7 @@ def invasion(p,s,t):
                  sin(phase)*13,('amber','violet','mint')[i])
         if t>value:
             burst(p,x,y-13,t-value,PINK,14,12,.49,'heart')
-            Props(p,PET,t).g('heart',x+4,y-23+2*sin(phase),PINK,1.36)
+            Props(p,HEAD,t).g('heart',x+4,y-23+2*sin(phase),PINK,1.36)
         p.restore()
 
 

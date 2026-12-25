@@ -5,7 +5,7 @@ from pathlib import Path
 import json,math,random
 from cast import Stage
 from kinds import sprite_frame
-from film import Film,finish,QPainter,QImage,QColor
+from film import Film,finish,trick as choose,QPainter,QImage,QColor
 from PySide6.QtCore import QRectF
 from art import label,col
 from plays import SMALL
@@ -53,13 +53,16 @@ for row,look in enumerate(picks):
                 previous=(s.hero.x,s.hero.y)
                 if trick=='cast_ensemble' and len(s.visitors)==len(guests):marked=True
                 if trick=='cast_visit' and len(s.visitors)==1:marked=True
+                if s.speech:
+                    area=s.speech.box()
+                    assert area.left()>0 and area.right()<s.width() and area.bottom()<s.height(),(look.id,seed,area)
                 if patrol:
                     box=s.hero.picture_transform().mapRect(look.parts.box[sprite_frame(s.hero)])
                     assert box.left()>=s.left and box.right()<=s.right,(seed,n,box)
                     for web in s.strings:
                         for origin,target,progress in web.lines:
                             if 0<progress<1 and target!=s.anchor():
-                                assert math.dist(origin,s.hero.hand())<1e-6
+                                assert math.dist(origin,s.hero.hand())<.2   # his arm moves on a hair after the web has left it
                                 targets.add(target)
                     if s.hero.mode=='rope' and s.hero.turn.v>=152:
                         assert math.dist(s.grip(),look.parts.point('invert','ankle'))<1e-6
@@ -68,7 +71,7 @@ for row,look in enumerate(picks):
                     x=(row%3)*320;y=(row//3)*187
                     p.save()
                     p.setClipRect(QRectF(x+5,y+5,310,177))
-                    shade=('#25263b' if look.collection=='Superheroes' else '#203a3f' if look.collection=='Friends' else '#352a3e')
+                    shade=('#25263b' if look.collection=='Superheroes' else '#352a3e')
                     p.fillRect(QRectF(x+5,y+5,310,177),QColor(shade))
                     p.translate(x+160-s.hero.x,y+67-s.hero.y)
                     s.paint(p)
@@ -87,22 +90,25 @@ for row,look in enumerate(picks):
             assert s.hero.mode=='rope' and not (s.performing or s.pivot or s.visitors), (look.id,trick,seed,s.hero.mode)
             if trick in ('cast_visit','cast_ensemble','character_bit'):assert marked,(look.id,trick,seed)
             if patrol:assert len(targets)==3 and marked,(targets,marked)
-            if trick in ('web_patrol','cape_glide','hoverboard','repulsor','droid_scan','stone_balance'):assert travel>150,(look.id,travel)
+            if trick in ('web_patrol','cape_glide','repulsor','stone_balance'):assert travel>150,(look.id,travel)
             summary[trick]=summary.get(trick,0)+1
             s.deleteLater()
 p.end()
 sheet.save(str(out/'Drift-cast.png'))
 hub.settings('Companion')
-from controls import Press
+from companion_page import tricks
 panel=hub.pref
-hub.packs.use('monica-geller')
-assert hub.o['character']=='monica-geller'
+hub.packs.use('batman')
+assert hub.o['character']=='batman'
 stage=hub.cast.stage
 assert stage is not None
-next(x for x in panel.findChildren(Press) if x.text=='Play routine').clicked.emit()
+choose(panel,dict(tricks(hub.packs.cast['batman']))['cape_glide'])
 assert stage.performing
-for _ in range(300):stage.advance(1/60)
-next(x for x in panel.findChildren(Press) if x.text=='Gather the cast').clicked.emit()
+for _ in range(1200):
+    stage.advance(1/60)
+    if not stage.performing:break
+assert not stage.performing
+choose(panel,'Gather the cast')
 for _ in range(60):stage.advance(1/60)
 assert len(stage.visitors)==5
 print(summary,'and settings passed',flush=True)

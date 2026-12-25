@@ -19,10 +19,7 @@ import stories
 from suit_fx import flare,tile,line
 from armour_preview import ACTIONS
 
-ORDER=('monica-geller joey-tribbiani phoebe-buffay ross-geller chandler-bing rachel-green '
-       'pam-beesly dwight-schrute jim-halpert michael-scott '
-       'batman iron-man spider-man-stark thanos doctor-doom thor superman doctor-strange scarlet-witch princess-leia r2-d2 marty-mcfly '
-       'walter-white jesse-pinkman saul-goodman '
+ORDER=('batman iron-man spider-man-stark thanos doctor-doom thor superman doctor-strange scarlet-witch '
        'moko wisp fern thimble pinch gloop echo snowman sundae lupe').split()
 assert set(ORDER)==set(stories.PACKS)|{'iron-man'}
 GROUPS={'Signature moves':SIGNATURE,'Robot assistant':BOT,'Desktop reactions':DESKTOP,

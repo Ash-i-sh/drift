@@ -7,7 +7,7 @@ import time
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QLinearGradient, QPainterPath, QPen
 from armour import interval, plume
-from motion import lerp, settle
+from motion import lerp, settle, smooth
 
 GESTURES = dict(time_check='Time check', load_check='Processor check', song_check='Song check')
 DURATIONS = dict.fromkeys((*GESTURES,'homeward'),3.8)
@@ -24,22 +24,36 @@ def hands_free(trick):
 
 
 def flames(p, body):
-    """The boot jets that carry him while no scene draws its own."""
-    rig = body.armour
-    power = THRUST*rig.float.v
-    if power < .03:
+    """The boot jets that carry him while no scene draws its own, and whatever is still burning after one."""
+    life = body.armour.life
+    if max(*(life.flame(side)[0] for side in (-1,1)),*(life.blast(side) for side in (-1,1))) < .03:
         return
-    t = body.s.clock
     p.save()
     tr = body.picture_transform()
     tr.scale(1/body.u,1/body.u)
     p.setWorldTransform(tr,True)
-    points = rig.pose().points
-    for side,name in ((-1,'boot-left'),(1,'boot-right')):
-        x,y = (v*body.u for v in points[name])
-        tx,ty = (v*body.u for v in points[name+'-tip'])
-        plume(p,QPointF(x,y),(tx-x,ty-y),(40+6*sin(t*39+side))*power,4.4*power,t,side+1)
+    jets(p,body)
     p.restore()
+
+
+def jets(p, body):
+    """All four flames, in the coordinates of the body. How strong they are is up to `suit_life`."""
+    rig,u = body.armour.pose(),body.u
+    t = body.s.clock
+    def fire(name, long, wide, index):
+        (x,y),(tx,ty) = ((a*u for a in rig.points[k]) for k in (name,name+'-tip'))
+        plume(p,QPointF(x,y),(tx-x,ty-y),long,wide,t,index)
+    for side,name in ((-1,'left'),(1,'right')):
+        long,wide = rig.life.flame(side)
+        if long >= .025:
+            fire('boot-'+name,(40+6*sin(t*39+side))*long,4.4*wide,side+1)
+    for side,name in ((-1,'left'),(1,'right')):
+        strength = rig.life.blast(side)
+        if strength >= .05:
+            # At desktop size the first few pixels are behind the glove.
+            # Give the core enough length to clear the wrist even in a glide.
+            k = smooth(strength/.18)
+            fire('palm-'+name,k*(7+(33+4*sin(t*43+side))*strength),k*(.7+2.45*strength),side+4)
 
 
 def window(t, a, b, c, d):
