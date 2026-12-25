@@ -102,6 +102,9 @@ if starter.exists():
                 total += len(actor.clips)
             elif key == "superman":
                 assert actor.parts.motion.get("sky-flight"), key
+            elif key in ("moko", "lupe"):
+                # One rendered body with its own actions, in place of the poses of a figure.
+                assert actor.parts.living and any(k.startswith("act-") for k in actor.parts.motion), key
             elif key not in bundled:
                 assert actor.parts.motion.get("collectible"), key
         assert total == 196
