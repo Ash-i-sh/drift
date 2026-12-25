@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=170"><link rel="stylesheet" href="library.css?v=170">
 <script defer src="icons.js?v=170"></script><script defer src="looks.js?v=170"></script><script defer src="site.js?v=170"></script><script defer src="notch.js?v=170"></script><script defer src="pal.js?v=170"></script>
-<script type="module" src="library.mjs?v=170"></script>
+<script type="module" src="library.mjs?v=171"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -37,7 +37,7 @@
   <h1>Give your desktop a notch.</h1>
   <p>Drift is a free app that sits at the top edge of your screen. Hover and it opens to your music, timers, tasks and alerts. On Windows it also has a planner for the whole year.</p>
   <div class="acts"><a class="button light" href="#download">Download Drift <span aria-hidden="true">↓</span></a><a class="button glass" href="planner/">Try the planner</a></div>
-  <div class="byline"><a href="#download">Drift 1.7.0</a><span><b data-stat="total">228</b> desktop downloads</span><button data-notch type="button">Open the notch</button></div>
+  <div class="byline"><a href="#download">Drift 1.7.1</a><span><b data-stat="total">252</b> desktop downloads</span><button data-notch type="button">Open the notch</button></div>
  </div>
 </section>
 
@@ -89,7 +89,7 @@
     <li><i data-icon="monitor-play"></i><span><b>Live video</b> A small preview of a playing tab.</span></li>
     <li><i data-icon="monitor"></i><span><b>Every display</b> One notch on each, or only where you want it.</span></li>
     <li id="usage"><i data-icon="terminal-window"></i><div><b>Claude Code and Codex</b> Check local token counts and estimated API costs by model.
-     <details><summary>Set up AI usage</summary><p>Enable Show limits and tokens in Settings → Activity. Open Tools → AI usage, pick a tool and choose Today, 7 days or 30 days. Your logs stay on this computer. Drift fetches public rates from LiteLLM and skips unpriced models. Your bill may differ.</p></details>
+     <details><summary>Set up AI usage</summary><p>Enable Show limits and tokens in Settings → Notifications → More options. Open Tools → AI usage, pick a tool and choose Today, 7 days or 30 days. Your logs stay on this computer. Drift fetches public rates from LiteLLM and skips unpriced models. Your bill may differ.</p></details>
     </div></li>
     <li><i data-icon="squares-four"></i><span><b>Small tools</b> Track downloads, convert files or open a teleprompter.</span></li>
    </ul>
@@ -118,7 +118,7 @@
   <p class="lead">He holds the rope with one hand, climbs hand over hand and trails behind when you pull it. He has a move of his own for music, work, a snack and a nap.</p>
   <p class="grab"><span>Grab him, pull and let go. Press him and he gets a snack.</span> <button type="button" id="bring">Bring Moko down</button></p>
   <div class="stage"><video id="actor" data-play muted loop playsinline preload="none" width="1200" height="720" data-poster="assets/cast/moko-real.jpg" src="assets/cast/moko-real.mp4" aria-label="The new Moko hangs from the notch by one hand, climbs his rope and swings when the pointer pulls him."></video></div>
-  <p id="plot" aria-live="polite">This is Moko’s realistic look. All nine originals have one, as a download in Settings → Characters. Pick one to hang it here.</p>
+  <p id="plot" aria-live="polite">This is Moko’s realistic look. All nine originals have one, as a download in Settings → Companion → Change. Pick one to hang it here.</p>
   <div class="pick" id="cast" role="group" aria-label="Choose a character"></div>
  </div></div>
  <div class="cast-title"><h2 id="cast-title">29 characters to choose from.</h2><p>Drift comes with nine pixel originals. You can download a realistic look for each of them, or one of 20 miniatures. The ten Straw Hats alone have 196 routines.</p></div>
@@ -147,12 +147,12 @@
   <div class="cast-shelf-meta"><span id="found" role="status">Loading artwork…</span><div role="group" aria-label="Original artwork style" id="style-choice" hidden><span>Originals</span><button type="button" aria-pressed="true" data-look="pixel">Pixel</button><button type="button" aria-pressed="false" data-look="real">Realistic</button></div></div>
   <ul id="artwork"></ul>
   <button type="button" class="more-art" hidden>Show all</button>
-  <noscript><img src="assets/characters-page.webp?v=170" width="980" height="982" loading="lazy" alt="Drift’s Characters page and collection filters"></noscript>
+  <noscript><img src="assets/characters-page.webp?v=171" width="980" height="982" loading="lazy" alt="Drift’s Characters page and collection filters"></noscript>
   <p class="cast-shelf-hint">The size on a card is what Drift downloads when you select that character.</p>
   <p class="cast-shelf-hint">Want one of your own? <a href="https://github.com/Vijay-Janarthanan/drift/blob/main/characters/LIVING_CHARACTERS.md">Make a character that feels alive ↗</a> Tools, physics and a starter to copy.</p>
  </div>
  <ol class="instructions across">
-  <li><strong>Pick one.</strong> Open Settings → Characters and choose a card. <strong>Download crew</strong> gets all ten Straw Hats.</li>
+  <li><strong>Pick one.</strong> Open Settings → Companion, press Change and choose a card. <strong>Download crew</strong> gets all ten Straw Hats.</li>
   <li><strong>Play a routine.</strong> Settings → Companion → All tricks lists everything it can do, also visits from others of its collection.</li>
   <li><strong>Decide how often.</strong> Choose Never, Rarely, Sometimes or Often, and whether it reacts to your music and timers. <a href="https://github.com/Vijay-Janarthanan/drift/blob/main/app/README.md">Read the guide ↗</a></li>
  </ol>
@@ -186,30 +186,30 @@
 </section>
 
 <section id="download" class="downloads" aria-labelledby="download-title">
- <div class="chapter"><span>Drift 1.7.0</span> Windows &amp; macOS</div>
+ <div class="chapter"><span>Drift 1.7.1</span> Windows &amp; macOS</div>
  <h2 id="download-title">Download Drift</h2>
  <div class="download-board">
   <div class="builds">
    <p>Nine pixel companions are included. The planner window is part of the Windows version. On a Mac your year is in the notch, on the 2026 tab.</p>
-   <a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Setup-x64.exe" data-platform="windows" data-file="Drift-Setup-x64.exe">
+   <a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Setup-x64.exe" data-platform="windows" data-file="Drift-Setup-x64.exe">
    <i data-icon="windows-logo"></i><span><strong>Windows Setup</strong><small>10 or 11 · x64</small></span>
-   <span class="lib-format"><b>EXE</b><small>41.9 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Apple-Silicon.dmg" data-platform="apple" data-file="Drift-Apple-Silicon.dmg">
+   <span class="lib-format"><b>EXE</b><small>41.9 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Apple-Silicon.dmg" data-platform="apple" data-file="Drift-Apple-Silicon.dmg">
    <i data-icon="apple-logo"></i><span><strong>Mac</strong><small>Apple silicon · M series</small></span>
-   <span class="lib-format"><b>DMG</b><small>85.2 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Intel.dmg" data-platform="intel" data-file="Drift-Intel.dmg">
+   <span class="lib-format"><b>DMG</b><small>85.3 MB</small></span><i data-icon="download-simple"></i></a><a class="system" href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Intel.dmg" data-platform="intel" data-file="Drift-Intel.dmg">
    <i data-icon="apple-logo"></i><span><strong>Mac</strong><small>Intel processor</small></span>
    <span class="lib-format"><b>DMG</b><small>84.9 MB</small></span><i data-icon="download-simple"></i></a>
-   <div class="alt-links"><span>ZIP files</span><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Windows-x64.zip">Windows portable</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Apple-Silicon.zip">Mac · Apple silicon</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Intel.zip">Mac · Intel</a></div>
+   <div class="alt-links"><span>ZIP files</span><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Windows-x64.zip">Windows portable</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Apple-Silicon.zip">Mac · Apple silicon</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Intel.zip">Mac · Intel</a></div>
   </div>
   <aside class="receipt" aria-label="GitHub download activity">
     <div class="data-title"><i data-icon="download-simple"></i> Desktop downloads</div>
-    <strong data-stat="total">228</strong>
+    <strong data-stat="total">252</strong>
     <div class="lib-bars" aria-hidden="true"><i></i><i></i><i></i></div>
-    <dl><div><dt>Windows</dt><dd data-stat="windows">87</dd></div><div><dt>Mac · Apple silicon</dt><dd data-stat="apple">69</dd></div><div><dt>Mac · Intel</dt><dd data-stat="intel">72</dd></div></dl>
-    <p>EXE, ZIP and DMG downloads across <span data-stat="count">13</span> stable releases. Repeat downloads count. Character packs, browser files and checksums are excluded.</p>
+    <dl><div><dt>Windows</dt><dd data-stat="windows">95</dd></div><div><dt>Mac · Apple silicon</dt><dd data-stat="apple">77</dd></div><div><dt>Mac · Intel</dt><dd data-stat="intel">80</dd></div></dl>
+    <p>EXE, ZIP and DMG downloads across <span data-stat="count">14</span> stable releases. Repeat downloads count. Character packs, browser files and checksums are excluded.</p>
     <a href="https://github.com/Vijay-Janarthanan/drift/releases" id="stats-source">GitHub release snapshot ↗</a>
   </aside>
  </div>
- <div class="resources"><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Browser.zip">Browser extension ↓</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/SHA256SUMS.txt">SHA-256 checksums ↗</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.7.0">Release notes ↗</a><a href="https://github.com/Vijay-Janarthanan/drift">Source code ↗</a></div>
+ <div class="resources"><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Browser.zip">Browser extension ↓</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/SHA256SUMS.txt">SHA-256 checksums ↗</a><a href="https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.7.1">Release notes ↗</a><a href="https://github.com/Vijay-Janarthanan/drift">Source code ↗</a></div>
  <div class="lib-manual" id="install">
   <div><h3>Up and running</h3><p>These builds are unsigned. Your system may show a warning. Check the source and file checksum before opening.</p>
   <div class="how" role="group" aria-label="Installation guide">
@@ -217,14 +217,14 @@
   <div>
    <ol class="instructions" id="guide-win">
     <li><strong>Run Windows Setup.</strong> Quit Drift from the tray first. Keep <code>%LOCALAPPDATA%\Programs\Drift</code> or choose an empty folder, then open Drift from Start. For the portable ZIP, extract the entire folder and run <code>Drift.exe</code>.</li>
-    <li><strong>Choose your companion.</strong> Hover at the top of your screen. Right-click the notch and open Settings → Characters. Pick a card to download its artwork.</li>
+    <li><strong>Choose your companion.</strong> Hover at the top of your screen. Right-click the notch and open Settings → Companion → Change. Pick a card to download its artwork.</li>
     <li><strong>Update from the notch.</strong> Drift checks the download and reopens in the same folder with your settings and characters. Change update preferences under Settings → About.</li>
    </ol>
-   <ol class="instructions" id="guide-mac"><li><strong>Check About This Mac.</strong> Choose Apple silicon for an M-series chip or Intel for an Intel processor.</li><li><strong>Open the DMG.</strong> Drag Drift into Applications, eject the disk image and launch Drift from Applications.</li><li><strong>Look at the top edge.</strong> Control-click the notch to open Settings. In Settings → Characters, click a card. Drift downloads the selected look if needed. Use Companion to start a routine or a group visit.</li></ol>
-   <ol class="instructions" id="guide-browser"><li><strong>Start Drift first.</strong> The browser extension is optional. Extract the Drift-Browser ZIP.</li><li><strong>Open your extensions page.</strong> Go to <code>chrome://extensions</code> or <code>edge://extensions</code>, enable Developer mode, select Load unpacked and choose the extracted Drift-Browser folder.</li><li><strong>Pair a tab.</strong> Right-click the notch → Live video → Pair a browser tab. Enter the code under Video in the extension. For download progress, use Settings → Files → Connect.</li></ol>
+   <ol class="instructions" id="guide-mac"><li><strong>Check About This Mac.</strong> Choose Apple silicon for an M-series chip or Intel for an Intel processor.</li><li><strong>Open the DMG.</strong> Drag Drift into Applications, eject the disk image and launch Drift from Applications.</li><li><strong>Look at the top edge.</strong> Control-click the notch to open Settings. In Settings → Companion, press Change and click a card. Drift downloads the selected look if needed. Use Companion to start a routine or a group visit.</li></ol>
+   <ol class="instructions" id="guide-browser"><li><strong>Start Drift first.</strong> The browser extension is optional. Extract the Drift-Browser ZIP.</li><li><strong>Open your extensions page.</strong> Go to <code>chrome://extensions</code> or <code>edge://extensions</code>, enable Developer mode, select Load unpacked and choose the extracted Drift-Browser folder.</li><li><strong>Pair a tab.</strong> Right-click the notch → Live video → Pair a browser tab. Enter the code under Video in the extension. For download progress, use Settings → Notifications → More options → Connect.</li></ol>
   </div>
  </div>
- <p class="tips">For multiple monitors, open <strong>Settings → Displays</strong> and choose where to show Drift. A hanging character needs a visible top notch. <a href="https://github.com/Vijay-Janarthanan/drift/issues">Report a problem ↗</a></p>
+ <p class="tips">For multiple monitors, open <strong>Settings → Notch</strong> and choose where to show Drift. A hanging character needs a visible top notch. <a href="https://github.com/Vijay-Janarthanan/drift/issues">Report a problem ↗</a></p>
 </section>
 </main>
 <footer>

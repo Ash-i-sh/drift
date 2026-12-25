@@ -2,7 +2,7 @@
 <h1 align="center">Drift</h1>
 <p align="center">A notch at the top of your Windows PC or Mac. Hover, and it opens to your music, timers, tasks and files.<br>New: a planner for your days, habits, health, home and money. It opens from the notch on Windows.</p>
 
-<p align="center"><a href="#download"><b>Download</b></a> · <a href="https://drift.shutterisland.in/planner/"><b>Try the planner in your browser</b></a> · <a href="https://drift.shutterisland.in/">Website</a> · <a href="app/README.md">User guide</a> · <a href="docs/release-1.7.0.md">What is new in 1.7.0</a></p>
+<p align="center"><a href="#download"><b>Download</b></a> · <a href="https://drift.shutterisland.in/planner/"><b>Try the planner in your browser</b></a> · <a href="https://drift.shutterisland.in/">Website</a> · <a href="app/README.md">User guide</a> · <a href="https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.7.1">What is new in 1.7.1</a></p>
 
 <p align="center"><img src="media/tab.webp" width="820" alt="The notch opens at the top of the desktop on its 2026 tab. The pointer ticks off a morning walk, adds a glass of water and looks at the week and the year, and the notch folds away"></p>
 
@@ -12,15 +12,15 @@ Drift is free. There is no account, and what you write stays on your computer.
 
 <a id="download"></a>
 
-## Download Drift 1.7.0
+## Download Drift 1.7.1
 
 | Computer | Download | Also available |
 | --- | --- | --- |
-| Windows 10 or 11 · x64 | [Setup EXE · 41.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Setup-x64.exe) | [Portable ZIP · 41.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Windows-x64.zip) |
-| Mac · Apple silicon | [DMG · 85.2 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Apple-Silicon.dmg) | [ZIP · 81.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Apple-Silicon.zip) |
-| Mac · Intel | [DMG · 84.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Intel.dmg) | [ZIP · 81.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Intel.zip) |
+| Windows 10 or 11 · x64 | [Setup EXE · 41.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Setup-x64.exe) | [Portable ZIP · 41.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Windows-x64.zip) |
+| Mac · Apple silicon | [DMG · 85.3 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Apple-Silicon.dmg) | [ZIP · 81.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Apple-Silicon.zip) |
+| Mac · Intel | [DMG · 84.9 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Intel.dmg) | [ZIP · 81.6 MB](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Intel.zip) |
 
-[Release notes](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.7.0) · [SHA-256 checksums](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/SHA256SUMS.txt) · [All versions](https://github.com/Vijay-Janarthanan/drift/releases) · [Optional Chrome and Edge extension](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/Drift-Browser.zip)
+[Release notes](https://github.com/Vijay-Janarthanan/drift/releases/tag/v1.7.1) · [SHA-256 checksums](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/SHA256SUMS.txt) · [All versions](https://github.com/Vijay-Janarthanan/drift/releases) · [Optional Chrome and Edge extension](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/Drift-Browser.zip)
 
 **Windows Setup:** Quit Drift from the tray, run `Drift-Setup-x64.exe`, then open Drift from Start. Setup installs for your account in `%LOCALAPPDATA%\Programs\Drift` by default. You can choose another empty folder on the first install.
 
@@ -32,12 +32,12 @@ Drift is free. There is no account, and what you write stays on your computer.
 
 **The planner window** is part of the Windows downloads. It uses WebView2, which comes with Windows 11 and with most Windows 10 computers. If it is missing, Drift says so and shows where Microsoft offers it for free. The Mac downloads have the year tab and the tasks, not the window.
 
-The builds are unsigned. Your system may show a warning. Check the source and [verify your download](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.0/SHA256SUMS.txt) before opening it.
+The builds are unsigned. Your system may show a warning. Check the source and [verify your download](https://github.com/Vijay-Janarthanan/drift/releases/download/v1.7.1/SHA256SUMS.txt) before opening it.
 
-Hover at the top of the screen to open Drift. Right-click the notch for **Settings** or use the tray or menu bar. Under **Displays**, choose one monitor or several. Companions need a visible notch on the top edge.
+Hover at the top of the screen to open Drift. Right-click the notch for **Settings** or use the tray or menu bar. Under **Notch**, choose one monitor or several. Companions need a visible notch on the top edge.
 
 <!-- download-counts -->
-**228 desktop downloads** across 13 stable releases as of 25 Dec 2026 UTC. Windows accounts for 87, Apple silicon 69 and Intel Macs 72.
+**252 desktop downloads** across 14 stable releases as of 25 Dec 2026 UTC. Windows accounts for 95, Apple silicon 77 and Intel Macs 80.
 <!-- /download-counts -->
 
 [See live counts by platform](https://drift.shutterisland.in/#download). GitHub counts each download of a desktop EXE, ZIP or DMG, including repeats. The totals exclude the browser extension, character packs and checksum files.
@@ -75,7 +75,7 @@ The tab named after the year shows what comes next, your habits, health, home, w
 
 Moko the gecko has a new realistic look. He hangs from the notch by one hand, climbs hand over hand and trails behind the rope when you pull it. He has moves of his own for music, work, a snack and a nap. Every picture comes from one 3D model with a skeleton, and Drift’s physics decide which one you see.
 
-To get him, open **Settings → Characters** and press **Realistic** on Moko’s card. It is a download of 3.5 MB. If you already use his realistic look, Drift fetches the new one when it checks the catalogue.
+To get him, open **Settings → Companion → Change** and press **Realistic** on Moko’s card. It is a download of 3.5 MB. If you already use his realistic look, Drift fetches the new one when it checks the catalogue.
 
 ## One Piece in Drift
 
@@ -83,7 +83,7 @@ To get him, open **Settings → Characters** and press **Realistic** on Moko’s
 
 [Watch the 43-second crew film](https://drift.shutterisland.in/#one-piece) · [Browse all 196 routines](https://drift.shutterisland.in/#gallery)
 
-1. Open **Settings → Characters → One Piece**. Pick Luffy, Zoro, Sanji, Nami, Usopp, Chopper, Robin, Franky, Brook or Jinbe. Choose a card to download one character, or select **Download crew** to get all ten (87.9 MB total). If you download the crew together, pick a card afterward to switch companions.
+1. Open **Settings → Companion → Change** and choose **One Piece**. Pick Luffy, Zoro, Sanji, Nami, Usopp, Chopper, Robin, Franky, Brook or Jinbe. Choose a card to download one character, or select **Download crew** to get all ten (87.9 MB total). If you download the crew together, pick a card afterward to switch companions.
 2. Open **Settings → Companion → All tricks** and pick a routine. Try Nami’s **Thunderbolt Tempo** or Brook’s **Soul King**.
 3. For a shared scene with all ten, select Jinbe and play **All ten · Into the squall** to bring everyone aboard.
 
@@ -103,7 +103,7 @@ There is one companion, and it is the character you choose. Press its face in th
 
 Right-click a companion to choose **Throw a ball**, **Bubble pop**, **Star picture**, **Paper planes** or **Light ribbon**. Double-click for the ball, then drag and release it. Your companion brings it back to the pointer. **Star picture** stays on your companion’s display. The other games can span several displays with a visible top notch.
 
-In **Settings → Characters → Superheroes**, try Spider-Man’s webs, Thanos’s Infinity Gauntlet, Doctor Doom’s force field, Scarlet Witch’s chaos magic, Doctor Strange’s portals, Superman’s flight or Thor’s hammer and lightning. [See the controls and automatic actions](app/README.md#play-together).
+Under **Settings → Companion → Change → Superheroes**, try Spider-Man’s webs, Thanos’s Infinity Gauntlet, Doctor Doom’s force field, Scarlet Witch’s chaos magic, Doctor Strange’s portals, Superman’s flight or Thor’s hammer and lightning. [See the controls and automatic actions](app/README.md#play-together).
 
 ### Make your own companion
 
@@ -111,7 +111,7 @@ Draw or build a character of your own and Drift gives it a rope, gravity and a l
 
 ### Play a story with the original cast
 
-1. Open **Settings → Characters**. Nine pixel companions come with Drift. Download a realistic look for any of them or pick one of 20 optional miniatures. A size on a card tells you how much artwork Drift will fetch.
+1. Open **Settings → Companion** and press **Change**. Nine pixel companions come with Drift. Download a realistic look for any of them or pick one of 20 optional miniatures. A size on a card tells you how much artwork Drift will fetch.
 2. In **Settings → Companion**, **All tricks** lists everything your character can do and plays what you pick. **Surprise me** picks one for you. **Show companion** hides it everywhere and brings the same one back. Turn on animation and keep a notch visible at the top of a display.
 3. **Does tricks by itself** sets how often: **Never**, **Rarely**, **Sometimes** or **Often**. Under **More options**, choose **Calm**, **Playful**, **Mischievous** or **Cinematic** for each character. As friendship grows, it does more of its stories by itself.
 4. Turn on **Reacts to what I do** to keep the companion moving while music plays or a focus timer runs. Drag and release to swing from the notch. With two visible top notches, try **Display flight** or **Portal crossing**.
@@ -125,11 +125,11 @@ To free space, open a character card’s menu and choose **Remove download**. Or
 
 <img src="media/second-notch.webp" width="820" alt="A second notch asks to run a command. The pointer clicks Allow and it folds away">
 
-When a Claude Code session finishes, or asks to run a command, a second notch slides out beside the first. You can read the command and answer it there. Switch it on in Settings, Activity, Connect. Drift adds its own entries to your Claude settings file, keeps a backup, and removes them again when you disconnect.
+When a Claude Code session finishes, or asks to run a command, a second notch slides out beside the first. You can read the command and answer it there. Switch on **Claude Code finishes or needs me** in **Settings → Notifications**. Drift adds its own entries to your Claude settings file, keeps a backup, and removes them again when you disconnect.
 
 ### See Claude Code and Codex usage
 
-In **Settings → Activity**, enable **Show limits and tokens**. Open **Tools → AI usage** in the notch to see today’s tokens and available limits with reset times. Select Claude Code or Codex for a model breakdown over **Today**, **7 days** or **30 days**.
+In **Settings → Notifications → More options**, enable **Show limits and tokens**. Open **Tools → AI usage** in the notch to see today’s tokens and available limits with reset times. Select Claude Code or Codex for a model breakdown over **Today**, **7 days** or **30 days**.
 
 Drift reads local session logs and keeps the tally on your computer. The dollar total estimates what those tokens would cost at listed API rates. Models without a known price are flagged and excluded. Your actual bill or subscription can differ.
 
@@ -175,7 +175,7 @@ Other routines include Batman’s cape glide and Lupe’s dance. The [group visi
 
 ## Settings
 
-Right-click the notch and choose Settings. You can change the time format, date style, size, corners, colours, speed, bounce, what the closed notch shows, which tabs you see and how often Drift looks for updates.
+Right-click the notch and choose Settings. There are eight short pages: General, Look, Notch, Companion, Notifications, Reminders, Music and files, and About. Type a word in the search and the switches themselves appear. What few people change, such as corners, speed and bounce, waits behind **More options** on each page.
 
 ## Privacy
 
