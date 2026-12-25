@@ -20,7 +20,7 @@ The order matters. The website and the README link to files of the release, so *
 2. When artwork changed, run `python build/catalogue_previews.py` and `python build/character_library.py`.
 3. `python build/site_planner.py` and `python build/site_gecko.py` bring the demo and the gecko of the website up to date. With `--check` they only say what is out of date.
 4. `python build/release.py` runs the tests, packs everything into `dist/` and checks the packages and the links in the documents. The tests of the planner page need Node, and the planner window is tested on a desktop that nobody sees.
-5. Write the release notes in `docs/release-1.7.1.md`.
+5. Write the release notes in `docs/release-1.7.1.md`. That folder is not part of the repository, so link to the release on GitHub and never to the file.
 6. Push the candidate to the branch `mac-check`. It runs `build/mac_test.py` on real Macs and keeps pictures of the notch over another app.
 
 **2. Publish the source and the characters**
